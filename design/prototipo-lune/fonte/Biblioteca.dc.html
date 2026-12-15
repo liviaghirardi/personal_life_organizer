@@ -1,0 +1,102 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>LUNÉ · Biblioteca</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&family=DM+Sans:wght@500;600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+a{color:#674B78}a:hover{color:#382C40}
+</style>
+</helmet>
+<div style="width:1440px;height:960px;display:flex;background:#FAF8FA;font-family:Inter,sans-serif;color:#382C40;overflow:hidden">
+  <dc-import name="Sidebar" active="biblioteca" hint-size="248px,960px"></dc-import>
+
+  <main style="flex:1;min-width:0;padding:34px 40px;box-sizing:border-box;display:flex;flex-direction:column;gap:22px">
+    <header style="display:flex;justify-content:space-between;align-items:flex-end">
+      <div>
+        <div style="font-size:13px;color:#6B5F75">Biblioteca</div>
+        <h1 style="margin:6px 0 0;font:600 30px/1.2 'DM Sans',sans-serif">Suas leituras</h1>
+      </div>
+      <button style="all:unset;cursor:pointer;height:40px;padding:0 16px;border-radius:12px;background:#674B78;color:#fff;font:600 14px Inter,sans-serif;display:flex;align-items:center;gap:8px"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"></path></svg>Adicionar livro</button>
+    </header>
+
+    <div style="display:grid;grid-template-columns:1.6fr 1fr;gap:20px">
+      <section style="background:#fff;border:1px solid #EEE7F1;border-radius:18px;padding:24px;box-shadow:0 1px 2px rgba(56,44,64,.04);display:flex;gap:26px">
+        <div aria-hidden="true" style="width:130px;height:192px;border-radius:8px;background:#E7C7CE;flex:none;box-sizing:border-box;padding:16px 14px;display:flex;flex-direction:column;justify-content:space-between;box-shadow:inset 6px 0 0 rgba(56,44,64,.06)">
+          <span style="font:italic 500 22px/1.05 'Cormorant Garamond',serif">Dom Casmurro</span>
+          <span style="font-size:10.5px;letter-spacing:.06em;text-transform:uppercase">Machado de Assis</span>
+        </div>
+        <div style="flex:1;display:flex;flex-direction:column">
+          <div style="font-size:12px;color:#6B5F75">Lendo agora</div>
+          <h2 style="margin:4px 0 0;font:600 24px 'DM Sans',sans-serif">Dom Casmurro</h2>
+          <div style="font-size:14px;color:#6B5F75">Machado de Assis · 256 páginas</div>
+          <div style="display:flex;align-items:baseline;gap:8px;margin-top:20px"><span style="font:500 30px Inter,sans-serif;color:#674B78">55%</span><span style="font-size:13px;color:#6B5F75">página 142</span></div>
+          <div style="height:8px;border-radius:4px;background:#F1EAF5;margin-top:10px;overflow:hidden"><div style="width:55%;height:100%;background:#9871AE"></div></div>
+          <div style="font-size:13px;color:#6B5F75;margin-top:10px">Ontem você leu 18 páginas. No seu ritmo, termina por volta de 2 de janeiro.</div>
+          <div style="display:flex;gap:10px;margin-top:auto;padding-top:16px">
+            <button style="all:unset;cursor:pointer;height:38px;padding:0 14px;border-radius:10px;background:#674B78;color:#fff;font:500 13px Inter,sans-serif">Registrar leitura</button>
+            <button style="all:unset;cursor:pointer;height:38px;padding:0 14px;border-radius:10px;border:1px solid #EEE7F1;font:500 13px Inter,sans-serif">Anotações (4)</button>
+          </div>
+        </div>
+      </section>
+
+      <section style="background:#fff;border:1px solid #EEE7F1;border-radius:18px;padding:24px;box-shadow:0 1px 2px rgba(56,44,64,.04)">
+        <div style="font-size:12px;color:#6B5F75">Meta de 2026</div>
+        <div style="display:flex;align-items:baseline;gap:8px;margin-top:6px"><span style="font:500 30px Inter,sans-serif">9</span><span style="font-size:14px;color:#6B5F75">de 12 livros</span></div>
+        <div style="display:flex;gap:7px;margin-top:18px;align-items:flex-end">
+          <sc-for list="{{goal}}" as="b" hint-placeholder-count="12">
+            <span aria-hidden="true" style="width:18px;height:{{b.h}};border-radius:3px;background:{{b.c}};border:1px solid {{b.bd}}"></span>
+          </sc-for>
+        </div>
+        <div style="display:flex;gap:10px;align-items:flex-start;margin-top:20px;font-size:13px;line-height:1.45">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="#C5A9D7" aria-hidden="true" style="flex:none;margin-top:1px"><path d="M12 3.5l2.6 5.3 5.9.9-4.2 4.1 1 5.8L12 16.9l-5.3 2.7 1-5.8-4.2-4.1 5.9-.9z"></path></svg>
+          <span>Faltam 3 livros. Se não der até dezembro, tudo bem: a meta é sua, o ritmo também.</span>
+        </div>
+      </section>
+    </div>
+
+    <section style="flex:1;min-height:0;background:#fff;border:1px solid #EEE7F1;border-radius:18px;padding:20px 24px;box-shadow:0 1px 2px rgba(56,44,64,.04)">
+      <div style="display:flex;justify-content:space-between;align-items:center">
+        <div role="tablist" style="display:flex;gap:4px;background:#F1EAF5;border-radius:12px;padding:3px">
+          <button role="tab" aria-selected="true" style="all:unset;cursor:pointer;height:34px;padding:0 14px;border-radius:9px;font:600 13px Inter,sans-serif;background:#fff">Lidos (9)</button>
+          <button role="tab" aria-selected="false" style="all:unset;cursor:pointer;height:34px;padding:0 14px;border-radius:9px;font:500 13px Inter,sans-serif;color:#5C4F66">Quero ler (6)</button>
+          <button role="tab" aria-selected="false" style="all:unset;cursor:pointer;height:34px;padding:0 14px;border-radius:9px;font:500 13px Inter,sans-serif;color:#5C4F66">Lista de desejos (4)</button>
+        </div>
+        <span style="font-size:12px;color:#6B5F75">Ordenar por: mais recentes</span>
+      </div>
+      <div style="display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:18px;margin-top:20px">
+        <sc-for list="{{shelf}}" as="b" hint-placeholder-count="8">
+          <div>
+            <div aria-hidden="true" style="aspect-ratio:2/3;border-radius:6px;background:{{b.c}};box-sizing:border-box;padding:10px;display:flex;align-items:flex-end;font:italic 500 14px/1.05 'Cormorant Garamond',serif;box-shadow:inset 4px 0 0 rgba(56,44,64,.06)">{{b.title}}</div>
+            <div style="font-size:13px;font-weight:500;margin-top:8px;line-height:1.3">{{b.title}}</div>
+            <div style="font-size:12px;color:#6B5F75">{{b.author}}</div>
+            <div style="display:flex;gap:2px;margin-top:4px" aria-label="{{b.rateLabel}}">
+              <sc-for list="{{b.stars}}" as="s" hint-placeholder-count="5"><svg width="11" height="11" viewBox="0 0 24 24" fill="{{s}}" aria-hidden="true"><path d="M12 3.5l2.6 5.3 5.9.9-4.2 4.1 1 5.8L12 16.9l-5.3 2.7 1-5.8-4.2-4.1 5.9-.9z"></path></svg></sc-for>
+            </div>
+          </div>
+        </sc-for>
+      </div>
+    </section>
+  </main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":960}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const cs = ['#E9DDF0', '#CBD9CD', '#F0E4BD', '#E7C7CE', '#C5A9D7', '#DCE6DD', '#F3EEF5', '#EADFC2'];
+    const books = [['A Hora da Estrela', 'Clarice Lispector', 5], ['O Pequeno Príncipe', 'Saint-Exupéry', 4], ['Capitães da Areia', 'Jorge Amado', 4], ['O Cortiço', 'Aluísio Azevedo', 3], ['Orgulho e Preconceito', 'Jane Austen', 5], ['Memórias Póstumas', 'Machado de Assis', 4], ['Vidas Secas', 'Graciliano Ramos', 4], ['Iracema', 'José de Alencar', 3]];
+    return {
+      goal: Array.from({ length: 12 }, (_, i) => ({ h: (28 + (i * 7) % 12) + 'px', c: i < 9 ? cs[i % 8] : '#fff', bd: i < 9 ? 'transparent' : '#D9CCE3' })),
+      shelf: books.map(([title, author, r], i) => ({ title, author, c: cs[i % 8], rateLabel: r + ' de 5 estrelas', stars: Array.from({ length: 5 }, (_, j) => j < r ? '#9871AE' : '#EEE7F1') }))
+    };
+  }
+}
+</script>
+</body>
+</html>

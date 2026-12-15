@@ -1,0 +1,182 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>LUNÉ · Visão geral</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&family=DM+Sans:wght@500;600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+a{color:#674B78}a:hover{color:#382C40}
+</style>
+</helmet>
+<div style="width:1440px;height:960px;display:flex;background:#FAF8FA;font-family:Inter,sans-serif;color:#382C40;position:relative;overflow:hidden">
+  <dc-import name="Sidebar" active="visao" hint-size="248px,960px"></dc-import>
+
+  <main style="flex:1;min-width:0;padding:34px 40px;box-sizing:border-box;display:flex;flex-direction:column;gap:22px">
+    <!-- cabeçalho -->
+    <header style="display:flex;justify-content:space-between;align-items:flex-start;gap:24px">
+      <div>
+        <div style="font-size:13px;color:#6B5F75">Segunda-feira, 14 de dezembro</div>
+        <h1 style="margin:6px 0 0;font:600 30px/1.2 'DM Sans',sans-serif;letter-spacing:-.01em">Que bom ter você por aqui, <span style="box-shadow:inset 0 -9px 0 #E7C7CE">Lívia</span>.</h1>
+        <p style="margin:8px 0 0;font-size:15px;color:#6B5F75">Vamos organizar seu dia? São 3 prioridades e 6 compromissos, no seu ritmo.</p>
+      </div>
+      <div style="display:flex;align-items:center;gap:10px">
+        <label style="display:flex;align-items:center;gap:8px;width:240px;height:42px;box-sizing:border-box;padding:0 14px;border:1px solid #EEE7F1;border-radius:12px;background:#fff;color:#6B5F75;font-size:14px">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#6B5F75" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><path d="M11 4a7 7 0 1 0 0 14a7 7 0 1 0 0-14zM20 20l-4-4"></path></svg>
+          <input placeholder="Buscar em tudo" aria-label="Buscar" style="all:unset;flex:1;font-size:14px;color:#382C40">
+        </label>
+        <button aria-label="Notificações" style="all:unset;cursor:pointer;width:42px;height:42px;border:1px solid #EEE7F1;border-radius:12px;background:#fff;display:flex;align-items:center;justify-content:center">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#382C40" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 16V11a6 6 0 0 1 12 0v5l1.5 2h-15zM10 20.5a2 2 0 0 0 4 0"></path></svg>
+        </button>
+        <button style="all:unset;cursor:pointer;height:42px;padding:0 18px;border-radius:12px;background:#674B78;color:#fff;font:600 14px Inter,sans-serif;display:flex;align-items:center;gap:8px">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"></path></svg>
+          Capturar
+        </button>
+      </div>
+    </header>
+
+    <!-- linha 1 -->
+    <div style="display:grid;grid-template-columns:1.05fr 1.3fr 1fr;gap:20px">
+      <section style="background:#fff;border:1px solid #EEE7F1;border-radius:18px;padding:22px;box-shadow:0 1px 2px rgba(56,44,64,.04)">
+        <div style="display:flex;justify-content:space-between;align-items:baseline"><h2 style="margin:0;font:600 17px 'DM Sans',sans-serif">Prioridades de hoje</h2><span style="font-size:12px;color:#6B5F75">1 de 3 feita</span></div>
+        <div style="display:flex;flex-direction:column;margin-top:12px">
+          <sc-for list="{{priorities}}" as="p" hint-placeholder-count="3">
+            <div style="display:flex;align-items:center;gap:12px;padding:12px 0;border-bottom:1px solid #F3EEF5">
+              <span aria-hidden="true" style="width:20px;height:20px;border-radius:50%;border:1.5px solid {{p.ring}};background:{{p.fill}};display:flex;align-items:center;justify-content:center;flex:none">
+                <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="{{p.tick}}" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"></path></svg>
+              </span>
+              <span style="flex:1;font-size:14px;line-height:1.35;color:{{p.ink}};text-decoration:{{p.line}}">{{p.text}}</span>
+              <span style="font-size:11.5px;font-weight:500;padding:3px 9px;border-radius:999px;background:{{p.bg}};color:#382C40">{{p.tag}}</span>
+            </div>
+          </sc-for>
+        </div>
+        <a href="Agenda.dc.html" style="display:inline-block;margin-top:14px;font-size:13px;font-weight:500;text-decoration:none">Ver todas as tarefas</a>
+      </section>
+
+      <section style="background:#fff;border:1px solid #EEE7F1;border-radius:18px;padding:22px;box-shadow:0 1px 2px rgba(56,44,64,.04)">
+        <div style="display:flex;justify-content:space-between;align-items:baseline"><h2 style="margin:0;font:600 17px 'DM Sans',sans-serif">Hoje</h2><a href="Agenda.dc.html" style="font-size:13px;font-weight:500;text-decoration:none">Abrir agenda</a></div>
+        <div style="margin-top:14px;display:flex;flex-direction:column">
+          <sc-for list="{{timeline}}" as="t" hint-placeholder-count="6">
+            <div style="display:grid;grid-template-columns:46px 18px 1fr;align-items:start;column-gap:10px;min-height:44px">
+              <span style="font:500 13px Inter,sans-serif;color:#6B5F75;font-variant-numeric:tabular-nums;padding-top:1px">{{t.time}}</span>
+              <span aria-hidden="true" style="display:flex;flex-direction:column;align-items:center;height:100%">
+                <span style="width:9px;height:9px;border-radius:50%;margin-top:5px;background:{{t.dot}};border:1.5px solid {{t.dotRing}}"></span>
+                <span style="flex:1;width:0;border-left:1.5px dotted #D9CCE3;margin-top:3px;display:{{t.lineShow}}"></span>
+              </span>
+              <span style="font-size:14px;line-height:1.35;padding-bottom:10px">{{t.label}}<span style="display:block;font-size:12px;color:#6B5F75">{{t.meta}}</span></span>
+            </div>
+          </sc-for>
+        </div>
+      </section>
+
+      <section style="background:#fff;border:1px solid #EEE7F1;border-radius:18px;padding:22px;box-shadow:0 1px 2px rgba(56,44,64,.04);display:flex;flex-direction:column">
+        <h2 style="margin:0;font:600 17px 'DM Sans',sans-serif">Sua semana</h2>
+        <div style="display:flex;align-items:baseline;gap:8px;margin-top:14px"><span style="font:500 40px/1 Inter,sans-serif;color:#674B78">68%</span><span style="font-size:13px;color:#6B5F75">do que você planejou</span></div>
+        <div style="display:flex;align-items:flex-end;gap:10px;height:130px;margin-top:22px" role="img" aria-label="Progresso diário da semana: segunda 80%, terça 72%, quarta 55%, quinta 90%, sexta 40%, sábado e domingo ainda não começaram">
+          <sc-for list="{{week}}" as="w" hint-placeholder-count="7">
+            <div style="flex:1;display:flex;flex-direction:column;align-items:center;gap:8px;height:100%;justify-content:flex-end">
+              <div style="width:100%;max-width:26px;height:{{w.h}};border-radius:8px;background:{{w.c}}"></div>
+              <span style="font-size:12px;color:{{w.ink}};font-weight:{{w.fw}}">{{w.d}}</span>
+            </div>
+          </sc-for>
+        </div>
+        <div style="margin-top:auto;padding-top:16px;display:flex;gap:10px;align-items:flex-start;font-size:13px;line-height:1.45;color:#382C40">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="#C5A9D7" aria-hidden="true" style="flex:none;margin-top:1px"><path d="M12 3.5l2.6 5.3 5.9.9-4.2 4.1 1 5.8L12 16.9l-5.3 2.7 1-5.8-4.2-4.1 5.9-.9z"></path></svg>
+          <span>Mais uma pequena conquista: 13 dias seguidos de skincare.</span>
+        </div>
+      </section>
+    </div>
+
+    <!-- linha 2 -->
+    <div style="display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:20px">
+      <section style="background:#fff;border:1px solid #EEE7F1;border-radius:18px;padding:20px;box-shadow:0 1px 2px rgba(56,44,64,.04)">
+        <div style="display:flex;justify-content:space-between;align-items:baseline"><h2 style="margin:0;font:600 15px 'DM Sans',sans-serif">Hábitos</h2><a href="Saude.dc.html" style="font-size:12px;text-decoration:none">ver</a></div>
+        <sc-for list="{{habits}}" as="h" hint-placeholder-count="3">
+          <div style="margin-top:12px">
+            <div style="display:flex;justify-content:space-between;font-size:13px"><span>{{h.name}}</span><span style="color:#6B5F75;font-variant-numeric:tabular-nums">{{h.count}}</span></div>
+            <div style="display:flex;gap:4px;margin-top:6px">
+              <sc-for list="{{h.dots}}" as="d" hint-placeholder-count="8"><span aria-hidden="true" style="flex:1;height:6px;border-radius:3px;background:{{d}}"></span></sc-for>
+            </div>
+          </div>
+        </sc-for>
+      </section>
+
+      <section style="background:#fff;border:1px solid #EEE7F1;border-radius:18px;padding:20px;box-shadow:0 1px 2px rgba(56,44,64,.04);display:flex;gap:14px">
+        <div aria-hidden="true" style="width:62px;height:92px;border-radius:6px;background:#E7C7CE;flex:none;display:flex;align-items:flex-end;padding:8px;box-sizing:border-box;font:italic 500 13px/1.05 'Cormorant Garamond',serif;color:#382C40">Dom Casmurro</div>
+        <div style="flex:1;min-width:0">
+          <div style="font-size:12px;color:#6B5F75">Lendo agora</div>
+          <div style="font:600 15px 'DM Sans',sans-serif;margin-top:2px">Dom Casmurro</div>
+          <div style="font-size:12px;color:#6B5F75">Machado de Assis</div>
+          <div style="height:6px;border-radius:3px;background:#F1EAF5;margin-top:14px;overflow:hidden"><div style="width:55%;height:100%;background:#9871AE"></div></div>
+          <div style="font-size:12px;color:#6B5F75;margin-top:6px">p. 142 de 256</div>
+        </div>
+      </section>
+
+      <section style="background:#fff;border:1px solid #EEE7F1;border-radius:18px;padding:20px;box-shadow:0 1px 2px rgba(56,44,64,.04)">
+        <div style="font-size:12px;color:#6B5F75">Meta de dezembro</div>
+        <div style="font:600 15px 'DM Sans',sans-serif;margin-top:2px">Estudar 40h para o concurso</div>
+        <div style="display:flex;align-items:baseline;gap:6px;margin-top:12px"><span style="font:500 24px Inter,sans-serif;color:#674B78">26h</span><span style="font-size:12px;color:#6B5F75">de 40h</span></div>
+        <div style="height:6px;border-radius:3px;background:#F1EAF5;margin-top:10px;overflow:hidden"><div style="width:65%;height:100%;background:#9871AE"></div></div>
+        <a href="Metas.dc.html" style="display:inline-block;margin-top:10px;font-size:12px;text-decoration:none">ver metas</a>
+      </section>
+
+      <section style="background:#fff;border:1px solid #EEE7F1;border-radius:18px;padding:20px;box-shadow:0 1px 2px rgba(56,44,64,.04)">
+        <div style="display:flex;justify-content:space-between;align-items:baseline"><h2 style="margin:0;font:600 15px 'DM Sans',sans-serif">Contas da semana</h2><a href="Financeiro.dc.html" style="font-size:12px;text-decoration:none">ver</a></div>
+        <div style="display:flex;justify-content:space-between;align-items:center;padding:12px 0 10px;border-bottom:1px solid #F3EEF5;font-size:13px"><span>Mensalidade</span><span style="font-size:11.5px;padding:3px 8px;border-radius:999px;background:#F0E4BD">sexta</span></div>
+        <div style="display:flex;justify-content:space-between;align-items:center;padding:10px 0;font-size:13px"><span>Celular</span><span style="font-size:11.5px;padding:3px 8px;border-radius:999px;background:#F3EEF5">dia 20</span></div>
+        <div style="font-size:12px;color:#6B5F75;margin-top:4px">Saldo do mês: <span style="font-weight:500;color:#382C40">R$ 612,40</span></div>
+      </section>
+    </div>
+
+    <!-- linha 3 -->
+    <div style="display:grid;grid-template-columns:1.6fr 1fr;gap:20px">
+      <section style="background:#FBF6E8;border:1px solid #F0E4BD;border-radius:18px;padding:20px 22px;display:flex;gap:24px;align-items:center">
+        <div style="flex:1">
+          <h2 style="margin:0;font:600 15px 'DM Sans',sans-serif">Ficou para hoje?</h2>
+          <p style="margin:4px 0 0;font-size:13px;color:#5C4F66">Tudo bem, amanhã é uma nova oportunidade. Escolha o que faz sentido.</p>
+          <div style="display:flex;gap:16px;margin-top:10px;font-size:13px"><span>Lista de exercícios de POO</span><span style="color:#6B5F75">·</span><span>Simulado de matemática</span></div>
+        </div>
+        <div style="display:flex;gap:8px">
+          <button style="all:unset;cursor:pointer;height:38px;padding:0 14px;border-radius:10px;background:#fff;border:1px solid #E6D9B0;font:500 13px Inter,sans-serif">Reagendar</button>
+          <button style="all:unset;cursor:pointer;height:38px;padding:0 14px;border-radius:10px;background:#382C40;color:#fff;font:500 13px Inter,sans-serif">Fazer hoje</button>
+        </div>
+      </section>
+      <a href="Diario.dc.html" style="text-decoration:none;color:#382C40;background:#fff;border:1px solid #EEE7F1;border-radius:18px;padding:20px 22px;display:flex;align-items:center;gap:14px">
+        <svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="#9871AE" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20l4-1 11-11-3-3L5 16zM14 6l3 3"></path></svg>
+        <span><span style="display:block;font:italic 500 20px 'Cormorant Garamond',serif">Como foi o seu dia?</span><span style="font-size:13px;color:#6B5F75">Escreva duas linhas no diário antes de dormir.</span></span>
+      </a>
+    </div>
+  </main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":960}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const pr = (text, tag, bg, done) => ({ text, tag, bg, ring: done ? '#9871AE' : '#C5A9D7', fill: done ? '#9871AE' : '#fff', tick: done ? '#fff' : 'transparent', ink: done ? '#6B5F75' : '#382C40', line: done ? 'line-through' : 'none' });
+    const tl = [
+      ['07:00', 'Ônibus para o trabalho', 'revisar flashcards no caminho'],
+      ['08:00', 'Solenis', 'até 17h'],
+      ['17:30', 'Treino A', 'inferiores · 40 min'],
+      ['19:00', 'Faculdade', 'Frameworks Front-end'],
+      ['22:00', 'Revisão espaçada: crase', 'revisão de 7 dias · próximo'],
+      ['22:30', 'Skincare da noite', 'rotina de 3 passos']
+    ];
+    const vals = [80, 72, 55, 90, 40, 0, 0];
+    const days = ['S', 'T', 'Q', 'Q', 'S', 'S', 'D'];
+    const dot = (n, on, color) => Array.from({ length: n }, (_, i) => i < on ? color : '#EEF2EE');
+    return {
+      priorities: [pr('Revisar crase (7 dias)', 'Estudos', '#E9DDF0', false), pr('Pagar a mensalidade', 'Financeiro', '#F0E4BD', false), pr('Treino A, 40 min', 'Saúde', '#CBD9CD', true)],
+      timeline: tl.map(([time, label, meta], i) => ({ time, label, meta, dot: i === 4 ? '#9871AE' : '#fff', dotRing: i === 4 ? '#9871AE' : '#C5A9D7', lineShow: i === tl.length - 1 ? 'none' : 'block' })),
+      week: vals.map((v, i) => ({ d: days[i], h: Math.max(v, 6) + '%', c: i === 4 ? '#9871AE' : v ? '#C5A9D7' : '#F1EAF5', ink: i === 4 ? '#382C40' : '#6B5F75', fw: i === 4 ? '600' : '400' })),
+      habits: [{ name: 'Água', count: '5 de 8 copos', dots: dot(8, 5, '#8FB596') }, { name: 'Leitura', count: '10 de 20 pág.', dots: dot(4, 2, '#8FB596') }, { name: 'Dormir antes das 23h', count: 'hoje', dots: dot(1, 0, '#8FB596') }]
+    };
+  }
+}
+</script>
+</body>
+</html>
