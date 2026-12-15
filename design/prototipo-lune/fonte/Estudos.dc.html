@@ -1,0 +1,139 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>LUNÉ · Estudos e carreira</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&family=DM+Sans:wght@500;600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+a{color:#674B78}a:hover{color:#382C40}
+input[type=checkbox]{width:16px;height:16px;accent-color:#9871AE;margin:0}
+</style>
+</helmet>
+<div style="width:1440px;height:960px;display:flex;background:#FAF8FA;font-family:Inter,sans-serif;color:#382C40;overflow:hidden">
+  <dc-import name="Sidebar" active="estudos" hint-size="248px,960px"></dc-import>
+
+  <main style="flex:1;min-width:0;padding:34px 40px;box-sizing:border-box;display:flex;flex-direction:column;gap:18px">
+    <header style="display:flex;justify-content:space-between;align-items:flex-end">
+      <div>
+        <div style="font-size:13px;color:#6B5F75">Estudos e carreira</div>
+        <h1 style="margin:6px 0 0;font:600 30px/1.2 'DM Sans',sans-serif">Caderno da faculdade</h1>
+      </div>
+      <div role="tablist" style="display:flex;gap:4px;background:#F1EAF5;border-radius:12px;padding:3px">
+        <sc-for list="{{tabs}}" as="t" hint-placeholder-count="5">
+          <button role="tab" aria-selected="{{t.sel}}" style="all:unset;cursor:pointer;height:34px;padding:0 14px;border-radius:9px;font:{{t.font}};background:{{t.bg}};color:{{t.ink}}">{{t.label}}</button>
+        </sc-for>
+      </div>
+    </header>
+
+    <div style="flex:1;min-height:0;display:grid;grid-template-columns:230px minmax(0,1fr) 270px;gap:18px">
+      <!-- matérias -->
+      <aside style="background:#fff;border:1px solid #EEE7F1;border-radius:18px;padding:16px 12px;display:flex;flex-direction:column;gap:4px">
+        <div style="font-size:11.5px;font-weight:600;letter-spacing:.05em;text-transform:uppercase;color:#6B5F75;padding:0 8px 6px">Matérias</div>
+        <sc-for list="{{subjects}}" as="s" hint-placeholder-count="4">
+          <a href="#" style="display:flex;align-items:center;gap:10px;min-height:42px;padding:0 8px;border-radius:10px;text-decoration:none;color:#382C40;background:{{s.bg}}">
+            <span aria-hidden="true" style="width:28px;height:28px;border-radius:8px;background:{{s.tile}};display:flex;align-items:center;justify-content:center;font:600 11px 'DM Sans',sans-serif;color:#382C40">{{s.ini}}</span>
+            <span style="flex:1;font-size:13px;font-weight:{{s.fw}};line-height:1.25">{{s.name}}</span>
+          </a>
+        </sc-for>
+        <a href="#" style="font-size:13px;font-weight:500;text-decoration:none;padding:8px 8px 14px">+ Nova matéria</a>
+        <div style="border-top:1px solid #F3EEF5;padding-top:12px">
+          <div style="font-size:11.5px;font-weight:600;letter-spacing:.05em;text-transform:uppercase;color:#6B5F75;padding:0 8px 6px">Páginas</div>
+          <sc-for list="{{pages}}" as="p" hint-placeholder-count="4">
+            <a href="#" style="display:block;padding:8px;border-radius:10px;text-decoration:none;color:#382C40;background:{{p.bg}}">
+              <span style="display:block;font-size:13px;font-weight:{{p.fw}}">{{p.title}}</span>
+              <span style="font-size:11.5px;color:#6B5F75">{{p.meta}}</span>
+            </a>
+          </sc-for>
+          <a href="#" style="display:block;font-size:13px;font-weight:500;text-decoration:none;padding:8px">+ Nova página</a>
+        </div>
+      </aside>
+
+      <!-- página -->
+      <article style="background:#fff;border:1px solid #EEE7F1;border-radius:18px;box-shadow:0 1px 2px rgba(56,44,64,.04);overflow:hidden;display:flex;flex-direction:column">
+        <div style="height:74px;background:#E9DDF0;position:relative">
+          <svg width="120" height="74" viewBox="0 0 120 74" aria-hidden="true" style="position:absolute;right:24px;top:0"><circle cx="20" cy="20" r="2" fill="#C5A9D7"></circle><circle cx="52" cy="40" r="2" fill="#C5A9D7"></circle><circle cx="86" cy="22" r="2" fill="#C5A9D7"></circle><path d="M20 20L52 40L86 22" stroke="#C5A9D7" stroke-width="1" stroke-dasharray="2 4" fill="none"></path><path d="M104 46l1 2.2 2.2 1-2.2 1-1 2.2-1-2.2-2.2-1 2.2-1z" fill="#9871AE"></path></svg>
+        </div>
+        <div style="padding:0 40px 28px;flex:1;display:flex;flex-direction:column">
+          <div aria-hidden="true" style="position:relative;z-index:1;width:56px;height:56px;margin-top:-28px;border-radius:14px;border:4px solid #fff;background:#F1EAF5;display:flex;align-items:center;justify-content:center;font:600 18px 'DM Sans',sans-serif;color:#674B78">FF</div>
+          <div style="font-size:12px;color:#6B5F75;margin-top:12px">Frameworks Front-end</div>
+          <h2 style="margin:4px 0 0;font:600 26px/1.25 'DM Sans',sans-serif">Aula 12 · Hooks no React</h2>
+          <div style="display:flex;gap:24px;margin-top:14px;font-size:13px;flex-wrap:wrap">
+            <span><span style="color:#6B5F75">Data</span> &nbsp;10 de dezembro</span>
+            <span><span style="color:#6B5F75">Professor(a)</span> &nbsp;[nome]</span>
+            <span><span style="color:#6B5F75">Etiqueta</span> &nbsp;<span style="font-size:12px;padding:2px 8px;border-radius:6px;background:#F1EAF5;color:#674B78;font-weight:500">Aula</span></span>
+          </div>
+          <div style="height:1px;background:#F3EEF5;margin:18px 0"></div>
+
+          <div style="font-size:15px;line-height:1.7;max-width:640px">
+            <h3 style="margin:0 0 4px;font:600 18px 'DM Sans',sans-serif">useState</h3>
+            <p style="margin:0 0 14px">Guarda um valor que muda com o tempo. Quando ele muda, o componente desenha a tela de novo.</p>
+            <h3 style="margin:0 0 4px;font:600 18px 'DM Sans',sans-serif">useEffect</h3>
+            <ul style="margin:0 0 14px;padding-left:20px">
+              <li>roda depois que a tela é desenhada</li>
+              <li>o array de dependências controla quando ele roda de novo</li>
+              <li>retornar uma função serve para limpar (timers, eventos)</li>
+            </ul>
+            <div style="display:flex;gap:12px;align-items:flex-start;background:#FBF6E8;border-radius:12px;padding:12px 14px;margin-bottom:14px">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="#E2CF8F" aria-hidden="true" style="flex:none;margin-top:3px"><path d="M12 3.5l2.6 5.3 5.9.9-4.2 4.1 1 5.8L12 16.9l-5.3 2.7 1-5.8-4.2-4.1 5.9-.9z"></path></svg>
+              <span>Cai na prova: a diferença entre props e state.</span>
+            </div>
+            <div style="font:600 14px 'DM Sans',sans-serif;margin-bottom:2px">Para revisar</div>
+            <label style="display:flex;gap:10px;align-items:center;min-height:32px;font-size:14px"><input type="checkbox" checked> Refazer o exercício de useEffect</label>
+            <label style="display:flex;gap:10px;align-items:center;min-height:32px;font-size:14px"><input type="checkbox"> Ler a documentação de rotas</label>
+          </div>
+          <div style="margin-top:auto;font-size:12.5px;color:#6B5F75;display:flex;gap:6px;align-items:center"><span style="font:500 12px Inter,sans-serif;padding:1px 6px;border:1px solid #E6E0EA;border-radius:5px">/</span> para inserir título, lista, checklist, destaque ou código · salvo agora</div>
+        </div>
+      </article>
+
+      <!-- painel -->
+      <aside style="display:flex;flex-direction:column;gap:16px">
+        <section style="background:#fff;border:1px solid #EEE7F1;border-radius:18px;padding:18px">
+          <h2 style="margin:0 0 8px;font:600 15px 'DM Sans',sans-serif">Próximos prazos</h2>
+          <sc-for list="{{deadlines}}" as="d" hint-placeholder-count="3">
+            <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;padding:9px 0;border-bottom:1px solid #F3EEF5">
+              <span style="font-size:13px;line-height:1.3">{{d.name}}<span style="display:block;font-size:11.5px;color:#6B5F75">{{d.kind}}</span></span>
+              <span style="font-size:11.5px;padding:3px 8px;border-radius:999px;background:{{d.bg}};white-space:nowrap">{{d.when}}</span>
+            </div>
+          </sc-for>
+        </section>
+        <section style="background:#fff;border:1px solid #EEE7F1;border-radius:18px;padding:18px">
+          <h2 style="margin:0 0 2px;font:600 15px 'DM Sans',sans-serif">Revisões do concurso</h2>
+          <div style="font-size:12px;color:#6B5F75;margin-bottom:6px">Prefeitura de Itu · hoje</div>
+          <label style="display:flex;gap:10px;align-items:center;min-height:36px;font-size:13px"><input type="checkbox"> Crase <span style="margin-left:auto;font-size:11.5px;color:#6B5F75">7 dias</span></label>
+          <label style="display:flex;gap:10px;align-items:center;min-height:36px;font-size:13px"><input type="checkbox"> Funções administrativas <span style="margin-left:auto;font-size:11.5px;color:#6B5F75">1 dia</span></label>
+        </section>
+        <section style="background:#fff;border:1px solid #EEE7F1;border-radius:18px;padding:18px">
+          <h2 style="margin:0 0 8px;font:600 15px 'DM Sans',sans-serif">Médias do semestre</h2>
+          <sc-for list="{{grades}}" as="g" hint-placeholder-count="4">
+            <div style="display:flex;justify-content:space-between;font-size:13px;padding:6px 0"><span>{{g.name}}</span><span style="font:500 13px Inter,sans-serif;color:{{g.ink}}">{{g.avg}}</span></div>
+          </sc-for>
+        </section>
+      </aside>
+    </div>
+  </main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":960}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const tab = (label, on) => ({ label, sel: on ? 'true' : 'false', font: on ? "600 13px Inter,sans-serif" : "500 13px Inter,sans-serif", bg: on ? '#fff' : 'transparent', ink: on ? '#382C40' : '#5C4F66' });
+    const sub = (name, ini, tile, on) => ({ name, ini, tile, bg: on ? '#F1EAF5' : 'transparent', fw: on ? '600' : '500' });
+    const pg = (title, meta, on) => ({ title, meta, bg: on ? '#F7F3F9' : 'transparent', fw: on ? '600' : '500' });
+    return {
+      tabs: [tab('Faculdade', true), tab('Concursos', false), tab('Cursos e inglês', false), tab('Profissional', false)],
+      subjects: [sub('Frameworks Front-end', 'FF', '#E9DDF0', true), sub('Programação Orientada a Objetos', 'PO', '#CBD9CD', false), sub('Automação Industrial', 'AI', '#F0E4BD', false), sub('Machine Learning', 'ML', '#E7C7CE', false)],
+      pages: [pg('Aula 12 · Hooks no React', '10 dez · Aula', true), pg('Resumo para a prova', '08 dez · Resumo', false), pg('Projeto React', '01 dez · Trabalho', false)],
+      deadlines: [{ name: 'Projeto final', kind: 'Frameworks Front-end', when: 'em 2 dias', bg: '#F0E4BD' }, { name: 'Prova', kind: 'Automação Industrial', when: 'em 6 dias', bg: '#F3EEF5' }, { name: 'Relatório de IC', kind: 'Iniciação científica', when: 'em 12 dias', bg: '#F3EEF5' }],
+      grades: [{ name: 'Frameworks Front-end', avg: '8,2', ink: '#382C40' }, { name: 'POO', avg: '7,2', ink: '#382C40' }, { name: 'Automação Industrial', avg: '5,5', ink: '#8A4B5A' }, { name: 'Machine Learning', avg: '8,2', ink: '#382C40' }]
+    };
+  }
+}
+</script>
+</body>
+</html>

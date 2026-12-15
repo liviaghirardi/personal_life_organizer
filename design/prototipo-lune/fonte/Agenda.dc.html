@@ -1,0 +1,151 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>LUNÉ · Agenda e rotina</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&family=DM+Sans:wght@500;600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+a{color:#674B78}a:hover{color:#382C40}
+input[type=checkbox]{width:16px;height:16px;accent-color:#9871AE;margin:0}
+</style>
+</helmet>
+<div style="width:1440px;height:960px;display:flex;background:#FAF8FA;font-family:Inter,sans-serif;color:#382C40;overflow:hidden">
+  <dc-import name="Sidebar" active="agenda" hint-size="248px,960px"></dc-import>
+
+  <main style="flex:1;min-width:0;padding:34px 40px;box-sizing:border-box;display:flex;flex-direction:column;gap:20px">
+    <header style="display:flex;justify-content:space-between;align-items:flex-end;gap:20px">
+      <div>
+        <div style="font-size:13px;color:#6B5F75">Agenda e rotina</div>
+        <h1 style="margin:6px 0 0;font:600 30px/1.2 'DM Sans',sans-serif">14 a 20 de dezembro</h1>
+      </div>
+      <div style="display:flex;align-items:center;gap:10px">
+        <div style="display:flex;gap:4px">
+          <button aria-label="Semana anterior" style="all:unset;cursor:pointer;width:40px;height:40px;border:1px solid #EEE7F1;border-radius:12px;background:#fff;display:flex;align-items:center;justify-content:center"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#382C40" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"></path></svg></button>
+          <button style="all:unset;cursor:pointer;height:40px;padding:0 14px;border:1px solid #EEE7F1;border-radius:12px;background:#fff;font:500 13px Inter,sans-serif">Hoje</button>
+          <button aria-label="Próxima semana" style="all:unset;cursor:pointer;width:40px;height:40px;border:1px solid #EEE7F1;border-radius:12px;background:#fff;display:flex;align-items:center;justify-content:center"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#382C40" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M9 5l7 7-7 7"></path></svg></button>
+        </div>
+        <div role="tablist" style="display:flex;background:#F1EAF5;border-radius:12px;padding:3px">
+          <button role="tab" aria-selected="false" style="all:unset;cursor:pointer;height:34px;padding:0 14px;border-radius:9px;font:500 13px Inter,sans-serif;color:#5C4F66">Dia</button>
+          <button role="tab" aria-selected="true" style="all:unset;cursor:pointer;height:34px;padding:0 14px;border-radius:9px;font:600 13px Inter,sans-serif;background:#fff;color:#382C40;box-shadow:0 1px 2px rgba(56,44,64,.08)">Semana</button>
+          <button role="tab" aria-selected="false" style="all:unset;cursor:pointer;height:34px;padding:0 14px;border-radius:9px;font:500 13px Inter,sans-serif;color:#5C4F66">Mês</button>
+        </div>
+        <button style="all:unset;cursor:pointer;height:40px;padding:0 16px;border-radius:12px;background:#674B78;color:#fff;font:600 14px Inter,sans-serif;display:flex;align-items:center;gap:8px"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"></path></svg>Novo</button>
+      </div>
+    </header>
+
+    <div style="flex:1;min-height:0;display:grid;grid-template-columns:minmax(0,1fr) 290px;gap:20px">
+      <!-- calendário semanal -->
+      <section style="background:#fff;border:1px solid #EEE7F1;border-radius:18px;box-shadow:0 1px 2px rgba(56,44,64,.04);padding:14px 16px 16px;display:flex;flex-direction:column">
+        <div style="display:grid;grid-template-columns:44px repeat(7,minmax(0,1fr));padding-bottom:10px;border-bottom:1px solid #F3EEF5">
+          <span></span>
+          <sc-for list="{{days}}" as="d" hint-placeholder-count="7">
+            <div style="text-align:center">
+              <div style="font-size:12px;color:#6B5F75">{{d.name}}</div>
+              <div style="margin:4px auto 0;width:30px;height:30px;border-radius:50%;display:flex;align-items:center;justify-content:center;font:600 14px 'DM Sans',sans-serif;background:{{d.bg}};color:{{d.ink}}">{{d.num}}</div>
+            </div>
+          </sc-for>
+        </div>
+        <div style="position:relative;display:grid;grid-template-columns:44px repeat(7,minmax(0,1fr));height:672px;margin-top:6px">
+          <div style="position:relative">
+            <sc-for list="{{hours}}" as="h" hint-placeholder-count="8">
+              <span style="position:absolute;left:0;top:{{h.top}};font:500 11.5px Inter,sans-serif;color:#6B5F75;transform:translateY(-50%)">{{h.label}}</span>
+            </sc-for>
+          </div>
+          <sc-for list="{{days}}" as="d" hint-placeholder-count="7">
+            <div style="position:relative;border-left:1px solid #F3EEF5;background:{{d.col}}">
+              <sc-for list="{{d.events}}" as="e" hint-placeholder-count="2">
+                <div style="position:absolute;left:4px;right:4px;top:{{e.top}};height:{{e.h}};box-sizing:border-box;border-radius:10px;padding:5px 8px;background:{{e.bg}};border:1px solid {{e.bd}};overflow:hidden">
+                  <div style="font-size:12px;font-weight:600;line-height:1.25">{{e.title}}</div>
+                  <div style="font-size:11.5px;color:#5C4F66;line-height:1.3">{{e.time}}</div>
+                </div>
+              </sc-for>
+            </div>
+          </sc-for>
+          <div aria-hidden="true" style="position:absolute;left:44px;right:0;top:0;bottom:0;pointer-events:none;background-image:repeating-linear-gradient(to bottom,#F3EEF5 0,#F3EEF5 1px,transparent 1px,transparent 84px)"></div>
+          <div aria-label="Agora, 21h43" style="position:absolute;left:44px;width:calc((100% - 44px) / 7);top:{{nowTop}};height:0;border-top:2px solid #9871AE">
+            <span style="position:absolute;left:-5px;top:-6px;width:10px;height:10px;border-radius:50%;background:#9871AE"></span>
+          </div>
+        </div>
+      </section>
+
+      <!-- painel lateral -->
+      <aside style="display:flex;flex-direction:column;gap:16px;min-height:0">
+        <section style="background:#fff;border:1px solid #EEE7F1;border-radius:18px;padding:18px">
+          <div style="display:flex;justify-content:space-between;align-items:baseline"><h2 style="margin:0;font:600 15px 'DM Sans',sans-serif">Dezembro 2026</h2></div>
+          <div style="display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:2px;margin-top:12px;text-align:center">
+            <sc-for list="{{dow}}" as="w" hint-placeholder-count="7"><span style="font-size:11px;color:#6B5F75;padding-bottom:4px">{{w}}</span></sc-for>
+            <sc-for list="{{month}}" as="m" hint-placeholder-count="35">
+              <span style="height:30px;display:flex;align-items:center;justify-content:center;font-size:12.5px;border-radius:8px;color:{{m.ink}};background:{{m.bg}};font-weight:{{m.fw}}">{{m.n}}</span>
+            </sc-for>
+          </div>
+        </section>
+
+        <section style="background:#fff;border:1px solid #EEE7F1;border-radius:18px;padding:18px">
+          <h2 style="margin:0 0 4px;font:600 15px 'DM Sans',sans-serif">Rotina da semana</h2>
+          <div style="font-size:12px;color:#6B5F75;margin-bottom:6px">Blocos fixos que se repetem</div>
+          <sc-for list="{{routine}}" as="r" hint-placeholder-count="4">
+            <div style="display:flex;align-items:center;gap:10px;padding:8px 0;border-bottom:1px solid #F3EEF5">
+              <span aria-hidden="true" style="width:8px;height:8px;border-radius:50%;background:{{r.c}};flex:none"></span>
+              <span style="flex:1;font-size:13px">{{r.name}}</span>
+              <span style="font-size:12px;color:#6B5F75">{{r.when}}</span>
+            </div>
+          </sc-for>
+        </section>
+
+        <section style="background:#fff;border:1px solid #EEE7F1;border-radius:18px;padding:18px;flex:1">
+          <h2 style="margin:0 0 6px;font:600 15px 'DM Sans',sans-serif">Sem horário definido</h2>
+          <label style="display:flex;gap:10px;align-items:center;min-height:36px;font-size:13px"><input type="checkbox"> Comprar protetor solar</label>
+          <label style="display:flex;gap:10px;align-items:center;min-height:36px;font-size:13px"><input type="checkbox"> Atualizar o GitHub</label>
+          <label style="display:flex;gap:10px;align-items:center;min-height:36px;font-size:13px"><input type="checkbox" checked> Responder o grupo da extensão</label>
+        </section>
+      </aside>
+    </div>
+  </main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":960}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const H = 42, START = 7;
+    const C = {
+      estudo: ['#F1EAF5', '#D9C8E4'], trabalho: ['#F7F5F8', '#E6E0EA'], saude: ['#E8F0E9', '#C3D5C6'],
+      pessoal: ['#F7E7EB', '#E7C7CE'], rotina: ['#FBF6E8', '#EBDDB2']
+    };
+    const ev = (title, s, e, k) => {
+      const f = (x) => { const h = Math.floor(x), m = Math.round((x - h) * 60); return h + 'h' + (m ? String(m).padStart(2, '0') : ''); };
+      return { title, time: f(s) + '–' + f(e), top: ((s - START) * H) + 'px', h: Math.max((e - s) * H - 2, 26) + 'px', bg: C[k][0], bd: C[k][1] };
+    };
+    const week = [
+      ['SEG', '14', [ev('Ônibus', 7, 8, 'rotina'), ev('Solenis', 8, 17, 'trabalho'), ev('Faculdade', 19, 21.75, 'estudo'), ev('Crase', 22, 23, 'estudo')]],
+      ['TER', '15', [ev('Solenis', 8, 17, 'trabalho'), ev('Treino B', 17.5, 18.5, 'saude'), ev('Faculdade', 19, 21.75, 'estudo')]],
+      ['QUA', '16', [ev('Solenis', 8, 17, 'trabalho'), ev('Faculdade', 19, 21.75, 'estudo'), ev('Português', 22, 23, 'estudo')]],
+      ['QUI', '17', [ev('Dentista', 8.5, 9.5, 'saude'), ev('Solenis', 10.5, 17, 'trabalho'), ev('Faculdade', 19, 21.75, 'estudo')]],
+      ['SEX', '18', [ev('Solenis', 8, 17, 'trabalho'), ev('Treino A', 17.5, 18.5, 'saude'), ev('Mensalidade', 19, 20, 'rotina')]],
+      ['SÁB', '19', [ev('Autocuidado', 10, 11.5, 'pessoal'), ev('Inglês', 15, 16.5, 'estudo'), ev('Cinema', 19, 21.5, 'pessoal')]],
+      ['DOM', '20', [ev('Revisão', 10, 11, 'rotina'), ev('Leitura', 16, 18, 'pessoal')]]
+    ];
+    const days = week.map(([name, num, events], i) => ({ name, num, events, bg: i === 0 ? '#674B78' : 'transparent', ink: i === 0 ? '#fff' : '#382C40', col: i === 0 ? '#FCFAFD' : 'transparent' }));
+    const hours = Array.from({ length: 16 }, (_, i) => ({ label: (START + i) + 'h', top: (i * H) + 'px' })).filter((_, i) => i % 2 === 0);
+    const month = [];
+    for (let i = 0; i < 1; i++) month.push({ n: '30', ink: '#B5ABBC', bg: 'transparent', fw: '400' });
+    for (let d = 1; d <= 31; d++) {
+      const inWeek = d >= 14 && d <= 20, today = d === 14;
+      month.push({ n: String(d), ink: today ? '#fff' : '#382C40', bg: today ? '#674B78' : inWeek ? '#F1EAF5' : 'transparent', fw: today ? '600' : '400' });
+    }
+    for (let d = 1; month.length < 35; d++) month.push({ n: String(d), ink: '#B5ABBC', bg: 'transparent', fw: '400' });
+    return {
+      days, hours, nowTop: ((21 + 43 / 60 - START) * H) + 'px',
+      dow: ['S', 'T', 'Q', 'Q', 'S', 'S', 'D'], month,
+      routine: [{ name: 'Trabalho', when: 'seg a sex · 8h', c: '#C9C0CF' }, { name: 'Faculdade', when: 'seg a qui · 19h', c: '#C5A9D7' }, { name: 'Estudo do concurso', when: 'seg a qui · 22h', c: '#9871AE' }, { name: 'Treino', when: 'ter e sex · 17h30', c: '#9DBFA3' }]
+    };
+  }
+}
+</script>
+</body>
+</html>

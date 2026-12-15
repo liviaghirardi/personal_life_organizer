@@ -1,0 +1,131 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>LUNÉ · Financeiro</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&family=DM+Sans:wght@500;600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+a{color:#674B78}a:hover{color:#382C40}
+</style>
+</helmet>
+<div style="width:1440px;height:960px;display:flex;background:#FAF8FA;font-family:Inter,sans-serif;color:#382C40;overflow:hidden">
+  <dc-import name="Sidebar" active="financeiro" hint-size="248px,960px"></dc-import>
+
+  <main style="flex:1;min-width:0;padding:34px 40px;box-sizing:border-box;display:flex;flex-direction:column;gap:20px">
+    <header style="display:flex;justify-content:space-between;align-items:flex-end">
+      <div>
+        <div style="font-size:13px;color:#6B5F75">Financeiro</div>
+        <h1 style="margin:6px 0 0;font:600 30px/1.2 'DM Sans',sans-serif">Dezembro, sem sustos</h1>
+      </div>
+      <div style="display:flex;gap:10px">
+        <button style="all:unset;cursor:pointer;height:40px;padding:0 14px;border:1px solid #EEE7F1;border-radius:12px;background:#fff;font:500 13px Inter,sans-serif">Importar extrato</button>
+        <button style="all:unset;cursor:pointer;height:40px;padding:0 16px;border-radius:12px;background:#674B78;color:#fff;font:600 14px Inter,sans-serif;display:flex;align-items:center;gap:8px"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"></path></svg>Lançamento</button>
+      </div>
+    </header>
+
+    <div style="display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px">
+      <sc-for list="{{kpis}}" as="k" hint-placeholder-count="4">
+        <section style="background:#fff;border:1px solid #EEE7F1;border-radius:18px;padding:18px 20px;box-shadow:0 1px 2px rgba(56,44,64,.04)">
+          <div style="display:flex;align-items:center;gap:8px;font-size:13px;color:#6B5F75"><span aria-hidden="true" style="width:8px;height:8px;border-radius:50%;background:{{k.c}}"></span>{{k.label}}</div>
+          <div style="font:500 26px Inter,sans-serif;margin-top:8px;font-variant-numeric:tabular-nums">{{k.value}}</div>
+          <div style="font-size:12px;color:#6B5F75;margin-top:2px">{{k.note}}</div>
+        </section>
+      </sc-for>
+    </div>
+
+    <div style="display:grid;grid-template-columns:1.4fr 1fr;gap:20px">
+      <section style="background:#fff;border:1px solid #EEE7F1;border-radius:18px;padding:20px 22px;box-shadow:0 1px 2px rgba(56,44,64,.04)">
+        <div style="display:flex;justify-content:space-between;align-items:baseline">
+          <h2 style="margin:0;font:600 16px 'DM Sans',sans-serif">Entradas e saídas · últimos 6 meses</h2>
+          <div style="display:flex;gap:14px;font-size:12px;color:#6B5F75"><span style="display:flex;align-items:center;gap:6px"><span style="width:10px;height:10px;border-radius:3px;background:#9871AE"></span>Entradas</span><span style="display:flex;align-items:center;gap:6px"><span style="width:10px;height:10px;border-radius:3px;background:#E7C7CE"></span>Saídas</span></div>
+        </div>
+        <div role="img" aria-label="Entradas e saídas de julho a dezembro; as entradas ficaram acima das saídas em todos os meses" style="display:flex;align-items:flex-end;gap:22px;height:190px;margin-top:22px;padding:0 6px;border-bottom:1px solid #EEE7F1">
+          <sc-for list="{{months}}" as="m" hint-placeholder-count="6">
+            <div style="flex:1;display:flex;align-items:flex-end;justify-content:center;gap:5px;height:100%">
+              <div style="width:22px;height:{{m.in}};background:#9871AE;border-radius:6px 6px 0 0"></div>
+              <div style="width:22px;height:{{m.out}};background:#E7C7CE;border-radius:6px 6px 0 0"></div>
+            </div>
+          </sc-for>
+        </div>
+        <div style="display:flex;gap:22px;padding:8px 6px 0">
+          <sc-for list="{{months}}" as="m" hint-placeholder-count="6"><span style="flex:1;text-align:center;font-size:12px;color:{{m.ink}};font-weight:{{m.fw}}">{{m.name}}</span></sc-for>
+        </div>
+      </section>
+
+      <section style="background:#fff;border:1px solid #EEE7F1;border-radius:18px;padding:20px 22px;box-shadow:0 1px 2px rgba(56,44,64,.04)">
+        <h2 style="margin:0 0 6px;font:600 16px 'DM Sans',sans-serif">Orçamento por categoria</h2>
+        <sc-for list="{{budget}}" as="b" hint-placeholder-count="5">
+          <div style="padding:8px 0">
+            <div style="display:flex;justify-content:space-between;font-size:13px"><span>{{b.name}}</span><span style="color:#6B5F75;font-variant-numeric:tabular-nums">{{b.used}} <span style="color:#9A90A2">de {{b.limit}}</span></span></div>
+            <div style="height:7px;border-radius:4px;background:#F3EEF5;margin-top:6px;overflow:hidden"><div style="height:100%;width:{{b.w}};background:{{b.c}};border-radius:4px"></div></div>
+          </div>
+        </sc-for>
+      </section>
+    </div>
+
+    <div style="display:grid;grid-template-columns:1.4fr 1fr;gap:20px;flex:1;min-height:0">
+      <section style="background:#fff;border:1px solid #EEE7F1;border-radius:18px;padding:20px 22px;box-shadow:0 1px 2px rgba(56,44,64,.04)">
+        <div style="display:flex;justify-content:space-between;align-items:baseline"><h2 style="margin:0;font:600 16px 'DM Sans',sans-serif">Contas do mês</h2><span style="font-size:12px;color:#6B5F75">4 de 6 pagas</span></div>
+        <div style="margin-top:8px">
+          <sc-for list="{{bills}}" as="b" hint-placeholder-count="5">
+            <div style="display:grid;grid-template-columns:1fr 120px 110px;align-items:center;gap:12px;padding:10px 0;border-bottom:1px solid #F3EEF5;font-size:13.5px">
+              <span>{{b.name}}<span style="display:block;font-size:12px;color:#6B5F75">{{b.meta}}</span></span>
+              <span style="font-variant-numeric:tabular-nums;text-align:right;font-weight:500">{{b.value}}</span>
+              <span style="justify-self:end;font-size:11.5px;padding:3px 9px;border-radius:999px;background:{{b.bg}}">{{b.status}}</span>
+            </div>
+          </sc-for>
+        </div>
+      </section>
+
+      <section style="background:#fff;border:1px solid #EEE7F1;border-radius:18px;padding:20px 22px;box-shadow:0 1px 2px rgba(56,44,64,.04)">
+        <h2 style="margin:0 0 12px;font:600 16px 'DM Sans',sans-serif">Metas financeiras</h2>
+        <sc-for list="{{goals}}" as="g" hint-placeholder-count="3">
+          <div style="display:flex;align-items:center;gap:14px;padding:8px 0">
+            <svg width="46" height="46" viewBox="0 0 46 46" aria-hidden="true"><circle cx="23" cy="23" r="19" fill="none" stroke="#F1EAF5" stroke-width="5"></circle><circle cx="23" cy="23" r="19" fill="none" stroke="#9871AE" stroke-width="5" stroke-linecap="round" stroke-dasharray="{{g.dash}}" transform="rotate(-90 23 23)"></circle></svg>
+            <div style="flex:1"><div style="font-size:14px;font-weight:500">{{g.name}}</div><div style="font-size:12px;color:#6B5F75">{{g.meta}}</div></div>
+            <span style="font:500 14px Inter,sans-serif;color:#674B78">{{g.pct}}</span>
+          </div>
+        </sc-for>
+      </section>
+    </div>
+  </main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":960}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const brl = (n) => 'R$ ' + n.toFixed(2).replace('.', ',').replace(/\B(?=(\d{3})+(?!\d))/g, '.');
+    const data = [['jul', 1520, 1190], ['ago', 1520, 1340], ['set', 1600, 1105], ['out', 1600, 1280], ['nov', 1680, 1150], ['dez', 1680, 1068]];
+    const max = 1800;
+    const C = 2 * Math.PI * 19;
+    const goal = (name, meta, p) => ({ name, meta, pct: p + '%', dash: (C * p / 100).toFixed(1) + ' ' + C.toFixed(1) });
+    const bud = (name, used, limit) => { const p = used / limit; return { name, used: brl(used), limit: brl(limit), w: Math.min(p * 100, 100) + '%', c: p > 1 ? '#C98A9A' : p > 0.85 ? '#E2CF8F' : '#C5A9D7' }; };
+    return {
+      kpis: [
+        { label: 'Entradas', value: brl(1680), note: 'salário e bolsa', c: '#9871AE' },
+        { label: 'Saídas', value: brl(1067.6), note: '8% a menos que novembro', c: '#E7C7CE' },
+        { label: 'Saldo do mês', value: brl(612.4), note: 'depois das contas pagas', c: '#CBD9CD' },
+        { label: 'Guardado', value: brl(250), note: 'Tesouro Direto', c: '#F0E4BD' }
+      ],
+      months: data.map(([name, i, o], idx) => ({ name, in: (i / max * 100) + '%', out: (o / max * 100) + '%', ink: idx === 5 ? '#382C40' : '#6B5F75', fw: idx === 5 ? '600' : '400' })),
+      budget: [bud('Faculdade', 690, 690), bud('Transporte', 160, 220), bud('Alimentação', 210, 250), bud('Lazer', 88, 80), bud('Autocuidado', 45, 100)],
+      bills: [
+        { name: 'Mensalidade da faculdade', meta: 'vence sexta, 18/12', value: brl(690), status: 'Vence sexta', bg: '#F0E4BD' },
+        { name: 'Celular', meta: 'débito automático · 20/12', value: brl(49.9), status: 'Agendada', bg: '#F1EAF5' },
+        { name: 'Transporte', meta: 'recarga mensal', value: brl(160), status: 'Paga', bg: '#CBD9CD' },
+        { name: 'Aporte Tesouro Direto', meta: 'todo dia 5', value: brl(250), status: 'Paga', bg: '#CBD9CD' },
+        { name: 'Fatura do cartão', meta: 'fechou dia 8', value: brl(117.7), status: 'Paga', bg: '#CBD9CD' }
+      ],
+      goals: [goal('Reserva de emergência', 'R$ 1.600 de R$ 4.000', 40), goal('Notebook novo', 'da wishlist · R$ 900 de R$ 3.500', 26), goal('Viagem de férias', 'R$ 300 de R$ 1.200', 25)]
+    };
+  }
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,128 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>LUNÉ · Saúde e autocuidado</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&family=DM+Sans:wght@500;600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+a{color:#674B78}a:hover{color:#382C40}
+input[type=checkbox]{width:16px;height:16px;accent-color:#6E9A76;margin:0}
+</style>
+</helmet>
+<div style="width:1440px;height:960px;display:flex;background:#FAF8FA;font-family:Inter,sans-serif;color:#382C40;overflow:hidden">
+  <dc-import name="Sidebar" active="saude" hint-size="248px,960px"></dc-import>
+
+  <main style="flex:1;min-width:0;padding:34px 40px;box-sizing:border-box;display:flex;flex-direction:column;gap:20px">
+    <header style="display:flex;justify-content:space-between;align-items:flex-end">
+      <div>
+        <div style="font-size:13px;color:#6B5F75">Saúde e autocuidado</div>
+        <h1 style="margin:6px 0 0;font:600 30px/1.2 'DM Sans',sans-serif">Cuidar de você também entra na agenda</h1>
+      </div>
+      <button style="all:unset;cursor:pointer;height:40px;padding:0 16px;border-radius:12px;background:#674B78;color:#fff;font:600 14px Inter,sans-serif;display:flex;align-items:center;gap:8px"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"></path></svg>Novo hábito</button>
+    </header>
+
+    <div style="display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:20px">
+      <section style="background:#fff;border:1px solid #EEE7F1;border-radius:18px;padding:20px 22px;box-shadow:0 1px 2px rgba(56,44,64,.04)">
+        <div style="display:flex;justify-content:space-between;align-items:baseline"><h2 style="margin:0;font:600 16px 'DM Sans',sans-serif">Hábitos da semana</h2><span style="font-size:12px;color:#6B5F75">71% cumpridos · sem pressa</span></div>
+        <div style="display:grid;grid-template-columns:200px repeat(7,minmax(0,1fr)) 110px;gap:8px;align-items:center;margin-top:16px;font-size:12px;color:#6B5F75">
+          <span></span><span style="text-align:center">S</span><span style="text-align:center">T</span><span style="text-align:center">Q</span><span style="text-align:center">Q</span><span style="text-align:center">S</span><span style="text-align:center">S</span><span style="text-align:center">D</span><span style="text-align:right">Sequência</span>
+        </div>
+        <sc-for list="{{habits}}" as="h" hint-placeholder-count="5">
+          <div style="display:grid;grid-template-columns:200px repeat(7,minmax(0,1fr)) 110px;gap:8px;align-items:center;min-height:44px">
+            <span style="font-size:14px">{{h.name}}</span>
+            <sc-for list="{{h.days}}" as="d" hint-placeholder-count="7">
+              <span aria-hidden="true" style="height:28px;border-radius:8px;background:{{d.bg}};border:{{d.bd}}"></span>
+            </sc-for>
+            <span style="text-align:right;font:500 13px Inter,sans-serif;color:#4F6B55">{{h.streak}}</span>
+          </div>
+        </sc-for>
+      </section>
+
+      <section style="background:#F2F6F2;border:1px solid #DCE6DD;border-radius:18px;padding:20px 22px;display:flex;flex-direction:column">
+        <h2 style="margin:0;font:600 16px 'DM Sans',sans-serif">Água hoje</h2>
+        <div style="display:flex;align-items:baseline;gap:6px;margin-top:10px"><span style="font:500 34px Inter,sans-serif;color:#4F6B55">5</span><span style="font-size:13px;color:#4F6B55">de 8 copos</span></div>
+        <div style="display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-top:16px">
+          <sc-for list="{{cups}}" as="c" hint-placeholder-count="8">
+            <svg viewBox="0 0 24 30" height="38" aria-hidden="true"><path d="M4 3h16l-2 23a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2z" fill="{{c}}" stroke="#8FB596" stroke-width="1.4" stroke-linejoin="round"></path></svg>
+          </sc-for>
+        </div>
+        <button style="all:unset;cursor:pointer;margin-top:auto;height:40px;border-radius:12px;background:#fff;border:1px solid #CBD9CD;font:500 13px Inter,sans-serif;text-align:center;line-height:40px">+ 1 copo</button>
+      </section>
+    </div>
+
+    <div style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px;flex:1;min-height:0">
+      <section style="background:#fff;border:1px solid #EEE7F1;border-radius:18px;padding:20px 22px;box-shadow:0 1px 2px rgba(56,44,64,.04)">
+        <h2 style="margin:0;font:600 16px 'DM Sans',sans-serif">Exercícios</h2>
+        <div style="display:flex;align-items:baseline;gap:6px;margin-top:10px"><span style="font:500 26px Inter,sans-serif">95</span><span style="font-size:13px;color:#6B5F75">de 150 min ativos na semana</span></div>
+        <div style="height:7px;border-radius:4px;background:#EEF2EE;margin:10px 0 8px;overflow:hidden"><div style="width:63%;height:100%;background:#8FB596"></div></div>
+        <sc-for list="{{workouts}}" as="w" hint-placeholder-count="4">
+          <div style="display:flex;align-items:center;gap:12px;padding:10px 0;border-bottom:1px solid #F3EEF5">
+            <span style="width:34px;font:600 12px 'DM Sans',sans-serif;color:#6B5F75">{{w.day}}</span>
+            <span style="flex:1;font-size:13.5px">{{w.name}}<span style="display:block;font-size:12px;color:#6B5F75">{{w.detail}}</span></span>
+            <span style="font-size:11.5px;padding:3px 9px;border-radius:999px;background:{{w.bg}}">{{w.status}}</span>
+          </div>
+        </sc-for>
+      </section>
+
+      <section style="background:#fff;border:1px solid #EEE7F1;border-radius:18px;padding:20px 22px;box-shadow:0 1px 2px rgba(56,44,64,.04)">
+        <h2 style="margin:0;font:600 16px 'DM Sans',sans-serif">Skincare</h2>
+        <div style="font-size:12px;font-weight:600;color:#6B5F75;margin:14px 0 2px">Manhã</div>
+        <label style="display:flex;gap:10px;align-items:center;min-height:34px;font-size:13.5px"><input type="checkbox" checked> Limpeza</label>
+        <label style="display:flex;gap:10px;align-items:center;min-height:34px;font-size:13.5px"><input type="checkbox" checked> Hidratante</label>
+        <label style="display:flex;gap:10px;align-items:center;min-height:34px;font-size:13.5px"><input type="checkbox" checked> Protetor solar</label>
+        <div style="font-size:12px;font-weight:600;color:#6B5F75;margin:12px 0 2px">Noite</div>
+        <label style="display:flex;gap:10px;align-items:center;min-height:34px;font-size:13.5px"><input type="checkbox"> Limpeza</label>
+        <label style="display:flex;gap:10px;align-items:center;min-height:34px;font-size:13.5px"><input type="checkbox"> Sérum</label>
+        <label style="display:flex;gap:10px;align-items:center;min-height:34px;font-size:13.5px"><input type="checkbox"> Hidratante</label>
+        <div style="display:flex;gap:8px;align-items:center;margin-top:12px;font-size:12.5px;padding:8px 10px;border-radius:10px;background:#F7E7EB">Protetor solar acabando · <a href="#" style="text-decoration:none;font-weight:500">pôr na lista</a></div>
+      </section>
+
+      <section style="background:#fff;border:1px solid #EEE7F1;border-radius:18px;padding:20px 22px;box-shadow:0 1px 2px rgba(56,44,64,.04)">
+        <h2 style="margin:0;font:600 16px 'DM Sans',sans-serif">Lembretes pessoais</h2>
+        <sc-for list="{{reminders}}" as="r" hint-placeholder-count="4">
+          <div style="display:flex;gap:12px;align-items:flex-start;padding:12px 0;border-bottom:1px solid #F3EEF5">
+            <span aria-hidden="true" style="width:34px;height:34px;border-radius:10px;background:{{r.bg}};display:flex;align-items:center;justify-content:center;flex:none">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#382C40" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="{{r.d}}"></path></svg>
+            </span>
+            <span style="font-size:13.5px;line-height:1.35">{{r.title}}<span style="display:block;font-size:12px;color:#6B5F75">{{r.meta}}</span></span>
+          </div>
+        </sc-for>
+      </section>
+    </div>
+  </main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":960}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const row = (name, pattern, streak) => ({
+      name, streak,
+      days: pattern.split('').map(x => x === '1' ? { bg: '#CBD9CD', bd: '1px solid #B7CBBA' } : x === '-' ? { bg: 'transparent', bd: '1px dashed #E2DBE7' } : { bg: '#F5F2F6', bd: '1px solid #F5F2F6' })
+    });
+    const cal = 'M5 4.5h14a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-12a2 2 0 0 1 2-2zM3 9.5h18M8 2.5v4M16 2.5v4';
+    return {
+      habits: [row('Beber água', '11011--', '2 dias'), row('Skincare', '11111--', '13 dias'), row('Ler 10 páginas', '01001--', '1 dia'), row('Treinar', '01001--', 'hoje sim'), row('Dormir antes das 23h', '00100--', 'amanhã?')],
+      cups: Array.from({ length: 8 }, (_, i) => i < 5 ? '#CBD9CD' : '#FFFFFF'),
+      workouts: [
+        { day: 'TER', name: 'Treino B', detail: 'superiores · 45 min', status: 'Feito', bg: '#CBD9CD' },
+        { day: 'SEX', name: 'Treino A', detail: 'inferiores · 40 min', status: 'Planejado', bg: '#F3EEF5' },
+        { day: 'SÁB', name: 'Caminhada', detail: '30 min, no seu ritmo', status: 'Planejado', bg: '#F3EEF5' }
+      ],
+      reminders: [
+        { title: 'Dentista', meta: 'quinta, 8h30 · lembrete na véspera', bg: '#E4EEE5', d: cal },
+        { title: 'Dermatologista', meta: 'última consulta há 1 ano · agendar', bg: '#F7E7EB', d: cal },
+        { title: 'Trocar a escova de dentes', meta: 'a cada 3 meses · em janeiro', bg: '#F3EEF5', d: 'M12 3v18M7 8l5-5 5 5' },
+        { title: 'Pausa sem tela', meta: 'todo dia, 21h · 15 min', bg: '#FBF6E8', d: 'M12 7v5l3 2M12 3a9 9 0 1 0 0 18a9 9 0 1 0 0-18z' }
+      ]
+    };
+  }
+}
+</script>
+</body>
+</html>

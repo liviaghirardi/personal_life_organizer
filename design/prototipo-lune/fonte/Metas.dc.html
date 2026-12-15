@@ -1,0 +1,110 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>LUNÉ · Metas e objetivos</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&family=DM+Sans:wght@500;600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+a{color:#674B78}a:hover{color:#382C40}
+input[type=checkbox]{width:16px;height:16px;accent-color:#9871AE;margin:0}
+</style>
+</helmet>
+<div style="width:1440px;height:960px;display:flex;background:#FAF8FA;font-family:Inter,sans-serif;color:#382C40;overflow:hidden">
+  <dc-import name="Sidebar" active="metas" hint-size="248px,960px"></dc-import>
+
+  <main style="flex:1;min-width:0;padding:34px 40px;box-sizing:border-box;display:flex;flex-direction:column;gap:20px">
+    <header style="display:flex;justify-content:space-between;align-items:flex-end">
+      <div>
+        <div style="font-size:13px;color:#6B5F75">Metas e objetivos</div>
+        <h1 style="margin:6px 0 0;font:600 30px/1.2 'DM Sans',sans-serif">Olha só o quanto você avançou em 2026</h1>
+      </div>
+      <div role="tablist" style="display:flex;gap:4px;background:#F1EAF5;border-radius:12px;padding:3px">
+        <button role="tab" aria-selected="true" style="all:unset;cursor:pointer;height:34px;padding:0 14px;border-radius:9px;font:600 13px Inter,sans-serif;background:#fff">Ano</button>
+        <button role="tab" aria-selected="false" style="all:unset;cursor:pointer;height:34px;padding:0 14px;border-radius:9px;font:500 13px Inter,sans-serif;color:#5C4F66">Mês</button>
+        <button role="tab" aria-selected="false" style="all:unset;cursor:pointer;height:34px;padding:0 14px;border-radius:9px;font:500 13px Inter,sans-serif;color:#5C4F66">Conquistas</button>
+      </div>
+    </header>
+
+    <div style="display:grid;grid-template-columns:1.5fr 1fr;gap:20px">
+      <section style="background:#fff;border:1px solid #EEE7F1;border-radius:18px;padding:22px;box-shadow:0 1px 2px rgba(56,44,64,.04)">
+        <div style="display:flex;justify-content:space-between;align-items:baseline"><h2 style="margin:0;font:600 16px 'DM Sans',sans-serif">Metas de 2026</h2><span style="font-size:12px;color:#6B5F75">2 alcançadas · 3 em andamento</span></div>
+        <sc-for list="{{year}}" as="g" hint-placeholder-count="5">
+          <div style="display:grid;grid-template-columns:52px 1fr 110px;gap:14px;align-items:center;padding:13px 0;border-bottom:1px solid #F3EEF5">
+            <svg width="46" height="46" viewBox="0 0 46 46" aria-hidden="true"><circle cx="23" cy="23" r="19" fill="none" stroke="#F1EAF5" stroke-width="4"></circle><circle cx="23" cy="23" r="19" fill="none" stroke="{{g.ring}}" stroke-width="4" stroke-linecap="round" stroke-dasharray="{{g.dash}}" transform="rotate(-90 23 23)"></circle><text x="23" y="27" text-anchor="middle" font-size="11" font-family="Inter" font-weight="500" fill="#382C40">{{g.pct}}</text></svg>
+            <div>
+              <div style="font-size:14.5px;font-weight:500">{{g.title}}</div>
+              <div style="font-size:12.5px;color:#6B5F75;margin-top:2px">{{g.meta}}</div>
+            </div>
+            <span style="justify-self:end;font-size:11.5px;font-weight:500;padding:3px 9px;border-radius:999px;background:{{g.bg}}">{{g.area}}</span>
+          </div>
+        </sc-for>
+      </section>
+
+      <div style="display:flex;flex-direction:column;gap:20px">
+        <section style="background:#fff;border:1px solid #EEE7F1;border-radius:18px;padding:22px;box-shadow:0 1px 2px rgba(56,44,64,.04)">
+          <div style="display:flex;justify-content:space-between;align-items:baseline"><h2 style="margin:0;font:600 16px 'DM Sans',sans-serif">Dezembro</h2><span style="font-size:12px;color:#6B5F75">2 de 4</span></div>
+          <div style="margin-top:8px">
+            <label style="display:flex;gap:10px;align-items:center;min-height:40px;font-size:13.5px"><input type="checkbox"> Estudar 40h para o concurso <span style="margin-left:auto;font:500 12px Inter,sans-serif;color:#674B78">26/40h</span></label>
+            <label style="display:flex;gap:10px;align-items:center;min-height:40px;font-size:13.5px"><input type="checkbox" checked> Entregar o projeto React</label>
+            <label style="display:flex;gap:10px;align-items:center;min-height:40px;font-size:13.5px"><input type="checkbox" checked> Planejar o LUNÉ</label>
+            <label style="display:flex;gap:10px;align-items:center;min-height:40px;font-size:13.5px"><input type="checkbox"> Fazer a retrospectiva do ano</label>
+          </div>
+        </section>
+        <section style="background:#F1EAF5;border-radius:18px;padding:22px;display:flex;gap:16px;align-items:center;flex:1">
+          <svg width="54" height="54" viewBox="0 0 32 32" aria-hidden="true" style="flex:none"><path d="M19.5 4.5a11.5 11.5 0 1 0 8 19.4A9.6 9.6 0 0 1 19.5 4.5z" fill="#9871AE"></path><path d="M25.5 5l.7 1.6 1.6.7-1.6.7-.7 1.6-.7-1.6-1.6-.7 1.6-.7z" fill="#C5A9D7"></path><path d="M28.6 11.2l.4.9.9.4-.9.4-.4.9-.4-.9-.9-.4.9-.4z" fill="#E7C7CE"></path></svg>
+          <div style="flex:1">
+            <div style="font:italic 500 22px/1.15 'Cormorant Garamond',serif">Um novo ciclo começa em 18 dias.</div>
+            <div style="font-size:13px;color:#5C4F66;margin-top:4px">Que tal escolher 3 metas para 2027?</div>
+          </div>
+          <button style="all:unset;cursor:pointer;height:38px;padding:0 14px;border-radius:10px;background:#674B78;color:#fff;font:500 13px Inter,sans-serif">Planejar 2027</button>
+        </section>
+      </div>
+    </div>
+
+    <section style="flex:1;min-height:0;background:#fff;border:1px solid #EEE7F1;border-radius:18px;padding:22px;box-shadow:0 1px 2px rgba(56,44,64,.04)">
+      <div style="display:flex;justify-content:space-between;align-items:baseline"><h2 style="margin:0;font:600 16px 'DM Sans',sans-serif">Mural de conquistas</h2><span style="font-size:12px;color:#6B5F75">pequenas e grandes, todas contam</span></div>
+      <div style="display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:14px;margin-top:16px">
+        <sc-for list="{{wins}}" as="w" hint-placeholder-count="5">
+          <div style="border:1px solid #EEE7F1;border-radius:14px;padding:16px;background:#FCFAFD">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="{{w.c}}" aria-hidden="true"><path d="M12 3.5l2.6 5.3 5.9.9-4.2 4.1 1 5.8L12 16.9l-5.3 2.7 1-5.8-4.2-4.1 5.9-.9z"></path></svg>
+            <div style="font-size:14px;font-weight:500;margin-top:10px;line-height:1.35">{{w.title}}</div>
+            <div style="font-size:12px;color:#6B5F75;margin-top:4px">{{w.when}}</div>
+          </div>
+        </sc-for>
+      </div>
+    </section>
+  </main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":960}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const C = 2 * Math.PI * 19;
+    const g = (title, meta, p, area, bg) => ({ title, meta, area, bg, pct: p + '%', ring: p >= 100 ? '#8FB596' : '#9871AE', dash: (C * Math.min(p, 100) / 100).toFixed(1) + ' ' + C.toFixed(1) });
+    return {
+      year: [
+        g('Passar no concurso da Prefeitura de Itu', 'edital estudado em 37% · prova em [data]', 37, 'Estudos', '#E9DDF0'),
+        g('Conseguir um estágio em TI', '2 candidaturas enviadas este mês', 30, 'Carreira', '#F0E4BD'),
+        g('Ler 12 livros', '9 lidos · faltam 3', 75, 'Biblioteca', '#E7C7CE'),
+        g('Montar a reserva de emergência', 'R$ 1.600 de R$ 4.000', 40, 'Financeiro', '#F0E4BD'),
+        g('Fechar o semestre com média acima de 7', 'alcançada em novembro', 100, 'Estudos', '#E9DDF0')
+      ],
+      wins: [
+        { title: '13 dias seguidos de skincare', when: 'hoje', c: '#9871AE' },
+        { title: 'Projeto React entregue', when: '6 de dezembro', c: '#C5A9D7' },
+        { title: 'Jogo em Java apresentado', when: '13 de novembro', c: '#C5A9D7' },
+        { title: 'Primeiro aporte no Tesouro', when: '5 de novembro', c: '#E2CF8F' },
+        { title: '9º livro do ano', when: '28 de outubro', c: '#E7C7CE' }
+      ]
+    };
+  }
+}
+</script>
+</body>
+</html>
