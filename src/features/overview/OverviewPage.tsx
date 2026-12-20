@@ -11,6 +11,7 @@ import { useCompletions, useItems, useToggleCompletion, useUpdateItem } from '..
 import { useItemEditor } from '../items/itemEditorContext'
 import { describeRepeat, type Occurrence, parseRRule } from '../items/recurrence'
 import { buildHabitWeek, type HabitWeek } from '../habits/stats'
+import { Leftovers } from './LeftoversCard'
 import { buildOverview, dayMessage, MAX_PRIORITIES, type Overview, weekRange } from './today'
 
 const longDate = new Intl.DateTimeFormat('pt-BR', {
@@ -85,7 +86,7 @@ export function OverviewPage() {
           Carregando seu dia…
         </p>
       ) : (
-        <Dashboard overview={overview} today={today} habits={habits} />
+        <Dashboard overview={overview} today={today} habits={habits} items={items.data ?? []} />
       )}
     </section>
   )
@@ -95,10 +96,12 @@ function Dashboard({
   overview,
   today,
   habits,
+  items,
 }: {
   overview: Overview
   today: string
   habits: HabitWeek
+  items: Item[]
 }) {
   const inboxCount = useInbox().data?.length ?? 0
   const { day, week } = overview
@@ -122,6 +125,8 @@ function Dashboard({
         <ScheduleCard overview={overview} />
         <WeekCard overview={overview} today={today} />
       </div>
+
+      <Leftovers items={items} today={today} />
 
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
         {habits.rows.length > 0 && <HabitsCard habits={habits} today={today} />}
