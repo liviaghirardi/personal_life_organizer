@@ -1,0 +1,284 @@
+import { screen, waitFor, within } from '@testing-library/react'
+import userEvent from '@testing-library/user-event'
+import type { ContestTopic } from '../../lib/db'
+import { renderApp } from '../../test/renderApp'
+import * as inboxApi from '../inbox/api'
+import * as itemsApi from '../items/api'
+import * as api from './api'
+import type { ContestDetail, SubjectWithTopics } from './api'
+
+vi.mock('./api')
+vi.mock('../items/api')
+vi.mock('../inbox/api')
+const mocked = vi.mocked(api)
+
+const base = {
+  user_id: 'u',
+  created_at: '2026-12-01T00:00:00Z',
+  updated_at: '2026-12-01T00:00:00Z',
+}
+
+function topic(
+  id: string,
+  title: string,
+  studied_on: string | null = null,
+  position = 0,
+): ContestTopic {
+  return { ...base, id, subject_id: 's1', title, notes: null, position, studied_on }
+}
+
+function subject(
+  id: string,
+  name: string,
+  topics: ContestTopic[],
+  position = 0,
+): SubjectWithTopics {
+  return { ...base, id, contest_id: 'c1', name, weight: null, position, contest_topics: topics }
+}
+
+function contest(overrides: Partial<ContestDetail> = {}): ContestDetail {
+  return {
+    ...base,
+    id: 'c1',
+    name: 'Prefeitura de Itu',
+    organization: 'Prefeitura de Itu',
+    role: 'Agente administrativo',
+    board: 'Vunesp',
+    exam_date: '2027-03-22',
+    notice_url: 'https://exemplo.org/edital.pdf',
+    notes: null,
+    archived_at: null,
+    contest_subjects: [],
+    ...overrides,
+  }
+}
+
+beforeEach(() => {
+  vi.resetAllMocks()
+  vi.useFakeTimers({ toFake: ['Date'] })
+  vi.setSystemTime(new Date(2026, 11, 23, 10, 0))
+  vi.mocked(inboxApi).fetchInbox.mockResolvedValue([])
+  vi.mocked(itemsApi).fetchItems.mockResolvedValue([])
+})
+afterEach(() => vi.useRealTimers())
+
+describe('lista de concursos', () => {
+  it('mostra contagem regressiva e progresso de cada concurso', async () => {
+    mocked.fetchContests.mockResolvedValue([
+      contest({
+        contest_subjects: [
+          subject('s1', 'Português', [
+            topic('t1', 'Crase', '2026-12-20'),
+            topic('t2', 'Pontuação'),
+          ]),
+        ],
+      }),
+      contest({
+        id: 'c2',
+        name: 'TRT',
+        exam_date: null,
+        organization: null,
+        role: null,
+        board: null,
+      }),
+    ])
+    renderApp('/estudos')
+
+    expect(
+      await screen.findByRole('tab', { name: 'Concursos', selected: true }),
+    ).toBeInTheDocument()
+    const itu = await screen.findByRole('link', { name: /Prefeitura de Itu/ })
+    expect(itu).toHaveTextContent('89 dias para a prova')
+    expect(
+      within(itu).getByRole('progressbar', { name: '1 de 2 tópicos estudados' }),
+    ).toHaveAttribute('aria-valuenow', '50')
+    expect(itu).toHaveAttribute('href', '/estudos/concursos/c1')
+    expect(screen.getByRole('link', { name: /TRT/ })).toHaveTextContent('Sem data da prova')
+  })
+
+  it('abas com teclado', async () => {
+    mocked.fetchContests.mockResolvedValue([])
+    const user = userEvent.setup()
+    renderApp('/estudos')
+    const tab = await screen.findByRole('tab', { name: 'Concursos' })
+    tab.focus()
+    await user.keyboard('{ArrowLeft}')
+    expect(screen.getByRole('tab', { name: 'Faculdade' })).toHaveFocus()
+    expect(screen.getByRole('tabpanel')).toHaveTextContent('chega nas próximas etapas')
+  })
+
+  it('cria um concurso e abre a página dele', async () => {
+    mocked.fetchContests.mockResolvedValue([])
+    mocked.createContest.mockImplementation(async (v) =>
+      contest({ ...v, id: 'novo' } as ContestDetail),
+    )
+    mocked.fetchContest.mockResolvedValue(contest({ id: 'novo', name: 'TRT 15' }))
+    const user = userEvent.setup()
+    const { router } = renderApp('/estudos')
+
+    await user.click(await screen.findByRole('button', { name: 'Novo concurso' }))
+    const dialog = screen.getByRole('dialog', { name: 'Novo concurso' })
+    await user.click(within(dialog).getByRole('button', { name: 'Salvar' }))
+    expect(within(dialog).getByLabelText('Nome')).toHaveAccessibleDescription(
+      'Dê um nome para o concurso.',
+    )
+    expect(within(dialog).getByLabelText('Nome')).toHaveFocus()
+
+    await user.type(within(dialog).getByLabelText('Nome'), 'TRT 15')
+    await user.type(within(dialog).getByLabelText(/Link do edital/), 'edital.pdf')
+    await user.click(within(dialog).getByRole('button', { name: 'Salvar' }))
+    expect(within(dialog).getByLabelText(/Link do edital/)).toHaveAccessibleDescription(
+      'Use um link que comece com http:// ou https://.',
+    )
+
+    await user.clear(within(dialog).getByLabelText(/Link do edital/))
+    await user.type(within(dialog).getByLabelText(/Data da prova/), '2027-05-10')
+    await user.click(within(dialog).getByRole('button', { name: 'Salvar' }))
+
+    await waitFor(() => expect(router.state.location.pathname).toBe('/estudos/concursos/novo'))
+    expect(mocked.createContest).toHaveBeenCalledWith(
+      expect.objectContaining({ name: 'TRT 15', exam_date: '2027-05-10', notice_url: null }),
+    )
+  })
+})
+
+describe('página do concurso', () => {
+  it('mostra contagem, progresso por matéria e o link do edital', async () => {
+    mocked.fetchContest.mockResolvedValue(
+      contest({
+        contest_subjects: [
+          subject('s1', 'Português', [
+            topic('t1', 'Crase', '2026-12-20'),
+            topic('t2', 'Pontuação'),
+          ]),
+          subject('s2', 'Informática', [], 1),
+        ],
+      }),
+    )
+    renderApp('/estudos/concursos/c1')
+
+    expect(
+      await screen.findByRole('heading', { level: 1, name: 'Prefeitura de Itu' }),
+    ).toBeVisible()
+    expect(screen.getByRole('region', { name: 'Contagem regressiva' })).toHaveTextContent(
+      '89 dias para a prova',
+    )
+    expect(
+      screen.getByRole('progressbar', { name: '1 de 2 tópicos estudados' }),
+    ).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: /^Português/ })).toHaveTextContent(
+      '1 de 2 estudados · 50%',
+    )
+    expect(screen.getByRole('button', { name: /^Informática/ })).toHaveTextContent('Sem tópicos')
+    expect(screen.getByRole('link', { name: /Abrir o edital/ })).toHaveAttribute('target', '_blank')
+  })
+
+  it('marca um tópico como estudado hoje', async () => {
+    mocked.fetchContest.mockResolvedValue(
+      contest({ contest_subjects: [subject('s1', 'Português', [topic('t2', 'Pontuação')])] }),
+    )
+    mocked.updateTopic.mockImplementation(async () => {
+      mocked.fetchContest.mockResolvedValue(
+        contest({
+          contest_subjects: [subject('s1', 'Português', [topic('t2', 'Pontuação', '2026-12-23')])],
+        }),
+      )
+    })
+    const user = userEvent.setup()
+    renderApp('/estudos/concursos/c1')
+
+    // Com uma matéria só, ela já vem aberta.
+    const box = await screen.findByRole('checkbox', { name: 'Pontuação' })
+    await user.click(box)
+    expect(mocked.updateTopic).toHaveBeenCalledWith('t2', { studied_on: '2026-12-23' })
+    await waitFor(() => expect(box).toBeChecked())
+    expect(screen.getByText('estudado em 23/12')).toBeInTheDocument()
+  })
+
+  it('adiciona matéria e cola os tópicos do edital', async () => {
+    mocked.fetchContest.mockResolvedValue(
+      contest({ contest_subjects: [subject('s1', 'Português', [topic('t1', 'Crase')])] }),
+    )
+    mocked.createSubject.mockResolvedValue({ ...subject('s2', 'Informática', []) })
+    mocked.createTopics.mockResolvedValue()
+    const user = userEvent.setup()
+    renderApp('/estudos/concursos/c1')
+
+    await user.type(await screen.findByLabelText('Nova matéria'), 'Informática')
+    await user.click(screen.getByRole('button', { name: 'Adicionar' }))
+    expect(mocked.createSubject).toHaveBeenCalledWith('c1', 'Informática', 1)
+
+    await user.type(
+      screen.getByLabelText('Adicionar tópicos'),
+      '1. Crase{Enter}2. Ortografia oficial.{Enter}- Pontuação',
+    )
+    await user.click(screen.getByRole('button', { name: 'Adicionar tópicos' }))
+    // "Crase" já existia: só entram os novos.
+    expect(mocked.createTopics).toHaveBeenCalledWith('s1', ['Ortografia oficial', 'Pontuação'], 1)
+    expect(await screen.findByRole('status', { name: 'Avisos' })).toHaveTextContent(
+      '2 tópicos adicionados.',
+    )
+  })
+
+  it('avisa quando a matéria já existe', async () => {
+    mocked.fetchContest.mockResolvedValue(
+      contest({ contest_subjects: [subject('s1', 'Português', [])] }),
+    )
+    mocked.createSubject.mockRejectedValue({ code: '23505', message: 'duplicate' })
+    const user = userEvent.setup()
+    renderApp('/estudos/concursos/c1')
+
+    await user.type(await screen.findByLabelText('Nova matéria'), 'português')
+    await user.click(screen.getByRole('button', { name: 'Adicionar' }))
+    expect(await screen.findByLabelText('Nova matéria')).toHaveAccessibleDescription(
+      'Já existe uma matéria com esse nome.',
+    )
+  })
+
+  it('renomeia e exclui tópicos', async () => {
+    mocked.fetchContest.mockResolvedValue(
+      contest({ contest_subjects: [subject('s1', 'Português', [topic('t1', 'Crse')])] }),
+    )
+    mocked.updateTopic.mockResolvedValue()
+    mocked.deleteTopic.mockResolvedValue()
+    const user = userEvent.setup()
+    renderApp('/estudos/concursos/c1')
+
+    await user.click(await screen.findByRole('button', { name: 'Renomear Crse' }))
+    const input = screen.getByRole('textbox', { name: 'Nome do tópico' })
+    await user.clear(input)
+    await user.type(input, 'Crase{Enter}')
+    expect(mocked.updateTopic).toHaveBeenCalledWith('t1', { title: 'Crase' })
+
+    await user.click(await screen.findByRole('button', { name: /^Excluir Cr/ }))
+    await user.click(screen.getByRole('button', { name: 'Confirmar exclusão' }))
+    expect(mocked.deleteTopic).toHaveBeenCalledWith('t1')
+  })
+
+  it('edita e exclui o concurso', async () => {
+    mocked.fetchContest.mockResolvedValue(contest())
+    mocked.fetchContests.mockResolvedValue([])
+    mocked.deleteContest.mockResolvedValue()
+    const user = userEvent.setup()
+    const { router } = renderApp('/estudos/concursos/c1')
+
+    await user.click(await screen.findByRole('button', { name: 'Editar concurso' }))
+    const dialog = screen.getByRole('dialog', { name: 'Editar concurso' })
+    expect(within(dialog).getByLabelText('Nome')).toHaveValue('Prefeitura de Itu')
+    await user.click(within(dialog).getByRole('button', { name: 'Excluir' }))
+    expect(within(dialog).getByRole('group', { name: 'Confirmar exclusão' })).toHaveTextContent(
+      'todas as matérias, tópicos, revisões e questões',
+    )
+    await user.click(
+      within(within(dialog).getByRole('group')).getByRole('button', { name: 'Excluir' }),
+    )
+    await waitFor(() => expect(router.state.location.pathname).toBe('/estudos'))
+    expect(mocked.deleteContest).toHaveBeenCalledWith('c1')
+  })
+
+  it('concurso que não existe', async () => {
+    mocked.fetchContest.mockResolvedValue(null)
+    renderApp('/estudos/concursos/x')
+    expect(await screen.findByRole('heading', { name: 'Concurso não encontrado' })).toBeVisible()
+  })
+})

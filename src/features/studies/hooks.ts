@@ -1,0 +1,97 @@
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
+import type { ContestChanges, NewContest } from '../../lib/db'
+import * as api from './api'
+import type { ContestDetail } from './api'
+
+export const contestKeys = {
+  all: ['contests'] as const,
+  list: ['contests', 'list'] as const,
+  detail: (id: string) => ['contests', 'detail', id] as const,
+}
+
+export function useContests() {
+  return useQuery({ queryKey: contestKeys.list, queryFn: api.fetchContests })
+}
+
+export function useContest(id: string) {
+  return useQuery({ queryKey: contestKeys.detail(id), queryFn: () => api.fetchContest(id) })
+}
+
+/** Mutação que, ao terminar, atualiza a lista e o concurso aberto. */
+function useContestMutation<V, R>(fn: (vars: V) => Promise<R>) {
+  const qc = useQueryClient()
+  return useMutation({
+    mutationFn: fn,
+    onSettled: () => qc.invalidateQueries({ queryKey: contestKeys.all }),
+  })
+}
+
+export function useCreateContest() {
+  return useContestMutation((values: NewContest) => api.createContest(values))
+}
+
+export function useUpdateContest() {
+  return useContestMutation(({ id, changes }: { id: string; changes: ContestChanges }) =>
+    api.updateContest(id, changes),
+  )
+}
+
+export function useDeleteContest() {
+  return useContestMutation((id: string) => api.deleteContest(id))
+}
+
+export function useCreateSubject() {
+  return useContestMutation(
+    ({ contestId, name, position }: { contestId: string; name: string; position: number }) =>
+      api.createSubject(contestId, name, position),
+  )
+}
+
+export function useRenameSubject() {
+  return useContestMutation(({ id, name }: { id: string; name: string }) =>
+    api.renameSubject(id, name),
+  )
+}
+
+export function useDeleteSubject() {
+  return useContestMutation((id: string) => api.deleteSubject(id))
+}
+
+export function useCreateTopics() {
+  return useContestMutation(
+    ({ subjectId, titles, position }: { subjectId: string; titles: string[]; position: number }) =>
+      api.createTopics(subjectId, titles, position),
+  )
+}
+
+export function useDeleteTopic() {
+  return useContestMutation((id: string) => api.deleteTopic(id))
+}
+
+type TopicChanges = { title?: string; studied_on?: string | null }
+
+/** Alterar um tópico (marcar como estudado é otimista: a caixa responde na hora). */
+export function useUpdateTopic(contestId: string) {
+  const qc = useQueryClient()
+  const key = contestKeys.detail(contestId)
+  return useMutation({
+    mutationFn: ({ id, changes }: { id: string; changes: TopicChanges }) =>
+      api.updateTopic(id, changes),
+    onMutate: async ({ id, changes }) => {
+      await qc.cancelQueries({ queryKey: key })
+      const previous = qc.getQueryData<ContestDetail | null>(key)
+      if (previous) {
+        qc.setQueryData<ContestDetail>(key, {
+          ...previous,
+          contest_subjects: previous.contest_subjects.map((s) => ({
+            ...s,
+            contest_topics: s.contest_topics.map((t) => (t.id === id ? { ...t, ...changes } : t)),
+          })),
+        })
+      }
+      return previous
+    },
+    onError: (_err, _vars, previous) => qc.setQueryData(key, previous),
+    onSettled: () => qc.invalidateQueries({ queryKey: contestKeys.all }),
+  })
+}
