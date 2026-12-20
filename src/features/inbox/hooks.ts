@@ -1,6 +1,8 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import type { InboxEntry, NewInboxEntry } from '../../lib/db'
+import { itemKeys } from '../items/hooks'
 import * as api from './api'
+import type { OrganizeValues } from './api'
 
 export const inboxKey = ['inbox'] as const
 
@@ -53,5 +55,24 @@ export function useDeleteInboxEntry() {
       if (ctx?.previous) qc.setQueryData(inboxKey, ctx.previous)
     },
     onSettled: () => qc.invalidateQueries({ queryKey: inboxKey }),
+  })
+}
+
+/**
+ * Transforma a captura em item. Espera a confirmação do banco (é rápido) para,
+ * se der erro, o formulário continuar aberto com o que foi preenchido.
+ */
+export function useOrganizeInboxEntry() {
+  const qc = useQueryClient()
+  return useMutation({
+    mutationFn: ({ entryId, values }: { entryId: string; values: OrganizeValues }) =>
+      api.organizeInboxEntry(entryId, values),
+    onSuccess: (_item, { entryId }) => {
+      qc.setQueryData<InboxEntry[]>(inboxKey, (old) => old?.filter((e) => e.id !== entryId))
+    },
+    onSettled: () => {
+      qc.invalidateQueries({ queryKey: inboxKey })
+      qc.invalidateQueries({ queryKey: itemKeys.all })
+    },
   })
 }

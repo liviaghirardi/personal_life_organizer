@@ -4,6 +4,7 @@ import {
   GraduationCap,
   HeartPulse,
   House,
+  Inbox,
   Library,
   type LucideIcon,
   NotebookPen,
@@ -38,6 +39,13 @@ export const settingsModule: AppModule = {
   path: '/configuracoes',
   label: 'Configurações',
   icon: Settings,
+}
+
+/** Capturas do botão + esperando organização. */
+export const inboxModule: AppModule = {
+  path: '/caixa-de-entrada',
+  label: 'Caixa de entrada',
+  icon: Inbox,
 }
 
 /** Abas fixas da navegação inferior; o resto fica em "Mais". */

@@ -1,5 +1,6 @@
 import type { RouteObject } from 'react-router'
 import { LoginPage } from '../features/auth/LoginPage'
+import { InboxPage } from '../features/inbox/InboxPage'
 import { AppLayout } from './AppLayout'
 import { modules, settingsModule } from './modules'
 import { HomePage, ModulePlaceholder, MorePage, NotFoundPage } from './pages'
@@ -20,6 +21,7 @@ export const routes: RouteObject[] = [
               path: m.path.slice(1),
               element: <ModulePlaceholder title={m.label} />,
             })),
+          { path: 'caixa-de-entrada', element: <InboxPage /> },
           { path: 'mais', element: <MorePage /> },
           { path: '*', element: <NotFoundPage /> },
         ],

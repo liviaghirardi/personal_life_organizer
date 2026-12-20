@@ -3,7 +3,7 @@ import { useState } from 'react'
 import { Link } from 'react-router'
 import { firstName, useAuth } from '../lib/auth'
 import { Logo } from '../ui/Logo'
-import { bottomNavPaths, modules, settingsModule } from './modules'
+import { bottomNavPaths, inboxModule, modules, settingsModule } from './modules'
 
 /** Página provisória de cada módulo até a feature ser construída. */
 export function ModulePlaceholder({ title }: { title: string }) {
@@ -49,7 +49,11 @@ export function HomePage() {
 /** Lista dos módulos que não cabem na navegação inferior do celular. */
 export function MorePage() {
   const { signOut } = useAuth()
-  const items = [...modules.filter((m) => !bottomNavPaths.includes(m.path)), settingsModule]
+  const items = [
+    inboxModule,
+    ...modules.filter((m) => !bottomNavPaths.includes(m.path)),
+    settingsModule,
+  ]
   return (
     <section>
       <h1 className="font-display text-2xl font-semibold">Mais</h1>
