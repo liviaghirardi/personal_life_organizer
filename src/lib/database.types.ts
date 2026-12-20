@@ -453,6 +453,11 @@ export type Database = {
           isSetofReturn: false
         }
       }
+      review_is_done: { Args: { p_item_id: string }; Returns: boolean }
+      set_topic_studied: {
+        Args: { p_studied_on: string; p_topic_id: string }
+        Returns: undefined
+      }
     }
     Enums: {
       item_area:

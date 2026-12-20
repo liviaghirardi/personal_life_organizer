@@ -1,11 +1,10 @@
 import { screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
-import type { ContestTopic } from '../../lib/db'
 import { renderApp } from '../../test/renderApp'
 import * as inboxApi from '../inbox/api'
 import * as itemsApi from '../items/api'
 import * as api from './api'
-import type { ContestDetail, SubjectWithTopics } from './api'
+import type { ContestDetail, SubjectWithTopics, TopicReviewInfo, TopicWithReviews } from './api'
 
 vi.mock('./api')
 vi.mock('../items/api')
@@ -23,14 +22,21 @@ function topic(
   title: string,
   studied_on: string | null = null,
   position = 0,
-): ContestTopic {
-  return { ...base, id, subject_id: 's1', title, notes: null, position, studied_on }
+  topic_reviews: TopicReviewInfo[] = [],
+): TopicWithReviews {
+  return { ...base, id, subject_id: 's1', title, notes: null, position, studied_on, topic_reviews }
 }
+
+const review = (interval_days: number, date: string, done = false): TopicReviewInfo => ({
+  interval_days,
+  item_id: `r${interval_days}`,
+  items: { date, item_completions: done ? [{ occurrence_date: date }] : [] },
+})
 
 function subject(
   id: string,
   name: string,
-  topics: ContestTopic[],
+  topics: TopicWithReviews[],
   position = 0,
 ): SubjectWithTopics {
   return { ...base, id, contest_id: 'c1', name, weight: null, position, contest_topics: topics }
@@ -177,7 +183,7 @@ describe('página do concurso', () => {
     mocked.fetchContest.mockResolvedValue(
       contest({ contest_subjects: [subject('s1', 'Português', [topic('t2', 'Pontuação')])] }),
     )
-    mocked.updateTopic.mockImplementation(async () => {
+    mocked.setTopicStudied.mockImplementation(async () => {
       mocked.fetchContest.mockResolvedValue(
         contest({
           contest_subjects: [subject('s1', 'Português', [topic('t2', 'Pontuação', '2026-12-23')])],
@@ -190,9 +196,14 @@ describe('página do concurso', () => {
     // Com uma matéria só, ela já vem aberta.
     const box = await screen.findByRole('checkbox', { name: 'Pontuação' })
     await user.click(box)
-    expect(mocked.updateTopic).toHaveBeenCalledWith('t2', { studied_on: '2026-12-23' })
+    expect(mocked.setTopicStudied).toHaveBeenCalledWith('t2', '2026-12-23')
     await waitFor(() => expect(box).toBeChecked())
     expect(screen.getByText('estudado em 23/12')).toBeInTheDocument()
+    await waitFor(() =>
+      expect(screen.getByRole('status', { name: 'Avisos' })).toHaveTextContent(
+        'As revisões de 1, 7 e 30 dias já estão na agenda.',
+      ),
+    )
   })
 
   it('adiciona matéria e cola os tópicos do edital', async () => {
@@ -239,7 +250,7 @@ describe('página do concurso', () => {
     mocked.fetchContest.mockResolvedValue(
       contest({ contest_subjects: [subject('s1', 'Português', [topic('t1', 'Crse')])] }),
     )
-    mocked.updateTopic.mockResolvedValue()
+    mocked.renameTopic.mockResolvedValue()
     mocked.deleteTopic.mockResolvedValue()
     const user = userEvent.setup()
     renderApp('/estudos/concursos/c1')
@@ -248,7 +259,7 @@ describe('página do concurso', () => {
     const input = screen.getByRole('textbox', { name: 'Nome do tópico' })
     await user.clear(input)
     await user.type(input, 'Crase{Enter}')
-    expect(mocked.updateTopic).toHaveBeenCalledWith('t1', { title: 'Crase' })
+    expect(mocked.renameTopic).toHaveBeenCalledWith('t1', 'Crase')
 
     await user.click(await screen.findByRole('button', { name: /^Excluir Cr/ }))
     await user.click(screen.getByRole('button', { name: 'Confirmar exclusão' }))
@@ -274,6 +285,46 @@ describe('página do concurso', () => {
     )
     await waitFor(() => expect(router.state.location.pathname).toBe('/estudos'))
     expect(mocked.deleteContest).toHaveBeenCalledWith('c1')
+  })
+
+  it('tabela de revisões por tópico, com marcar como feita', async () => {
+    const items = vi.mocked(itemsApi)
+    items.completeOccurrence.mockResolvedValue()
+    mocked.fetchContest.mockResolvedValue(
+      contest({
+        contest_subjects: [
+          subject('s1', 'Português', [
+            topic('t1', 'Crase', '2026-12-16', 0, [
+              review(1, '2026-12-17', true),
+              review(7, '2026-12-23'),
+              review(30, '2027-01-15'),
+            ]),
+            topic('t2', 'Pontuação'),
+          ]),
+        ],
+      }),
+    )
+    const user = userEvent.setup()
+    renderApp('/estudos/concursos/c1')
+
+    const table = within(await screen.findByRole('region', { name: 'Revisões' })).getByRole('table')
+    const rows = within(table).getAllByRole('row')
+    // Cabeçalho + só os tópicos estudados.
+    expect(rows).toHaveLength(2)
+    expect(within(rows[1]).getByRole('rowheader')).toHaveTextContent('CrasePortuguês')
+    expect(
+      within(rows[1]).getByRole('checkbox', { name: 'Crase: revisão de 1 dia, 17/12' }),
+    ).toBeChecked()
+    const todayReview = within(rows[1]).getByRole('checkbox', {
+      name: 'Crase: revisão de 7 dias, hoje',
+    })
+    expect(todayReview).not.toBeChecked()
+    expect(
+      within(rows[1]).getByRole('checkbox', { name: 'Crase: revisão de 30 dias, 15/01' }),
+    ).toBeInTheDocument()
+
+    await user.click(todayReview)
+    expect(items.completeOccurrence).toHaveBeenCalledWith('r7', '2026-12-23')
   })
 
   it('concurso que não existe', async () => {

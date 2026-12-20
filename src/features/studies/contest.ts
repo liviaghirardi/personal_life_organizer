@@ -1,4 +1,5 @@
 import { daysBetween, type ISODate, parseISODate } from '../../lib/dates'
+import type { ContestDetail, TopicWithReviews } from './api'
 
 export type Countdown =
   | { kind: 'none' }
@@ -81,4 +82,46 @@ export function validateContest(d: ContestDraft): ContestErrors {
     errors.notice_url = 'Use um link que comece com http:// ou https://.'
   }
   return errors
+}
+
+// ------------------------------------------------------------------- revisões
+
+export const REVIEW_INTERVALS = [1, 7, 30] as const
+
+export type ReviewStatus = { interval: number; itemId: string; date: ISODate; done: boolean }
+
+export type ReviewRow = {
+  topic: TopicWithReviews
+  subject: string
+  /** Uma posição para cada intervalo (1, 7, 30); null se não houver. */
+  reviews: (ReviewStatus | null)[]
+}
+
+/** Linhas da tabela de revisões: tópicos com revisões, do estudo mais recente ao mais antigo. */
+export function reviewRows(contest: ContestDetail): ReviewRow[] {
+  const rows: ReviewRow[] = []
+  for (const subject of contest.contest_subjects) {
+    for (const topic of subject.contest_topics) {
+      if (topic.topic_reviews.length === 0) continue
+      rows.push({
+        topic,
+        subject: subject.name,
+        reviews: REVIEW_INTERVALS.map((interval) => {
+          const r = topic.topic_reviews.find((x) => x.interval_days === interval)
+          if (!r?.items?.date) return null
+          return {
+            interval,
+            itemId: r.item_id,
+            date: r.items.date,
+            done: r.items.item_completions.length > 0,
+          }
+        }),
+      })
+    }
+  }
+  return rows.sort(
+    (a, b) =>
+      (b.topic.studied_on ?? '').localeCompare(a.topic.studied_on ?? '') ||
+      a.topic.title.localeCompare(b.topic.title),
+  )
 }
