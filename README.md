@@ -80,8 +80,13 @@ npm run db:test-rls    # testa o RLS numa transação desfeita no final
 | `items`            | Tudo o que tem dia ou pode ser feito: tarefas, eventos, lembretes e hábitos (`kind`), de qualquer módulo (`area`). Tem data, horário, repetição (`rrule`, RFC 5545), lembrete e prioridade do dia. |
 | `item_completions` | Uma linha por ocorrência concluída. Concluir o dia 10 de um hábito não conclui o dia 11.                                                                                                           |
 | `inbox`            | Capturas rápidas do botão +, ainda por organizar.                                                                                                                                                  |
+| `contests`         | Concursos: órgão, cargo, banca, data da prova (contagem regressiva) e link do edital.                                                                                                              |
+| `contest_subjects` | Matérias do edital de cada concurso, com peso opcional.                                                                                                                                            |
+| `contest_topics`   | Tópicos de cada matéria. `studied_on` marca o dia em que foi estudado e é a base das revisões.                                                                                                     |
+| `topic_reviews`    | Revisões espaçadas (1, 7 e 30 dias). Cada revisão é um item da agenda; esta tabela liga o tópico ao item e guarda o intervalo.                                                                     |
+| `question_logs`    | Acertos e erros por matéria (e, se quiser, por tópico) em cada data.                                                                                                                               |
 
-Todas as tabelas têm RLS: cada pessoa só lê e escreve os próprios dados. Os tipos para o app ficam em `src/lib/db.ts` (`Item`, `NewItem`, `InboxEntry`...).
+Todas as tabelas têm RLS: cada pessoa só lê e escreve os próprios dados. Nas tabelas de estudos, cada filha aponta para o pai por `(id, user_id)`, então o banco garante que tudo de um concurso é da mesma pessoa. Excluir um tópico tira as revisões dele da agenda. Os tipos para o app ficam em `src/lib/db.ts` (`Item`, `NewItem`, `InboxEntry`...).
 
 ### Login com Google
 

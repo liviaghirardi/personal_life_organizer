@@ -39,6 +39,139 @@ export type Database = {
   }
   public: {
     Tables: {
+      contest_subjects: {
+        Row: {
+          contest_id: string
+          created_at: string
+          id: string
+          name: string
+          position: number
+          updated_at: string
+          user_id: string
+          weight: number | null
+        }
+        ComputedFields: never
+        Insert: {
+          contest_id: string
+          created_at?: string
+          id?: string
+          name: string
+          position?: number
+          updated_at?: string
+          user_id?: string
+          weight?: number | null
+        }
+        Update: {
+          contest_id?: string
+          created_at?: string
+          id?: string
+          name?: string
+          position?: number
+          updated_at?: string
+          user_id?: string
+          weight?: number | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "contest_subjects_contest_fk"
+            columns: ["contest_id", "user_id"]
+            isOneToOne: false
+            referencedRelation: "contests"
+            referencedColumns: ["id", "user_id"]
+          },
+        ]
+      }
+      contest_topics: {
+        Row: {
+          created_at: string
+          id: string
+          notes: string | null
+          position: number
+          studied_on: string | null
+          subject_id: string
+          title: string
+          updated_at: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          id?: string
+          notes?: string | null
+          position?: number
+          studied_on?: string | null
+          subject_id: string
+          title: string
+          updated_at?: string
+          user_id?: string
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          notes?: string | null
+          position?: number
+          studied_on?: string | null
+          subject_id?: string
+          title?: string
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "contest_topics_subject_fk"
+            columns: ["subject_id", "user_id"]
+            isOneToOne: false
+            referencedRelation: "contest_subjects"
+            referencedColumns: ["id", "user_id"]
+          },
+        ]
+      }
+      contests: {
+        Row: {
+          archived_at: string | null
+          board: string | null
+          created_at: string
+          exam_date: string | null
+          id: string
+          name: string
+          notes: string | null
+          notice_url: string | null
+          organization: string | null
+          role: string | null
+          updated_at: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          archived_at?: string | null
+          board?: string | null
+          created_at?: string
+          exam_date?: string | null
+          id?: string
+          name: string
+          notes?: string | null
+          notice_url?: string | null
+          organization?: string | null
+          role?: string | null
+          updated_at?: string
+          user_id?: string
+        }
+        Update: {
+          archived_at?: string | null
+          board?: string | null
+          created_at?: string
+          exam_date?: string | null
+          id?: string
+          name?: string
+          notes?: string | null
+          notice_url?: string | null
+          organization?: string | null
+          role?: string | null
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
       inbox: {
         Row: {
           area: Database["public"]["Enums"]["item_area"] | null
@@ -182,6 +315,101 @@ export type Database = {
           updated_at?: string
         }
         Relationships: []
+      }
+      question_logs: {
+        Row: {
+          correct: number
+          created_at: string
+          id: string
+          logged_on: string
+          source: string | null
+          subject_id: string
+          topic_id: string | null
+          user_id: string
+          wrong: number
+        }
+        ComputedFields: never
+        Insert: {
+          correct?: number
+          created_at?: string
+          id?: string
+          logged_on?: string
+          source?: string | null
+          subject_id: string
+          topic_id?: string | null
+          user_id?: string
+          wrong?: number
+        }
+        Update: {
+          correct?: number
+          created_at?: string
+          id?: string
+          logged_on?: string
+          source?: string | null
+          subject_id?: string
+          topic_id?: string | null
+          user_id?: string
+          wrong?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "question_logs_subject_fk"
+            columns: ["subject_id", "user_id"]
+            isOneToOne: false
+            referencedRelation: "contest_subjects"
+            referencedColumns: ["id", "user_id"]
+          },
+          {
+            foreignKeyName: "question_logs_topic_fk"
+            columns: ["topic_id", "subject_id"]
+            isOneToOne: false
+            referencedRelation: "contest_topics"
+            referencedColumns: ["id", "subject_id"]
+          },
+        ]
+      }
+      topic_reviews: {
+        Row: {
+          created_at: string
+          id: string
+          interval_days: number
+          item_id: string
+          topic_id: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          id?: string
+          interval_days: number
+          item_id: string
+          topic_id: string
+          user_id?: string
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          interval_days?: number
+          item_id?: string
+          topic_id?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "topic_reviews_item_fk"
+            columns: ["item_id", "user_id"]
+            isOneToOne: false
+            referencedRelation: "items"
+            referencedColumns: ["id", "user_id"]
+          },
+          {
+            foreignKeyName: "topic_reviews_topic_fk"
+            columns: ["topic_id", "user_id"]
+            isOneToOne: false
+            referencedRelation: "contest_topics"
+            referencedColumns: ["id", "user_id"]
+          },
+        ]
       }
     }
     Views: {
