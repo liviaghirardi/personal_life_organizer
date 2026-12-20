@@ -1,4 +1,5 @@
 import type { ReactNode } from 'react'
+import { todayISO } from '../../lib/dates'
 import type { ItemKind } from '../../lib/db'
 import { AREA_LABELS, AREAS } from './areas'
 import {
@@ -56,6 +57,14 @@ export function ItemFields({ id, draft, errors, onChange, full = false }: ItemFi
         {errors[key]}
       </p>
     ) : null
+  // Um hábito novo já vem repetindo todo dia, a partir de hoje.
+  function chooseKind(k: ItemKind) {
+    onChange('kind', k)
+    if (k !== 'habito') return
+    if (!draft.rrule) onChange('rrule', 'FREQ=DAILY')
+    if (!draft.date) onChange('date', todayISO())
+  }
+
   const a11y = (key: keyof ItemDraftErrors) => ({
     id: fieldId(id, key),
     'aria-invalid': errors[key] ? true : undefined,
@@ -79,7 +88,7 @@ export function ItemFields({ id, draft, errors, onChange, full = false }: ItemFi
                 name={`${id}-kind`}
                 value={k}
                 checked={draft.kind === k}
-                onChange={() => onChange('kind', k)}
+                onChange={() => chooseKind(k)}
                 className="sr-only"
               />
               {KIND_LABELS[k]}

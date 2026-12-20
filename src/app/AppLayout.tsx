@@ -11,6 +11,7 @@ import { Logo } from '../ui/Logo'
 import {
   type AppModule,
   bottomNavPaths,
+  habitsModule,
   inboxModule,
   modules,
   moreIcon as MoreIcon,
@@ -127,6 +128,7 @@ function Sidebar({ inboxCount }: { inboxCount: number }) {
             badge={inboxCount}
             ariaLabel={inboxLabel(inboxCount)}
           />
+          <SidebarLink module={habitsModule} collapsed={collapsed} />
         </div>
         <div className="mt-auto border-t border-line-soft pt-2">
           <SidebarLink module={settingsModule} collapsed={collapsed} />
