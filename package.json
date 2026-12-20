@@ -14,7 +14,10 @@
     "test": "vitest run",
     "test:watch": "vitest",
     "icons": "pwa-assets-generator",
-    "prepare": "husky"
+    "prepare": "husky",
+    "db:types": "supabase gen types --remote --lang typescript > src/lib/database.types.ts",
+    "db:push": "supabase db push --remote",
+    "db:test-rls": "supabase db query --remote --yes -f supabase/tests/rls_items.sql"
   },
   "dependencies": {
     "@supabase/supabase-js": "^2.120.1",

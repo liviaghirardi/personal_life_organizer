@@ -61,14 +61,27 @@ A Vercel publica automaticamente: cada merge na `main` vai para produção, e ca
 
 ### Supabase
 
-O banco, o login e os arquivos ficam no Supabase. As migrations ficam em `supabase/migrations/` e são gerenciadas pelo Supabase CLI (já instalado como dependência):
+O banco, o login e os arquivos ficam no Supabase. As migrations ficam em `supabase/migrations/` e são aplicadas pelo Supabase CLI (já instalado como dependência). Esta versão do CLI usa o banco **local** por padrão, por isso os scripts passam `--remote`:
 
 ```bash
-npx supabase login
-npx supabase link --project-ref <id-do-projeto>
+npx supabase login                                      # uma vez
+npx supabase link --project-ref oczdengpgagzylrltvaf    # uma vez
 npx supabase migration new nome_da_migration
-npx supabase db push
+npm run db:push        # aplica as migrations novas no projeto
+npm run db:types       # gera src/lib/database.types.ts a partir do banco
+npm run db:test-rls    # testa o RLS numa transação desfeita no final
 ```
+
+#### Modelo de dados
+
+| Tabela             | Para quê                                                                                                                                                                                           |
+| ------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `profiles`         | Nome usado nas saudações e foto. Criado sozinho no primeiro login.                                                                                                                                 |
+| `items`            | Tudo o que tem dia ou pode ser feito: tarefas, eventos, lembretes e hábitos (`kind`), de qualquer módulo (`area`). Tem data, horário, repetição (`rrule`, RFC 5545), lembrete e prioridade do dia. |
+| `item_completions` | Uma linha por ocorrência concluída. Concluir o dia 10 de um hábito não conclui o dia 11.                                                                                                           |
+| `inbox`            | Capturas rápidas do botão +, ainda por organizar.                                                                                                                                                  |
+
+Todas as tabelas têm RLS: cada pessoa só lê e escreve os próprios dados. Os tipos para o app ficam em `src/lib/db.ts` (`Item`, `NewItem`, `InboxEntry`...).
 
 ### Login com Google
 
