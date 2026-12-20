@@ -1,6 +1,7 @@
 import { LogOut, PanelLeftClose, PanelLeftOpen } from 'lucide-react'
 import { useState } from 'react'
 import { Link, NavLink, Outlet, useLocation } from 'react-router'
+import { QuickCapture } from '../features/inbox/QuickCapture'
 import { firstName, useAuth } from '../lib/auth'
 import { Avatar } from '../ui/Avatar'
 import { Logo } from '../ui/Logo'
@@ -24,6 +25,7 @@ export function AppLayout() {
         </div>
       </main>
       <BottomNav />
+      <QuickCapture />
     </div>
   )
 }
