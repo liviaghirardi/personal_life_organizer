@@ -1,5 +1,5 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
-import type { ContestChanges, NewContest } from '../../lib/db'
+import type { ContestChanges, NewContest, NewQuestionLog, QuestionLog } from '../../lib/db'
 import * as itemsApi from '../items/api'
 import { itemKeys } from '../items/hooks'
 import * as api from './api'
@@ -9,6 +9,7 @@ export const contestKeys = {
   all: ['contests'] as const,
   list: ['contests', 'list'] as const,
   detail: (id: string) => ['contests', 'detail', id] as const,
+  questions: (contestId: string) => ['contests', 'questions', contestId] as const,
 }
 
 export function useContests() {
@@ -125,5 +126,52 @@ export function useToggleReview() {
         ? itemsApi.completeOccurrence(itemId, date)
         : itemsApi.uncompleteOccurrence(itemId, date),
     onSettled: () => invalidateStudyAndAgenda(qc),
+  })
+}
+
+// ------------------------------------------------------------------- questões
+
+export function useQuestionLogs(contestId: string, subjectIds: string[]) {
+  return useQuery({
+    queryKey: [...contestKeys.questions(contestId), subjectIds],
+    queryFn: () => api.fetchQuestionLogs(subjectIds),
+  })
+}
+
+/** Registrar questões: entra na hora na tela (otimista) e confirma com o banco. */
+export function useLogQuestions(contestId: string) {
+  const qc = useQueryClient()
+  const key = contestKeys.questions(contestId)
+  return useMutation({
+    mutationFn: (values: NewQuestionLog) => api.createQuestionLog(values),
+    onMutate: async (values) => {
+      await qc.cancelQueries({ queryKey: key })
+      const snapshot = qc.getQueriesData<QuestionLog[]>({ queryKey: key })
+      const optimistic: QuestionLog = {
+        id: `otimista-${Date.now()}`,
+        user_id: '',
+        subject_id: values.subject_id,
+        topic_id: values.topic_id ?? null,
+        logged_on: values.logged_on ?? '',
+        correct: values.correct ?? 0,
+        wrong: values.wrong ?? 0,
+        source: values.source ?? null,
+        created_at: new Date().toISOString(),
+      }
+      qc.setQueriesData<QuestionLog[]>({ queryKey: key }, (old) =>
+        old ? [optimistic, ...old] : old,
+      )
+      return snapshot
+    },
+    onError: (_err, _vars, snapshot) => snapshot?.forEach(([k, data]) => qc.setQueryData(k, data)),
+    onSettled: () => qc.invalidateQueries({ queryKey: key }),
+  })
+}
+
+export function useDeleteQuestionLog(contestId: string) {
+  const qc = useQueryClient()
+  return useMutation({
+    mutationFn: (id: string) => api.deleteQuestionLog(id),
+    onSettled: () => qc.invalidateQueries({ queryKey: contestKeys.questions(contestId) }),
   })
 }
