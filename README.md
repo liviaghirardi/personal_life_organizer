@@ -20,6 +20,8 @@ LUNÉ é um organizador pessoal completo (Personal Life Organizer): um painel ce
 8. Metas e objetivos
 9. Diário pessoal
 
+**Acesse:** https://lune-jade-sigma.vercel.app
+
 ## Computador e celular
 
 O LUNÉ é um único app web responsivo: no computador ele tem o menu lateral, e no celular a navegação fica na barra inferior. Ele também é um **PWA**, então dá para instalar no celular como um app:
@@ -36,7 +38,8 @@ Requer Node.js 22 ou mais recente.
 
 ```bash
 npm install
-npm run dev        # servidor de desenvolvimento em http://localhost:5173
+cp .env.example .env.local   # e preencha com a URL e a chave publicável do Supabase
+npm run dev                  # servidor de desenvolvimento em http://localhost:5173
 ```
 
 Para testar no celular na mesma rede Wi-Fi: `npm run dev -- --host` e abra o endereço "Network" que aparecer no terminal.
@@ -52,6 +55,21 @@ Para testar no celular na mesma rede Wi-Fi: `npm run dev -- --host` e abra o end
 | `npm test`          | Testes com Vitest e Testing Library                         |
 | `npm run icons`     | Gera os ícones do app a partir de `public/favicon.svg`      |
 
+### Deploy
+
+A Vercel publica automaticamente: cada merge na `main` vai para produção, e cada PR ganha um link de preview. As variáveis `VITE_SUPABASE_URL` e `VITE_SUPABASE_PUBLISHABLE_KEY` ficam configuradas no projeto da Vercel.
+
+### Supabase
+
+O banco, o login e os arquivos ficam no Supabase. As migrations ficam em `supabase/migrations/` e são gerenciadas pelo Supabase CLI (já instalado como dependência):
+
+```bash
+npx supabase login
+npx supabase link --project-ref <id-do-projeto>
+npx supabase migration new nome_da_migration
+npx supabase db push
+```
+
 ### Estrutura
 
 ```
@@ -60,6 +78,7 @@ src/
   features/   um módulo por pasta (agenda, estudos, financeiro...)
   ui/         componentes reutilizáveis
   lib/        utilitários e clientes (Supabase etc.)
+supabase/     configuração do CLI e migrations
 ```
 
 ## Status
