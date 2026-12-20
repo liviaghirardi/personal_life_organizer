@@ -1,9 +1,10 @@
 import type { RouteObject } from 'react-router'
 import { LoginPage } from '../features/auth/LoginPage'
 import { InboxPage } from '../features/inbox/InboxPage'
+import { OverviewPage } from '../features/overview/OverviewPage'
 import { AppLayout } from './AppLayout'
 import { modules, settingsModule } from './modules'
-import { HomePage, ModulePlaceholder, MorePage, NotFoundPage } from './pages'
+import { ModulePlaceholder, MorePage, NotFoundPage } from './pages'
 import { RequireAuth } from './RequireAuth'
 
 export const routes: RouteObject[] = [
@@ -14,7 +15,7 @@ export const routes: RouteObject[] = [
       {
         element: <AppLayout />,
         children: [
-          { index: true, element: <HomePage /> },
+          { index: true, element: <OverviewPage /> },
           ...[...modules, settingsModule]
             .filter((m) => m.path !== '/')
             .map((m) => ({

@@ -14,3 +14,16 @@ export const AREA_LABELS: Record<ItemArea, string> = {
 }
 
 export const AREAS = Object.keys(AREA_LABELS) as ItemArea[]
+
+/** Tela de cada área (itens gerais ficam na agenda). */
+export const AREA_PATHS: Record<ItemArea, string> = {
+  geral: '/agenda',
+  agenda: '/agenda',
+  estudos: '/estudos',
+  financeiro: '/financeiro',
+  saude: '/saude',
+  projetos: '/projetos',
+  biblioteca: '/biblioteca',
+  metas: '/metas',
+  diario: '/diario',
+}
