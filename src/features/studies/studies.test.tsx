@@ -24,7 +24,18 @@ function topic(
   position = 0,
   topic_reviews: TopicReviewInfo[] = [],
 ): TopicWithReviews {
-  return { ...base, id, subject_id: 's1', title, notes: null, position, studied_on, topic_reviews }
+  return {
+    ...base,
+    id,
+    subject_id: 's1',
+    title,
+    notes: null,
+    position,
+    studied_on,
+    topic_reviews,
+    study_item_id: null,
+    study_item: null,
+  }
 }
 
 const review = (interval_days: number, date: string, done = false): TopicReviewInfo => ({
@@ -54,6 +65,9 @@ function contest(overrides: Partial<ContestDetail> = {}): ContestDetail {
     notice_url: 'https://exemplo.org/edital.pdf',
     notes: null,
     archived_at: null,
+    study_minutes: [120, 120, 120, 120, 120, 0, 0],
+    topic_minutes: 60,
+    contest_days_off: [],
     contest_subjects: [],
     ...overrides,
   }
@@ -66,6 +80,7 @@ beforeEach(() => {
   vi.mocked(inboxApi).fetchInbox.mockResolvedValue([])
   vi.mocked(itemsApi).fetchItems.mockResolvedValue([])
   mocked.fetchQuestionLogs.mockResolvedValue([])
+  mocked.fetchLastAdjustment.mockResolvedValue(null)
 })
 afterEach(() => vi.useRealTimers())
 
@@ -443,6 +458,183 @@ describe('questões', () => {
       expect(screen.getByRole('status', { name: 'Avisos' })).toHaveTextContent(
         '10 questões registradas.',
       ),
+    )
+  })
+})
+
+describe('cronograma', () => {
+  const withTopics = () =>
+    contest({
+      contest_subjects: [
+        subject('s1', 'Português', [
+          {
+            ...topic('t1', 'Crase'),
+            study_item_id: 'e1',
+            study_item: { date: '2026-12-28', item_completions: [] },
+          },
+          topic('t2', 'Pontuação', null, 1),
+        ]),
+      ],
+    })
+
+  it('mostra o plano e o dia planejado de cada tópico', async () => {
+    mocked.fetchContest.mockResolvedValue(withTopics())
+    renderApp('/estudos/concursos/c1')
+
+    const section = await screen.findByRole('region', { name: 'Cronograma' })
+    expect(section).toHaveTextContent('Seg a Sex · 10 h por semana · 10 tópicos por semana')
+    expect(section).toHaveTextContent('1 de 2 tópicos que faltam já têm dia na agenda.')
+
+    // Com uma matéria só, ela já vem aberta.
+    expect(screen.getByRole('checkbox', { name: /Crase/ })).toHaveAccessibleName(
+      'Crase planejado para 28/12',
+    )
+  })
+
+  it('salva as horas de cada dia e o tempo por tópico', async () => {
+    mocked.fetchContest.mockResolvedValue(withTopics())
+    mocked.updateContest.mockResolvedValue()
+    const user = userEvent.setup()
+    renderApp('/estudos/concursos/c1')
+
+    await user.click(await screen.findByRole('button', { name: 'Plano de estudo' }))
+    const dialog = screen.getByRole('dialog', { name: 'Plano de estudo' })
+    await user.selectOptions(within(dialog).getByLabelText('Sábado'), '240')
+    await user.selectOptions(within(dialog).getByLabelText('Tempo para estudar um tópico'), '120')
+    expect(dialog).toHaveTextContent('Seg a Sáb · 14 h por semana · 7 tópicos por semana')
+    await user.click(within(dialog).getByRole('button', { name: 'Salvar plano' }))
+
+    expect(mocked.updateContest).toHaveBeenCalledWith('c1', {
+      study_minutes: [120, 120, 120, 120, 120, 240, 0],
+      topic_minutes: 120,
+    })
+    await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument())
+  })
+
+  it('empurra com prévia antes de aplicar', async () => {
+    mocked.fetchContest.mockResolvedValue(withTopics())
+    const preview = {
+      applied: false,
+      adjustment_id: null,
+      changes: [
+        {
+          item_id: 'e1',
+          topic_id: 't1',
+          title: 'Estudar Crase',
+          kind: 'estudo' as const,
+          from: '2026-12-28',
+          to: '2026-12-30',
+        },
+      ],
+      unplaced: [],
+    }
+    mocked.adjustSchedule.mockImplementation(async (_id, _mode, _opts, apply) =>
+      apply ? { ...preview, applied: true, adjustment_id: 'a1' } : preview,
+    )
+    const user = userEvent.setup()
+    renderApp('/estudos/concursos/c1')
+
+    await user.click(await screen.findByRole('button', { name: 'Reajustar cronograma' }))
+    const dialog = screen.getByRole('dialog', { name: 'Reajustar cronograma' })
+    expect(within(dialog).getByRole('radio', { name: /Empurrar/ })).toBeChecked()
+    await user.clear(within(dialog).getByLabelText('Quantos dias'))
+    await user.type(within(dialog).getByLabelText('Quantos dias'), '2')
+    await user.click(within(dialog).getByRole('button', { name: 'Ver prévia' }))
+
+    expect(mocked.adjustSchedule).toHaveBeenCalledWith(
+      'c1',
+      'empurrar',
+      { from: '2026-12-23', days: 2 },
+      false,
+    )
+    const box = await within(dialog).findByRole('region', { name: 'Prévia do reajuste' })
+    expect(box).toHaveTextContent('1 item vai mudar')
+    expect(box).toHaveTextContent('qua, 30/12Estudar Crase')
+    expect(box).toHaveTextContent('antes seg, 28/12')
+
+    await user.click(within(dialog).getByRole('button', { name: 'Aplicar' }))
+    expect(mocked.adjustSchedule).toHaveBeenLastCalledWith(
+      'c1',
+      'empurrar',
+      { from: '2026-12-23', days: 2 },
+      true,
+    )
+    expect(await screen.findByRole('status', { name: 'Avisos' })).toHaveTextContent(
+      '1 item mudou de dia',
+    )
+  })
+
+  it('mudar o formulário apaga a prévia; pular pede pelo menos um dia', async () => {
+    mocked.fetchContest.mockResolvedValue(withTopics())
+    mocked.adjustSchedule.mockResolvedValue({
+      applied: false,
+      adjustment_id: null,
+      changes: [],
+      unplaced: ['Regência'],
+    })
+    const user = userEvent.setup()
+    renderApp('/estudos/concursos/c1')
+
+    await user.click(await screen.findByRole('button', { name: 'Reajustar cronograma' }))
+    const dialog = screen.getByRole('dialog', { name: 'Reajustar cronograma' })
+    await user.click(within(dialog).getByRole('radio', { name: /Redistribuir/ }))
+    expect(dialog).toHaveTextContent('Até dom, 21/03, véspera da prova (22/03/2027).')
+    await user.click(within(dialog).getByRole('button', { name: 'Ver prévia' }))
+    const box = await within(dialog).findByRole('region', { name: 'Prévia do reajuste' })
+    expect(box).toHaveTextContent('Nada muda')
+    expect(box).toHaveTextContent('Não coube até a prova: Regência')
+    expect(within(dialog).getByRole('button', { name: 'Aplicar' })).toBeDisabled()
+
+    await user.click(within(dialog).getByRole('radio', { name: /Pular dias/ }))
+    expect(within(dialog).queryByRole('region', { name: 'Prévia do reajuste' })).toBeNull()
+    await user.click(within(dialog).getByRole('button', { name: 'Ver prévia' }))
+    expect(within(dialog).getByRole('alert')).toHaveTextContent('Adicione pelo menos um dia.')
+
+    await user.click(within(dialog).getByRole('button', { name: 'Adicionar dia' }))
+    await user.click(within(dialog).getByRole('button', { name: 'Adicionar dia' }))
+    const days = within(dialog).getByRole('list', { name: 'Dias para pular' })
+    expect(days).toHaveTextContent('qui, 24/12')
+    expect(days).toHaveTextContent('sex, 25/12')
+    await user.click(within(dialog).getByRole('button', { name: 'Ver prévia' }))
+    expect(mocked.adjustSchedule).toHaveBeenLastCalledWith(
+      'c1',
+      'pular',
+      { dates: ['2026-12-24', '2026-12-25'] },
+      false,
+    )
+  })
+
+  it('desfaz o último reajuste', async () => {
+    mocked.fetchContest.mockResolvedValue(withTopics())
+    mocked.fetchLastAdjustment.mockResolvedValue({
+      id: 'a1',
+      seq: 3,
+      user_id: 'u',
+      contest_id: 'c1',
+      mode: 'pular',
+      params: {},
+      changes: [],
+      created_at: '2026-12-23T12:00:00Z',
+      undone_at: null,
+    })
+    mocked.undoAdjustment.mockImplementation(async () => {
+      mocked.fetchLastAdjustment.mockResolvedValue(null)
+      return 2
+    })
+    const user = userEvent.setup()
+    renderApp('/estudos/concursos/c1')
+
+    const undo = await screen.findByRole('button', { name: 'Desfazer último reajuste' })
+    expect(screen.getByRole('region', { name: 'Cronograma' })).toHaveTextContent(
+      'Último reajuste: Pular dias, qua, 23/12.',
+    )
+    await user.click(undo)
+    expect(mocked.undoAdjustment).toHaveBeenCalledWith('a1')
+    expect(await screen.findByRole('status', { name: 'Avisos' })).toHaveTextContent(
+      'Reajuste desfeito',
+    )
+    await waitFor(() =>
+      expect(screen.queryByRole('button', { name: /Desfazer último reajuste/ })).toBeNull(),
     )
   })
 })

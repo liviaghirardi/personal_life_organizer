@@ -74,19 +74,21 @@ npm run db:test-rls    # testa o RLS numa transação desfeita no final
 
 #### Modelo de dados
 
-| Tabela             | Para quê                                                                                                                                                                                           |
-| ------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `profiles`         | Nome usado nas saudações e foto. Criado sozinho no primeiro login.                                                                                                                                 |
-| `items`            | Tudo o que tem dia ou pode ser feito: tarefas, eventos, lembretes e hábitos (`kind`), de qualquer módulo (`area`). Tem data, horário, repetição (`rrule`, RFC 5545), lembrete e prioridade do dia. |
-| `item_completions` | Uma linha por ocorrência concluída. Concluir o dia 10 de um hábito não conclui o dia 11.                                                                                                           |
-| `inbox`            | Capturas rápidas do botão +, ainda por organizar.                                                                                                                                                  |
-| `contests`         | Concursos: órgão, cargo, banca, data da prova (contagem regressiva) e link do edital.                                                                                                              |
-| `contest_subjects` | Matérias do edital de cada concurso, com peso opcional.                                                                                                                                            |
-| `contest_topics`   | Tópicos de cada matéria. `studied_on` marca o dia em que foi estudado e é a base das revisões.                                                                                                     |
-| `topic_reviews`    | Revisões espaçadas (1, 7 e 30 dias). Cada revisão é um item da agenda; esta tabela liga o tópico ao item e guarda o intervalo.                                                                     |
-| `question_logs`    | Acertos e erros por matéria (e, se quiser, por tópico) em cada data.                                                                                                                               |
+| Tabela                 | Para quê                                                                                                                                                                                           |
+| ---------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `profiles`             | Nome usado nas saudações e foto. Criado sozinho no primeiro login.                                                                                                                                 |
+| `items`                | Tudo o que tem dia ou pode ser feito: tarefas, eventos, lembretes e hábitos (`kind`), de qualquer módulo (`area`). Tem data, horário, repetição (`rrule`, RFC 5545), lembrete e prioridade do dia. |
+| `item_completions`     | Uma linha por ocorrência concluída. Concluir o dia 10 de um hábito não conclui o dia 11.                                                                                                           |
+| `inbox`                | Capturas rápidas do botão +, ainda por organizar.                                                                                                                                                  |
+| `contests`             | Concursos: órgão, cargo, banca, data da prova (contagem regressiva), link do edital e plano de estudo (`study_minutes` por dia da semana, `topic_minutes`).                                        |
+| `contest_subjects`     | Matérias do edital de cada concurso, com peso opcional.                                                                                                                                            |
+| `contest_topics`       | Tópicos de cada matéria. `studied_on` marca o dia do estudo (base das revisões); `study_item_id` é a tarefa "Estudar …" na agenda.                                                                 |
+| `topic_reviews`        | Revisões espaçadas (1, 7 e 30 dias). Cada revisão é um item da agenda; esta tabela liga o tópico ao item e guarda o intervalo.                                                                     |
+| `contest_days_off`     | Dias sem estudo de um concurso: o cronograma não coloca nada neles.                                                                                                                                |
+| `schedule_adjustments` | Reajustes aplicados ao cronograma (o que mudou de dia), para desfazer o último.                                                                                                                    |
+| `question_logs`        | Acertos e erros por matéria (e, se quiser, por tópico) em cada data.                                                                                                                               |
 
-Todas as tabelas têm RLS: cada pessoa só lê e escreve os próprios dados. Nas tabelas de estudos, cada filha aponta para o pai por `(id, user_id)`, então o banco garante que tudo de um concurso é da mesma pessoa. Excluir um tópico tira as revisões dele da agenda. Os tipos para o app ficam em `src/lib/db.ts` (`Item`, `NewItem`, `InboxEntry`...).
+Todas as tabelas têm RLS: cada pessoa só lê e escreve os próprios dados. Nas tabelas de estudos, cada filha aponta para o pai por `(id, user_id)`, então o banco garante que tudo de um concurso é da mesma pessoa. Excluir um tópico tira as revisões dele da agenda. O reajuste do cronograma (empurrar, redistribuir até a prova, pular dias) fica todo na função `adjust_contest_schedule`, com prévia (`p_apply = false`) e `undo_schedule_adjustment` para desfazer; itens concluídos nunca mudam de dia. Os tipos para o app ficam em `src/lib/db.ts` (`Item`, `NewItem`, `InboxEntry`...).
 
 ### Login com Google
 

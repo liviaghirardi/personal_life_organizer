@@ -34,3 +34,6 @@ export type TopicReview = Table<'topic_reviews'>['Row']
 
 export type QuestionLog = Table<'question_logs'>['Row']
 export type NewQuestionLog = Table<'question_logs'>['Insert']
+
+export type ContestDayOff = Table<'contest_days_off'>['Row']
+export type ScheduleAdjustment = Table<'schedule_adjustments'>['Row']
