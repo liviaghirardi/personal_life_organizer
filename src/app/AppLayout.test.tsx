@@ -7,9 +7,10 @@ describe('layout do app', () => {
 
   it('abre a visão geral com a saudação pelo primeiro nome', () => {
     renderAt('/')
-    expect(
-      screen.getByRole('heading', { level: 1, name: 'Vamos organizar seu dia, Lívia?' }),
-    ).toBeInTheDocument()
+    // O celular e o computador mostram frases diferentes (a outra fica oculta por CSS).
+    const h1 = screen.getByRole('heading', { level: 1 })
+    expect(h1).toHaveTextContent('Vamos organizar seu dia, Lívia?')
+    expect(h1).toHaveTextContent('Que bom ter você por aqui, Lívia.')
   })
 
   it('tem os 9 módulos, a caixa de entrada e configurações no menu lateral', () => {

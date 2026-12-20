@@ -18,6 +18,7 @@ export function ToastProvider({ children }: { children: ReactNode }) {
       <div
         role="status"
         aria-live="polite"
+        aria-label="Avisos"
         className="pointer-events-none fixed inset-x-0 bottom-[calc(76px+env(safe-area-inset-bottom)+88px)] z-50 flex justify-center px-5 md:bottom-28"
       >
         {message && (

@@ -71,7 +71,7 @@ describe('caixa de entrada', () => {
     await userEvent.click(within(card('Revisar crase')).getByRole('button', { name: 'Excluir' }))
     expect(mocked.deleteInboxEntry).toHaveBeenCalledWith('e1')
     expect(await screen.findByText('Tudo organizado por aqui')).toBeInTheDocument()
-    expect(screen.getByRole('status')).toHaveTextContent('Captura excluída.')
+    expect(screen.getByRole('status', { name: 'Avisos' })).toHaveTextContent('Captura excluída.')
   })
 
   it('transforma uma captura em tarefa', async () => {
@@ -98,7 +98,9 @@ describe('caixa de entrada', () => {
       reminderMinutes: null,
     })
     expect(await screen.findByText('Tudo organizado por aqui')).toBeInTheDocument()
-    expect(screen.getByRole('status')).toHaveTextContent('Virou tarefa em Estudos.')
+    expect(screen.getByRole('status', { name: 'Avisos' })).toHaveTextContent(
+      'Virou tarefa em Estudos.',
+    )
   })
 
   it('evento pede o dia, com mensagem clara, antes de salvar', async () => {

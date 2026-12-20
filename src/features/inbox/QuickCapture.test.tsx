@@ -51,7 +51,9 @@ describe('captura rápida', () => {
       remind_at: null,
     })
     expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
-    expect(screen.getByRole('status')).toHaveTextContent('Anotado na caixa de entrada.')
+    expect(screen.getByRole('status', { name: 'Avisos' })).toHaveTextContent(
+      'Anotado na caixa de entrada.',
+    )
     expect(plus()).toHaveFocus()
   })
 
