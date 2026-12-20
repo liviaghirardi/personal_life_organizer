@@ -3,13 +3,14 @@ import type { ContestChanges, NewContest, NewQuestionLog, QuestionLog } from '..
 import * as itemsApi from '../items/api'
 import { itemKeys } from '../items/hooks'
 import * as api from './api'
-import type { ContestDetail } from './api'
+import type { AdjustMode, AdjustOptions, ContestDetail } from './api'
 
 export const contestKeys = {
   all: ['contests'] as const,
   list: ['contests', 'list'] as const,
   detail: (id: string) => ['contests', 'detail', id] as const,
   questions: (contestId: string) => ['contests', 'questions', contestId] as const,
+  lastAdjustment: (contestId: string) => ['contests', 'last-adjustment', contestId] as const,
 }
 
 export function useContests() {
@@ -127,6 +128,47 @@ export function useToggleReview() {
         : itemsApi.uncompleteOccurrence(itemId, date),
     onSettled: () => invalidateStudyAndAgenda(qc),
   })
+}
+
+// ------------------------------------------------------------------- cronograma
+
+export function useLastAdjustment(contestId: string) {
+  return useQuery({
+    queryKey: contestKeys.lastAdjustment(contestId),
+    queryFn: () => api.fetchLastAdjustment(contestId),
+  })
+}
+
+type AdjustVars = { mode: AdjustMode; options: AdjustOptions }
+
+/** Prévia do reajuste: só calcula, não muda nada. */
+export function usePreviewSchedule(contestId: string) {
+  return useMutation({
+    mutationFn: ({ mode, options }: AdjustVars) =>
+      api.adjustSchedule(contestId, mode, options, false),
+  })
+}
+
+/** Aplica o reajuste e atualiza concurso, agenda e o "desfazer". */
+export function useApplySchedule(contestId: string) {
+  const qc = useQueryClient()
+  return useMutation({
+    mutationFn: ({ mode, options }: AdjustVars) =>
+      api.adjustSchedule(contestId, mode, options, true),
+    onSettled: () => invalidateStudyAndAgenda(qc),
+  })
+}
+
+export function useUndoAdjustment() {
+  const qc = useQueryClient()
+  return useMutation({
+    mutationFn: (id: string) => api.undoAdjustment(id),
+    onSettled: () => invalidateStudyAndAgenda(qc),
+  })
+}
+
+export function useDeleteDayOff() {
+  return useContestMutation((id: string) => api.deleteDayOff(id))
 }
 
 // ------------------------------------------------------------------- questões

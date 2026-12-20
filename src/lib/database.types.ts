@@ -39,6 +39,39 @@ export type Database = {
   }
   public: {
     Tables: {
+      contest_days_off: {
+        Row: {
+          contest_id: string
+          created_at: string
+          day: string
+          id: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          contest_id: string
+          created_at?: string
+          day: string
+          id?: string
+          user_id?: string
+        }
+        Update: {
+          contest_id?: string
+          created_at?: string
+          day?: string
+          id?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "contest_days_off_contest_fk"
+            columns: ["contest_id", "user_id"]
+            isOneToOne: false
+            referencedRelation: "contests"
+            referencedColumns: ["id", "user_id"]
+          },
+        ]
+      }
       contest_subjects: {
         Row: {
           contest_id: string
@@ -88,6 +121,7 @@ export type Database = {
           notes: string | null
           position: number
           studied_on: string | null
+          study_item_id: string | null
           subject_id: string
           title: string
           updated_at: string
@@ -100,6 +134,7 @@ export type Database = {
           notes?: string | null
           position?: number
           studied_on?: string | null
+          study_item_id?: string | null
           subject_id: string
           title: string
           updated_at?: string
@@ -111,12 +146,20 @@ export type Database = {
           notes?: string | null
           position?: number
           studied_on?: string | null
+          study_item_id?: string | null
           subject_id?: string
           title?: string
           updated_at?: string
           user_id?: string
         }
         Relationships: [
+          {
+            foreignKeyName: "contest_topics_study_item_fk"
+            columns: ["study_item_id", "user_id"]
+            isOneToOne: false
+            referencedRelation: "items"
+            referencedColumns: ["id", "user_id"]
+          },
           {
             foreignKeyName: "contest_topics_subject_fk"
             columns: ["subject_id", "user_id"]
@@ -138,6 +181,8 @@ export type Database = {
           notice_url: string | null
           organization: string | null
           role: string | null
+          study_minutes: number[]
+          topic_minutes: number
           updated_at: string
           user_id: string
         }
@@ -153,6 +198,8 @@ export type Database = {
           notice_url?: string | null
           organization?: string | null
           role?: string | null
+          study_minutes?: number[]
+          topic_minutes?: number
           updated_at?: string
           user_id?: string
         }
@@ -167,6 +214,8 @@ export type Database = {
           notice_url?: string | null
           organization?: string | null
           role?: string | null
+          study_minutes?: number[]
+          topic_minutes?: number
           updated_at?: string
           user_id?: string
         }
@@ -368,6 +417,51 @@ export type Database = {
           },
         ]
       }
+      schedule_adjustments: {
+        Row: {
+          changes: NonNullable<Json>
+          contest_id: string
+          created_at: string
+          id: string
+          mode: string
+          params: NonNullable<Json>
+          seq: number
+          undone_at: string | null
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          changes?: NonNullable<Json>
+          contest_id: string
+          created_at?: string
+          id?: string
+          mode: string
+          params?: NonNullable<Json>
+          seq?: never
+          undone_at?: string | null
+          user_id?: string
+        }
+        Update: {
+          changes?: NonNullable<Json>
+          contest_id?: string
+          created_at?: string
+          id?: string
+          mode?: string
+          params?: NonNullable<Json>
+          seq?: never
+          undone_at?: string | null
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "schedule_adjustments_contest_fk"
+            columns: ["contest_id", "user_id"]
+            isOneToOne: false
+            referencedRelation: "contests"
+            referencedColumns: ["id", "user_id"]
+          },
+        ]
+      }
       topic_reviews: {
         Row: {
           created_at: string
@@ -416,6 +510,21 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
+      adjust_contest_schedule: {
+        Args: {
+          p_apply?: boolean
+          p_contest_id: string
+          p_dates?: string[]
+          p_days?: number
+          p_from?: string
+          p_mode: string
+        }
+        Returns: Json
+      }
+      next_free_day: {
+        Args: { p_day: string; p_days_off: string[]; p_minutes: number[] }
+        Returns: string
+      }
       organize_inbox_entry: {
         Args: {
           p_area?: Database["public"]["Enums"]["item_area"]
@@ -457,6 +566,10 @@ export type Database = {
       set_topic_studied: {
         Args: { p_studied_on: string; p_topic_id: string }
         Returns: undefined
+      }
+      undo_schedule_adjustment: {
+        Args: { p_adjustment_id: string }
+        Returns: Json
       }
     }
     Enums: {

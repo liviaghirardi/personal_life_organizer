@@ -29,6 +29,8 @@ import {
 } from './hooks'
 import { ProgressBar } from './ProgressBar'
 import { QuestionsSection } from './QuestionsSection'
+import { plannedFor } from './schedule'
+import { ScheduleSection } from './ScheduleSection'
 
 const card = 'rounded-card border border-line bg-white'
 const iconButton =
@@ -217,6 +219,8 @@ function ContestView({ contest, back }: { contest: ContestDetail; back: ReactNod
           onCreated={(subjectId) => setOpen((s) => new Set(s).add(subjectId))}
         />
       </section>
+
+      {contest.contest_subjects.length > 0 && <ScheduleSection contest={contest} today={today} />}
 
       <QuestionsSection contest={contest} today={today} />
 
@@ -446,6 +450,7 @@ function TopicRow({
   const studied = useSetTopicStudied(contestId)
   const remove = useDeleteTopic()
   const toast = useToast()
+  const planned = plannedFor(topic)
 
   if (renaming) {
     return (
@@ -491,10 +496,17 @@ function TopicRow({
         className="size-5 shrink-0 accent-orchid"
       />
       <label htmlFor={id} className="min-w-0 flex-1 cursor-pointer py-2 text-sm">
-        <span className={topic.studied_on ? 'text-muted' : ''}>{topic.title}</span>
+        <span className={topic.studied_on ? 'text-muted' : ''}>{topic.title}</span>{' '}
         {topic.studied_on && (
           <span className="block text-xs text-muted">
             estudado em {shortDate(topic.studied_on).slice(0, 5)}
+          </span>
+        )}
+        {planned && (
+          <span className="block text-xs text-muted">
+            {planned === today
+              ? 'planejado para hoje'
+              : `planejado para ${shortDate(planned).slice(0, 5)}`}
           </span>
         )}
       </label>

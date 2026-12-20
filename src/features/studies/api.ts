@@ -1,11 +1,13 @@
 import type {
   Contest,
   ContestChanges,
+  ContestDayOff,
   ContestSubject,
   ContestTopic,
   NewContest,
   NewQuestionLog,
   QuestionLog,
+  ScheduleAdjustment,
 } from '../../lib/db'
 import { supabase } from '../../lib/supabase'
 
@@ -15,9 +17,20 @@ export type TopicReviewInfo = {
   item_id: string
   items: { date: string | null; item_completions: { occurrence_date: string }[] } | null
 }
-export type TopicWithReviews = ContestTopic & { topic_reviews: TopicReviewInfo[] }
+/** Tarefa "Estudar <tópico>" na agenda: o dia planejado e se já foi feita. */
+export type StudyItemInfo = {
+  date: string | null
+  item_completions: { occurrence_date: string }[]
+}
+export type TopicWithReviews = ContestTopic & {
+  topic_reviews: TopicReviewInfo[]
+  study_item: StudyItemInfo | null
+}
 export type SubjectWithTopics = ContestSubject & { contest_topics: TopicWithReviews[] }
-export type ContestDetail = Contest & { contest_subjects: SubjectWithTopics[] }
+export type ContestDetail = Contest & {
+  contest_subjects: SubjectWithTopics[]
+  contest_days_off: Pick<ContestDayOff, 'id' | 'day'>[]
+}
 /** Para a lista: só o necessário para o progresso. */
 export type ContestSummary = Contest & {
   contest_subjects: { id: string; contest_topics: { id: string; studied_on: string | null }[] }[]
@@ -38,13 +51,14 @@ export async function fetchContest(id: string): Promise<ContestDetail | null> {
   const { data, error } = await supabase
     .from('contests')
     .select(
-      '*, contest_subjects(*, contest_topics(*, topic_reviews(interval_days, item_id, items(date, item_completions(occurrence_date)))))',
+      '*, contest_days_off(id, day), contest_subjects(*, contest_topics(*, study_item:items!contest_topics_study_item_fk(date, item_completions(occurrence_date)), topic_reviews(interval_days, item_id, items(date, item_completions(occurrence_date)))))',
     )
     .eq('id', id)
     .order('position', { referencedTable: 'contest_subjects' })
     .order('created_at', { referencedTable: 'contest_subjects' })
     .order('position', { referencedTable: 'contest_subjects.contest_topics' })
     .order('created_at', { referencedTable: 'contest_subjects.contest_topics' })
+    .order('day', { referencedTable: 'contest_days_off' })
     .maybeSingle()
   if (error) throw error
   return data
@@ -150,5 +164,85 @@ export async function createQuestionLog(values: NewQuestionLog): Promise<Questio
 
 export async function deleteQuestionLog(id: string): Promise<void> {
   const { error } = await supabase.from('question_logs').delete().eq('id', id)
+  if (error) throw error
+}
+
+// ------------------------------------------------------------------- cronograma
+
+export type AdjustMode = 'empurrar' | 'redistribuir' | 'pular'
+
+export type AdjustOptions = {
+  /** A partir de quando (empurrar e redistribuir). */
+  from?: string
+  /** Quantos dias empurrar. */
+  days?: number
+  /** Dias para pular. */
+  dates?: string[]
+}
+
+export type ScheduleChange = {
+  item_id: string | null
+  topic_id: string
+  title: string
+  kind: 'estudo' | 'revisao'
+  from: string | null
+  to: string
+}
+
+export type ScheduleResult = {
+  applied: boolean
+  adjustment_id: string | null
+  changes: ScheduleChange[]
+  /** Tópicos que não couberam até a prova. */
+  unplaced: string[]
+}
+
+/**
+ * Reajusta o cronograma. Com apply = false só calcula a prévia; com true,
+ * aplica e guarda o reajuste para poder desfazer. Toda a regra está no banco.
+ */
+export async function adjustSchedule(
+  contestId: string,
+  mode: AdjustMode,
+  options: AdjustOptions,
+  apply: boolean,
+): Promise<ScheduleResult> {
+  const { data, error } = await supabase.rpc('adjust_contest_schedule', {
+    p_contest_id: contestId,
+    p_mode: mode,
+    p_apply: apply,
+    ...(options.from ? { p_from: options.from } : {}),
+    ...(options.days !== undefined ? { p_days: options.days } : {}),
+    ...(options.dates ? { p_dates: options.dates } : {}),
+  })
+  if (error) throw error
+  return data as unknown as ScheduleResult
+}
+
+/** Último reajuste que ainda dá para desfazer. */
+export async function fetchLastAdjustment(contestId: string): Promise<ScheduleAdjustment | null> {
+  const { data, error } = await supabase
+    .from('schedule_adjustments')
+    .select('*')
+    .eq('contest_id', contestId)
+    .is('undone_at', null)
+    .order('seq', { ascending: false })
+    .limit(1)
+    .maybeSingle()
+  if (error) throw error
+  return data
+}
+
+/** Desfaz o último reajuste; devolve quantos itens voltaram. */
+export async function undoAdjustment(id: string): Promise<number> {
+  const { data, error } = await supabase.rpc('undo_schedule_adjustment', {
+    p_adjustment_id: id,
+  })
+  if (error) throw error
+  return (data as { restored?: number } | null)?.restored ?? 0
+}
+
+export async function deleteDayOff(id: string): Promise<void> {
+  const { error } = await supabase.from('contest_days_off').delete().eq('id', id)
   if (error) throw error
 }
