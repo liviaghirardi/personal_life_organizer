@@ -12,10 +12,10 @@ describe('layout do app', () => {
     ).toBeInTheDocument()
   })
 
-  it('tem rota para os 9 módulos e configurações no menu lateral', () => {
+  it('tem os 9 módulos, a caixa de entrada e configurações no menu lateral', () => {
     renderAt('/')
     const sidebar = screen.getByRole('navigation', { name: 'Módulos' })
-    expect(sidebar.querySelectorAll('a')).toHaveLength(10)
+    expect(sidebar.querySelectorAll('a')).toHaveLength(11)
   })
 
   it('mostra 5 abas na navegação inferior do celular', () => {

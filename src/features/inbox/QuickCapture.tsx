@@ -3,6 +3,7 @@ import { type FormEvent, type KeyboardEvent, useEffect, useId, useRef, useState 
 import { todayISO } from '../../lib/dates'
 import type { ItemArea } from '../../lib/db'
 import { AREA_LABELS, AREAS } from '../items/areas'
+import { useToast } from '../../ui/useToast'
 import { RepeatPicker } from '../items/RepeatPicker'
 import { useCreateInboxEntry } from './hooks'
 import { isCaptureShortcut } from './shortcut'
@@ -25,8 +26,8 @@ export function QuickCapture() {
   const [draft, setDraft] = useState<Draft>(EMPTY)
   const [extras, setExtras] = useState<Set<Extra>>(new Set())
   const [error, setError] = useState<string | null>(null)
-  const [toast, setToast] = useState<string | null>(null)
   const create = useCreateInboxEntry()
+  const toast = useToast()
   const buttonRef = useRef<HTMLButtonElement>(null)
 
   useEffect(() => {
@@ -39,12 +40,6 @@ export function QuickCapture() {
     window.addEventListener('keydown', onKey)
     return () => window.removeEventListener('keydown', onKey)
   }, [open])
-
-  useEffect(() => {
-    if (!toast) return
-    const t = setTimeout(() => setToast(null), 3000)
-    return () => clearTimeout(t)
-  }, [toast])
 
   function close() {
     setOpen(false)
@@ -85,7 +80,7 @@ export function QuickCapture() {
     setExtras(new Set())
     setError(null)
     setOpen(false)
-    setToast('Anotado na caixa de entrada.')
+    toast.show('Anotado na caixa de entrada.')
     buttonRef.current?.focus()
   }
 
@@ -122,18 +117,6 @@ export function QuickCapture() {
           onDiscard={discard}
         />
       )}
-
-      <div
-        role="status"
-        aria-live="polite"
-        className="pointer-events-none fixed inset-x-0 bottom-[calc(76px+env(safe-area-inset-bottom)+88px)] z-30 flex justify-center px-5 md:bottom-28"
-      >
-        {toast && (
-          <span className="rounded-xl bg-deep-aubergine px-4 py-2.5 text-sm text-white shadow-lg">
-            {toast}
-          </span>
-        )}
-      </div>
     </>
   )
 }

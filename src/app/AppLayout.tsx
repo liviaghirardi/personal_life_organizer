@@ -1,24 +1,74 @@
-import { LogOut, PanelLeftClose, PanelLeftOpen } from 'lucide-react'
+import { Inbox, LogOut, PanelLeftClose, PanelLeftOpen } from 'lucide-react'
 import { useState } from 'react'
 import { Link, NavLink, Outlet, useLocation } from 'react-router'
+import { useInbox } from '../features/inbox/hooks'
 import { QuickCapture } from '../features/inbox/QuickCapture'
 import { firstName, useAuth } from '../lib/auth'
 import { Avatar } from '../ui/Avatar'
+import { ToastProvider } from '../ui/Toast'
 import { Logo } from '../ui/Logo'
-import { bottomNavPaths, modules, moreIcon as MoreIcon, settingsModule } from './modules'
+import {
+  type AppModule,
+  bottomNavPaths,
+  inboxModule,
+  modules,
+  moreIcon as MoreIcon,
+  settingsModule,
+} from './modules'
 
 const SIDEBAR_KEY = 'lune:sidebar-collapsed'
 
 export function AppLayout() {
   return (
+    <ToastProvider>
+      <Shell />
+    </ToastProvider>
+  )
+}
+
+/** Número de capturas esperando organização (0 enquanto carrega). */
+function useInboxCount() {
+  return useInbox().data?.length ?? 0
+}
+
+function InboxBadge({ count, className = '' }: { count: number; className?: string }) {
+  if (count === 0) return null
+  return (
+    <span
+      className={`flex h-5 min-w-5 items-center justify-center rounded-full bg-plum px-1.5 text-[11px] leading-none font-semibold text-white ${className}`}
+    >
+      {count > 99 ? '99+' : count}
+    </span>
+  )
+}
+
+function inboxLabel(count: number) {
+  return count === 0
+    ? 'Caixa de entrada'
+    : `Caixa de entrada, ${count} ${count === 1 ? 'captura' : 'capturas'} para organizar`
+}
+
+function Shell() {
+  const inboxCount = useInboxCount()
+  return (
     <div className="flex h-full">
-      <Sidebar />
-      <main className="flex-1 overflow-y-auto pt-safe pb-[calc(76px+env(safe-area-inset-bottom))] md:pb-0">
+      <Sidebar inboxCount={inboxCount} />
+      <main className="flex-1 overflow-y-auto pt-safe pb-[calc(76px+env(safe-area-inset-bottom)+72px)] md:pb-24">
         <header className="flex items-center justify-between px-5 pt-5 md:hidden">
           <Logo />
-          <Link to="/configuracoes" aria-label="Configurações e perfil">
-            <UserAvatar />
-          </Link>
+          <div className="flex items-center gap-2">
+            <Link
+              to="/caixa-de-entrada"
+              aria-label={inboxLabel(inboxCount)}
+              className="relative rounded-lg p-2 text-muted hover:bg-lavender-mist hover:text-plum"
+            >
+              <Inbox size={22} strokeWidth={1.6} aria-hidden="true" />
+              <InboxBadge count={inboxCount} className="absolute -top-0.5 -right-0.5" />
+            </Link>
+            <Link to="/configuracoes" aria-label="Configurações e perfil">
+              <UserAvatar />
+            </Link>
+          </div>
         </header>
         <div className="mx-auto w-full max-w-6xl px-5 py-6 md:px-10 md:py-10">
           <Outlet />
@@ -30,7 +80,7 @@ export function AppLayout() {
   )
 }
 
-function Sidebar() {
+function Sidebar({ inboxCount }: { inboxCount: number }) {
   const [collapsed, setCollapsed] = useState(() => localStorage.getItem(SIDEBAR_KEY) === '1')
 
   function toggle() {
@@ -67,6 +117,14 @@ function Sidebar() {
         {modules.map((m) => (
           <SidebarLink key={m.path} module={m} collapsed={collapsed} />
         ))}
+        <div className="mt-2 border-t border-line-soft pt-2">
+          <SidebarLink
+            module={inboxModule}
+            collapsed={collapsed}
+            badge={inboxCount}
+            ariaLabel={inboxLabel(inboxCount)}
+          />
+        </div>
         <div className="mt-auto border-t border-line-soft pt-2">
           <SidebarLink module={settingsModule} collapsed={collapsed} />
           <UserRow collapsed={collapsed} />
@@ -111,17 +169,22 @@ function UserRow({ collapsed }: { collapsed: boolean }) {
 function SidebarLink({
   module: { path, label, icon: Icon },
   collapsed,
+  badge = 0,
+  ariaLabel,
 }: {
-  module: (typeof modules)[number]
+  module: AppModule
   collapsed: boolean
+  badge?: number
+  ariaLabel?: string
 }) {
   return (
     <NavLink
       to={path}
       end={path === '/'}
       title={collapsed ? label : undefined}
+      aria-label={ariaLabel}
       className={({ isActive }) =>
-        `flex min-h-11 items-center gap-3 rounded-xl px-3 text-[14.5px] transition-colors ${
+        `relative flex min-h-11 items-center gap-3 rounded-xl px-3 text-[14.5px] transition-colors ${
           collapsed ? 'justify-center' : ''
         } ${
           isActive
@@ -131,7 +194,8 @@ function SidebarLink({
       }
     >
       <Icon size={20} strokeWidth={1.6} aria-hidden="true" className="shrink-0" />
-      <span className={collapsed ? 'sr-only' : ''}>{label}</span>
+      <span className={collapsed ? 'sr-only' : 'flex-1'}>{label}</span>
+      <InboxBadge count={badge} className={collapsed ? 'absolute top-0.5 right-1' : ''} />
     </NavLink>
   )
 }

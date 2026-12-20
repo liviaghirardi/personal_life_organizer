@@ -188,7 +188,43 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
-      [_ in never]: never
+      organize_inbox_entry: {
+        Args: {
+          p_area?: Database["public"]["Enums"]["item_area"]
+          p_date?: string
+          p_end_time?: string
+          p_entry_id: string
+          p_kind: Database["public"]["Enums"]["item_kind"]
+          p_notes?: string
+          p_reminder_minutes?: number
+          p_rrule?: string
+          p_start_time?: string
+          p_title: string
+        }
+        Returns: {
+          archived_at: string | null
+          area: Database["public"]["Enums"]["item_area"]
+          created_at: string
+          date: string | null
+          end_time: string | null
+          id: string
+          is_priority: boolean
+          kind: Database["public"]["Enums"]["item_kind"]
+          notes: string | null
+          reminder_minutes: number | null
+          rrule: string | null
+          start_time: string | null
+          title: string
+          updated_at: string
+          user_id: string
+        }
+        SetofOptions: {
+          from: "*"
+          to: "items"
+          isOneToOne: true
+          isSetofReturn: false
+        }
+      }
     }
     Enums: {
       item_area:
