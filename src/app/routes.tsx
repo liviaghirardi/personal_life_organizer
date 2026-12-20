@@ -2,6 +2,8 @@ import type { RouteObject } from 'react-router'
 import { AgendaPage } from '../features/agenda/AgendaPage'
 import { LoginPage } from '../features/auth/LoginPage'
 import { HabitsPage } from '../features/habits/HabitsPage'
+import { ContestPage } from '../features/studies/ContestPage'
+import { StudiesPage } from '../features/studies/StudiesPage'
 import { InboxPage } from '../features/inbox/InboxPage'
 import { OverviewPage } from '../features/overview/OverviewPage'
 import { AppLayout } from './AppLayout'
@@ -19,12 +21,14 @@ export const routes: RouteObject[] = [
         children: [
           { index: true, element: <OverviewPage /> },
           ...[...modules, settingsModule]
-            .filter((m) => m.path !== '/' && m.path !== '/agenda')
+            .filter((m) => !['/', '/agenda', '/estudos'].includes(m.path))
             .map((m) => ({
               path: m.path.slice(1),
               element: <ModulePlaceholder title={m.label} />,
             })),
           { path: 'agenda', element: <AgendaPage /> },
+          { path: 'estudos', element: <StudiesPage /> },
+          { path: 'estudos/concursos/:id', element: <ContestPage /> },
           { path: 'habitos', element: <HabitsPage /> },
           { path: 'caixa-de-entrada', element: <InboxPage /> },
           { path: 'mais', element: <MorePage /> },
