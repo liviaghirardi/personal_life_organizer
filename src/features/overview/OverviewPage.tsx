@@ -10,6 +10,7 @@ import { AREA_LABELS, AREA_PATHS } from '../items/areas'
 import { useCompletions, useItems, useToggleCompletion, useUpdateItem } from '../items/hooks'
 import { useItemEditor } from '../items/itemEditorContext'
 import { describeRepeat, type Occurrence, parseRRule } from '../items/recurrence'
+import { buildHabitWeek, type HabitWeek } from '../habits/stats'
 import { buildOverview, dayMessage, MAX_PRIORITIES, type Overview, weekRange } from './today'
 
 const longDate = new Intl.DateTimeFormat('pt-BR', {
@@ -35,6 +36,14 @@ export function OverviewPage() {
     () =>
       items.data && completions.data ? buildOverview(items.data, completions.data, today) : null,
     [items.data, completions.data, today],
+  )
+
+  const habits = useMemo(
+    () =>
+      items.data && completions.data
+        ? buildHabitWeek(items.data, completions.data, range.from, today)
+        : null,
+    [items.data, completions.data, range.from, today],
   )
 
   const nameMark = (text: string) => (
@@ -71,18 +80,26 @@ export function OverviewPage() {
             Tentar de novo
           </button>
         </div>
-      ) : !overview ? (
+      ) : !overview || !habits ? (
         <p className="text-muted" role="status">
           Carregando seu dia…
         </p>
       ) : (
-        <Dashboard overview={overview} today={today} />
+        <Dashboard overview={overview} today={today} habits={habits} />
       )}
     </section>
   )
 }
 
-function Dashboard({ overview, today }: { overview: Overview; today: string }) {
+function Dashboard({
+  overview,
+  today,
+  habits,
+}: {
+  overview: Overview
+  today: string
+  habits: HabitWeek
+}) {
   const inboxCount = useInbox().data?.length ?? 0
   const { day, week } = overview
 
@@ -107,30 +124,33 @@ function Dashboard({ overview, today }: { overview: Overview; today: string }) {
       </div>
 
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-        <SummaryCard
-          to="/caixa-de-entrada"
-          icon={<Inbox size={20} strokeWidth={1.6} aria-hidden="true" />}
-          title="Caixa de entrada"
-          value={inboxCount}
-          detail={
-            inboxCount === 0
-              ? 'Nada esperando por você.'
-              : inboxCount === 1
-                ? '1 captura para organizar'
-                : `${inboxCount} capturas para organizar`
-          }
-        />
-        <SummaryCard
-          to="/agenda"
-          icon={<ListTodo size={20} strokeWidth={1.6} aria-hidden="true" />}
-          title="Tarefas sem dia"
-          value={overview.undated}
-          detail={
-            overview.undated === 0
-              ? 'Todas com dia marcado.'
-              : 'Quando der, escolha um dia para elas.'
-          }
-        />
+        {habits.rows.length > 0 && <HabitsCard habits={habits} today={today} />}
+        <div className={`grid gap-4 ${habits.rows.length ? '' : 'sm:col-span-2 sm:grid-cols-2'}`}>
+          <SummaryCard
+            to="/caixa-de-entrada"
+            icon={<Inbox size={20} strokeWidth={1.6} aria-hidden="true" />}
+            title="Caixa de entrada"
+            value={inboxCount}
+            detail={
+              inboxCount === 0
+                ? 'Nada esperando por você.'
+                : inboxCount === 1
+                  ? '1 captura para organizar'
+                  : `${inboxCount} capturas para organizar`
+            }
+          />
+          <SummaryCard
+            to="/agenda"
+            icon={<ListTodo size={20} strokeWidth={1.6} aria-hidden="true" />}
+            title="Tarefas sem dia"
+            value={overview.undated}
+            detail={
+              overview.undated === 0
+                ? 'Todas com dia marcado.'
+                : 'Quando der, escolha um dia para elas.'
+            }
+          />
+        </div>
         <AreasCard overview={overview} />
       </div>
     </>
@@ -338,6 +358,52 @@ function NewItemButton({ today }: { today: string }) {
       <Plus size={16} strokeWidth={1.8} aria-hidden="true" />
       Novo item
     </button>
+  )
+}
+
+function HabitsCard({ habits, today }: { habits: HabitWeek; today: string }) {
+  const shown = habits.rows.slice(0, 4)
+  return (
+    <section className={card} aria-labelledby="habitos-card">
+      <CardTitle
+        aside={
+          <Link to="/habitos" className="font-medium text-plum hover:underline">
+            Ver hábitos
+          </Link>
+        }
+      >
+        <span id="habitos-card">Hábitos</span>
+      </CardTitle>
+      <ul className="flex flex-col gap-3">
+        {shown.map((row) => (
+          <li key={row.habit.id}>
+            <div className="flex justify-between gap-2 text-[13px]">
+              <span className="truncate">{row.habit.title}</span>
+              <span className="text-muted tabular-nums">
+                <span className="sr-only">esta semana: </span>
+                {row.weekDone}/{row.weekTotal}
+              </span>
+            </div>
+            <div className="mt-1.5 flex gap-1" aria-hidden="true">
+              {row.days.map((d) => (
+                <span
+                  key={d.date}
+                  className={`h-1.5 flex-1 rounded-full ${
+                    !d.scheduled
+                      ? 'bg-transparent'
+                      : d.done
+                        ? 'bg-[#9dbfa3]'
+                        : d.date === today
+                          ? 'bg-soft-lilac'
+                          : 'bg-line'
+                  }`}
+                />
+              ))}
+            </div>
+          </li>
+        ))}
+      </ul>
+    </section>
   )
 }
 

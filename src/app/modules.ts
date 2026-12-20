@@ -6,6 +6,7 @@ import {
   House,
   Inbox,
   Library,
+  Sprout,
   type LucideIcon,
   NotebookPen,
   Settings,
@@ -46,6 +47,13 @@ export const inboxModule: AppModule = {
   path: '/caixa-de-entrada',
   label: 'Caixa de entrada',
   icon: Inbox,
+}
+
+/** Hábitos com sequência e grade da semana. */
+export const habitsModule: AppModule = {
+  path: '/habitos',
+  label: 'Hábitos',
+  icon: Sprout,
 }
 
 /** Abas fixas da navegação inferior; o resto fica em "Mais". */

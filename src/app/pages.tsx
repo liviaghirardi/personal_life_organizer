@@ -2,7 +2,7 @@ import { ChevronRight, LogOut } from 'lucide-react'
 import { Link } from 'react-router'
 import { useAuth } from '../lib/auth'
 import { Logo } from '../ui/Logo'
-import { bottomNavPaths, inboxModule, modules, settingsModule } from './modules'
+import { bottomNavPaths, habitsModule, inboxModule, modules, settingsModule } from './modules'
 
 /** Página provisória de cada módulo até a feature ser construída. */
 export function ModulePlaceholder({ title }: { title: string }) {
@@ -21,6 +21,7 @@ export function MorePage() {
   const { signOut } = useAuth()
   const items = [
     inboxModule,
+    habitsModule,
     ...modules.filter((m) => !bottomNavPaths.includes(m.path)),
     settingsModule,
   ]

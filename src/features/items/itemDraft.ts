@@ -30,8 +30,8 @@ export const KIND_LABELS: Record<ItemKind, string> = {
   habito: 'Hábito',
 }
 
-/** Tipos oferecidos no formulário (hábitos ganham tela própria na #27). */
-export const FORM_KINDS: ItemKind[] = ['tarefa', 'evento', 'lembrete']
+/** Tipos oferecidos no formulário. */
+export const FORM_KINDS: ItemKind[] = ['tarefa', 'evento', 'lembrete', 'habito']
 
 export const REMINDER_OPTIONS: { value: number | null; label: string }[] = [
   { value: null, label: 'Sem lembrete' },

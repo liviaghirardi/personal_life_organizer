@@ -1,4 +1,4 @@
-import { Trash2 } from 'lucide-react'
+import { Archive, Trash2 } from 'lucide-react'
 import { type FormEvent, useId, useState } from 'react'
 import type { Item } from '../../lib/db'
 import { Dialog } from '../../ui/Dialog'
@@ -38,6 +38,7 @@ export function ItemEditor({ item, defaults, onClose }: ItemEditorProps) {
   const toast = useToast()
   const saving = create.isPending || update.isPending
   const recurring = Boolean(item?.rrule)
+  const isHabit = item?.kind === 'habito'
 
   async function onSubmit(e: FormEvent) {
     e.preventDefault()
@@ -61,6 +62,18 @@ export function ItemEditor({ item, defaults, onClose }: ItemEditorProps) {
       onClose()
     } catch {
       setServerError('Não deu para salvar agora. Confira sua conexão e tente de novo.')
+    }
+  }
+
+  async function onArchive() {
+    if (!item) return
+    setServerError(null)
+    try {
+      await update.mutateAsync({ id: item.id, changes: { archived_at: new Date().toISOString() } })
+      toast.show('Hábito arquivado. O histórico continua guardado.')
+      onClose()
+    } catch {
+      setServerError('Não deu para arquivar agora. Confira sua conexão e tente de novo.')
     }
   }
 
@@ -107,7 +120,11 @@ export function ItemEditor({ item, defaults, onClose }: ItemEditorProps) {
             className="flex flex-col gap-3 rounded-xl border border-rose-dust/60 bg-rose-dust/10 p-3 sm:flex-row sm:items-center sm:justify-between"
           >
             <p className="text-sm">
-              {recurring ? 'Excluir este item e todas as repetições?' : 'Excluir este item?'}
+              {isHabit
+                ? 'Excluir este hábito e todo o histórico? Para só pausar, use Arquivar.'
+                : recurring
+                  ? 'Excluir este item e todas as repetições?'
+                  : 'Excluir este item?'}
             </p>
             <div className="flex justify-end gap-2">
               <button
@@ -130,14 +147,27 @@ export function ItemEditor({ item, defaults, onClose }: ItemEditorProps) {
         ) : (
           <div className="flex flex-wrap items-center justify-between gap-2">
             {item ? (
-              <button
-                type="button"
-                onClick={() => setConfirmingDelete(true)}
-                className="flex min-h-11 items-center gap-2 rounded-xl px-3 text-sm text-plum hover:bg-rose-dust/15"
-              >
-                <Trash2 size={16} strokeWidth={1.6} aria-hidden="true" />
-                Excluir
-              </button>
+              <div className="flex gap-1">
+                {isHabit && (
+                  <button
+                    type="button"
+                    onClick={onArchive}
+                    disabled={update.isPending}
+                    className="flex min-h-11 items-center gap-2 rounded-xl px-3 text-sm text-plum hover:bg-lavender-mist disabled:opacity-60"
+                  >
+                    <Archive size={16} strokeWidth={1.6} aria-hidden="true" />
+                    Arquivar
+                  </button>
+                )}
+                <button
+                  type="button"
+                  onClick={() => setConfirmingDelete(true)}
+                  className="flex min-h-11 items-center gap-2 rounded-xl px-3 text-sm text-plum hover:bg-rose-dust/15"
+                >
+                  <Trash2 size={16} strokeWidth={1.6} aria-hidden="true" />
+                  Excluir
+                </button>
+              </div>
             ) : (
               <span />
             )}
