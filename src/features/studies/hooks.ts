@@ -1,5 +1,7 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import type { ContestChanges, NewContest } from '../../lib/db'
+import * as itemsApi from '../items/api'
+import { itemKeys } from '../items/hooks'
 import * as api from './api'
 import type { ContestDetail } from './api'
 
@@ -68,16 +70,32 @@ export function useDeleteTopic() {
   return useContestMutation((id: string) => api.deleteTopic(id))
 }
 
-type TopicChanges = { title?: string; studied_on?: string | null }
+export function useRenameTopic() {
+  return useContestMutation(({ id, title }: { id: string; title: string }) =>
+    api.renameTopic(id, title),
+  )
+}
 
-/** Alterar um tópico (marcar como estudado é otimista: a caixa responde na hora). */
-export function useUpdateTopic(contestId: string) {
+/** Atualiza tudo o que as revisões tocam: concursos, agenda e conclusões. */
+function invalidateStudyAndAgenda(qc: ReturnType<typeof useQueryClient>) {
+  return Promise.all([
+    qc.invalidateQueries({ queryKey: contestKeys.all }),
+    qc.invalidateQueries({ queryKey: itemKeys.all }),
+    qc.invalidateQueries({ queryKey: itemKeys.completionsAll }),
+  ])
+}
+
+/**
+ * Marca (dia) ou desmarca (null) um tópico como estudado. A caixa responde na
+ * hora; o banco cria ou remarca as revisões de 1, 7 e 30 dias na agenda.
+ */
+export function useSetTopicStudied(contestId: string) {
   const qc = useQueryClient()
   const key = contestKeys.detail(contestId)
   return useMutation({
-    mutationFn: ({ id, changes }: { id: string; changes: TopicChanges }) =>
-      api.updateTopic(id, changes),
-    onMutate: async ({ id, changes }) => {
+    mutationFn: ({ id, studiedOn }: { id: string; studiedOn: string | null }) =>
+      api.setTopicStudied(id, studiedOn),
+    onMutate: async ({ id, studiedOn }) => {
       await qc.cancelQueries({ queryKey: key })
       const previous = qc.getQueryData<ContestDetail | null>(key)
       if (previous) {
@@ -85,13 +103,27 @@ export function useUpdateTopic(contestId: string) {
           ...previous,
           contest_subjects: previous.contest_subjects.map((s) => ({
             ...s,
-            contest_topics: s.contest_topics.map((t) => (t.id === id ? { ...t, ...changes } : t)),
+            contest_topics: s.contest_topics.map((t) =>
+              t.id === id ? { ...t, studied_on: studiedOn } : t,
+            ),
           })),
         })
       }
       return previous
     },
     onError: (_err, _vars, previous) => qc.setQueryData(key, previous),
-    onSettled: () => qc.invalidateQueries({ queryKey: contestKeys.all }),
+    onSettled: () => invalidateStudyAndAgenda(qc),
+  })
+}
+
+/** Marca ou desmarca uma revisão como feita (é um item da agenda). */
+export function useToggleReview() {
+  const qc = useQueryClient()
+  return useMutation({
+    mutationFn: ({ itemId, date, done }: { itemId: string; date: string; done: boolean }) =>
+      done
+        ? itemsApi.completeOccurrence(itemId, date)
+        : itemsApi.uncompleteOccurrence(itemId, date),
+    onSettled: () => invalidateStudyAndAgenda(qc),
   })
 }

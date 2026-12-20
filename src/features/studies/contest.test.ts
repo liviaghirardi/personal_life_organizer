@@ -1,4 +1,12 @@
-import { contestProgress, countdown, nextPosition, parseTopicList, progress } from './contest'
+import type { ContestDetail } from './api'
+import {
+  contestProgress,
+  countdown,
+  nextPosition,
+  parseTopicList,
+  progress,
+  reviewRows,
+} from './contest'
 
 describe('countdown', () => {
   const today = '2026-12-23'
@@ -75,4 +83,50 @@ crase`
 it('nextPosition', () => {
   expect(nextPosition([])).toBe(0)
   expect(nextPosition([{ position: 0 }, { position: 4 }])).toBe(5)
+})
+
+it('reviewRows: só tópicos com revisões, do estudo mais recente ao mais antigo', () => {
+  const t = (
+    id: string,
+    studied_on: string | null,
+    reviews: { interval_days: number; date: string; done?: boolean }[],
+  ) => ({
+    id,
+    title: id,
+    studied_on,
+    topic_reviews: reviews.map((r) => ({
+      interval_days: r.interval_days,
+      item_id: `${id}-${r.interval_days}`,
+      items: { date: r.date, item_completions: r.done ? [{ occurrence_date: r.date }] : [] },
+    })),
+  })
+  const contest = {
+    contest_subjects: [
+      {
+        name: 'Português',
+        contest_topics: [
+          t('Crase', '2026-12-10', [
+            { interval_days: 1, date: '2026-12-11', done: true },
+            { interval_days: 30, date: '2027-01-09' },
+          ]),
+          t('Pontuação', null, []),
+        ],
+      },
+      {
+        name: 'Informática',
+        contest_topics: [t('Planilhas', '2026-12-20', [{ interval_days: 7, date: '2026-12-27' }])],
+      },
+    ],
+  } as unknown as ContestDetail
+
+  const rows = reviewRows(contest)
+  expect(rows.map((r) => [r.topic.title, r.subject])).toEqual([
+    ['Planilhas', 'Informática'],
+    ['Crase', 'Português'],
+  ])
+  expect(rows[1].reviews).toEqual([
+    { interval: 1, itemId: 'Crase-1', date: '2026-12-11', done: true },
+    null,
+    { interval: 30, itemId: 'Crase-30', date: '2027-01-09', done: false },
+  ])
 })

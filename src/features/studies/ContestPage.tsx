@@ -1,4 +1,4 @@
-import { ChevronDown, ChevronLeft, ExternalLink, Pencil, Trash2 } from 'lucide-react'
+import { Check, ChevronDown, ChevronLeft, ExternalLink, Pencil, Trash2 } from 'lucide-react'
 import { type FormEvent, type KeyboardEvent, type ReactNode, useId, useState } from 'react'
 import { Link, useParams } from 'react-router'
 import { todayISO } from '../../lib/dates'
@@ -10,6 +10,9 @@ import {
   nextPosition,
   parseTopicList,
   progress,
+  REVIEW_INTERVALS,
+  reviewRows,
+  type ReviewStatus,
   shortDate,
 } from './contest'
 import { ContestForm } from './ContestForm'
@@ -20,7 +23,9 @@ import {
   useDeleteSubject,
   useDeleteTopic,
   useRenameSubject,
-  useUpdateTopic,
+  useRenameTopic,
+  useSetTopicStudied,
+  useToggleReview,
 } from './hooks'
 import { ProgressBar } from './ProgressBar'
 
@@ -211,6 +216,8 @@ function ContestView({ contest, back }: { contest: ContestDetail; back: ReactNod
           onCreated={(subjectId) => setOpen((s) => new Set(s).add(subjectId))}
         />
       </section>
+
+      <ReviewsTable contest={contest} today={today} />
 
       {editing && <ContestForm contest={contest} onClose={() => setEditing(false)} />}
     </section>
@@ -432,7 +439,8 @@ function TopicRow({
   const id = useId()
   const [renaming, setRenaming] = useState(false)
   const [confirming, setConfirming] = useState(false)
-  const update = useUpdateTopic(contestId)
+  const rename = useRenameTopic()
+  const studied = useSetTopicStudied(contestId)
   const remove = useDeleteTopic()
   const toast = useToast()
 
@@ -445,7 +453,7 @@ function TopicRow({
           onCancel={() => setRenaming(false)}
           onSave={async (title) => {
             try {
-              await update.mutateAsync({ id: topic.id, changes: { title } })
+              await rename.mutateAsync({ id: topic.id, title })
               setRenaming(false)
             } catch {
               toast.show(SAVE_ERROR)
@@ -462,12 +470,21 @@ function TopicRow({
         id={id}
         type="checkbox"
         checked={Boolean(topic.studied_on)}
-        onChange={(e) =>
-          update.mutate(
-            { id: topic.id, changes: { studied_on: e.target.checked ? today : null } },
-            { onError: () => toast.show(SAVE_ERROR) },
+        onChange={(e) => {
+          const checked = e.target.checked
+          studied.mutate(
+            { id: topic.id, studiedOn: checked ? today : null },
+            {
+              onSuccess: () =>
+                toast.show(
+                  checked
+                    ? 'Estudado! As revisões de 1, 7 e 30 dias já estão na agenda.'
+                    : 'Desmarcado. As revisões pendentes saíram da agenda.',
+                ),
+              onError: () => toast.show(SAVE_ERROR),
+            },
           )
-        }
+        }}
         className="size-5 shrink-0 accent-orchid"
       />
       <label htmlFor={id} className="min-w-0 flex-1 cursor-pointer py-2 text-sm">
@@ -580,6 +597,111 @@ function AddTopicsForm({ subject }: { subject: SubjectWithTopics }) {
         {create.isPending ? 'Adicionando…' : 'Adicionar tópicos'}
       </button>
     </form>
+  )
+}
+
+// ------------------------------------------------------------------- revisões
+
+function ReviewsTable({ contest, today }: { contest: ContestDetail; today: string }) {
+  const rows = reviewRows(contest)
+  return (
+    <section aria-labelledby="revisoes" className={`${card} p-5`}>
+      <h2 id="revisoes" className="font-display text-lg font-semibold">
+        Revisões
+      </h2>
+      <p className="mt-0.5 text-sm text-muted">
+        Ao marcar um tópico como estudado, as revisões de 1, 7 e 30 dias entram sozinhas na agenda e
+        aparecem no Hoje.
+      </p>
+      {rows.length === 0 ? (
+        <p className="mt-4 text-sm text-muted">Nenhum tópico estudado ainda.</p>
+      ) : (
+        <div className="-mx-5 mt-3 overflow-x-auto px-5">
+          <table className="w-full min-w-[320px] text-left text-sm">
+            <thead>
+              <tr className="text-xs text-muted">
+                <th scope="col" className="py-2 pr-3 font-normal">
+                  Tópico
+                </th>
+                <th scope="col" className="hidden py-2 pr-3 font-normal sm:table-cell">
+                  Estudado
+                </th>
+                {REVIEW_INTERVALS.map((d) => (
+                  <th key={d} scope="col" className="py-2 pr-1 text-center font-normal sm:pr-2">
+                    {d === 1 ? '1 dia' : `${d} dias`}
+                  </th>
+                ))}
+              </tr>
+            </thead>
+            <tbody>
+              {rows.map((row) => (
+                <tr key={row.topic.id} className="border-t border-line-soft">
+                  <th scope="row" className="py-2.5 pr-3 font-normal">
+                    <span className="block break-words">{row.topic.title}</span>
+                    <span className="text-xs text-muted">{row.subject}</span>
+                  </th>
+                  <td className="hidden py-2.5 pr-3 text-muted tabular-nums sm:table-cell">
+                    {row.topic.studied_on ? shortDate(row.topic.studied_on).slice(0, 5) : '–'}
+                  </td>
+                  {row.reviews.map((r, i) => (
+                    <td key={REVIEW_INTERVALS[i]} className="py-2 pr-1 text-center sm:pr-2">
+                      {r ? (
+                        <ReviewCell topic={row.topic.title} review={r} today={today} />
+                      ) : (
+                        <span className="text-muted" aria-label="sem revisão">
+                          –
+                        </span>
+                      )}
+                    </td>
+                  ))}
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      )}
+    </section>
+  )
+}
+
+function ReviewCell({
+  topic,
+  review,
+  today,
+}: {
+  topic: string
+  review: ReviewStatus
+  today: string
+}) {
+  const toggle = useToggleReview()
+  const toast = useToast()
+  const label = `${topic}: revisão de ${review.interval === 1 ? '1 dia' : `${review.interval} dias`}, ${
+    review.date === today ? 'hoje' : shortDate(review.date).slice(0, 5)
+  }`
+  return (
+    <button
+      type="button"
+      role="checkbox"
+      aria-checked={review.done}
+      aria-label={label}
+      disabled={toggle.isPending}
+      onClick={() =>
+        toggle.mutate(
+          { itemId: review.itemId, date: review.date, done: !review.done },
+          { onError: () => toast.show(SAVE_ERROR) },
+        )
+      }
+      className={`inline-flex min-h-9 min-w-[58px] items-center justify-center gap-1 rounded-lg border px-2 text-xs tabular-nums sm:min-w-[72px] ${
+        review.done
+          ? 'border-[#9dbfa3] bg-sage text-[#4f6b55]'
+          : review.date === today
+            ? 'border-orchid bg-lavender-mist font-semibold text-plum'
+            : 'border-line bg-white hover:bg-porcelain'
+      }`}
+    >
+      {review.done && <Check size={13} strokeWidth={2.4} aria-hidden="true" />}
+      {review.date === today && !review.done ? 'hoje' : shortDate(review.date).slice(0, 5)}
+    </button>
   )
 }
 
