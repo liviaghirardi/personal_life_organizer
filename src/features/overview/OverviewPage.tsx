@@ -1,4 +1,4 @@
-import { Check, ChevronRight, Inbox, ListTodo, Repeat2, Star } from 'lucide-react'
+import { Check, ChevronRight, Inbox, ListTodo, Plus, Repeat2, Star } from 'lucide-react'
 import { type ReactNode, useMemo, useState } from 'react'
 import { Link } from 'react-router'
 import { firstName, useAuth } from '../../lib/auth'
@@ -8,6 +8,7 @@ import { useToast } from '../../ui/useToast'
 import { useInbox } from '../inbox/hooks'
 import { AREA_LABELS, AREA_PATHS } from '../items/areas'
 import { useCompletions, useItems, useToggleCompletion, useUpdateItem } from '../items/hooks'
+import { useItemEditor } from '../items/itemEditorContext'
 import { describeRepeat, type Occurrence, parseRRule } from '../items/recurrence'
 import { buildOverview, dayMessage, MAX_PRIORITIES, type Overview, weekRange } from './today'
 
@@ -42,7 +43,8 @@ export function OverviewPage() {
 
   return (
     <section className="flex flex-col gap-5">
-      <header>
+      <header className="relative">
+        <NewItemButton today={today} />
         <p className="text-sm text-muted first-letter:uppercase">{dateLabel}</p>
         <h1 className="mt-1 font-display text-2xl leading-tight font-semibold md:text-3xl">
           <span className="md:hidden">
@@ -199,9 +201,7 @@ function PrioritiesCard({ overview }: { overview: Overview }) {
               className="flex min-h-12 items-center gap-3 border-b border-line-soft last:border-b-0"
             >
               <DoneButton occurrence={o} />
-              <span className={`flex-1 ${o.done ? 'text-muted line-through' : ''}`}>
-                {o.item.title}
-              </span>
+              <ItemTitle item={o.item} done={o.done} className="flex-1" />
               <AreaTag area={o.item.area} />
             </li>
           ))}
@@ -277,7 +277,7 @@ function ScheduleRow({
       </span>
       <DoneButton occurrence={o} />
       <div className="min-w-0 flex-1">
-        <p className={`leading-snug ${o.done ? 'text-muted line-through' : ''}`}>{o.item.title}</p>
+        <ItemTitle item={o.item} done={o.done} className="leading-snug" />
         {(details.length > 0 || repeat) && (
           <p className="mt-0.5 flex flex-wrap items-center gap-x-2 text-[12.5px] text-muted">
             {details.join(' · ')}
@@ -308,6 +308,36 @@ function ScheduleRow({
         />
       </button>
     </li>
+  )
+}
+
+/** Título que abre o item no editor. */
+function ItemTitle({ item, done, className }: { item: Item; done: boolean; className: string }) {
+  const openEditor = useItemEditor()
+  return (
+    <button
+      type="button"
+      onClick={() => openEditor({ item })}
+      className={`block min-h-6 text-left underline-offset-4 hover:underline ${className} ${
+        done ? 'text-muted line-through' : ''
+      }`}
+    >
+      {item.title}
+    </button>
+  )
+}
+
+function NewItemButton({ today }: { today: string }) {
+  const openEditor = useItemEditor()
+  return (
+    <button
+      type="button"
+      onClick={() => openEditor({ defaults: { date: today } })}
+      className="absolute top-0 right-0 hidden min-h-11 items-center gap-2 rounded-xl border border-line bg-white px-4 text-sm font-medium text-plum hover:bg-lavender-mist md:flex"
+    >
+      <Plus size={16} strokeWidth={1.8} aria-hidden="true" />
+      Novo item
+    </button>
   )
 }
 

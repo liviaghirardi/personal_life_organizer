@@ -1,5 +1,11 @@
-import type { InboxEntry } from '../../lib/db'
-import { draftFromInboxEntry, type ItemDraft, validateItemDraft } from './itemDraft'
+import type { InboxEntry, Item } from '../../lib/db'
+import {
+  draftFromInboxEntry,
+  draftFromItem,
+  draftToItemFields,
+  type ItemDraft,
+  validateItemDraft,
+} from './itemDraft'
 
 function entry(overrides: Partial<InboxEntry> = {}): InboxEntry {
   return {
@@ -23,6 +29,8 @@ const base: ItemDraft = {
   startTime: '',
   endTime: '',
   rrule: null,
+  reminderMinutes: null,
+  isPriority: false,
 }
 
 describe('draftFromInboxEntry', () => {
@@ -100,5 +108,76 @@ describe('validateItemDraft', () => {
       'Escolha o horário de início.',
     )
     expect(validateItemDraft({ ...day, startTime: '10:00', endTime: '11:00' })).toEqual({})
+  })
+})
+
+describe('validação de lembrete e hábito', () => {
+  it('pede o dia para lembrar', () => {
+    expect(validateItemDraft({ ...base, reminderMinutes: 30 })).toEqual({
+      reminder: 'Para lembrar, escolha o dia.',
+    })
+  })
+
+  it('pede repetição para um hábito', () => {
+    expect(validateItemDraft({ ...base, kind: 'habito', date: '2026-12-20' }).date).toBe(
+      'Um hábito precisa de repetição.',
+    )
+  })
+})
+
+describe('draftFromItem e draftToItemFields', () => {
+  const saved: Item = {
+    id: 'i1',
+    user_id: 'u',
+    kind: 'evento',
+    area: 'saude',
+    title: 'Consulta',
+    notes: 'Levar exames',
+    date: '2026-12-28',
+    start_time: '14:30:00',
+    end_time: '15:30:00',
+    rrule: null,
+    reminder_minutes: 60,
+    is_priority: true,
+    archived_at: null,
+    created_at: '2026-12-01T00:00:00Z',
+    updated_at: '2026-12-01T00:00:00Z',
+  }
+
+  it('leva o item salvo para o formulário', () => {
+    expect(draftFromItem(saved)).toEqual({
+      kind: 'evento',
+      title: 'Consulta',
+      area: 'saude',
+      notes: 'Levar exames',
+      date: '2026-12-28',
+      startTime: '14:30',
+      endTime: '15:30',
+      rrule: null,
+      reminderMinutes: 60,
+      isPriority: true,
+    })
+  })
+
+  it('volta para as colunas do banco, limpando vazios', () => {
+    expect(
+      draftToItemFields({ ...draftFromItem(saved), notes: '  ', title: ' Consulta ' }),
+    ).toEqual({
+      kind: 'evento',
+      title: 'Consulta',
+      area: 'saude',
+      notes: null,
+      date: '2026-12-28',
+      start_time: '14:30',
+      end_time: '15:30',
+      rrule: null,
+      reminder_minutes: 60,
+      is_priority: true,
+    })
+  })
+
+  it('sem dia, não guarda repetição nem lembrete', () => {
+    const fields = draftToItemFields({ ...base, rrule: 'FREQ=DAILY', reminderMinutes: 0 })
+    expect(fields).toMatchObject({ date: null, rrule: null, reminder_minutes: null })
   })
 })
