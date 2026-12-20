@@ -1,0 +1,51 @@
+@import 'tailwindcss';
+
+/* Identidade LUNÉ: os nomes seguem a paleta do protótipo (design/prototipo-lune). */
+@theme {
+  --color-porcelain: #faf8fa;
+  --color-lavender-mist: #e9ddf0;
+  --color-soft-lilac: #c5a9d7;
+  --color-orchid: #9871ae;
+  --color-plum: #674b78;
+  --color-deep-aubergine: #382c40;
+  --color-rose-dust: #e7c7ce;
+  --color-sage: #cbd9cd;
+  --color-butter: #f0e4bd;
+
+  /* Apoio */
+  --color-muted: #6b5f75;
+  --color-line: #eee7f1;
+  --color-line-soft: #f3eef5;
+
+  --font-logo: 'Cormorant Garamond', Georgia, serif;
+  --font-display: 'DM Sans', system-ui, sans-serif;
+  --font-sans: Inter, system-ui, sans-serif;
+
+  --radius-card: 18px;
+  --radius-tile: 14px;
+}
+
+@layer base {
+  html,
+  body,
+  #root {
+    height: 100%;
+  }
+
+  body {
+    @apply bg-porcelain font-sans text-deep-aubergine antialiased;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  :focus-visible {
+    @apply outline-2 outline-offset-2 outline-plum;
+  }
+}
+
+@utility pb-safe {
+  padding-bottom: env(safe-area-inset-bottom);
+}
+
+@utility pt-safe {
+  padding-top: env(safe-area-inset-top);
+}

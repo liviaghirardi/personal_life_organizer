@@ -1,0 +1,55 @@
+import { ChevronRight } from 'lucide-react'
+import { Link } from 'react-router'
+import { Logo } from '../ui/Logo'
+import { bottomNavPaths, modules, settingsModule } from './modules'
+
+/** Página provisória de cada módulo até a feature ser construída. */
+export function ModulePlaceholder({ title }: { title: string }) {
+  return (
+    <section>
+      <h1 className="font-display text-2xl font-semibold md:text-3xl">{title}</h1>
+      <div className="mt-6 rounded-card border border-line bg-white p-6 text-muted">
+        Este cantinho ainda está sendo preparado. Logo, logo ele chega.
+      </div>
+    </section>
+  )
+}
+
+/** Lista dos módulos que não cabem na navegação inferior do celular. */
+export function MorePage() {
+  const items = [...modules.filter((m) => !bottomNavPaths.includes(m.path)), settingsModule]
+  return (
+    <section>
+      <h1 className="font-display text-2xl font-semibold">Mais</h1>
+      <ul className="mt-6 overflow-hidden rounded-card border border-line bg-white">
+        {items.map(({ path, label, icon: Icon }) => (
+          <li key={path} className="border-b border-line-soft last:border-b-0">
+            <Link to={path} className="flex min-h-14 items-center gap-3 px-4 hover:bg-porcelain">
+              <Icon size={20} strokeWidth={1.6} aria-hidden="true" className="text-orchid" />
+              <span className="flex-1">{label}</span>
+              <ChevronRight size={18} strokeWidth={1.6} aria-hidden="true" className="text-muted" />
+            </Link>
+          </li>
+        ))}
+      </ul>
+    </section>
+  )
+}
+
+export function NotFoundPage() {
+  return (
+    <section className="flex flex-col items-center py-16 text-center">
+      <Logo compact />
+      <h1 className="mt-6 font-display text-2xl font-semibold">Essa página se perdeu no caminho</h1>
+      <p className="mt-2 max-w-sm text-muted">
+        Tudo bem, acontece. Vamos voltar para o começo e seguir no seu tempo.
+      </p>
+      <Link
+        to="/"
+        className="mt-6 inline-flex min-h-11 items-center rounded-xl bg-plum px-5 font-medium text-white hover:bg-deep-aubergine"
+      >
+        Voltar para a visão geral
+      </Link>
+    </section>
+  )
+}

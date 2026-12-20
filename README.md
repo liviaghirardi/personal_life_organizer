@@ -1,5 +1,7 @@
 # LUNÉ · personal_life_organizer
 
+[![CI](https://github.com/liviaghirardi/personal_life_organizer/actions/workflows/ci.yml/badge.svg)](https://github.com/liviaghirardi/personal_life_organizer/actions/workflows/ci.yml)
+
 > No seu tempo, do seu jeito.
 
 LUNÉ é um organizador pessoal completo (Personal Life Organizer): um painel central para compromissos, estudos, trabalho, finanças, saúde, projetos, leituras, metas e um diário. O conceito é organizar a vida sem esquecer de aproveitar a vida.
@@ -18,12 +20,54 @@ LUNÉ é um organizador pessoal completo (Personal Life Organizer): um painel ce
 8. Metas e objetivos
 9. Diário pessoal
 
+## Computador e celular
+
+O LUNÉ é um único app web responsivo: no computador ele tem o menu lateral, e no celular a navegação fica na barra inferior. Ele também é um **PWA**, então dá para instalar no celular como um app:
+
+- **Android (Chrome):** abra o site e toque em "Instalar app" (ou menu ⋮ > Adicionar à tela inicial).
+- **iPhone (Safari):** toque em Compartilhar > Adicionar à Tela de Início.
+- **Computador (Chrome/Edge):** clique no ícone de instalar na barra de endereço.
+
+Depois de instalado, ele abre em tela cheia, com ícone próprio, e as telas já visitadas abrem mesmo sem internet.
+
+## Como rodar
+
+Requer Node.js 22 ou mais recente.
+
+```bash
+npm install
+npm run dev        # servidor de desenvolvimento em http://localhost:5173
+```
+
+Para testar no celular na mesma rede Wi-Fi: `npm run dev -- --host` e abra o endereço "Network" que aparecer no terminal.
+
+| Script              | O que faz                                                   |
+| ------------------- | ----------------------------------------------------------- |
+| `npm run dev`       | Servidor de desenvolvimento                                 |
+| `npm run build`     | Checa os tipos e gera a versão de produção em `dist/`       |
+| `npm run preview`   | Serve o build (é aqui que o PWA e o modo offline funcionam) |
+| `npm run lint`      | Lint com oxlint                                             |
+| `npm run format`    | Formata com Prettier                                        |
+| `npm run typecheck` | Checagem de tipos (TypeScript estrito)                      |
+| `npm test`          | Testes com Vitest e Testing Library                         |
+| `npm run icons`     | Gera os ícones do app a partir de `public/favicon.svg`      |
+
+### Estrutura
+
+```
+src/
+  app/        layout, rotas e navegação
+  features/   um módulo por pasta (agenda, estudos, financeiro...)
+  ui/         componentes reutilizáveis
+  lib/        utilitários e clientes (Supabase etc.)
+```
+
 ## Status
 
-Em planejamento. O desenvolvimento está dividido em 8 fases, acompanhadas pelos [milestones e issues](https://github.com/liviaghirardi/personal_life_organizer/issues).
+Em desenvolvimento (Fase 0 · Setup). O desenvolvimento está dividido em 8 fases, acompanhadas pelos [milestones e issues](https://github.com/liviaghirardi/personal_life_organizer/issues).
 
 - [Protótipo das telas](design/prototipo-lune/README.md)
 
-## Stack planejada
+## Stack
 
 React + Vite + TypeScript, Tailwind CSS, Supabase (banco, login e arquivos), Tiptap (caderno e diário), PWA e deploy na Vercel.
