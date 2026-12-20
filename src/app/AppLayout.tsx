@@ -3,6 +3,7 @@ import { useState } from 'react'
 import { Link, NavLink, Outlet, useLocation } from 'react-router'
 import { useInbox } from '../features/inbox/hooks'
 import { QuickCapture } from '../features/inbox/QuickCapture'
+import { ItemEditorProvider } from '../features/items/ItemEditorProvider'
 import { firstName, useAuth } from '../lib/auth'
 import { Avatar } from '../ui/Avatar'
 import { ToastProvider } from '../ui/Toast'
@@ -21,7 +22,9 @@ const SIDEBAR_KEY = 'lune:sidebar-collapsed'
 export function AppLayout() {
   return (
     <ToastProvider>
-      <Shell />
+      <ItemEditorProvider>
+        <Shell />
+      </ItemEditorProvider>
     </ToastProvider>
   )
 }

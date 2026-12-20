@@ -1,18 +1,19 @@
 import { Bell, Inbox, Repeat2, Tag, Trash2 } from 'lucide-react'
 import { type FormEvent, useId, useState } from 'react'
-import type { InboxEntry, ItemKind } from '../../lib/db'
+import type { InboxEntry } from '../../lib/db'
 import { useToast } from '../../ui/useToast'
-import { AREA_LABELS, AREAS } from '../items/areas'
+import { AREA_LABELS } from '../items/areas'
 import {
   draftFromInboxEntry,
+  draftToItemFields,
+  fieldId,
   type ItemDraft,
   type ItemDraftErrors,
   KIND_LABELS,
-  reminderMinutesFor,
   validateItemDraft,
 } from '../items/itemDraft'
+import { ItemFields } from '../items/ItemFields'
 import { describeRepeat, parseRRule } from '../items/recurrence'
-import { RepeatPicker } from '../items/RepeatPicker'
 import { useDeleteInboxEntry, useInbox, useOrganizeInboxEntry } from './hooks'
 
 const dateTime = new Intl.DateTimeFormat('pt-BR', {
@@ -183,34 +184,32 @@ function OrganizeForm({ entry, onCancel }: { entry: InboxEntry; onCancel: () => 
   const [serverError, setServerError] = useState<string | null>(null)
   const organize = useOrganizeInboxEntry()
   const toast = useToast()
-
-  const set = <K extends keyof ItemDraft>(key: K, value: ItemDraft[K]) =>
-    setDraft((d) => ({ ...d, [key]: value }))
+  const kindLabel = KIND_LABELS[draft.kind].toLowerCase()
 
   function onSubmit(e: FormEvent) {
     e.preventDefault()
     const found = validateItemDraft(draft)
     setErrors(found)
-    if (Object.keys(found).length > 0) {
-      const first = Object.keys(found)[0]
-      document.getElementById(`${id}-${first}`)?.focus()
+    const first = Object.keys(found)[0] as keyof ItemDraftErrors | undefined
+    if (first) {
+      document.getElementById(fieldId(id, first))?.focus()
       return
     }
     setServerError(null)
-    const kindLabel = KIND_LABELS[draft.kind as keyof typeof KIND_LABELS].toLowerCase()
+    const f = draftToItemFields(draft)
     organize.mutate(
       {
         entryId: entry.id,
         values: {
-          kind: draft.kind,
-          title: draft.title.trim(),
-          area: draft.area,
-          notes: draft.notes.trim() || null,
-          date: draft.date || null,
-          startTime: draft.startTime || null,
-          endTime: draft.endTime || null,
-          rrule: draft.date ? draft.rrule : null,
-          reminderMinutes: reminderMinutesFor(draft.kind),
+          kind: f.kind ?? 'tarefa',
+          title: f.title,
+          area: f.area ?? 'geral',
+          notes: f.notes ?? null,
+          date: f.date ?? null,
+          startTime: f.start_time ?? null,
+          endTime: f.end_time ?? null,
+          rrule: f.rrule ?? null,
+          reminderMinutes: f.reminder_minutes ?? null,
         },
       },
       {
@@ -226,17 +225,6 @@ function OrganizeForm({ entry, onCancel }: { entry: InboxEntry; onCancel: () => 
     )
   }
 
-  const field = 'border-line min-h-11 w-full rounded-xl border bg-white px-3'
-  const label = 'text-muted text-sm'
-  const err = (key: keyof ItemDraftErrors) =>
-    errors[key] ? (
-      <p id={`${id}-${key}-error`} className="text-sm text-plum">
-        {errors[key]}
-      </p>
-    ) : null
-  const describedBy = (key: keyof ItemDraftErrors) =>
-    errors[key] ? `${id}-${key}-error` : undefined
-
   return (
     <form
       onSubmit={onSubmit}
@@ -244,141 +232,12 @@ function OrganizeForm({ entry, onCancel }: { entry: InboxEntry; onCancel: () => 
       aria-label="Organizar captura"
       className="mt-4 flex flex-col gap-4 border-t border-line-soft pt-4"
     >
-      <fieldset>
-        <legend className={label}>Transformar em</legend>
-        <div className="mt-1.5 inline-flex rounded-xl bg-porcelain p-1">
-          {(Object.keys(KIND_LABELS) as Exclude<ItemKind, 'habito'>[]).map((k) => (
-            <label
-              key={k}
-              className={`flex min-h-10 cursor-pointer items-center rounded-lg px-4 text-sm has-focus-visible:outline-2 has-focus-visible:outline-plum ${
-                draft.kind === k ? 'bg-white font-semibold text-plum shadow-sm' : 'text-muted'
-              }`}
-            >
-              <input
-                type="radio"
-                name={`${id}-kind`}
-                value={k}
-                checked={draft.kind === k}
-                onChange={() => set('kind', k)}
-                className="sr-only"
-              />
-              {KIND_LABELS[k]}
-            </label>
-          ))}
-        </div>
-      </fieldset>
-
-      <div className="flex flex-col gap-1.5">
-        <label htmlFor={`${id}-title`} className={label}>
-          Nome
-        </label>
-        <input
-          id={`${id}-title`}
-          value={draft.title}
-          onChange={(e) => set('title', e.target.value)}
-          aria-invalid={errors.title ? true : undefined}
-          aria-describedby={describedBy('title')}
-          className={field}
-        />
-        {err('title')}
-      </div>
-
-      <div className="grid gap-4 sm:grid-cols-2">
-        <div className="flex flex-col gap-1.5">
-          <label htmlFor={`${id}-area`} className={label}>
-            Área
-          </label>
-          <select
-            id={`${id}-area`}
-            value={draft.area}
-            onChange={(e) => set('area', e.target.value as ItemDraft['area'])}
-            className={field}
-          >
-            {AREAS.map((a) => (
-              <option key={a} value={a}>
-                {AREA_LABELS[a]}
-              </option>
-            ))}
-          </select>
-        </div>
-
-        <div className="flex flex-col gap-1.5">
-          <label htmlFor={`${id}-date`} className={label}>
-            Dia {draft.kind === 'tarefa' && <span className="text-muted/80">(opcional)</span>}
-          </label>
-          <input
-            id={`${id}-date`}
-            type="date"
-            value={draft.date}
-            onChange={(e) => set('date', e.target.value)}
-            aria-invalid={errors.date ? true : undefined}
-            aria-describedby={describedBy('date')}
-            className={field}
-          />
-          {err('date')}
-        </div>
-      </div>
-
-      <div className="grid grid-cols-2 gap-4">
-        <div className="flex flex-col gap-1.5">
-          <label htmlFor={`${id}-startTime`} className={label}>
-            {draft.kind === 'lembrete' ? 'Hora' : 'Início'}{' '}
-            {draft.kind !== 'lembrete' && <span className="text-muted/80">(opcional)</span>}
-          </label>
-          <input
-            id={`${id}-startTime`}
-            type="time"
-            value={draft.startTime}
-            onChange={(e) => set('startTime', e.target.value)}
-            aria-invalid={errors.startTime ? true : undefined}
-            aria-describedby={describedBy('startTime')}
-            className={field}
-          />
-          {err('startTime')}
-        </div>
-        {draft.kind !== 'lembrete' && (
-          <div className="flex flex-col gap-1.5">
-            <label htmlFor={`${id}-endTime`} className={label}>
-              Fim <span className="text-muted/80">(opcional)</span>
-            </label>
-            <input
-              id={`${id}-endTime`}
-              type="time"
-              value={draft.endTime}
-              onChange={(e) => set('endTime', e.target.value)}
-              aria-invalid={errors.endTime ? true : undefined}
-              aria-describedby={describedBy('endTime')}
-              className={field}
-            />
-            {err('endTime')}
-          </div>
-        )}
-      </div>
-
-      <div className="flex flex-col gap-1.5">
-        <label htmlFor={`${id}-repeat`} className={label}>
-          Repetir
-        </label>
-        <RepeatPicker
-          id={`${id}-repeat`}
-          value={draft.rrule}
-          onChange={(rrule) => set('rrule', rrule)}
-          startDate={draft.date || null}
-        />
-      </div>
-
-      <div className="flex flex-col gap-1.5">
-        <label htmlFor={`${id}-notes`} className={label}>
-          Anotações <span className="text-muted/80">(opcional)</span>
-        </label>
-        <textarea
-          id={`${id}-notes`}
-          rows={2}
-          value={draft.notes}
-          onChange={(e) => set('notes', e.target.value)}
-          className="w-full resize-y rounded-xl border border-line bg-white px-3 py-2.5"
-        />
-      </div>
+      <ItemFields
+        id={id}
+        draft={draft}
+        errors={errors}
+        onChange={(key, value) => setDraft((d) => ({ ...d, [key]: value }))}
+      />
 
       {serverError && (
         <p role="alert" className="text-sm text-plum">
@@ -395,9 +254,7 @@ function OrganizeForm({ entry, onCancel }: { entry: InboxEntry; onCancel: () => 
           disabled={organize.isPending}
           className="min-h-11 rounded-xl bg-plum px-5 text-sm font-medium text-white hover:bg-deep-aubergine disabled:opacity-60"
         >
-          {organize.isPending
-            ? 'Organizando…'
-            : `Transformar em ${KIND_LABELS[draft.kind as keyof typeof KIND_LABELS].toLowerCase()}`}
+          {organize.isPending ? 'Organizando…' : `Transformar em ${kindLabel}`}
         </button>
       </div>
     </form>

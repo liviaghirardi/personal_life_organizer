@@ -1,5 +1,5 @@
 import { todayISO } from '../../lib/dates'
-import type { InboxEntry, ItemArea, ItemKind } from '../../lib/db'
+import type { InboxEntry, Item, ItemArea, ItemKind, NewItem } from '../../lib/db'
 import { parseRRule } from './recurrence'
 
 /** Valores de um item como ficam no formulário (strings vazias = sem valor). */
@@ -14,20 +14,75 @@ export type ItemDraft = {
   startTime: string
   endTime: string
   rrule: string | null
+  /** Minutos antes do horário (ou do início do dia); null = sem lembrete. */
+  reminderMinutes: number | null
+  isPriority: boolean
 }
 
-export type ItemDraftErrors = Partial<Record<'title' | 'date' | 'startTime' | 'endTime', string>>
+export type ItemDraftErrors = Partial<
+  Record<'title' | 'date' | 'startTime' | 'endTime' | 'reminder', string>
+>
 
-export const KIND_LABELS: Record<Exclude<ItemKind, 'habito'>, string> = {
+export const KIND_LABELS: Record<ItemKind, string> = {
   tarefa: 'Tarefa',
   evento: 'Evento',
   lembrete: 'Lembrete',
+  habito: 'Hábito',
 }
+
+/** Tipos oferecidos no formulário (hábitos ganham tela própria na #27). */
+export const FORM_KINDS: ItemKind[] = ['tarefa', 'evento', 'lembrete']
+
+export const REMINDER_OPTIONS: { value: number | null; label: string }[] = [
+  { value: null, label: 'Sem lembrete' },
+  { value: 0, label: 'Na hora' },
+  { value: 10, label: '10 minutos antes' },
+  { value: 30, label: '30 minutos antes' },
+  { value: 60, label: '1 hora antes' },
+  { value: 1440, label: '1 dia antes' },
+]
 
 const TITLE_MAX = 300
 
+/** Id do campo no formulário, para levar o foco ao primeiro erro. */
+export function fieldId(prefix: string, key: keyof ItemDraftErrors) {
+  return `${prefix}-${key}`
+}
+
 function pad(n: number) {
   return String(n).padStart(2, '0')
+}
+
+export function emptyDraft(defaults: Partial<ItemDraft> = {}): ItemDraft {
+  return {
+    kind: 'tarefa',
+    title: '',
+    area: 'geral',
+    notes: '',
+    date: '',
+    startTime: '',
+    endTime: '',
+    rrule: null,
+    reminderMinutes: null,
+    isPriority: false,
+    ...defaults,
+  }
+}
+
+/** Rascunho a partir de um item salvo, para editar. */
+export function draftFromItem(item: Item): ItemDraft {
+  return {
+    kind: item.kind,
+    title: item.title,
+    area: item.area,
+    notes: item.notes ?? '',
+    date: item.date ?? '',
+    startTime: item.start_time?.slice(0, 5) ?? '',
+    endTime: item.end_time?.slice(0, 5) ?? '',
+    rrule: item.rrule,
+    reminderMinutes: item.reminder_minutes,
+    isPriority: item.is_priority,
+  }
 }
 
 /** Rascunho de item a partir de uma captura: a 1ª linha vira o título, o resto vira nota. */
@@ -51,16 +106,16 @@ export function draftFromInboxEntry(entry: InboxEntry, now = new Date()): ItemDr
     date = todayISO(now)
   }
 
-  return {
+  return emptyDraft({
     kind: entry.remind_at ? 'lembrete' : 'tarefa',
     title,
     area: entry.area ?? 'geral',
     notes,
     date,
     startTime,
-    endTime: '',
     rrule: entry.rrule,
-  }
+    reminderMinutes: entry.remind_at ? 0 : null,
+  })
 }
 
 /** Confere o rascunho e devolve mensagens claras para cada campo com problema. */
@@ -75,6 +130,7 @@ export function validateItemDraft(d: ItemDraft): ItemDraftErrors {
     if (!d.date) errors.date = 'Escolha o dia do lembrete.'
     if (!d.startTime) errors.startTime = 'Escolha a hora do lembrete.'
   }
+  if (d.kind === 'habito' && !d.rrule) errors.date ??= 'Um hábito precisa de repetição.'
   if (d.rrule && !d.date) errors.date = 'Para repetir, escolha a data de início.'
   if (d.rrule && !parseRRule(d.rrule)) errors.date = 'Essa repetição não é válida.'
   if (d.startTime && !d.date) errors.date ??= 'Escolha o dia para usar um horário.'
@@ -82,10 +138,22 @@ export function validateItemDraft(d: ItemDraft): ItemDraftErrors {
   if (d.endTime && d.startTime && d.endTime <= d.startTime) {
     errors.endTime = 'O fim precisa ser depois do início.'
   }
+  if (d.reminderMinutes !== null && !d.date) errors.reminder = 'Para lembrar, escolha o dia.'
   return errors
 }
 
-/** Lembrete avisa na hora marcada; os outros tipos não têm aviso por padrão. */
-export function reminderMinutesFor(kind: ItemKind): number | null {
-  return kind === 'lembrete' ? 0 : null
+/** Colunas do banco a partir do rascunho (já validado). */
+export function draftToItemFields(d: ItemDraft): Omit<NewItem, 'id' | 'user_id'> {
+  return {
+    kind: d.kind,
+    title: d.title.trim(),
+    area: d.area,
+    notes: d.notes.trim() || null,
+    date: d.date || null,
+    start_time: d.startTime || null,
+    end_time: d.endTime || null,
+    rrule: d.date ? d.rrule : null,
+    reminder_minutes: d.date ? d.reminderMinutes : null,
+    is_priority: d.isPriority,
+  }
 }
