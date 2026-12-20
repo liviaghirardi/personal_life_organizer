@@ -1,6 +1,8 @@
-import { PanelLeftClose, PanelLeftOpen } from 'lucide-react'
+import { LogOut, PanelLeftClose, PanelLeftOpen } from 'lucide-react'
 import { useState } from 'react'
 import { Link, NavLink, Outlet, useLocation } from 'react-router'
+import { firstName, useAuth } from '../lib/auth'
+import { Avatar } from '../ui/Avatar'
 import { Logo } from '../ui/Logo'
 import { bottomNavPaths, modules, moreIcon as MoreIcon, settingsModule } from './modules'
 
@@ -11,8 +13,11 @@ export function AppLayout() {
     <div className="flex h-full">
       <Sidebar />
       <main className="flex-1 overflow-y-auto pt-safe pb-[calc(76px+env(safe-area-inset-bottom))] md:pb-0">
-        <header className="flex items-center px-5 pt-5 md:hidden">
+        <header className="flex items-center justify-between px-5 pt-5 md:hidden">
           <Logo />
+          <Link to="/configuracoes" aria-label="Configurações e perfil">
+            <UserAvatar />
+          </Link>
         </header>
         <div className="mx-auto w-full max-w-6xl px-5 py-6 md:px-10 md:py-10">
           <Outlet />
@@ -62,9 +67,42 @@ function Sidebar() {
         ))}
         <div className="mt-auto border-t border-line-soft pt-2">
           <SidebarLink module={settingsModule} collapsed={collapsed} />
+          <UserRow collapsed={collapsed} />
         </div>
       </nav>
     </aside>
+  )
+}
+
+function UserAvatar({ size }: { size?: number }) {
+  const { user } = useAuth()
+  return <Avatar name={firstName(user)} src={user?.user_metadata?.avatar_url} size={size} />
+}
+
+function UserRow({ collapsed }: { collapsed: boolean }) {
+  const { user, signOut } = useAuth()
+  const name = firstName(user)
+
+  return (
+    <div
+      className={`mt-2 flex min-h-12 items-center gap-3 ${collapsed ? 'flex-col py-2' : 'px-3'}`}
+    >
+      <UserAvatar size={30} />
+      {!collapsed && (
+        <span className="min-w-0 flex-1 truncate text-[14px]" title={user?.email}>
+          {name ?? user?.email}
+        </span>
+      )}
+      <button
+        type="button"
+        onClick={() => void signOut()}
+        className="rounded-lg p-2 text-muted hover:bg-lavender-mist hover:text-plum"
+        aria-label="Sair"
+        title="Sair"
+      >
+        <LogOut size={18} strokeWidth={1.6} />
+      </button>
+    </div>
   )
 }
 

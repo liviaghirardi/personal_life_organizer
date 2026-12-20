@@ -1,15 +1,18 @@
 type LogoProps = {
   /** Mostra só a lua, sem o nome (menu recolhido). */
   compact?: boolean
+  /** lg: tela de login. */
+  size?: 'md' | 'lg'
   className?: string
 }
 
-export function Logo({ compact = false, className = '' }: LogoProps) {
+export function Logo({ compact = false, size = 'md', className = '' }: LogoProps) {
+  const icon = size === 'lg' ? 40 : 26
   return (
     <span className={`inline-flex items-center gap-2 ${className}`}>
       <svg
-        width="26"
-        height="26"
+        width={icon}
+        height={icon}
         viewBox="0 0 32 32"
         role="img"
         aria-label="LUNÉ"
@@ -19,7 +22,10 @@ export function Logo({ compact = false, className = '' }: LogoProps) {
         <path d="M25.5 5l.7 1.6 1.6.7-1.6.7-.7 1.6-.7-1.6-1.6-.7 1.6-.7z" fill="#C5A9D7" />
       </svg>
       {!compact && (
-        <span aria-hidden="true" className="font-logo text-[22px] font-semibold tracking-[.06em]">
+        <span
+          aria-hidden="true"
+          className={`font-logo font-semibold tracking-[.06em] ${size === 'lg' ? 'text-[34px]' : 'text-[22px]'}`}
+        >
           LUNÉ
         </span>
       )}
