@@ -1,0 +1,46 @@
+import {
+  Ellipsis,
+  CalendarDays,
+  GraduationCap,
+  HeartPulse,
+  House,
+  Library,
+  type LucideIcon,
+  NotebookPen,
+  Settings,
+  Star,
+  Wallet,
+  Lightbulb,
+} from 'lucide-react'
+
+export type AppModule = {
+  path: string
+  label: string
+  /** Rótulo curto para a navegação inferior no celular. */
+  shortLabel?: string
+  icon: LucideIcon
+}
+
+/** Os 9 módulos do LUNÉ, na ordem do menu. */
+export const modules: AppModule[] = [
+  { path: '/', label: 'Visão geral', shortLabel: 'Início', icon: House },
+  { path: '/agenda', label: 'Agenda e rotina', shortLabel: 'Agenda', icon: CalendarDays },
+  { path: '/estudos', label: 'Estudos e carreira', shortLabel: 'Estudos', icon: GraduationCap },
+  { path: '/financeiro', label: 'Financeiro', icon: Wallet },
+  { path: '/saude', label: 'Saúde e autocuidado', icon: HeartPulse },
+  { path: '/projetos', label: 'Projetos pessoais', icon: Lightbulb },
+  { path: '/biblioteca', label: 'Biblioteca', icon: Library },
+  { path: '/metas', label: 'Metas e objetivos', shortLabel: 'Metas', icon: Star },
+  { path: '/diario', label: 'Diário pessoal', icon: NotebookPen },
+]
+
+export const settingsModule: AppModule = {
+  path: '/configuracoes',
+  label: 'Configurações',
+  icon: Settings,
+}
+
+/** Abas fixas da navegação inferior; o resto fica em "Mais". */
+export const bottomNavPaths = ['/', '/agenda', '/estudos', '/metas']
+
+export const moreIcon = Ellipsis
