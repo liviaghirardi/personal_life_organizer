@@ -1,8 +1,10 @@
 import type { Session } from '@supabase/supabase-js'
+import { QueryClientProvider } from '@tanstack/react-query'
 import { render } from '@testing-library/react'
 import { createMemoryRouter, RouterProvider } from 'react-router'
 import { routes } from '../app/routes'
 import { AuthContext, type AuthState } from '../lib/auth'
+import { createQueryClient } from '../lib/queryClient'
 
 export const fakeSession = {
   access_token: 'token',
@@ -25,10 +27,14 @@ export function renderApp(path: string, auth: Partial<AuthState> = {}) {
     ...auth,
   }
   const router = createMemoryRouter(routes, { initialEntries: [path] })
+  const queryClient = createQueryClient()
+  queryClient.setDefaultOptions({ queries: { retry: false }, mutations: { retry: false } })
   render(
-    <AuthContext.Provider value={value}>
-      <RouterProvider router={router} />
-    </AuthContext.Provider>,
+    <QueryClientProvider client={queryClient}>
+      <AuthContext.Provider value={value}>
+        <RouterProvider router={router} />
+      </AuthContext.Provider>
+    </QueryClientProvider>,
   )
-  return { router, auth: value }
+  return { router, auth: value, queryClient }
 }
