@@ -1,4 +1,5 @@
 import type { RouteObject } from 'react-router'
+import { AgendaPage } from '../features/agenda/AgendaPage'
 import { LoginPage } from '../features/auth/LoginPage'
 import { InboxPage } from '../features/inbox/InboxPage'
 import { OverviewPage } from '../features/overview/OverviewPage'
@@ -17,11 +18,12 @@ export const routes: RouteObject[] = [
         children: [
           { index: true, element: <OverviewPage /> },
           ...[...modules, settingsModule]
-            .filter((m) => m.path !== '/')
+            .filter((m) => m.path !== '/' && m.path !== '/agenda')
             .map((m) => ({
               path: m.path.slice(1),
               element: <ModulePlaceholder title={m.label} />,
             })),
+          { path: 'agenda', element: <AgendaPage /> },
           { path: 'caixa-de-entrada', element: <InboxPage /> },
           { path: 'mais', element: <MorePage /> },
           { path: '*', element: <NotFoundPage /> },
