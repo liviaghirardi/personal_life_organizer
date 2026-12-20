@@ -24,6 +24,11 @@ insert into public.inbox (content) values ('Captura da A');
 insert into checks select 'A vê o próprio item', count(*) = 1 from public.items;
 insert into checks select 'A vê a própria conclusão', count(*) = 1 from public.item_completions;
 insert into checks select 'A vê a própria captura', count(*) = 1 from public.inbox;
+-- Como o app marca como feito (upsert com ignoreDuplicates): repetir não duplica.
+insert into public.item_completions (item_id, occurrence_date)
+values ('00000000-0000-4000-b000-000000000001', current_date)
+on conflict (item_id, occurrence_date) do nothing;
+insert into checks select 'Marcar de novo não duplica', count(*) = 1 from public.item_completions;
 insert into checks select 'user_id preenchido sozinho', bool_and(user_id = '00000000-0000-4000-a000-00000000000a') from public.items;
 
 -- ---------------------------------------------------------------- usuária B
