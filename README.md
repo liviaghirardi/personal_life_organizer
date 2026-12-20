@@ -70,6 +70,14 @@ npx supabase migration new nome_da_migration
 npx supabase db push
 ```
 
+### Login com Google
+
+O login usa o Supabase Auth com o Google. A configuração fica em três lugares:
+
+1. **Google Cloud Console** (APIs e serviços > Credenciais): um ID do cliente OAuth do tipo "Aplicativo da Web", com o URI de redirecionamento `https://oczdengpgagzylrltvaf.supabase.co/auth/v1/callback`.
+2. **Supabase** (Authentication > Sign In / Providers > Google): ativado, com o Client ID e o Client Secret do passo 1.
+3. **Supabase** (Authentication > URL Configuration): Site URL `https://lune-jade-sigma.vercel.app` e, em Redirect URLs, `http://localhost:5173/**`, `https://lune-jade-sigma.vercel.app/**` e `https://*-liviaghirardi52-1469s-projects.vercel.app/**` (previews dos PRs).
+
 ### Estrutura
 
 ```

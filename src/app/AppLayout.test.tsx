@@ -1,20 +1,15 @@
-import { render, screen } from '@testing-library/react'
+import { screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
-import { createMemoryRouter, RouterProvider } from 'react-router'
-import { routes } from './routes'
-
-function renderAt(path: string) {
-  const router = createMemoryRouter(routes, { initialEntries: [path] })
-  render(<RouterProvider router={router} />)
-  return router
-}
+import { renderApp as renderAt } from '../test/renderApp'
 
 describe('layout do app', () => {
   beforeEach(() => localStorage.clear())
 
-  it('abre a visão geral na rota inicial', () => {
+  it('abre a visão geral com a saudação pelo primeiro nome', () => {
     renderAt('/')
-    expect(screen.getByRole('heading', { level: 1, name: 'Visão geral' })).toBeInTheDocument()
+    expect(
+      screen.getByRole('heading', { level: 1, name: 'Vamos organizar seu dia, Lívia?' }),
+    ).toBeInTheDocument()
   })
 
   it('tem rota para os 9 módulos e configurações no menu lateral', () => {

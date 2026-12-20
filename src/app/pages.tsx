@@ -1,5 +1,7 @@
-import { ChevronRight } from 'lucide-react'
+import { ChevronRight, LogOut } from 'lucide-react'
+import { useState } from 'react'
 import { Link } from 'react-router'
+import { firstName, useAuth } from '../lib/auth'
 import { Logo } from '../ui/Logo'
 import { bottomNavPaths, modules, settingsModule } from './modules'
 
@@ -15,8 +17,38 @@ export function ModulePlaceholder({ title }: { title: string }) {
   )
 }
 
+/** Visão geral: por enquanto só a saudação; o dashboard vem na #26. */
+export function HomePage() {
+  const { user } = useAuth()
+  const name = firstName(user)
+  const [today] = useState(() =>
+    new Intl.DateTimeFormat('pt-BR', { weekday: 'long', day: 'numeric', month: 'long' }).format(
+      new Date(),
+    ),
+  )
+
+  return (
+    <section>
+      <p className="text-sm text-muted first-letter:uppercase">{today}</p>
+      <h1 className="mt-1 font-display text-2xl leading-tight font-semibold md:text-3xl">
+        Vamos organizar seu dia
+        {name && (
+          <>
+            , <span className="shadow-[inset_0_-7px_0_var(--color-rose-dust)]">{name}</span>
+          </>
+        )}
+        ?
+      </h1>
+      <div className="mt-6 rounded-card border border-line bg-white p-6 text-muted">
+        Seu painel do dia está sendo preparado. Logo, logo ele chega.
+      </div>
+    </section>
+  )
+}
+
 /** Lista dos módulos que não cabem na navegação inferior do celular. */
 export function MorePage() {
+  const { signOut } = useAuth()
   const items = [...modules.filter((m) => !bottomNavPaths.includes(m.path)), settingsModule]
   return (
     <section>
@@ -32,6 +64,14 @@ export function MorePage() {
           </li>
         ))}
       </ul>
+      <button
+        type="button"
+        onClick={() => void signOut()}
+        className="mt-4 flex min-h-14 w-full items-center gap-3 rounded-card border border-line bg-white px-4 text-plum hover:bg-porcelain"
+      >
+        <LogOut size={20} strokeWidth={1.6} aria-hidden="true" />
+        Sair
+      </button>
     </section>
   )
 }
