@@ -3,3 +3,4 @@ dev-dist
 coverage
 package-lock.json
 design
+src/lib/database.types.ts
