@@ -28,6 +28,7 @@ import {
   useToggleReview,
 } from './hooks'
 import { ProgressBar } from './ProgressBar'
+import { QuestionsSection } from './QuestionsSection'
 
 const card = 'rounded-card border border-line bg-white'
 const iconButton =
@@ -216,6 +217,8 @@ function ContestView({ contest, back }: { contest: ContestDetail; back: ReactNod
           onCreated={(subjectId) => setOpen((s) => new Set(s).add(subjectId))}
         />
       </section>
+
+      <QuestionsSection contest={contest} today={today} />
 
       <ReviewsTable contest={contest} today={today} />
 

@@ -65,6 +65,7 @@ beforeEach(() => {
   vi.setSystemTime(new Date(2026, 11, 23, 10, 0))
   vi.mocked(inboxApi).fetchInbox.mockResolvedValue([])
   vi.mocked(itemsApi).fetchItems.mockResolvedValue([])
+  mocked.fetchQuestionLogs.mockResolvedValue([])
 })
 afterEach(() => vi.useRealTimers())
 
@@ -331,5 +332,117 @@ describe('página do concurso', () => {
     mocked.fetchContest.mockResolvedValue(null)
     renderApp('/estudos/concursos/x')
     expect(await screen.findByRole('heading', { name: 'Concurso não encontrado' })).toBeVisible()
+  })
+})
+
+describe('questões', () => {
+  const qlog = (
+    id: string,
+    subject_id: string,
+    logged_on: string,
+    correct: number,
+    wrong: number,
+  ) => ({
+    id,
+    user_id: 'u',
+    subject_id,
+    topic_id: null,
+    logged_on,
+    correct,
+    wrong,
+    source: null,
+    created_at: '2026-12-20T00:00:00Z',
+  })
+
+  beforeEach(() => {
+    mocked.fetchContest.mockResolvedValue(
+      contest({
+        contest_subjects: [subject('s1', 'Português', []), subject('s2', 'Informática', [], 1)],
+      }),
+    )
+  })
+
+  it('mostra a porcentagem por matéria com cor e texto, e o histórico por data', async () => {
+    mocked.fetchQuestionLogs.mockResolvedValue([
+      qlog('q1', 's1', '2026-12-23', 8, 1),
+      qlog('q2', 's2', '2026-12-22', 1, 3),
+      qlog('q3', 's1', '2026-12-22', 3, 2),
+    ])
+    renderApp('/estudos/concursos/c1')
+
+    const section = await screen.findByRole('region', { name: 'Questões' })
+    await within(section).findByText('12 de 18 acertadas no total')
+    const rows = within(section).getAllByRole('listitem')
+    expect(rows[0]).toHaveTextContent('Português79%· No caminho11 acertos · 3 erros')
+    expect(rows[1]).toHaveTextContent('Informática25%· Vale reforçar1 acertos · 3 erros')
+    expect(mocked.fetchQuestionLogs).toHaveBeenCalledWith(['s1', 's2'])
+
+    const history = within(section).getByRole('table')
+    const lines = within(history).getAllByRole('row').slice(1)
+    expect(lines.map((r) => r.textContent)).toEqual([
+      'Hoje8189%· Muito bem',
+      '22/124544%· Vale reforçar',
+    ])
+  })
+
+  it('acertei, errei e desfazer', async () => {
+    mocked.createQuestionLog.mockImplementation(async (v) =>
+      qlog('novo', v.subject_id, v.logged_on!, v.correct!, v.wrong!),
+    )
+    mocked.deleteQuestionLog.mockResolvedValue()
+    const user = userEvent.setup()
+    renderApp('/estudos/concursos/c1')
+
+    await user.click(
+      await screen.findByRole('button', { name: 'Acertei uma questão de Português' }),
+    )
+    expect(mocked.createQuestionLog).toHaveBeenCalledWith({
+      subject_id: 's1',
+      logged_on: '2026-12-23',
+      correct: 1,
+      wrong: 0,
+    })
+    await user.click(screen.getByRole('button', { name: 'Errei uma questão de Informática' }))
+    expect(mocked.createQuestionLog).toHaveBeenLastCalledWith({
+      subject_id: 's2',
+      logged_on: '2026-12-23',
+      correct: 0,
+      wrong: 1,
+    })
+
+    await user.click(await screen.findByRole('button', { name: 'Desfazer' }))
+    expect(mocked.deleteQuestionLog).toHaveBeenCalledWith('novo')
+  })
+
+  it('registra um bloco de questões, com validação', async () => {
+    mocked.createQuestionLog.mockImplementation(async (v) =>
+      qlog('bloco', v.subject_id, v.logged_on!, v.correct!, v.wrong!),
+    )
+    const user = userEvent.setup()
+    renderApp('/estudos/concursos/c1')
+
+    await user.click(await screen.findByRole('button', { name: 'Registrar várias de uma vez' }))
+    const form = screen.getByRole('form', { name: 'Registrar várias questões' })
+    await user.click(within(form).getByRole('button', { name: 'Registrar' }))
+    expect(within(form).getByRole('alert')).toHaveTextContent('Informe pelo menos uma questão')
+
+    await user.selectOptions(within(form).getByLabelText('Matéria'), 's2')
+    await user.type(within(form).getByLabelText('Acertos'), '8')
+    await user.type(within(form).getByLabelText('Erros'), '2')
+    await user.type(within(form).getByLabelText(/De onde/), 'Simulado Vunesp')
+    await user.click(within(form).getByRole('button', { name: 'Registrar' }))
+
+    expect(mocked.createQuestionLog).toHaveBeenCalledWith({
+      subject_id: 's2',
+      logged_on: '2026-12-23',
+      correct: 8,
+      wrong: 2,
+      source: 'Simulado Vunesp',
+    })
+    await waitFor(() =>
+      expect(screen.getByRole('status', { name: 'Avisos' })).toHaveTextContent(
+        '10 questões registradas.',
+      ),
+    )
   })
 })

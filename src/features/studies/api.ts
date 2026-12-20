@@ -4,6 +4,8 @@ import type {
   ContestSubject,
   ContestTopic,
   NewContest,
+  NewQuestionLog,
+  QuestionLog,
 } from '../../lib/db'
 import { supabase } from '../../lib/supabase'
 
@@ -123,5 +125,30 @@ export async function setTopicStudied(id: string, studiedOn: string | null): Pro
 
 export async function deleteTopic(id: string): Promise<void> {
   const { error } = await supabase.from('contest_topics').delete().eq('id', id)
+  if (error) throw error
+}
+
+// ------------------------------------------------------------------- questões
+
+export async function fetchQuestionLogs(subjectIds: string[]): Promise<QuestionLog[]> {
+  if (subjectIds.length === 0) return []
+  const { data, error } = await supabase
+    .from('question_logs')
+    .select('*')
+    .in('subject_id', subjectIds)
+    .order('logged_on', { ascending: false })
+    .order('created_at', { ascending: false })
+  if (error) throw error
+  return data
+}
+
+export async function createQuestionLog(values: NewQuestionLog): Promise<QuestionLog> {
+  const { data, error } = await supabase.from('question_logs').insert(values).select().single()
+  if (error) throw error
+  return data
+}
+
+export async function deleteQuestionLog(id: string): Promise<void> {
+  const { error } = await supabase.from('question_logs').delete().eq('id', id)
   if (error) throw error
 }
