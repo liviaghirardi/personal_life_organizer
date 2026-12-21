@@ -37,3 +37,29 @@ export type NewQuestionLog = Table<'question_logs'>['Insert']
 
 export type ContestDayOff = Table<'contest_days_off'>['Row']
 export type ScheduleAdjustment = Table<'schedule_adjustments'>['Row']
+
+// Faculdade: disciplinas, notas, caderno e materiais
+/** cursando, concluida ou trancada (enum course_status). */
+export type CourseStatus = PublicSchema['Enums']['course_status']
+/** aula, resumo ou trabalho (enum notebook_tag). */
+export type NotebookTag = PublicSchema['Enums']['notebook_tag']
+/** arquivo (no bucket materials) ou link (enum material_kind). */
+export type MaterialKind = PublicSchema['Enums']['material_kind']
+
+export type Course = Table<'courses'>['Row']
+export type NewCourse = Table<'courses'>['Insert']
+export type CourseChanges = Table<'courses'>['Update']
+
+export type Grade = Table<'grades'>['Row']
+export type NewGrade = Table<'grades'>['Insert']
+export type GradeChanges = Table<'grades'>['Update']
+
+export type NotebookPage = Table<'notebook_pages'>['Row']
+export type NewNotebookPage = Table<'notebook_pages'>['Insert']
+export type NotebookPageChanges = Table<'notebook_pages'>['Update']
+
+export type Material = Table<'materials'>['Row']
+export type NewMaterial = Table<'materials'>['Insert']
+
+/** Bucket privado dos arquivos de materiais: "<user_id>/<course_id>/<arquivo>". */
+export const MATERIALS_BUCKET = 'materials'
