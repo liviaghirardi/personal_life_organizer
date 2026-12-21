@@ -5,6 +5,7 @@ import { todayISO } from '../../lib/dates'
 import type { ContestSummary } from './api'
 import { contestProgress, countdown } from './contest'
 import { ContestForm } from './ContestForm'
+import { CoursesPanel } from './CoursesPanel'
 import { useContests } from './hooks'
 import { ProgressBar } from './ProgressBar'
 
@@ -21,11 +22,10 @@ const card = 'rounded-card border border-line bg-white'
 export function StudiesPage() {
   const [params, setParams] = useSearchParams()
   const asked = params.get('aba')
-  // Concursos é a primeira aba pronta; as outras chegam nas próximas etapas.
-  const active: TabId = TABS.some((t) => t.id === asked) ? (asked as TabId) : 'concursos'
+  const active: TabId = TABS.some((t) => t.id === asked) ? (asked as TabId) : 'faculdade'
 
   function select(id: TabId) {
-    setParams(id === 'concursos' ? {} : { aba: id }, { replace: true })
+    setParams(id === 'faculdade' ? {} : { aba: id }, { replace: true })
   }
 
   function onKeyDown(e: KeyboardEvent<HTMLDivElement>) {
@@ -87,7 +87,13 @@ export function StudiesPage() {
       </header>
 
       <div role="tabpanel" id={`painel-${active}`} aria-labelledby={`aba-${active}`}>
-        {active === 'concursos' ? <ContestList /> : <ComingSoon />}
+        {active === 'faculdade' ? (
+          <CoursesPanel />
+        ) : active === 'concursos' ? (
+          <ContestList />
+        ) : (
+          <ComingSoon />
+        )}
       </div>
     </section>
   )
@@ -98,7 +104,7 @@ function ComingSoon() {
     <div className={`${card} p-6 text-center`}>
       <p className="font-medium">Esta parte chega nas próximas etapas.</p>
       <p className="mt-1 text-sm text-muted">
-        Enquanto isso, os concursos já estão prontos para você montar o edital.
+        Enquanto isso, a faculdade e os concursos já estão prontos para usar.
       </p>
     </div>
   )

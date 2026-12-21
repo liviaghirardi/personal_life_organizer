@@ -1,9 +1,18 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
-import type { ContestChanges, NewContest, NewQuestionLog, QuestionLog } from '../../lib/db'
+import type {
+  ContestChanges,
+  CourseChanges,
+  GradeChanges,
+  NewContest,
+  NewCourse,
+  NewGrade,
+  NewQuestionLog,
+  QuestionLog,
+} from '../../lib/db'
 import * as itemsApi from '../items/api'
 import { itemKeys } from '../items/hooks'
 import * as api from './api'
-import type { AdjustMode, AdjustOptions, ContestDetail } from './api'
+import type { AdjustMode, AdjustOptions, ContestDetail, CourseWithGrades } from './api'
 
 export const contestKeys = {
   all: ['contests'] as const,
@@ -215,5 +224,78 @@ export function useDeleteQuestionLog(contestId: string) {
   return useMutation({
     mutationFn: (id: string) => api.deleteQuestionLog(id),
     onSettled: () => qc.invalidateQueries({ queryKey: contestKeys.questions(contestId) }),
+  })
+}
+
+// ------------------------------------------------------------------- faculdade
+
+export const courseKeys = {
+  all: ['courses'] as const,
+  list: ['courses', 'list'] as const,
+  detail: (id: string) => ['courses', 'detail', id] as const,
+}
+
+export function useCourses() {
+  return useQuery({ queryKey: courseKeys.list, queryFn: api.fetchCourses })
+}
+
+export function useCourse(id: string) {
+  return useQuery({ queryKey: courseKeys.detail(id), queryFn: () => api.fetchCourse(id) })
+}
+
+/** Mutação que, ao terminar, atualiza a lista e a disciplina aberta. */
+function useCourseMutation<V, R>(fn: (vars: V) => Promise<R>) {
+  const qc = useQueryClient()
+  return useMutation({
+    mutationFn: fn,
+    onSettled: () => qc.invalidateQueries({ queryKey: courseKeys.all }),
+  })
+}
+
+export function useCreateCourse() {
+  return useCourseMutation((values: NewCourse) => api.createCourse(values))
+}
+
+export function useUpdateCourse() {
+  return useCourseMutation(({ id, changes }: { id: string; changes: CourseChanges }) =>
+    api.updateCourse(id, changes),
+  )
+}
+
+export function useDeleteCourse() {
+  return useCourseMutation((id: string) => api.deleteCourse(id))
+}
+
+export function useCreateGrade() {
+  return useCourseMutation((values: NewGrade) => api.createGrade(values))
+}
+
+export function useDeleteGrade() {
+  return useCourseMutation((id: string) => api.deleteGrade(id))
+}
+
+/**
+ * Altera uma nota. A média na tela muda na hora (otimista) e volta atrás se
+ * o banco recusar.
+ */
+export function useUpdateGrade(courseId: string) {
+  const qc = useQueryClient()
+  const key = courseKeys.detail(courseId)
+  return useMutation({
+    mutationFn: ({ id, changes }: { id: string; changes: GradeChanges }) =>
+      api.updateGrade(id, changes),
+    onMutate: async ({ id, changes }) => {
+      await qc.cancelQueries({ queryKey: key })
+      const previous = qc.getQueryData<CourseWithGrades | null>(key)
+      if (previous) {
+        qc.setQueryData<CourseWithGrades>(key, {
+          ...previous,
+          grades: previous.grades.map((g) => (g.id === id ? { ...g, ...changes } : g)),
+        })
+      }
+      return previous
+    },
+    onError: (_err, _vars, previous) => qc.setQueryData(key, previous),
+    onSettled: () => qc.invalidateQueries({ queryKey: courseKeys.all }),
   })
 }

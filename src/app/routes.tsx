@@ -3,6 +3,7 @@ import { AgendaPage } from '../features/agenda/AgendaPage'
 import { LoginPage } from '../features/auth/LoginPage'
 import { HabitsPage } from '../features/habits/HabitsPage'
 import { ContestPage } from '../features/studies/ContestPage'
+import { CoursePage } from '../features/studies/CoursePage'
 import { StudiesPage } from '../features/studies/StudiesPage'
 import { InboxPage } from '../features/inbox/InboxPage'
 import { OverviewPage } from '../features/overview/OverviewPage'
@@ -29,6 +30,7 @@ export const routes: RouteObject[] = [
           { path: 'agenda', element: <AgendaPage /> },
           { path: 'estudos', element: <StudiesPage /> },
           { path: 'estudos/concursos/:id', element: <ContestPage /> },
+          { path: 'estudos/disciplinas/:id', element: <CoursePage /> },
           { path: 'habitos', element: <HabitsPage /> },
           { path: 'caixa-de-entrada', element: <InboxPage /> },
           { path: 'mais', element: <MorePage /> },

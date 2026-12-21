@@ -1,5 +1,11 @@
 import type {
   Contest,
+  Course,
+  CourseChanges,
+  Grade,
+  GradeChanges,
+  NewCourse,
+  NewGrade,
   ContestChanges,
   ContestDayOff,
   ContestSubject,
@@ -244,5 +250,67 @@ export async function undoAdjustment(id: string): Promise<number> {
 
 export async function deleteDayOff(id: string): Promise<void> {
   const { error } = await supabase.from('contest_days_off').delete().eq('id', id)
+  if (error) throw error
+}
+
+// ------------------------------------------------------------------- faculdade
+
+export type CourseWithGrades = Course & { grades: Grade[] }
+
+/** Disciplinas ativas com as notas, na ordem da tela. */
+export async function fetchCourses(): Promise<CourseWithGrades[]> {
+  const { data, error } = await supabase
+    .from('courses')
+    .select('*, grades(*)')
+    .is('archived_at', null)
+    .order('position')
+    .order('created_at')
+    .order('position', { referencedTable: 'grades' })
+    .order('created_at', { referencedTable: 'grades' })
+  if (error) throw error
+  return data
+}
+
+export async function fetchCourse(id: string): Promise<CourseWithGrades | null> {
+  const { data, error } = await supabase
+    .from('courses')
+    .select('*, grades(*)')
+    .eq('id', id)
+    .order('position', { referencedTable: 'grades' })
+    .order('created_at', { referencedTable: 'grades' })
+    .maybeSingle()
+  if (error) throw error
+  return data
+}
+
+export async function createCourse(values: NewCourse): Promise<Course> {
+  const { data, error } = await supabase.from('courses').insert(values).select().single()
+  if (error) throw error
+  return data
+}
+
+export async function updateCourse(id: string, changes: CourseChanges): Promise<void> {
+  const { error } = await supabase.from('courses').update(changes).eq('id', id)
+  if (error) throw error
+}
+
+export async function deleteCourse(id: string): Promise<void> {
+  const { error } = await supabase.from('courses').delete().eq('id', id)
+  if (error) throw error
+}
+
+export async function createGrade(values: NewGrade): Promise<Grade> {
+  const { data, error } = await supabase.from('grades').insert(values).select().single()
+  if (error) throw error
+  return data
+}
+
+export async function updateGrade(id: string, changes: GradeChanges): Promise<void> {
+  const { error } = await supabase.from('grades').update(changes).eq('id', id)
+  if (error) throw error
+}
+
+export async function deleteGrade(id: string): Promise<void> {
+  const { error } = await supabase.from('grades').delete().eq('id', id)
   if (error) throw error
 }

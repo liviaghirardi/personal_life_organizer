@@ -1,5 +1,5 @@
 import { Trash2 } from 'lucide-react'
-import { type FormEvent, type ReactNode, useId, useState } from 'react'
+import { type FormEvent, useId, useState } from 'react'
 import { useNavigate } from 'react-router'
 import type { Contest } from '../../lib/db'
 import { Dialog } from '../../ui/Dialog'
@@ -9,6 +9,7 @@ import {
   type ContestErrors as Errors,
   validateContest,
 } from './contest'
+import { Field, field } from './Field'
 import { useCreateContest, useDeleteContest, useUpdateContest } from './hooks'
 
 function toDraft(c?: Contest): Draft {
@@ -24,36 +25,6 @@ function toDraft(c?: Contest): Draft {
 }
 
 const clean = (v: string) => v.trim() || null
-
-const field = 'min-h-11 w-full rounded-xl border border-line bg-white px-3'
-
-function Field({
-  id,
-  label,
-  error,
-  optional,
-  children,
-}: {
-  id: string
-  label: string
-  error?: string
-  optional?: boolean
-  children: ReactNode
-}) {
-  return (
-    <div className="flex flex-col gap-1.5">
-      <label htmlFor={id} className="text-sm text-muted">
-        {label} {optional && <span className="text-muted/80">(opcional)</span>}
-      </label>
-      {children}
-      {error && (
-        <p id={`${id}-error`} className="text-sm text-plum">
-          {error}
-        </p>
-      )}
-    </div>
-  )
-}
 
 /** Criar ou editar um concurso. */
 export function ContestForm({ contest, onClose }: { contest?: Contest; onClose: () => void }) {

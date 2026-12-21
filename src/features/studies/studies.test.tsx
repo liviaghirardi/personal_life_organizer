@@ -81,6 +81,7 @@ beforeEach(() => {
   vi.mocked(itemsApi).fetchItems.mockResolvedValue([])
   mocked.fetchQuestionLogs.mockResolvedValue([])
   mocked.fetchLastAdjustment.mockResolvedValue(null)
+  mocked.fetchCourses.mockResolvedValue([])
 })
 afterEach(() => vi.useRealTimers())
 
@@ -104,7 +105,7 @@ describe('lista de concursos', () => {
         board: null,
       }),
     ])
-    renderApp('/estudos')
+    renderApp('/estudos?aba=concursos')
 
     expect(
       await screen.findByRole('tab', { name: 'Concursos', selected: true }),
@@ -122,10 +123,10 @@ describe('lista de concursos', () => {
     mocked.fetchContests.mockResolvedValue([])
     const user = userEvent.setup()
     renderApp('/estudos')
-    const tab = await screen.findByRole('tab', { name: 'Concursos' })
+    const tab = await screen.findByRole('tab', { name: 'Faculdade', selected: true })
     tab.focus()
     await user.keyboard('{ArrowLeft}')
-    expect(screen.getByRole('tab', { name: 'Faculdade' })).toHaveFocus()
+    expect(screen.getByRole('tab', { name: 'Profissional' })).toHaveFocus()
     expect(screen.getByRole('tabpanel')).toHaveTextContent('chega nas próximas etapas')
   })
 
@@ -136,7 +137,7 @@ describe('lista de concursos', () => {
     )
     mocked.fetchContest.mockResolvedValue(contest({ id: 'novo', name: 'TRT 15' }))
     const user = userEvent.setup()
-    const { router } = renderApp('/estudos')
+    const { router } = renderApp('/estudos?aba=concursos')
 
     await user.click(await screen.findByRole('button', { name: 'Novo concurso' }))
     const dialog = screen.getByRole('dialog', { name: 'Novo concurso' })

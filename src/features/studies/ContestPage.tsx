@@ -47,7 +47,7 @@ export function ContestPage() {
 
   const back = (
     <Link
-      to="/estudos"
+      to="/estudos?aba=concursos"
       className="inline-flex min-h-11 items-center gap-1 text-sm text-muted hover:text-plum"
     >
       <ChevronLeft size={16} strokeWidth={1.8} aria-hidden="true" />
