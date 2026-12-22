@@ -7,6 +7,8 @@ import type {
   NewCourse,
   NewGrade,
   NewQuestionLog,
+  NotebookPageChanges,
+  NotebookPageMeta,
   QuestionLog,
 } from '../../lib/db'
 import * as itemsApi from '../items/api'
@@ -351,5 +353,117 @@ export function useToggleDeadline() {
         ? itemsApi.completeOccurrence(itemId, date)
         : itemsApi.uncompleteOccurrence(itemId, date),
     onSettled: () => invalidateDeadlinesAndAgenda(qc),
+  })
+}
+
+// ------------------------------------------------------------------- caderno
+
+export const notebookKeys = {
+  all: ['notebook'] as const,
+  pages: (courseId: string) => ['notebook', 'pages', courseId] as const,
+  page: (id: string) => ['notebook', 'page', id] as const,
+}
+
+export function usePages(courseId: string) {
+  return useQuery({
+    queryKey: notebookKeys.pages(courseId),
+    queryFn: () => api.fetchPages(courseId),
+  })
+}
+
+/**
+ * O documento de uma página. Não recarrega sozinho: o editor é a fonte de
+ * verdade enquanto a página está aberta.
+ */
+export function usePage(id: string) {
+  return useQuery({
+    queryKey: notebookKeys.page(id),
+    queryFn: () => api.fetchPage(id),
+    staleTime: Number.POSITIVE_INFINITY,
+    refetchOnWindowFocus: false,
+  })
+}
+
+export function useCreatePage(courseId: string) {
+  const qc = useQueryClient()
+  return useMutation({
+    mutationFn: (position: number) => api.createPage(courseId, position),
+    onSuccess: (page) =>
+      qc.setQueryData<NotebookPageMeta[]>(notebookKeys.pages(courseId), (old) =>
+        old ? [...old, page] : [page],
+      ),
+    onSettled: () =>
+      Promise.all([
+        qc.invalidateQueries({ queryKey: notebookKeys.pages(courseId) }),
+        qc.invalidateQueries({ queryKey: courseKeys.list }),
+      ]),
+  })
+}
+
+/**
+ * Salva mudanças de uma página (usado pelo salvamento automático). A lista
+ * é atualizada na hora com o título, a etiqueta, a data e a hora da edição.
+ */
+export function useSavePage(courseId: string) {
+  const qc = useQueryClient()
+  const patchList = (id: string, patch: Partial<NotebookPageMeta>) =>
+    qc.setQueryData<NotebookPageMeta[]>(notebookKeys.pages(courseId), (old) =>
+      old?.map((p) => (p.id === id ? { ...p, ...patch } : p)),
+    )
+  return useMutation({
+    mutationFn: ({ id, changes }: { id: string; changes: NotebookPageChanges }) =>
+      api.updatePage(id, changes),
+    onMutate: ({ id, changes }) => {
+      const { title, tag, page_date } = changes
+      patchList(id, {
+        ...(title !== undefined ? { title } : {}),
+        ...(tag !== undefined ? { tag } : {}),
+        ...(page_date !== undefined ? { page_date } : {}),
+      })
+    },
+    onSuccess: ({ updated_at }, { id }) => {
+      patchList(id, { updated_at })
+      // A galeria mostra a última edição.
+      void qc.invalidateQueries({ queryKey: courseKeys.list })
+    },
+  })
+}
+
+export function useMovePage(courseId: string) {
+  const qc = useQueryClient()
+  const key = notebookKeys.pages(courseId)
+  return useMutation({
+    mutationFn: ({
+      changes,
+    }: {
+      order: NotebookPageMeta[]
+      changes: { id: string; position: number }[]
+    }) => api.setPagePositions(changes),
+    onMutate: async ({ order }) => {
+      await qc.cancelQueries({ queryKey: key })
+      const previous = qc.getQueryData<NotebookPageMeta[]>(key)
+      qc.setQueryData(key, order)
+      return previous
+    },
+    onError: (_err, _vars, previous) => qc.setQueryData(key, previous),
+    onSettled: () => qc.invalidateQueries({ queryKey: key }),
+  })
+}
+
+export function useDeletePage(courseId: string) {
+  const qc = useQueryClient()
+  return useMutation({
+    mutationFn: (id: string) => api.deletePage(id),
+    onSuccess: (_data, id) => {
+      qc.setQueryData<NotebookPageMeta[]>(notebookKeys.pages(courseId), (old) =>
+        old?.filter((p) => p.id !== id),
+      )
+      qc.removeQueries({ queryKey: notebookKeys.page(id) })
+    },
+    onSettled: () =>
+      Promise.all([
+        qc.invalidateQueries({ queryKey: notebookKeys.pages(courseId) }),
+        qc.invalidateQueries({ queryKey: courseKeys.list }),
+      ]),
   })
 }

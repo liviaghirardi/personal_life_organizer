@@ -1,12 +1,13 @@
 import { ChevronLeft, Pencil, Plus, Trash2 } from 'lucide-react'
-import { type FormEvent, type ReactNode, useId, useState } from 'react'
-import { Link, useParams } from 'react-router'
+import { type FormEvent, type KeyboardEvent, type ReactNode, useId, useState } from 'react'
+import { Link, useParams, useSearchParams } from 'react-router'
 import type { Grade } from '../../lib/db'
 import { useToast } from '../../ui/useToast'
 import type { CourseWithGrades } from './api'
 import { nextPosition } from './contest'
 import { BelowAlert, CourseCover, SituationBadge } from './CourseBits'
 import { CourseForm } from './CourseForm'
+import { CourseProperties } from './CourseProperties'
 import { DeadlinesSection } from './DeadlinesSection'
 import {
   belowMessage,
@@ -16,9 +17,9 @@ import {
   parseScore,
   parseWeight,
   situation,
-  STATUS_LABELS,
 } from './courses'
 import { useCourse, useCreateGrade, useDeleteGrade, useUpdateGrade } from './hooks'
+import { NotebookSection } from './NotebookSection'
 
 const card = 'rounded-card border border-line bg-white'
 const cell = 'min-h-11 w-full rounded-lg border border-line bg-white px-2.5'
@@ -74,14 +75,42 @@ export function CoursePage() {
   return <CourseView course={course.data} back={back} />
 }
 
+const COURSE_TABS = [
+  { id: 'caderno', label: 'Caderno' },
+  { id: 'notas', label: 'Notas e prazos' },
+] as const
+type CourseTab = (typeof COURSE_TABS)[number]['id']
+
 function CourseView({ course, back }: { course: CourseWithGrades; back: ReactNode }) {
   const [editing, setEditing] = useState(false)
-  const properties = [
-    { label: 'Professor(a)', value: course.teacher },
-    { label: 'Horário', value: course.schedule },
-    { label: 'Semestre', value: course.term },
-    { label: 'Status', value: STATUS_LABELS[course.status] },
-  ]
+  const [params, setParams] = useSearchParams()
+  const active: CourseTab = params.get('aba') === 'notas' ? 'notas' : 'caderno'
+
+  function select(tab: CourseTab) {
+    setParams(
+      (prev) => {
+        const next = new URLSearchParams(prev)
+        if (tab === 'caderno') next.delete('aba')
+        else next.set('aba', tab)
+        return next
+      },
+      { replace: true },
+    )
+  }
+
+  function onTabKey(e: KeyboardEvent<HTMLDivElement>) {
+    if (!['ArrowLeft', 'ArrowRight', 'Home', 'End'].includes(e.key)) return
+    e.preventDefault()
+    const i = COURSE_TABS.findIndex((t) => t.id === active)
+    const next =
+      e.key === 'Home'
+        ? 0
+        : e.key === 'End'
+          ? COURSE_TABS.length - 1
+          : (i + (e.key === 'ArrowRight' ? 1 : -1) + COURSE_TABS.length) % COURSE_TABS.length
+    select(COURSE_TABS[next].id)
+    document.getElementById(`disciplina-aba-${COURSE_TABS[next].id}`)?.focus()
+  }
 
   return (
     <section className="flex flex-col gap-5" aria-labelledby="disciplina-titulo">
@@ -106,22 +135,56 @@ function CourseView({ course, back }: { course: CourseWithGrades; back: ReactNod
             Editar disciplina
           </button>
         </header>
-        <dl className="mt-3 grid grid-cols-2 gap-x-6 gap-y-2 text-sm sm:flex sm:flex-wrap">
-          {properties.map((p) => (
-            <div key={p.label} className="flex gap-2">
-              <dt className="text-muted">{p.label}</dt>
-              <dd>{p.value || '—'}</dd>
+        <div className="mt-3">
+          <CourseProperties course={course} />
+        </div>
+      </div>
+
+      <div
+        role="tablist"
+        aria-label="Partes da disciplina"
+        onKeyDown={onTabKey}
+        className="flex w-fit gap-1 rounded-xl bg-[#f1eaf5] p-[3px]"
+      >
+        {COURSE_TABS.map((t) => (
+          <button
+            key={t.id}
+            id={`disciplina-aba-${t.id}`}
+            type="button"
+            role="tab"
+            aria-selected={active === t.id}
+            aria-controls={`disciplina-painel-${t.id}`}
+            tabIndex={active === t.id ? 0 : -1}
+            onClick={() => select(t.id)}
+            className={`min-h-10 rounded-[9px] px-3.5 text-[13px] whitespace-nowrap ${
+              active === t.id
+                ? 'bg-white font-semibold shadow-sm'
+                : 'font-medium text-[#5c4f66] hover:text-deep-aubergine'
+            }`}
+          >
+            {t.label}
+          </button>
+        ))}
+      </div>
+
+      <div
+        role="tabpanel"
+        id={`disciplina-painel-${active}`}
+        aria-labelledby={`disciplina-aba-${active}`}
+        className="flex flex-col gap-4"
+      >
+        {active === 'caderno' ? (
+          <NotebookSection courseId={course.id} courseName={course.name} />
+        ) : (
+          <>
+            <div className="grid gap-4 md:grid-cols-[1fr_2fr] md:items-start">
+              <AverageCard course={course} />
+              <GradesSection course={course} />
             </div>
-          ))}
-        </dl>
+            <DeadlinesSection course={course} />
+          </>
+        )}
       </div>
-
-      <div className="grid gap-4 md:grid-cols-[1fr_2fr] md:items-start">
-        <AverageCard course={course} />
-        <GradesSection course={course} />
-      </div>
-
-      <DeadlinesSection course={course} />
 
       {editing && <CourseForm course={course} onClose={() => setEditing(false)} />}
     </section>

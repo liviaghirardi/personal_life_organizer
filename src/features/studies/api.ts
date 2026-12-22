@@ -8,6 +8,9 @@ import type {
   GradeChanges,
   NewCourse,
   NewGrade,
+  NotebookPage,
+  NotebookPageChanges,
+  NotebookPageMeta,
   ContestChanges,
   ContestDayOff,
   ContestSubject,
@@ -381,5 +384,73 @@ export async function createDeadline(v: NewDeadline): Promise<CourseDeadline> {
 /** Exclui o prazo; o banco tira o item da agenda junto. */
 export async function deleteDeadline(id: string): Promise<void> {
   const { error } = await supabase.from('course_deadlines').delete().eq('id', id)
+  if (error) throw error
+}
+
+// ------------------------------------------------------------------- caderno
+
+const PAGE_META = 'id, course_id, title, tag, page_date, position, updated_at'
+
+/** Páginas da disciplina na ordem do caderno, sem o conteúdo. */
+export async function fetchPages(courseId: string): Promise<NotebookPageMeta[]> {
+  const { data, error } = await supabase
+    .from('notebook_pages')
+    .select(PAGE_META)
+    .eq('course_id', courseId)
+    .order('position')
+    .order('created_at')
+  if (error) throw error
+  return data
+}
+
+/** Uma página com o documento. */
+export async function fetchPage(id: string): Promise<NotebookPage | null> {
+  const { data, error } = await supabase
+    .from('notebook_pages')
+    .select('*')
+    .eq('id', id)
+    .maybeSingle()
+  if (error) throw error
+  return data
+}
+
+export async function createPage(courseId: string, position: number): Promise<NotebookPageMeta> {
+  const { data, error } = await supabase
+    .from('notebook_pages')
+    .insert({ course_id: courseId, position })
+    .select(PAGE_META)
+    .single()
+  if (error) throw error
+  return data
+}
+
+/** Salva mudanças da página e devolve a hora da edição. */
+export async function updatePage(
+  id: string,
+  changes: NotebookPageChanges,
+): Promise<{ updated_at: string }> {
+  const { data, error } = await supabase
+    .from('notebook_pages')
+    .update(changes)
+    .eq('id', id)
+    .select('updated_at')
+    .single()
+  if (error) throw error
+  return data
+}
+
+/** Grava a nova ordem das páginas (só as que mudaram de posição). */
+export async function setPagePositions(changes: { id: string; position: number }[]): Promise<void> {
+  const results = await Promise.all(
+    changes.map((c) =>
+      supabase.from('notebook_pages').update({ position: c.position }).eq('id', c.id),
+    ),
+  )
+  const failed = results.find((r) => r.error)
+  if (failed?.error) throw failed.error
+}
+
+export async function deletePage(id: string): Promise<void> {
+  const { error } = await supabase.from('notebook_pages').delete().eq('id', id)
   if (error) throw error
 }

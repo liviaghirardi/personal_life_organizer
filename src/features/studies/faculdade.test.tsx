@@ -63,6 +63,7 @@ function summary(
 beforeEach(() => {
   vi.resetAllMocks()
   mocked.fetchDeadlines.mockResolvedValue([])
+  mocked.fetchPages.mockResolvedValue([])
   vi.mocked(inboxApi).fetchInbox.mockResolvedValue([])
   vi.mocked(itemsApi).fetchItems.mockResolvedValue([])
   mocked.fetchContests.mockResolvedValue([])
@@ -202,12 +203,12 @@ describe('página da disciplina', () => {
     mocked.fetchCourse.mockResolvedValue(
       course({ grades: [grade('g1', 'P1', 1, 7), grade('g2', 'P2', 1, null, 1)] }),
     )
-    renderApp('/estudos/disciplinas/d1')
+    renderApp('/estudos/disciplinas/d1?aba=notas')
 
     expect(
       await screen.findByRole('heading', { level: 1, name: 'Frameworks Front-end' }),
     ).toBeInTheDocument()
-    expect(screen.getByText('Ana Souza')).toBeInTheDocument()
+    expect(screen.getByLabelText('Professor(a)')).toHaveValue('Ana Souza')
     const media = screen.getByRole('region', { name: 'Média até agora' })
     expect(media).toHaveTextContent('7,0')
     expect(media).toHaveTextContent('No caminho')
@@ -219,7 +220,7 @@ describe('página da disciplina', () => {
     mocked.fetchCourse.mockResolvedValue(
       course({ grades: [grade('g1', 'P1', 1, 4), grade('g2', 'P2', 1, null, 1)] }),
     )
-    renderApp('/estudos/disciplinas/d1')
+    renderApp('/estudos/disciplinas/d1?aba=notas')
     const media = await screen.findByRole('region', { name: 'Média até agora' })
     expect(media).toHaveTextContent(
       'Sua média está abaixo de 6,0. Tirando 8,0 em média no que falta, você fecha com 6,0.',
@@ -230,7 +231,7 @@ describe('página da disciplina', () => {
     mocked.fetchCourse.mockResolvedValue(course({ grades: [grade('g1', 'P1', 1, 7)] }))
     mocked.createGrade.mockResolvedValue(grade('g2', 'Trabalho', 2, null, 1))
     const user = userEvent.setup()
-    renderApp('/estudos/disciplinas/d1')
+    renderApp('/estudos/disciplinas/d1?aba=notas')
 
     const form = await screen.findByRole('form', { name: 'Nova avaliação' })
     await user.click(within(form).getByRole('button', { name: 'Adicionar' }))
@@ -266,7 +267,7 @@ describe('página da disciplina', () => {
       () => new Promise<void>((resolve) => (resolveUpdate = resolve)),
     )
     const user = userEvent.setup()
-    renderApp('/estudos/disciplinas/d1')
+    renderApp('/estudos/disciplinas/d1?aba=notas')
 
     const p2 = await screen.findByLabelText('Nota de P2')
     await user.type(p2, '4,5')
@@ -289,7 +290,7 @@ describe('página da disciplina', () => {
   it('não salva nota inválida e explica o porquê', async () => {
     mocked.fetchCourse.mockResolvedValue(course({ grades: [grade('g1', 'P1', 1, 7)] }))
     const user = userEvent.setup()
-    renderApp('/estudos/disciplinas/d1')
+    renderApp('/estudos/disciplinas/d1?aba=notas')
 
     const p1 = await screen.findByLabelText('Nota de P1')
     await user.clear(p1)
@@ -304,7 +305,7 @@ describe('página da disciplina', () => {
     mocked.fetchCourse.mockResolvedValue(course({ grades: [grade('g1', 'P1', 1, 7)] }))
     mocked.deleteGrade.mockResolvedValue()
     const user = userEvent.setup()
-    renderApp('/estudos/disciplinas/d1')
+    renderApp('/estudos/disciplinas/d1?aba=notas')
 
     await user.click(await screen.findByRole('button', { name: 'Excluir P1' }))
     expect(mocked.deleteGrade).toHaveBeenCalledWith('g1')
@@ -316,7 +317,7 @@ describe('página da disciplina', () => {
     mocked.fetchCourses.mockResolvedValue([])
     mocked.deleteCourse.mockResolvedValue()
     const user = userEvent.setup()
-    const { router } = renderApp('/estudos/disciplinas/d1')
+    const { router } = renderApp('/estudos/disciplinas/d1?aba=notas')
 
     await user.click(await screen.findByRole('button', { name: 'Editar disciplina' }))
     const dialog = screen.getByRole('dialog', { name: 'Editar disciplina' })
@@ -413,7 +414,7 @@ describe('prazos', () => {
     mocked.fetchCourse.mockResolvedValue(course())
     mocked.createDeadline.mockResolvedValue({} as never)
     const user = userEvent.setup()
-    renderApp('/estudos/disciplinas/d1')
+    renderApp('/estudos/disciplinas/d1?aba=notas')
 
     await user.click(await screen.findByRole('button', { name: 'Novo prazo' }))
     const dialog = screen.getByRole('dialog', { name: 'Novo prazo' })
@@ -459,7 +460,7 @@ describe('prazos', () => {
     vi.mocked(itemsApi).completeOccurrence.mockResolvedValue()
     mocked.deleteDeadline.mockResolvedValue()
     const user = userEvent.setup()
-    renderApp('/estudos/disciplinas/d1')
+    renderApp('/estudos/disciplinas/d1?aba=notas')
 
     const section = await screen.findByRole('region', { name: 'Prazos' })
     const items = await within(section).findAllByRole('listitem')

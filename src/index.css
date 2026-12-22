@@ -49,3 +49,73 @@
 @utility pt-safe {
   padding-top: env(safe-area-inset-top);
 }
+
+/* Caderno (Tiptap): blocos com a cara do LUNÉ. */
+@layer components {
+  .notebook-content {
+    @apply leading-relaxed;
+  }
+  .notebook-content > * + * {
+    @apply mt-3;
+  }
+  .notebook-content h2 {
+    @apply mt-6 font-display text-xl font-semibold;
+  }
+  .notebook-content h3 {
+    @apply mt-5 font-display text-lg font-semibold;
+  }
+  .notebook-content ul:not([data-type='taskList']) {
+    @apply list-disc pl-6;
+  }
+  .notebook-content ol {
+    @apply list-decimal pl-6;
+  }
+  .notebook-content li > p {
+    @apply my-0.5;
+  }
+  .notebook-content ul[data-type='taskList'] {
+    @apply pl-0.5;
+  }
+  .notebook-content ul[data-type='taskList'] li {
+    @apply flex items-start gap-2;
+  }
+  .notebook-content ul[data-type='taskList'] li > label {
+    @apply mt-1 shrink-0;
+  }
+  .notebook-content ul[data-type='taskList'] li > label input {
+    @apply size-4 accent-plum;
+  }
+  .notebook-content ul[data-type='taskList'] li > div {
+    @apply flex-1;
+  }
+  .notebook-content ul[data-type='taskList'] li[data-checked='true'] > div {
+    @apply text-muted line-through;
+  }
+  .notebook-content mark {
+    @apply rounded bg-butter px-0.5 text-deep-aubergine;
+  }
+  .notebook-content code {
+    @apply rounded bg-line-soft px-1 py-0.5 font-mono text-[0.9em];
+  }
+  .notebook-content pre {
+    @apply overflow-x-auto rounded-xl bg-deep-aubergine p-4 text-sm text-porcelain;
+  }
+  .notebook-content pre code {
+    @apply bg-transparent p-0 text-inherit;
+  }
+  .notebook-content blockquote {
+    @apply border-l-4 border-soft-lilac pl-4 text-muted italic;
+  }
+  .notebook-content hr {
+    @apply my-6 border-line;
+  }
+  .notebook-content a {
+    @apply text-plum underline underline-offset-2;
+  }
+  .notebook-content p.is-empty::before,
+  .notebook-content h2.is-empty::before,
+  .notebook-content h3.is-empty::before {
+    @apply pointer-events-none float-left h-0 text-muted/70;
+    content: attr(data-placeholder);
+  }
+}

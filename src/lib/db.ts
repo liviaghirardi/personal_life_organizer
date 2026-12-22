@@ -67,3 +67,9 @@ export const MATERIALS_BUCKET = 'materials'
 /** prova, trabalho ou outro (enum deadline_kind). */
 export type DeadlineKind = PublicSchema['Enums']['deadline_kind']
 export type CourseDeadline = Table<'course_deadlines'>['Row']
+
+/** Página como aparece na lista (sem o documento, que é pesado). */
+export type NotebookPageMeta = Pick<
+  NotebookPage,
+  'id' | 'course_id' | 'title' | 'tag' | 'page_date' | 'position' | 'updated_at'
+>
