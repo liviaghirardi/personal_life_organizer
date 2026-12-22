@@ -2,6 +2,8 @@ import type {
   Contest,
   Course,
   CourseChanges,
+  CourseDeadline,
+  DeadlineKind,
   Grade,
   GradeChanges,
   NewCourse,
@@ -312,5 +314,64 @@ export async function updateGrade(id: string, changes: GradeChanges): Promise<vo
 
 export async function deleteGrade(id: string): Promise<void> {
   const { error } = await supabase.from('grades').delete().eq('id', id)
+  if (error) throw error
+}
+
+// ------------------------------------------------------------------- prazos
+
+export type DeadlineWithItem = CourseDeadline & {
+  items: {
+    id: string
+    title: string
+    date: string | null
+    start_time: string | null
+    reminder_minutes: number | null
+    extra_reminder_minutes: number[] | null
+    item_completions: { occurrence_date: string }[]
+  } | null
+  courses: Pick<Course, 'id' | 'name' | 'code' | 'color'> | null
+}
+
+const DEADLINE_SELECT =
+  '*, items(id, title, date, start_time, reminder_minutes, extra_reminder_minutes, item_completions(occurrence_date)), courses(id, name, code, color)'
+
+/** Prazos de todas as disciplinas (ou de uma só). */
+export async function fetchDeadlines(courseId?: string): Promise<DeadlineWithItem[]> {
+  let query = supabase.from('course_deadlines').select(DEADLINE_SELECT)
+  if (courseId) query = query.eq('course_id', courseId)
+  const { data, error } = await query
+  if (error) throw error
+  return data
+}
+
+export type NewDeadline = {
+  courseId: string
+  title: string
+  kind: DeadlineKind
+  date: string
+  startTime: string | null
+  notes: string | null
+  /** Dias antes para lembrar (0 = no dia). */
+  remindDays: number[]
+}
+
+/** Cria o item na agenda e o prazo de uma vez (no banco). */
+export async function createDeadline(v: NewDeadline): Promise<CourseDeadline> {
+  const { data, error } = await supabase.rpc('create_course_deadline', {
+    p_course_id: v.courseId,
+    p_title: v.title,
+    p_date: v.date,
+    p_kind: v.kind,
+    p_remind_days: v.remindDays,
+    ...(v.startTime ? { p_start_time: v.startTime } : {}),
+    ...(v.notes ? { p_notes: v.notes } : {}),
+  })
+  if (error) throw error
+  return data
+}
+
+/** Exclui o prazo; o banco tira o item da agenda junto. */
+export async function deleteDeadline(id: string): Promise<void> {
+  const { error } = await supabase.from('course_deadlines').delete().eq('id', id)
   if (error) throw error
 }

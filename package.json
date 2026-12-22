@@ -17,7 +17,7 @@
     "prepare": "husky",
     "db:types": "supabase gen types --remote --lang typescript > src/lib/database.types.ts",
     "db:push": "supabase db push --remote",
-    "db:test-rls": "supabase db query --remote --yes -f supabase/tests/rls_items.sql && supabase db query --remote --yes -f supabase/tests/organize_inbox.sql && supabase db query --remote --yes -f supabase/tests/rls_studies.sql && supabase db query --remote --yes -f supabase/tests/topic_reviews.sql && supabase db query --remote --yes -f supabase/tests/contest_schedule.sql && supabase db query --remote --yes -f supabase/tests/rls_courses.sql"
+    "db:test-rls": "supabase db query --remote --yes -f supabase/tests/rls_items.sql && supabase db query --remote --yes -f supabase/tests/organize_inbox.sql && supabase db query --remote --yes -f supabase/tests/rls_studies.sql && supabase db query --remote --yes -f supabase/tests/topic_reviews.sql && supabase db query --remote --yes -f supabase/tests/contest_schedule.sql && supabase db query --remote --yes -f supabase/tests/rls_courses.sql && supabase db query --remote --yes -f supabase/tests/course_deadlines.sql"
   },
   "dependencies": {
     "@supabase/supabase-js": "^2.120.1",

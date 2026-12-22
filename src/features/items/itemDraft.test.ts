@@ -138,6 +138,7 @@ describe('draftFromItem e draftToItemFields', () => {
     end_time: '15:30:00',
     rrule: null,
     reminder_minutes: 60,
+    extra_reminder_minutes: null,
     is_priority: true,
     archived_at: null,
     created_at: '2026-12-01T00:00:00Z',
@@ -178,6 +179,21 @@ describe('draftFromItem e draftToItemFields', () => {
 
   it('sem dia, não guarda repetição nem lembrete', () => {
     const fields = draftToItemFields({ ...base, rrule: 'FREQ=DAILY', reminderMinutes: 0 })
-    expect(fields).toMatchObject({ date: null, rrule: null, reminder_minutes: null })
+    expect(fields).toMatchObject({
+      date: null,
+      rrule: null,
+      reminder_minutes: null,
+      extra_reminder_minutes: null,
+    })
+  })
+
+  it('com lembrete, mantém os lembretes adicionais (não manda a coluna)', () => {
+    const fields = draftToItemFields(draftFromItem({ ...saved, extra_reminder_minutes: [1440] }))
+    expect(fields).not.toHaveProperty('extra_reminder_minutes')
+  })
+
+  it('"Sem lembrete" tira também os adicionais', () => {
+    const fields = draftToItemFields({ ...draftFromItem(saved), reminderMinutes: null })
+    expect(fields).toMatchObject({ reminder_minutes: null, extra_reminder_minutes: null })
   })
 })

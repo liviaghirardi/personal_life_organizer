@@ -5,6 +5,7 @@ import type { DateRange, ItemsFilter } from './api'
 
 export const itemKeys = {
   all: ['items'] as const,
+  lists: ['items', 'list'] as const,
   list: (filter: ItemsFilter = {}) => ['items', 'list', filter] as const,
   completionsAll: ['item_completions'] as const,
   completions: (range: DateRange) => ['item_completions', range] as const,
@@ -30,9 +31,10 @@ type Snapshot<T> = [readonly unknown[], T | undefined][]
 
 /** Aplica uma mudança em todas as listas de itens em cache e guarda o estado anterior. */
 async function patchItemLists(qc: QueryClient, patch: (items: Item[]) => Item[]) {
-  await qc.cancelQueries({ queryKey: itemKeys.all })
-  const snapshot: Snapshot<Item[]> = qc.getQueriesData<Item[]>({ queryKey: itemKeys.all })
-  qc.setQueriesData<Item[]>({ queryKey: itemKeys.all }, (old) => (old ? patch(old) : old))
+  // Só as listas de itens: outras consultas sob "items" (ex.: prazos) têm outro formato.
+  await qc.cancelQueries({ queryKey: itemKeys.lists })
+  const snapshot: Snapshot<Item[]> = qc.getQueriesData<Item[]>({ queryKey: itemKeys.lists })
+  qc.setQueriesData<Item[]>({ queryKey: itemKeys.lists }, (old) => (old ? patch(old) : old))
   return snapshot
 }
 

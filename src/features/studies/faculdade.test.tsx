@@ -49,6 +49,7 @@ function course(overrides: Partial<CourseWithGrades> = {}): CourseWithGrades {
 
 beforeEach(() => {
   vi.resetAllMocks()
+  mocked.fetchDeadlines.mockResolvedValue([])
   vi.mocked(inboxApi).fetchInbox.mockResolvedValue([])
   vi.mocked(itemsApi).fetchItems.mockResolvedValue([])
   mocked.fetchContests.mockResolvedValue([])
@@ -288,5 +289,145 @@ describe('página da disciplina', () => {
     mocked.fetchCourse.mockResolvedValue(null)
     renderApp('/estudos/disciplinas/x')
     expect(await screen.findByText('Disciplina não encontrada')).toBeInTheDocument()
+  })
+})
+
+describe('prazos', () => {
+  const ff = { id: 'd1', name: 'Frameworks Front-end', code: 'FF', color: '#E9DDF0' }
+  const ml = { id: 'd2', name: 'Machine Learning', code: null, color: '#CBD9CD' }
+
+  function deadline(
+    id: string,
+    title: string,
+    date: string,
+    options: Partial<{
+      kind: 'prova' | 'trabalho' | 'outro'
+      done: boolean
+      start_time: string
+      course: typeof ff | typeof ml
+      reminders: [number | null, number[] | null]
+    }> = {},
+  ): api.DeadlineWithItem {
+    const course = options.course ?? ff
+    const [reminder, extra] = options.reminders ?? [4320, [1440]]
+    return {
+      id,
+      user_id: 'u',
+      course_id: course.id,
+      item_id: `i-${id}`,
+      kind: options.kind ?? 'prova',
+      created_at: base.created_at,
+      items: {
+        id: `i-${id}`,
+        title,
+        date,
+        start_time: options.start_time ?? null,
+        reminder_minutes: reminder,
+        extra_reminder_minutes: extra,
+        item_completions: options.done ? [{ occurrence_date: date }] : [],
+      },
+      courses: course,
+    }
+  }
+
+  beforeEach(() => {
+    vi.useFakeTimers({ toFake: ['Date'] })
+    vi.setSystemTime(new Date(2027, 2, 8, 10, 0))
+  })
+  afterEach(() => vi.useRealTimers())
+
+  it('a aba Faculdade mostra os próximos prazos com quanto falta', async () => {
+    mocked.fetchCourses.mockResolvedValue([course()])
+    mocked.fetchDeadlines.mockResolvedValue([
+      deadline('p2', 'P2 · FF', '2027-04-20'),
+      deadline('feito', 'Lista · FF', '2027-03-09', { done: true }),
+      deadline('tf', 'Trabalho final · Machine Learning', '2027-03-09', {
+        kind: 'trabalho',
+        course: ml,
+        start_time: '23:59:00',
+      }),
+      deadline('atrasado', 'Resumo · FF', '2027-03-06', { kind: 'trabalho' }),
+    ])
+    renderApp('/estudos')
+
+    const section = await screen.findByRole('region', { name: 'Próximos prazos' })
+    const rows = within(section).getAllByRole('link')
+    expect(rows.map((r) => r.textContent)).toEqual([
+      expect.stringContaining('ResumoFrameworks Front-end · 06/03Atrasado há 2 dias'),
+      expect.stringContaining('Trabalho finalMachine Learning · 09/03 · 23:59Amanhã'),
+      expect.stringContaining('P2Frameworks Front-end · 20/04Faltam 43 dias'),
+    ])
+    expect(rows[1]).toHaveAttribute('href', '/estudos/disciplinas/d2')
+    expect(section).not.toHaveTextContent('Lista')
+  })
+
+  it('cria um prazo com os lembretes de 3 dias e 1 dia já marcados', async () => {
+    mocked.fetchCourse.mockResolvedValue(course())
+    mocked.createDeadline.mockResolvedValue({} as never)
+    const user = userEvent.setup()
+    renderApp('/estudos/disciplinas/d1')
+
+    await user.click(await screen.findByRole('button', { name: 'Novo prazo' }))
+    const dialog = screen.getByRole('dialog', { name: 'Novo prazo' })
+    expect(within(dialog).getByRole('checkbox', { name: '3 dias antes' })).toBeChecked()
+    expect(within(dialog).getByRole('checkbox', { name: '1 dia antes' })).toBeChecked()
+    expect(within(dialog).getByRole('checkbox', { name: 'No dia' })).not.toBeChecked()
+
+    await user.click(within(dialog).getByRole('button', { name: 'Salvar' }))
+    expect(within(dialog).getByLabelText('Nome')).toHaveAccessibleDescription(
+      'Dê um nome para o prazo, como P1 ou Trabalho final.',
+    )
+    expect(within(dialog).getByLabelText('Data')).toHaveAccessibleDescription(
+      'Escolha a data do prazo.',
+    )
+
+    await user.type(within(dialog).getByLabelText('Nome'), 'Trabalho final')
+    await user.click(within(dialog).getByRole('radio', { name: 'Trabalho' }))
+    await user.type(within(dialog).getByLabelText('Data'), '2027-04-01')
+    await user.type(within(dialog).getByLabelText(/Horário/), '23:59')
+    await user.click(within(dialog).getByRole('checkbox', { name: 'No dia' }))
+    await user.click(within(dialog).getByRole('button', { name: 'Salvar' }))
+
+    await waitFor(() =>
+      expect(mocked.createDeadline).toHaveBeenCalledWith({
+        courseId: 'd1',
+        title: 'Trabalho final',
+        kind: 'trabalho',
+        date: '2027-04-01',
+        startTime: '23:59',
+        notes: null,
+        remindDays: [3, 1, 0],
+      }),
+    )
+    expect(await screen.findByText('Prazo na agenda.')).toBeInTheDocument()
+  })
+
+  it('na disciplina, lista os prazos com lembretes, marca como feito e exclui', async () => {
+    mocked.fetchCourse.mockResolvedValue(course())
+    mocked.fetchDeadlines.mockResolvedValue([
+      deadline('feito', 'Lista · FF', '2027-03-01', { done: true, reminders: [null, null] }),
+      deadline('p1', 'P1 · FF', '2027-03-11'),
+    ])
+    vi.mocked(itemsApi).completeOccurrence.mockResolvedValue()
+    mocked.deleteDeadline.mockResolvedValue()
+    const user = userEvent.setup()
+    renderApp('/estudos/disciplinas/d1')
+
+    const section = await screen.findByRole('region', { name: 'Prazos' })
+    const items = await within(section).findAllByRole('listitem')
+    expect(items[0]).toHaveTextContent('P1')
+    expect(items[0]).toHaveTextContent('Prova · 11/03 · Lembretes 3 dias e 1 dia antes')
+    expect(items[0]).toHaveTextContent('Faltam 3 dias')
+    expect(items[1]).toHaveTextContent('Sem lembretes')
+    expect(items[1]).toHaveTextContent('Feito')
+    expect(within(items[1]).getByRole('checkbox', { name: 'Feito: Lista' })).toBeChecked()
+    expect(mocked.fetchDeadlines).toHaveBeenCalledWith('d1')
+
+    await user.click(within(items[0]).getByRole('checkbox', { name: 'Feito: P1' }))
+    expect(itemsApi.completeOccurrence).toHaveBeenCalledWith('i-p1', '2027-03-11')
+
+    await user.click(within(items[0]).getByRole('button', { name: 'Excluir P1' }))
+    expect(mocked.deleteDeadline).toHaveBeenCalledWith('p1')
+    expect(await screen.findByText('P1 saiu da agenda.')).toBeInTheDocument()
   })
 })

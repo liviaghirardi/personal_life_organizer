@@ -7,6 +7,7 @@ import type { CourseWithGrades } from './api'
 import { nextPosition } from './contest'
 import { BelowAlert, CourseCover, SituationBadge } from './CourseBits'
 import { CourseForm } from './CourseForm'
+import { DeadlinesSection } from './DeadlinesSection'
 import {
   belowMessage,
   courseAverage,
@@ -119,6 +120,8 @@ function CourseView({ course, back }: { course: CourseWithGrades; back: ReactNod
         <AverageCard course={course} />
         <GradesSection course={course} />
       </div>
+
+      <DeadlinesSection course={course} />
 
       {editing && <CourseForm course={course} onClose={() => setEditing(false)} />}
     </section>
