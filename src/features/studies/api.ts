@@ -259,16 +259,24 @@ export async function deleteDayOff(id: string): Promise<void> {
 
 export type CourseWithGrades = Course & { grades: Grade[] }
 
-/** Disciplinas ativas com as notas, na ordem da tela. */
-export async function fetchCourses(): Promise<CourseWithGrades[]> {
+/** Para a aba Faculdade: notas, quantas páginas no caderno e a última edição. */
+export type CourseSummary = CourseWithGrades & {
+  pages: { count: number }[]
+  last_page: { updated_at: string }[]
+}
+
+/** Disciplinas ativas com as notas e o resumo do caderno, na ordem da tela. */
+export async function fetchCourses(): Promise<CourseSummary[]> {
   const { data, error } = await supabase
     .from('courses')
-    .select('*, grades(*)')
+    .select('*, grades(*), pages:notebook_pages(count), last_page:notebook_pages(updated_at)')
     .is('archived_at', null)
     .order('position')
     .order('created_at')
     .order('position', { referencedTable: 'grades' })
     .order('created_at', { referencedTable: 'grades' })
+    .order('updated_at', { referencedTable: 'last_page', ascending: false })
+    .limit(1, { referencedTable: 'last_page' })
   if (error) throw error
   return data
 }

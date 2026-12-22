@@ -1,3 +1,4 @@
+import { daysBetween, todayISO } from '../../lib/dates'
 import type { CourseStatus } from '../../lib/db'
 
 /** O que o cálculo precisa de cada avaliação. */
@@ -187,4 +188,27 @@ export function suggestCode(name: string): string {
     .map((w) => w[0])
     .join('')
     .toUpperCase()
+}
+
+// ------------------------------------------------------------------- caderno
+
+/** 0 → "Nenhuma página"; 1 → "1 página"; 5 → "5 páginas". */
+export function pagesLabel(count: number): string {
+  if (count === 0) return 'Nenhuma página'
+  return count === 1 ? '1 página' : `${count} páginas`
+}
+
+/**
+ * Quando a última página foi editada, no fuso do aparelho: "Editado hoje",
+ * "Editado ontem", "Editado há 3 dias" (até uma semana) ou "Editado em 10/12".
+ */
+export function lastEditLabel(updatedAt: string | null, now = new Date()): string | null {
+  if (!updatedAt) return null
+  const edited = todayISO(new Date(updatedAt))
+  const days = daysBetween(edited, todayISO(now))
+  if (days <= 0) return 'Editado hoje'
+  if (days === 1) return 'Editado ontem'
+  if (days < 7) return `Editado há ${days} dias`
+  const [y, m, d] = edited.split('-')
+  return `Editado em ${d}/${m}${y === String(now.getFullYear()) ? '' : `/${y}`}`
 }

@@ -1,31 +1,33 @@
-import { GraduationCap, Plus } from 'lucide-react'
+import { GraduationCap, Plus, TriangleAlert } from 'lucide-react'
 import { useState } from 'react'
 import { Link } from 'react-router'
-import type { CourseWithGrades } from './api'
+import type { CourseSummary } from './api'
 import { nextPosition } from './contest'
-import { BelowAlert, CourseCover, SituationBadge } from './CourseBits'
+import { SituationBadge } from './CourseBits'
 import { CourseForm } from './CourseForm'
+import {
+  courseAverage,
+  formatScore,
+  isBelow,
+  lastEditLabel,
+  pagesLabel,
+  situation,
+  SITUATION_LABELS,
+  STATUS_LABELS,
+} from './courses'
 import { UpcomingDeadlines } from './DeadlinesSection'
-import { courseAverage, formatScore, isBelow, situation, STATUS_LABELS } from './courses'
 import { useCourses } from './hooks'
 
 const card = 'rounded-card border border-line bg-white'
 
-/** Aba Faculdade: disciplinas com a média e a situação de cada uma. */
+/**
+ * Aba Faculdade: a galeria do caderno (uma capa por disciplina) e, ao lado,
+ * os próximos prazos e as médias do semestre.
+ */
 export function CoursesPanel() {
   const courses = useCourses()
   const [creating, setCreating] = useState(false)
-
-  const newButton = (
-    <button
-      type="button"
-      onClick={() => setCreating(true)}
-      className="flex min-h-11 items-center gap-2 rounded-xl bg-plum px-4 text-sm font-semibold text-white hover:bg-deep-aubergine"
-    >
-      <Plus size={16} strokeWidth={2} aria-hidden="true" />
-      Nova disciplina
-    </button>
-  )
+  const open = () => setCreating(true)
 
   return (
     <>
@@ -49,25 +51,25 @@ export function CoursesPanel() {
           <GraduationCap size={32} strokeWidth={1.4} aria-hidden="true" className="text-orchid" />
           <p className="mt-3 font-medium">Nenhuma disciplina por aqui ainda.</p>
           <p className="mt-1 mb-4 max-w-sm text-sm text-muted">
-            Cadastre as disciplinas do semestre e lance as notas: a média e a situação aparecem
-            sozinhas.
+            Cadastre as disciplinas do semestre: cada uma ganha uma capa no caderno, e a média
+            aparece sozinha quando você lança as notas.
           </p>
-          {newButton}
+          <button
+            type="button"
+            onClick={open}
+            className="flex min-h-11 items-center gap-2 rounded-xl bg-plum px-4 text-sm font-semibold text-white hover:bg-deep-aubergine"
+          >
+            <Plus size={16} strokeWidth={2} aria-hidden="true" />
+            Nova disciplina
+          </button>
         </div>
       ) : (
-        <div className="flex flex-col gap-4">
-          <UpcomingDeadlines />
-          <div className="flex items-center justify-between gap-3">
-            <h2 className="font-display text-lg font-semibold">Médias do semestre</h2>
-            {newButton}
+        <div className="grid gap-4 lg:grid-cols-[minmax(0,2fr)_minmax(0,1fr)] lg:items-start">
+          <NotebookGallery courses={courses.data} onCreate={open} />
+          <div className="flex flex-col gap-4">
+            <UpcomingDeadlines />
+            <Averages courses={courses.data} />
           </div>
-          <ul className="grid gap-4 md:grid-cols-2">
-            {courses.data.map((c) => (
-              <li key={c.id}>
-                <CourseCard course={c} />
-              </li>
-            ))}
-          </ul>
         </div>
       )}
       {creating && (
@@ -80,36 +82,114 @@ export function CoursesPanel() {
   )
 }
 
-function CourseCard({ course }: { course: CourseWithGrades }) {
-  const passing = Number(course.passing_grade)
-  const { average, final } = courseAverage(course.grades)
-  const s = situation(course.grades, passing)
-  const details = [course.teacher, course.schedule].filter(Boolean).join(' · ')
+/** Galeria do caderno: capa com a cor e a sigla, páginas e última edição. */
+function NotebookGallery({
+  courses,
+  onCreate,
+}: {
+  courses: CourseSummary[]
+  onCreate: () => void
+}) {
+  const [now] = useState(() => new Date())
   return (
-    <Link
-      to={`/estudos/disciplinas/${course.id}`}
-      className={`${card} flex h-full flex-col gap-3 p-5 hover:border-soft-lilac`}
-    >
-      <div className="flex items-start gap-3">
-        <CourseCover course={course} />
-        <div className="min-w-0 flex-1">
-          <h3 className="font-display text-lg leading-snug font-semibold">{course.name}</h3>
-          {details && <p className="mt-0.5 truncate text-sm text-muted">{details}</p>}
-          {course.status !== 'cursando' && (
-            <p className="mt-0.5 text-xs text-muted">{STATUS_LABELS[course.status]}</p>
-          )}
-        </div>
-      </div>
-      <div className="mt-auto flex items-end justify-between gap-3">
-        <p className="text-plum">
-          <span className="font-display text-3xl font-semibold tabular-nums">
-            {average === null ? '—' : formatScore(average)}
-          </span>{' '}
-          <span className="text-sm">{final ? 'média final' : 'média até agora'}</span>
-        </p>
-        <SituationBadge situation={s} />
-      </div>
-      {isBelow(s) && <BelowAlert>{`Média abaixo de ${formatScore(passing)}`}</BelowAlert>}
-    </Link>
+    <section aria-labelledby="caderno-titulo">
+      <h2 id="caderno-titulo" className="mb-3 font-display text-lg font-semibold">
+        Caderno
+      </h2>
+      <ul className="grid grid-cols-2 gap-3 sm:grid-cols-3">
+        {courses.map((c) => {
+          const count = c.pages[0]?.count ?? 0
+          const edited = lastEditLabel(c.last_page[0]?.updated_at ?? null, now)
+          const status = c.status !== 'cursando' ? STATUS_LABELS[c.status] : null
+          const label = [c.name, pagesLabel(count), edited, status]
+            .filter(Boolean)
+            .map((part, i) => (i === 0 ? part : part?.toLowerCase()))
+            .join(', ')
+          return (
+            <li key={c.id}>
+              <Link
+                to={`/estudos/disciplinas/${c.id}`}
+                aria-label={label}
+                className={`${card} flex h-full flex-col overflow-hidden hover:border-soft-lilac`}
+              >
+                <span
+                  aria-hidden="true"
+                  className="flex h-20 items-end px-3 pb-2 font-display text-2xl font-semibold text-deep-aubergine"
+                  style={{ backgroundColor: c.color }}
+                >
+                  {c.code || c.name.slice(0, 2).toUpperCase()}
+                </span>
+                <span className="flex flex-1 flex-col gap-0.5 p-3">
+                  <span className="leading-snug font-medium">{c.name}</span>
+                  <span className="text-xs text-muted">{pagesLabel(count)}</span>
+                  {edited && <span className="text-xs text-muted">{edited}</span>}
+                  {status && <span className="text-xs text-muted">{status}</span>}
+                </span>
+              </Link>
+            </li>
+          )
+        })}
+        <li>
+          <button
+            type="button"
+            onClick={onCreate}
+            className="flex h-full min-h-36 w-full flex-col items-center justify-center gap-1.5 rounded-card border border-dashed border-soft-lilac text-sm font-medium text-plum hover:bg-lavender-mist/50"
+          >
+            <Plus size={20} strokeWidth={1.8} aria-hidden="true" />
+            Nova disciplina
+          </button>
+        </li>
+      </ul>
+    </section>
+  )
+}
+
+/** Médias do semestre: uma linha por disciplina, com a situação e o alerta. */
+function Averages({ courses }: { courses: CourseSummary[] }) {
+  return (
+    <section className={`${card} p-5`} aria-labelledby="medias-titulo">
+      <h2 id="medias-titulo" className="font-display text-lg font-semibold">
+        Médias do semestre
+      </h2>
+      <ul className="mt-2 flex flex-col divide-y divide-line-soft">
+        {courses.map((c) => {
+          const passing = Number(c.passing_grade)
+          const { average, final } = courseAverage(c.grades)
+          const s = situation(c.grades, passing)
+          const label = [
+            c.name,
+            average === null
+              ? 'sem notas'
+              : `${formatScore(average)} de média ${final ? 'final' : 'até agora'}, ${SITUATION_LABELS[s].toLowerCase()}`,
+            isBelow(s) ? `média abaixo de ${formatScore(passing)}` : null,
+          ]
+            .filter(Boolean)
+            .join(', ')
+          return (
+            <li key={c.id}>
+              <Link
+                to={`/estudos/disciplinas/${c.id}`}
+                aria-label={label}
+                className="-mx-2 flex flex-col gap-1 rounded-lg px-2 py-2.5 hover:bg-porcelain"
+              >
+                <span className="flex items-center gap-3">
+                  <span className="min-w-0 flex-1 truncate font-medium">{c.name}</span>
+                  <span className="font-display text-lg font-semibold text-plum tabular-nums">
+                    {average === null ? '—' : formatScore(average)}
+                  </span>
+                  <SituationBadge situation={s} />
+                </span>
+                {isBelow(s) && (
+                  <span className="flex items-center gap-1.5 text-xs text-[#7a4552]">
+                    <TriangleAlert size={13} strokeWidth={1.8} aria-hidden="true" />
+                    Média abaixo de {formatScore(passing)}
+                  </span>
+                )}
+              </Link>
+            </li>
+          )
+        })}
+      </ul>
+    </section>
   )
 }
