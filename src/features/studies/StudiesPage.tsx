@@ -5,6 +5,7 @@ import { todayISO } from '../../lib/dates'
 import type { ContestSummary } from './api'
 import { contestProgress, countdown } from './contest'
 import { ContestForm } from './ContestForm'
+import { PracticePanel } from '../practice/PracticePanel'
 import { CoursesPanel } from './CoursesPanel'
 import { useContests } from './hooks'
 import { ProgressBar } from './ProgressBar'
@@ -91,6 +92,8 @@ export function StudiesPage() {
           <CoursesPanel />
         ) : active === 'concursos' ? (
           <ContestList />
+        ) : active === 'cursos' ? (
+          <PracticePanel />
         ) : (
           <ComingSoon />
         )}
@@ -104,7 +107,7 @@ function ComingSoon() {
     <div className={`${card} p-6 text-center`}>
       <p className="font-medium">Esta parte chega nas próximas etapas.</p>
       <p className="mt-1 text-sm text-muted">
-        Enquanto isso, a faculdade e os concursos já estão prontos para usar.
+        Enquanto isso, a faculdade, os concursos e os cursos já estão prontos para usar.
       </p>
     </div>
   )

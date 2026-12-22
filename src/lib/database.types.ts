@@ -588,6 +588,94 @@ export type Database = {
           },
         ]
       }
+      practice_courses: {
+        Row: {
+          archived_at: string | null
+          color: string
+          created_at: string
+          goal_unit: Database["public"]["Enums"]["practice_goal_unit"]
+          id: string
+          kind: Database["public"]["Enums"]["practice_kind"]
+          name: string
+          platform: string | null
+          position: number
+          updated_at: string
+          user_id: string
+          weekly_goal: number
+        }
+        ComputedFields: never
+        Insert: {
+          archived_at?: string | null
+          color?: string
+          created_at?: string
+          goal_unit?: Database["public"]["Enums"]["practice_goal_unit"]
+          id?: string
+          kind?: Database["public"]["Enums"]["practice_kind"]
+          name: string
+          platform?: string | null
+          position?: number
+          updated_at?: string
+          user_id?: string
+          weekly_goal: number
+        }
+        Update: {
+          archived_at?: string | null
+          color?: string
+          created_at?: string
+          goal_unit?: Database["public"]["Enums"]["practice_goal_unit"]
+          id?: string
+          kind?: Database["public"]["Enums"]["practice_kind"]
+          name?: string
+          platform?: string | null
+          position?: number
+          updated_at?: string
+          user_id?: string
+          weekly_goal?: number
+        }
+        Relationships: []
+      }
+      practice_logs: {
+        Row: {
+          course_id: string
+          created_at: string
+          id: string
+          lessons: number | null
+          minutes: number | null
+          note: string | null
+          practiced_on: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          course_id: string
+          created_at?: string
+          id?: string
+          lessons?: number | null
+          minutes?: number | null
+          note?: string | null
+          practiced_on?: string
+          user_id?: string
+        }
+        Update: {
+          course_id?: string
+          created_at?: string
+          id?: string
+          lessons?: number | null
+          minutes?: number | null
+          note?: string | null
+          practiced_on?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "practice_logs_course_fk"
+            columns: ["course_id", "user_id"]
+            isOneToOne: false
+            referencedRelation: "practice_courses"
+            referencedColumns: ["id", "user_id"]
+          },
+        ]
+      }
       profiles: {
         Row: {
           avatar_url: string | null
@@ -881,6 +969,8 @@ export type Database = {
       item_kind: "tarefa" | "evento" | "lembrete" | "habito"
       material_kind: "arquivo" | "link"
       notebook_tag: "aula" | "resumo" | "trabalho"
+      practice_goal_unit: "minutos" | "licoes"
+      practice_kind: "idioma" | "curso"
     }
     CompositeTypes: {
       [_ in never]: never
@@ -1027,6 +1117,8 @@ export const Constants = {
       item_kind: ["tarefa", "evento", "lembrete", "habito"],
       material_kind: ["arquivo", "link"],
       notebook_tag: ["aula", "resumo", "trabalho"],
+      practice_goal_unit: ["minutos", "licoes"],
+      practice_kind: ["idioma", "curso"],
     },
   },
 } as const
