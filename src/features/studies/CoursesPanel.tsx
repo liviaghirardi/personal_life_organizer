@@ -5,6 +5,7 @@ import type { CourseWithGrades } from './api'
 import { nextPosition } from './contest'
 import { BelowAlert, CourseCover, SituationBadge } from './CourseBits'
 import { CourseForm } from './CourseForm'
+import { UpcomingDeadlines } from './DeadlinesSection'
 import { courseAverage, formatScore, isBelow, situation, STATUS_LABELS } from './courses'
 import { useCourses } from './hooks'
 
@@ -55,6 +56,7 @@ export function CoursesPanel() {
         </div>
       ) : (
         <div className="flex flex-col gap-4">
+          <UpcomingDeadlines />
           <div className="flex items-center justify-between gap-3">
             <h2 className="font-display text-lg font-semibold">Médias do semestre</h2>
             {newButton}

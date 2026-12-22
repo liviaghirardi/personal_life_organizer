@@ -40,6 +40,8 @@ export const REMINDER_OPTIONS: { value: number | null; label: string }[] = [
   { value: 30, label: '30 minutos antes' },
   { value: 60, label: '1 hora antes' },
   { value: 1440, label: '1 dia antes' },
+  { value: 4320, label: '3 dias antes' },
+  { value: 10080, label: '1 semana antes' },
 ]
 
 const TITLE_MAX = 300
@@ -142,8 +144,13 @@ export function validateItemDraft(d: ItemDraft): ItemDraftErrors {
   return errors
 }
 
-/** Colunas do banco a partir do rascunho (já validado). */
+/**
+ * Colunas do banco a partir do rascunho (já validado). Os lembretes
+ * adicionais (ex.: o de 1 dia antes de um prazo) não aparecem no editor:
+ * ficam como estão, e só saem junto quando o item fica sem data ou sem lembrete.
+ */
 export function draftToItemFields(d: ItemDraft): Omit<NewItem, 'id' | 'user_id'> {
+  const reminder = d.date ? d.reminderMinutes : null
   return {
     kind: d.kind,
     title: d.title.trim(),
@@ -153,7 +160,8 @@ export function draftToItemFields(d: ItemDraft): Omit<NewItem, 'id' | 'user_id'>
     start_time: d.startTime || null,
     end_time: d.endTime || null,
     rrule: d.date ? d.rrule : null,
-    reminder_minutes: d.date ? d.reminderMinutes : null,
+    reminder_minutes: reminder,
+    ...(reminder === null ? { extra_reminder_minutes: null } : {}),
     is_priority: d.isPriority,
   }
 }

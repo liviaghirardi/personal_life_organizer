@@ -221,6 +221,49 @@ export type Database = {
         }
         Relationships: []
       }
+      course_deadlines: {
+        Row: {
+          course_id: string
+          created_at: string
+          id: string
+          item_id: string
+          kind: Database["public"]["Enums"]["deadline_kind"]
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          course_id: string
+          created_at?: string
+          id?: string
+          item_id: string
+          kind?: Database["public"]["Enums"]["deadline_kind"]
+          user_id?: string
+        }
+        Update: {
+          course_id?: string
+          created_at?: string
+          id?: string
+          item_id?: string
+          kind?: Database["public"]["Enums"]["deadline_kind"]
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "course_deadlines_course_fk"
+            columns: ["course_id", "user_id"]
+            isOneToOne: false
+            referencedRelation: "courses"
+            referencedColumns: ["id", "user_id"]
+          },
+          {
+            foreignKeyName: "course_deadlines_item_fk"
+            columns: ["item_id", "user_id"]
+            isOneToOne: false
+            referencedRelation: "items"
+            referencedColumns: ["id", "user_id"]
+          },
+        ]
+      }
       courses: {
         Row: {
           archived_at: string | null
@@ -392,6 +435,7 @@ export type Database = {
           created_at: string
           date: string | null
           end_time: string | null
+          extra_reminder_minutes: number[] | null
           id: string
           is_priority: boolean
           kind: Database["public"]["Enums"]["item_kind"]
@@ -410,6 +454,7 @@ export type Database = {
           created_at?: string
           date?: string | null
           end_time?: string | null
+          extra_reminder_minutes?: number[] | null
           id?: string
           is_priority?: boolean
           kind?: Database["public"]["Enums"]["item_kind"]
@@ -427,6 +472,7 @@ export type Database = {
           created_at?: string
           date?: string | null
           end_time?: string | null
+          extra_reminder_minutes?: number[] | null
           id?: string
           is_priority?: boolean
           kind?: Database["public"]["Enums"]["item_kind"]
@@ -723,6 +769,31 @@ export type Database = {
         }
         Returns: Json
       }
+      create_course_deadline: {
+        Args: {
+          p_course_id: string
+          p_date: string
+          p_kind?: Database["public"]["Enums"]["deadline_kind"]
+          p_notes?: string
+          p_remind_days?: number[]
+          p_start_time?: string
+          p_title: string
+        }
+        Returns: {
+          course_id: string
+          created_at: string
+          id: string
+          item_id: string
+          kind: Database["public"]["Enums"]["deadline_kind"]
+          user_id: string
+        }
+        SetofOptions: {
+          from: "*"
+          to: "course_deadlines"
+          isOneToOne: true
+          isSetofReturn: false
+        }
+      }
       next_free_day: {
         Args: { p_day: string; p_days_off: string[]; p_minutes: number[] }
         Returns: string
@@ -746,6 +817,7 @@ export type Database = {
           created_at: string
           date: string | null
           end_time: string | null
+          extra_reminder_minutes: number[] | null
           id: string
           is_priority: boolean
           kind: Database["public"]["Enums"]["item_kind"]
@@ -776,6 +848,7 @@ export type Database = {
     }
     Enums: {
       course_status: "cursando" | "concluida" | "trancada"
+      deadline_kind: "prova" | "trabalho" | "outro"
       item_area:
         | "geral"
         | "agenda"
@@ -920,6 +993,7 @@ export const Constants = {
   public: {
     Enums: {
       course_status: ["cursando", "concluida", "trancada"],
+      deadline_kind: ["prova", "trabalho", "outro"],
       item_area: [
         "geral",
         "agenda",

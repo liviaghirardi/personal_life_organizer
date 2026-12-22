@@ -63,3 +63,7 @@ export type NewMaterial = Table<'materials'>['Insert']
 
 /** Bucket privado dos arquivos de materiais: "<user_id>/<course_id>/<arquivo>". */
 export const MATERIALS_BUCKET = 'materials'
+
+/** prova, trabalho ou outro (enum deadline_kind). */
+export type DeadlineKind = PublicSchema['Enums']['deadline_kind']
+export type CourseDeadline = Table<'course_deadlines'>['Row']

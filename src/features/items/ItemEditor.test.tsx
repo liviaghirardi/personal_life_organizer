@@ -25,6 +25,7 @@ function item(overrides: Partial<Item> = {}): Item {
     end_time: null,
     rrule: null,
     reminder_minutes: null,
+    extra_reminder_minutes: null,
     is_priority: false,
     archived_at: null,
     created_at: '2026-12-01T00:00:00Z',

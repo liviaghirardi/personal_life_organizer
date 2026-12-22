@@ -299,3 +299,57 @@ export function useUpdateGrade(courseId: string) {
     onSettled: () => qc.invalidateQueries({ queryKey: courseKeys.all }),
   })
 }
+
+// ------------------------------------------------------------------- prazos
+
+/**
+ * Dentro de "items": editar ou excluir o item na agenda já atualiza os prazos.
+ */
+export const deadlineKeys = {
+  all: [...itemKeys.all, 'course_deadlines'] as const,
+  list: (courseId?: string) => [...itemKeys.all, 'course_deadlines', courseId ?? 'todas'] as const,
+}
+
+export function useDeadlines(courseId?: string) {
+  return useQuery({
+    queryKey: deadlineKeys.list(courseId),
+    queryFn: () => api.fetchDeadlines(courseId),
+  })
+}
+
+/** Prazos são itens da agenda: atualiza os prazos, a agenda e as conclusões. */
+function invalidateDeadlinesAndAgenda(qc: ReturnType<typeof useQueryClient>) {
+  return Promise.all([
+    qc.invalidateQueries({ queryKey: deadlineKeys.all }),
+    qc.invalidateQueries({ queryKey: itemKeys.all }),
+    qc.invalidateQueries({ queryKey: itemKeys.completionsAll }),
+  ])
+}
+
+export function useCreateDeadline() {
+  const qc = useQueryClient()
+  return useMutation({
+    mutationFn: (v: api.NewDeadline) => api.createDeadline(v),
+    onSettled: () => invalidateDeadlinesAndAgenda(qc),
+  })
+}
+
+export function useDeleteDeadline() {
+  const qc = useQueryClient()
+  return useMutation({
+    mutationFn: (id: string) => api.deleteDeadline(id),
+    onSettled: () => invalidateDeadlinesAndAgenda(qc),
+  })
+}
+
+/** Marca ou desmarca o prazo como feito (conclui o item da agenda). */
+export function useToggleDeadline() {
+  const qc = useQueryClient()
+  return useMutation({
+    mutationFn: ({ itemId, date, done }: { itemId: string; date: string; done: boolean }) =>
+      done
+        ? itemsApi.completeOccurrence(itemId, date)
+        : itemsApi.uncompleteOccurrence(itemId, date),
+    onSettled: () => invalidateDeadlinesAndAgenda(qc),
+  })
+}

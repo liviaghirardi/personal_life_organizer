@@ -75,6 +75,7 @@ function contest(overrides: Partial<ContestDetail> = {}): ContestDetail {
 
 beforeEach(() => {
   vi.resetAllMocks()
+  mocked.fetchDeadlines.mockResolvedValue([])
   vi.useFakeTimers({ toFake: ['Date'] })
   vi.setSystemTime(new Date(2026, 11, 23, 10, 0))
   vi.mocked(inboxApi).fetchInbox.mockResolvedValue([])
