@@ -11,6 +11,7 @@ import { useCompletions, useItems, useToggleCompletion, useUpdateItem } from '..
 import { useItemEditor } from '../items/itemEditorContext'
 import { describeRepeat, type Occurrence, parseRRule } from '../items/recurrence'
 import { buildHabitWeek, type HabitWeek } from '../habits/stats'
+import { PracticeWeekCard } from '../practice/PracticeWeekCard'
 import { Leftovers } from './LeftoversCard'
 import { buildOverview, dayMessage, MAX_PRIORITIES, type Overview, weekRange } from './today'
 
@@ -127,6 +128,8 @@ function Dashboard({
       </div>
 
       <Leftovers items={items} today={today} />
+
+      <PracticeWeekCard today={today} />
 
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
         {habits.rows.length > 0 && <HabitsCard habits={habits} today={today} />}

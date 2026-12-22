@@ -73,3 +73,15 @@ export type NotebookPageMeta = Pick<
   NotebookPage,
   'id' | 'course_id' | 'title' | 'tag' | 'page_date' | 'position' | 'updated_at'
 >
+
+/** idioma ou curso (enum practice_kind). */
+export type PracticeKind = PublicSchema['Enums']['practice_kind']
+/** minutos ou licoes (enum practice_goal_unit). */
+export type PracticeGoalUnit = PublicSchema['Enums']['practice_goal_unit']
+
+export type PracticeCourse = Table<'practice_courses'>['Row']
+export type NewPracticeCourse = Table<'practice_courses'>['Insert']
+export type PracticeCourseChanges = Table<'practice_courses'>['Update']
+
+export type PracticeLog = Table<'practice_logs'>['Row']
+export type NewPracticeLog = Table<'practice_logs'>['Insert']

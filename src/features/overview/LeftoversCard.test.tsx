@@ -4,9 +4,11 @@ import type { Item } from '../../lib/db'
 import { renderApp } from '../../test/renderApp'
 import * as inboxApi from '../inbox/api'
 import * as itemsApi from '../items/api'
+import * as practiceApi from '../practice/api'
 
 vi.mock('../items/api')
 vi.mock('../inbox/api')
+vi.mock('../practice/api')
 const items = vi.mocked(itemsApi)
 const inbox = vi.mocked(inboxApi)
 
@@ -41,6 +43,8 @@ beforeEach(() => {
   vi.useFakeTimers({ toFake: ['Date'] })
   vi.setSystemTime(new Date(2026, 11, 23, 10, 0))
   inbox.fetchInbox.mockResolvedValue([])
+  vi.mocked(practiceApi).fetchPracticeCourses.mockResolvedValue([])
+  vi.mocked(practiceApi).fetchPracticeLogs.mockResolvedValue([])
   items.fetchCompletions.mockResolvedValue([])
   items.updateItem.mockImplementation(async (id, changes) => item({ id, ...changes } as Item))
 })
