@@ -221,6 +221,106 @@ export type Database = {
         }
         Relationships: []
       }
+      courses: {
+        Row: {
+          archived_at: string | null
+          code: string | null
+          color: string
+          created_at: string
+          id: string
+          name: string
+          passing_grade: number
+          position: number
+          schedule: string | null
+          status: Database["public"]["Enums"]["course_status"]
+          teacher: string | null
+          term: string | null
+          updated_at: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          archived_at?: string | null
+          code?: string | null
+          color?: string
+          created_at?: string
+          id?: string
+          name: string
+          passing_grade?: number
+          position?: number
+          schedule?: string | null
+          status?: Database["public"]["Enums"]["course_status"]
+          teacher?: string | null
+          term?: string | null
+          updated_at?: string
+          user_id?: string
+        }
+        Update: {
+          archived_at?: string | null
+          code?: string | null
+          color?: string
+          created_at?: string
+          id?: string
+          name?: string
+          passing_grade?: number
+          position?: number
+          schedule?: string | null
+          status?: Database["public"]["Enums"]["course_status"]
+          teacher?: string | null
+          term?: string | null
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
+      grades: {
+        Row: {
+          course_id: string
+          created_at: string
+          graded_on: string | null
+          id: string
+          position: number
+          score: number | null
+          title: string
+          updated_at: string
+          user_id: string
+          weight: number
+        }
+        ComputedFields: never
+        Insert: {
+          course_id: string
+          created_at?: string
+          graded_on?: string | null
+          id?: string
+          position?: number
+          score?: number | null
+          title: string
+          updated_at?: string
+          user_id?: string
+          weight?: number
+        }
+        Update: {
+          course_id?: string
+          created_at?: string
+          graded_on?: string | null
+          id?: string
+          position?: number
+          score?: number | null
+          title?: string
+          updated_at?: string
+          user_id?: string
+          weight?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "grades_course_fk"
+            columns: ["course_id", "user_id"]
+            isOneToOne: false
+            referencedRelation: "courses"
+            referencedColumns: ["id", "user_id"]
+          },
+        ]
+      }
       inbox: {
         Row: {
           area: Database["public"]["Enums"]["item_area"] | null
@@ -339,6 +439,108 @@ export type Database = {
           user_id?: string
         }
         Relationships: []
+      }
+      materials: {
+        Row: {
+          course_id: string
+          created_at: string
+          id: string
+          kind: Database["public"]["Enums"]["material_kind"]
+          mime_type: string | null
+          size_bytes: number | null
+          storage_path: string | null
+          title: string
+          url: string | null
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          course_id: string
+          created_at?: string
+          id?: string
+          kind: Database["public"]["Enums"]["material_kind"]
+          mime_type?: string | null
+          size_bytes?: number | null
+          storage_path?: string | null
+          title: string
+          url?: string | null
+          user_id?: string
+        }
+        Update: {
+          course_id?: string
+          created_at?: string
+          id?: string
+          kind?: Database["public"]["Enums"]["material_kind"]
+          mime_type?: string | null
+          size_bytes?: number | null
+          storage_path?: string | null
+          title?: string
+          url?: string | null
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "materials_course_fk"
+            columns: ["course_id", "user_id"]
+            isOneToOne: false
+            referencedRelation: "courses"
+            referencedColumns: ["id", "user_id"]
+          },
+        ]
+      }
+      notebook_pages: {
+        Row: {
+          content: NonNullable<Json>
+          content_text: string
+          course_id: string
+          created_at: string
+          id: string
+          page_date: string
+          position: number
+          search: unknown
+          tag: Database["public"]["Enums"]["notebook_tag"] | null
+          title: string
+          updated_at: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          content?: NonNullable<Json>
+          content_text?: string
+          course_id: string
+          created_at?: string
+          id?: string
+          page_date?: string
+          position?: number
+          search?: never
+          tag?: Database["public"]["Enums"]["notebook_tag"] | null
+          title?: string
+          updated_at?: string
+          user_id?: string
+        }
+        Update: {
+          content?: NonNullable<Json>
+          content_text?: string
+          course_id?: string
+          created_at?: string
+          id?: string
+          page_date?: string
+          position?: number
+          search?: never
+          tag?: Database["public"]["Enums"]["notebook_tag"] | null
+          title?: string
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "notebook_pages_course_fk"
+            columns: ["course_id", "user_id"]
+            isOneToOne: false
+            referencedRelation: "courses"
+            referencedColumns: ["id", "user_id"]
+          },
+        ]
       }
       profiles: {
         Row: {
@@ -573,6 +775,7 @@ export type Database = {
       }
     }
     Enums: {
+      course_status: "cursando" | "concluida" | "trancada"
       item_area:
         | "geral"
         | "agenda"
@@ -584,6 +787,8 @@ export type Database = {
         | "metas"
         | "diario"
       item_kind: "tarefa" | "evento" | "lembrete" | "habito"
+      material_kind: "arquivo" | "link"
+      notebook_tag: "aula" | "resumo" | "trabalho"
     }
     CompositeTypes: {
       [_ in never]: never
@@ -714,6 +919,7 @@ export const Constants = {
   },
   public: {
     Enums: {
+      course_status: ["cursando", "concluida", "trancada"],
       item_area: [
         "geral",
         "agenda",
@@ -726,6 +932,8 @@ export const Constants = {
         "diario",
       ],
       item_kind: ["tarefa", "evento", "lembrete", "habito"],
+      material_kind: ["arquivo", "link"],
+      notebook_tag: ["aula", "resumo", "trabalho"],
     },
   },
 } as const
