@@ -3,6 +3,7 @@ import type {
   ContestChanges,
   CourseChanges,
   GradeChanges,
+  Material,
   NewContest,
   NewCourse,
   NewGrade,
@@ -482,4 +483,46 @@ export function useDeletePage(courseId: string) {
         qc.invalidateQueries({ queryKey: courseKeys.list }),
       ]),
   })
+}
+
+// ------------------------------------------------------------------ materiais
+
+export const materialKeys = {
+  all: ['materials'] as const,
+  list: (courseId: string) => ['materials', courseId] as const,
+}
+
+export function useMaterials(courseId: string) {
+  return useQuery({
+    queryKey: materialKeys.list(courseId),
+    queryFn: () => api.fetchMaterials(courseId),
+  })
+}
+
+function useMaterialMutation<V, R>(courseId: string, fn: (vars: V) => Promise<R>) {
+  const qc = useQueryClient()
+  return useMutation({
+    mutationFn: fn,
+    onSettled: () => qc.invalidateQueries({ queryKey: materialKeys.list(courseId) }),
+  })
+}
+
+export function useUploadMaterial(courseId: string, userId: string) {
+  return useMaterialMutation(courseId, (file: File) => api.uploadMaterial(userId, courseId, file))
+}
+
+export function useCreateLinkMaterial(courseId: string) {
+  return useMaterialMutation(courseId, (values: { title: string; url: string }) =>
+    api.createLinkMaterial({ ...values, course_id: courseId }),
+  )
+}
+
+export function useRenameMaterial(courseId: string) {
+  return useMaterialMutation(courseId, ({ id, title }: { id: string; title: string }) =>
+    api.renameMaterial(id, title),
+  )
+}
+
+export function useDeleteMaterial(courseId: string) {
+  return useMaterialMutation(courseId, (material: Material) => api.deleteMaterial(material))
 }

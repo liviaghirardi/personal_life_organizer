@@ -19,6 +19,7 @@ import {
   situation,
 } from './courses'
 import { useCourse, useCreateGrade, useDeleteGrade, useUpdateGrade } from './hooks'
+import { MaterialsSection } from './MaterialsSection'
 import { NotebookSection } from './NotebookSection'
 
 const card = 'rounded-card border border-line bg-white'
@@ -78,13 +79,17 @@ export function CoursePage() {
 const COURSE_TABS = [
   { id: 'caderno', label: 'Caderno' },
   { id: 'notas', label: 'Notas e prazos' },
+  { id: 'materiais', label: 'Materiais' },
 ] as const
 type CourseTab = (typeof COURSE_TABS)[number]['id']
 
 function CourseView({ course, back }: { course: CourseWithGrades; back: ReactNode }) {
   const [editing, setEditing] = useState(false)
   const [params, setParams] = useSearchParams()
-  const active: CourseTab = params.get('aba') === 'notas' ? 'notas' : 'caderno'
+  const asked = params.get('aba')
+  const active: CourseTab = COURSE_TABS.some((t) => t.id === asked)
+    ? (asked as CourseTab)
+    : 'caderno'
 
   function select(tab: CourseTab) {
     setParams(
@@ -175,6 +180,8 @@ function CourseView({ course, back }: { course: CourseWithGrades; back: ReactNod
       >
         {active === 'caderno' ? (
           <NotebookSection courseId={course.id} courseName={course.name} />
+        ) : active === 'materiais' ? (
+          <MaterialsSection courseId={course.id} />
         ) : (
           <>
             <div className="grid gap-4 md:grid-cols-[1fr_2fr] md:items-start">
