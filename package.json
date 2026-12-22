@@ -20,8 +20,17 @@
     "db:test-rls": "supabase db query --remote --yes -f supabase/tests/rls_items.sql && supabase db query --remote --yes -f supabase/tests/organize_inbox.sql && supabase db query --remote --yes -f supabase/tests/rls_studies.sql && supabase db query --remote --yes -f supabase/tests/topic_reviews.sql && supabase db query --remote --yes -f supabase/tests/contest_schedule.sql && supabase db query --remote --yes -f supabase/tests/rls_courses.sql && supabase db query --remote --yes -f supabase/tests/course_deadlines.sql"
   },
   "dependencies": {
+    "@floating-ui/dom": "^1.8.1",
     "@supabase/supabase-js": "^2.120.1",
     "@tanstack/react-query": "^5.108.9",
+    "@tiptap/core": "^3.35.3",
+    "@tiptap/extension-highlight": "^3.35.3",
+    "@tiptap/extension-list": "^3.35.3",
+    "@tiptap/extensions": "^3.35.3",
+    "@tiptap/pm": "^3.35.3",
+    "@tiptap/react": "^3.35.3",
+    "@tiptap/starter-kit": "^3.35.3",
+    "@tiptap/suggestion": "^3.35.3",
     "lucide-react": "^1.94.0",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
