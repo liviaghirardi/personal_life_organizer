@@ -106,3 +106,28 @@ export function filterSlashCommands(query: string): SlashCommand[] {
 
 /** Limite do texto puro salvo para a busca (o banco aceita até 500 mil). */
 export const SEARCH_TEXT_MAX = 500_000
+
+// ------------------------------------------------------------------- busca
+
+/** O que está sendo buscado no caderno: texto e/ou etiqueta. */
+export type SearchState = { query: string; tag: NotebookTag | null }
+
+export const isSearching = (s: SearchState) => s.query.trim() !== '' || s.tag !== null
+
+/**
+ * Separa o trecho da busca em partes, marcando os termos achados (o banco
+ * os cerca com ⟦ e ⟧). Texto puro: nada vira HTML.
+ */
+export function highlightParts(snippet: string): { text: string; hit: boolean }[] {
+  const parts: { text: string; hit: boolean }[] = []
+  for (const [i, piece] of snippet.split(/[⟦⟧]/).entries()) {
+    if (piece) parts.push({ text: piece, hit: i % 2 === 1 })
+  }
+  return parts
+}
+
+/** "1 página encontrada", "3 páginas encontradas", "Nada encontrado". */
+export function resultsLabel(count: number): string {
+  if (count === 0) return 'Nada encontrado'
+  return count === 1 ? '1 página encontrada' : `${count} páginas encontradas`
+}

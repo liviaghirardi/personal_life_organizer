@@ -11,6 +11,7 @@ import type {
   NotebookPage,
   NotebookPageChanges,
   NotebookPageMeta,
+  NotebookTag,
   ContestChanges,
   ContestDayOff,
   ContestSubject,
@@ -453,4 +454,31 @@ export async function setPagePositions(changes: { id: string; position: number }
 export async function deletePage(id: string): Promise<void> {
   const { error } = await supabase.from('notebook_pages').delete().eq('id', id)
   if (error) throw error
+}
+
+export type SearchResult = {
+  id: string
+  course_id: string
+  course_name: string
+  course_code: string | null
+  course_color: string
+  title: string
+  tag: NotebookTag | null
+  page_date: string
+  updated_at: string
+  /** Trecho com os termos achados entre ⟦ e ⟧. */
+  snippet: string
+}
+
+/** Busca nas páginas de todas as disciplinas (texto e/ou etiqueta). */
+export async function searchNotebook(
+  query: string,
+  tag: NotebookTag | null,
+): Promise<SearchResult[]> {
+  const { data, error } = await supabase.rpc('search_notebook', {
+    p_query: query,
+    ...(tag ? { p_tag: tag } : {}),
+  })
+  if (error) throw error
+  return data
 }

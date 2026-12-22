@@ -837,6 +837,25 @@ export type Database = {
         }
       }
       review_is_done: { Args: { p_item_id: string }; Returns: boolean }
+      search_notebook: {
+        Args: {
+          p_limit?: number
+          p_query?: string
+          p_tag?: Database["public"]["Enums"]["notebook_tag"]
+        }
+        Returns: {
+          course_code: string
+          course_color: string
+          course_id: string
+          course_name: string
+          id: string
+          page_date: string
+          snippet: string
+          tag: Database["public"]["Enums"]["notebook_tag"]
+          title: string
+          updated_at: string
+        }[]
+      }
       set_topic_studied: {
         Args: { p_studied_on: string; p_topic_id: string }
         Returns: undefined

@@ -480,3 +480,74 @@ describe('prazos', () => {
     expect(await screen.findByText('P1 saiu da agenda.')).toBeInTheDocument()
   })
 })
+
+describe('busca no caderno', () => {
+  const result = (over: Partial<api.SearchResult> = {}): api.SearchResult => ({
+    id: 'p1',
+    course_id: 'd1',
+    course_name: 'Frameworks Front-end',
+    course_code: 'FF',
+    course_color: '#E9DDF0',
+    title: 'Aula 12 · Hooks no React',
+    tag: 'aula',
+    page_date: '2026-12-10',
+    updated_at: base.updated_at,
+    snippet: 'O ⟦useState⟧ guarda um valor',
+    ...over,
+  })
+
+  it('busca o texto em todas as páginas e marca o termo achado', async () => {
+    mocked.fetchCourses.mockResolvedValue([summary({}, 3)])
+    mocked.searchNotebook.mockResolvedValue([result()])
+    const user = userEvent.setup()
+    renderApp('/estudos')
+
+    const gallery = await screen.findByRole('region', { name: 'Caderno' })
+    await user.type(within(gallery).getByLabelText('Buscar no caderno'), 'usestate')
+
+    const results = await within(gallery).findByRole('region', { name: 'Resultados da busca' })
+    // Espera a pessoa parar de digitar: a última busca leva a palavra inteira.
+    await waitFor(() => expect(mocked.searchNotebook).toHaveBeenLastCalledWith('usestate', null))
+    expect(await within(results).findByText('1 página encontrada')).toBeInTheDocument()
+    const link = within(results).getByRole('link', { name: /Aula 12 · Hooks no React/ })
+    expect(link).toHaveAttribute('href', '/estudos/disciplinas/d1?pagina=p1')
+    expect(link).toHaveTextContent('Frameworks Front-end · 10 dez · Aula')
+    expect(within(link).getByText('useState', { selector: 'mark' })).toBeInTheDocument()
+    // Enquanto busca, a galeria sai da frente.
+    expect(within(gallery).queryByRole('button', { name: 'Nova disciplina' })).toBeNull()
+
+    await user.keyboard('{Escape}')
+    expect(within(gallery).getByLabelText('Buscar no caderno')).toHaveValue('')
+    expect(within(gallery).getByRole('button', { name: 'Nova disciplina' })).toBeInTheDocument()
+  })
+
+  it('filtra por etiqueta e explica quando não acha nada', async () => {
+    mocked.fetchCourses.mockResolvedValue([summary()])
+    mocked.searchNotebook.mockResolvedValue([])
+    const user = userEvent.setup()
+    renderApp('/estudos')
+
+    const gallery = await screen.findByRole('region', { name: 'Caderno' })
+    const filters = within(gallery).getByRole('group', { name: 'Filtrar por etiqueta' })
+    await user.click(within(filters).getByRole('button', { name: 'Resumo' }))
+    expect(within(filters).getByRole('button', { name: 'Resumo' })).toHaveAttribute(
+      'aria-pressed',
+      'true',
+    )
+    expect(await within(gallery).findByText('Nada encontrado')).toBeInTheDocument()
+    expect(mocked.searchNotebook).toHaveBeenLastCalledWith('', 'resumo')
+    expect(within(gallery).getByText('Nenhuma página com a etiqueta Resumo ainda.')).toBeVisible()
+
+    await user.type(within(gallery).getByLabelText('Buscar no caderno'), 'props')
+    expect(
+      await within(gallery).findByText(
+        'Nenhuma página com "props" e a etiqueta Resumo. Tente outra palavra ou só o começo dela.',
+      ),
+    ).toBeVisible()
+    await waitFor(() => expect(mocked.searchNotebook).toHaveBeenLastCalledWith('props', 'resumo'))
+
+    await user.click(within(filters).getByRole('button', { name: 'Resumo' }))
+    await user.click(within(gallery).getByRole('button', { name: 'Limpar busca' }))
+    expect(within(gallery).getByRole('link', { name: /Frameworks Front-end/ })).toBeInTheDocument()
+  })
+})
