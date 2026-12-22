@@ -2,6 +2,8 @@ import {
   belowMessage,
   courseAverage,
   formatScore,
+  lastEditLabel,
+  pagesLabel,
   neededScore,
   parseScore,
   parseWeight,
@@ -157,5 +159,25 @@ describe('formulário da disciplina', () => {
     expect(suggestCode('Programação Orientada a Objetos')).toBe('POO')
     expect(suggestCode('Cálculo')).toBe('CÁ')
     expect(suggestCode('  ')).toBe('')
+  })
+})
+
+describe('resumo do caderno', () => {
+  it('conta as páginas', () => {
+    expect(pagesLabel(0)).toBe('Nenhuma página')
+    expect(pagesLabel(1)).toBe('1 página')
+    expect(pagesLabel(12)).toBe('12 páginas')
+  })
+
+  it('diz quando foi a última edição', () => {
+    const now = new Date(2027, 2, 10, 9, 0)
+    expect(lastEditLabel(null, now)).toBeNull()
+    expect(lastEditLabel(new Date(2027, 2, 10, 8, 0).toISOString(), now)).toBe('Editado hoje')
+    expect(lastEditLabel(new Date(2027, 2, 9, 23, 30).toISOString(), now)).toBe('Editado ontem')
+    expect(lastEditLabel(new Date(2027, 2, 5, 12, 0).toISOString(), now)).toBe('Editado há 5 dias')
+    expect(lastEditLabel(new Date(2027, 1, 20, 12, 0).toISOString(), now)).toBe('Editado em 20/02')
+    expect(lastEditLabel(new Date(2026, 11, 1, 12, 0).toISOString(), now)).toBe(
+      'Editado em 01/12/2026',
+    )
   })
 })

@@ -5,7 +5,7 @@ import { renderApp } from '../../test/renderApp'
 import * as inboxApi from '../inbox/api'
 import * as itemsApi from '../items/api'
 import * as api from './api'
-import type { CourseWithGrades } from './api'
+import type { CourseSummary, CourseWithGrades } from './api'
 
 vi.mock('./api')
 vi.mock('../items/api')
@@ -47,6 +47,19 @@ function course(overrides: Partial<CourseWithGrades> = {}): CourseWithGrades {
   }
 }
 
+/** Disciplina como vem na aba Faculdade: com o resumo do caderno. */
+function summary(
+  overrides: Partial<CourseWithGrades> = {},
+  pages = 0,
+  lastEdit: string | null = null,
+): CourseSummary {
+  return {
+    ...course(overrides),
+    pages: [{ count: pages }],
+    last_page: lastEdit ? [{ updated_at: lastEdit }] : [],
+  }
+}
+
 beforeEach(() => {
   vi.resetAllMocks()
   mocked.fetchDeadlines.mockResolvedValue([])
@@ -56,37 +69,72 @@ beforeEach(() => {
 })
 
 describe('aba Faculdade', () => {
-  it('é a aba aberta em Estudos e mostra média, situação e alerta', async () => {
+  it('é a aba aberta em Estudos e mostra a galeria do caderno', async () => {
+    vi.useFakeTimers({ toFake: ['Date'] })
+    vi.setSystemTime(new Date(2027, 2, 10, 9, 0))
     mocked.fetchCourses.mockResolvedValue([
-      course({ grades: [grade('g1', 'P1', 2, 8), grade('g2', 'P2', 1, 5)] }),
-      course({
-        id: 'd2',
-        name: 'Machine Learning',
-        code: 'ML',
-        teacher: null,
-        schedule: null,
-        grades: [grade('g3', 'P1', 1, 4), grade('g4', 'P2', 1, null)],
-      }),
-      course({ id: 'd3', name: 'Automação Industrial', code: 'AI', grades: [] }),
+      summary({}, 3, new Date(2027, 2, 9, 20, 0).toISOString()),
+      summary({ id: 'd2', name: 'Machine Learning', code: null, color: '#CBD9CD' }, 1),
+      summary({ id: 'd3', name: 'Automação Industrial', code: 'AI', status: 'trancada' }),
     ])
     renderApp('/estudos')
 
     expect(
       await screen.findByRole('tab', { name: 'Faculdade', selected: true }),
     ).toBeInTheDocument()
-    const ff = await screen.findByRole('link', { name: /Frameworks Front-end/ })
+    const gallery = await screen.findByRole('region', { name: 'Caderno' })
+    const ff = within(gallery).getByRole('link', { name: /Frameworks Front-end/ })
+    expect(ff).toHaveAttribute('href', '/estudos/disciplinas/d1')
+    expect(ff).toHaveAccessibleName('Frameworks Front-end, 3 páginas, editado ontem')
+    expect(ff).toHaveTextContent('FF')
+    expect(ff).toHaveTextContent('3 páginas')
+    expect(ff).toHaveTextContent('Editado ontem')
+    // A capa usa a cor escolhida.
+    expect(ff.firstElementChild).toHaveStyle({ backgroundColor: '#E9DDF0' })
+
+    const ml = within(gallery).getByRole('link', { name: /Machine Learning/ })
+    expect(ml).toHaveTextContent('MA')
+    expect(ml).toHaveTextContent('1 página')
+    expect(ml).not.toHaveTextContent('Editado')
+
+    const ai = within(gallery).getByRole('link', { name: /Automação Industrial/ })
+    expect(ai).toHaveAccessibleName('Automação Industrial, nenhuma página, trancada')
+    expect(ai).toHaveTextContent('Nenhuma página')
+    expect(ai).toHaveTextContent('Trancada')
+    expect(within(gallery).getByRole('button', { name: 'Nova disciplina' })).toBeInTheDocument()
+    vi.useRealTimers()
+  })
+
+  it('mostra as médias do semestre com situação e alerta', async () => {
+    mocked.fetchCourses.mockResolvedValue([
+      summary({ grades: [grade('g1', 'P1', 2, 8), grade('g2', 'P2', 1, 5)] }),
+      summary({
+        id: 'd2',
+        name: 'Machine Learning',
+        code: 'ML',
+        grades: [grade('g3', 'P1', 1, 4), grade('g4', 'P2', 1, null)],
+      }),
+      summary({ id: 'd3', name: 'Automação Industrial', code: 'AI', grades: [] }),
+    ])
+    renderApp('/estudos')
+
+    const averages = await screen.findByRole('region', { name: 'Médias do semestre' })
+    const ff = within(averages).getByRole('link', { name: /Frameworks Front-end/ })
     expect(ff).toHaveAttribute('href', '/estudos/disciplinas/d1')
     // (8×2 + 5) ÷ 3 = 7
-    expect(ff).toHaveTextContent('7,0 média final')
+    expect(ff).toHaveAccessibleName('Frameworks Front-end, 7,0 de média final, aprovada')
     expect(ff).toHaveTextContent('Aprovada')
-    expect(ff).toHaveTextContent('Ana Souza · Seg e Qua, 19h')
 
-    const ml = screen.getByRole('link', { name: /Machine Learning/ })
-    expect(ml).toHaveTextContent('4,0 média até agora')
+    const ml = within(averages).getByRole('link', { name: /Machine Learning/ })
+    expect(ml).toHaveAccessibleName(
+      'Machine Learning, 4,0 de média até agora, abaixo da média, média abaixo de 6,0',
+    )
     expect(ml).toHaveTextContent('Abaixo da média')
     expect(ml).toHaveTextContent('Média abaixo de 6,0')
 
-    const ai = screen.getByRole('link', { name: /Automação Industrial/ })
+    const ai = within(averages).getByRole('link', { name: /Automação Industrial/ })
+    expect(ai).toHaveAccessibleName('Automação Industrial, sem notas')
+    expect(ai).toHaveTextContent('—')
     expect(ai).toHaveTextContent('Sem notas')
     expect(ai).not.toHaveTextContent('Média abaixo')
   })
@@ -98,7 +146,7 @@ describe('aba Faculdade', () => {
   })
 
   it('cria uma disciplina, com sigla sugerida, e abre a página dela', async () => {
-    mocked.fetchCourses.mockResolvedValue([course()])
+    mocked.fetchCourses.mockResolvedValue([summary()])
     mocked.createCourse.mockImplementation(async (v) => course({ ...v, id: 'nova' } as never))
     mocked.fetchCourse.mockResolvedValue(course({ id: 'nova', name: 'Machine Learning' }))
     const user = userEvent.setup()
@@ -337,7 +385,7 @@ describe('prazos', () => {
   afterEach(() => vi.useRealTimers())
 
   it('a aba Faculdade mostra os próximos prazos com quanto falta', async () => {
-    mocked.fetchCourses.mockResolvedValue([course()])
+    mocked.fetchCourses.mockResolvedValue([summary()])
     mocked.fetchDeadlines.mockResolvedValue([
       deadline('p2', 'P2 · FF', '2027-04-20'),
       deadline('feito', 'Lista · FF', '2027-03-09', { done: true }),
