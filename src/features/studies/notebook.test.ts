@@ -1,4 +1,11 @@
-import { filterSlashCommands, movePage, pageMeta, pageTitle } from './notebook'
+import {
+  filterSlashCommands,
+  highlightParts,
+  movePage,
+  pageMeta,
+  pageTitle,
+  resultsLabel,
+} from './notebook'
 
 describe('movePage', () => {
   const pages = [
@@ -63,5 +70,23 @@ describe('filterSlashCommands', () => {
     expect(filterSlashCommands('codigo').map((c) => c.id)).toEqual(['codigo'])
     expect(filterSlashCommands('TODO').map((c) => c.id)).toEqual(['checklist'])
     expect(filterSlashCommands('xyz')).toEqual([])
+  })
+})
+
+describe('busca', () => {
+  it('marca os termos achados sem virar HTML', () => {
+    expect(highlightParts('O ⟦useState⟧ guarda <b>valor</b> e ⟦use⟧')).toEqual([
+      { text: 'O ', hit: false },
+      { text: 'useState', hit: true },
+      { text: ' guarda <b>valor</b> e ', hit: false },
+      { text: 'use', hit: true },
+    ])
+    expect(highlightParts('')).toEqual([])
+  })
+
+  it('conta os resultados', () => {
+    expect(resultsLabel(0)).toBe('Nada encontrado')
+    expect(resultsLabel(1)).toBe('1 página encontrada')
+    expect(resultsLabel(4)).toBe('4 páginas encontradas')
   })
 })

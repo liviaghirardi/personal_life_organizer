@@ -9,6 +9,7 @@ import type {
   NewQuestionLog,
   NotebookPageChanges,
   NotebookPageMeta,
+  NotebookTag,
   QuestionLog,
 } from '../../lib/db'
 import * as itemsApi from '../items/api'
@@ -362,6 +363,18 @@ export const notebookKeys = {
   all: ['notebook'] as const,
   pages: (courseId: string) => ['notebook', 'pages', courseId] as const,
   page: (id: string) => ['notebook', 'page', id] as const,
+  search: (query: string, tag: NotebookTag | null) => ['notebook', 'search', query, tag] as const,
+}
+
+/** Busca no caderno; só roda com texto ou etiqueta escolhidos. */
+export function useNotebookSearch(query: string, tag: NotebookTag | null) {
+  const q = query.trim()
+  return useQuery({
+    queryKey: notebookKeys.search(q, tag),
+    queryFn: () => api.searchNotebook(q, tag),
+    enabled: q.length > 0 || tag !== null,
+    placeholderData: (previous) => previous,
+  })
 }
 
 export function usePages(courseId: string) {
@@ -395,6 +408,7 @@ export function useCreatePage(courseId: string) {
     onSettled: () =>
       Promise.all([
         qc.invalidateQueries({ queryKey: notebookKeys.pages(courseId) }),
+        qc.invalidateQueries({ queryKey: [...notebookKeys.all, 'search'] }),
         qc.invalidateQueries({ queryKey: courseKeys.list }),
       ]),
   })
@@ -423,8 +437,9 @@ export function useSavePage(courseId: string) {
     },
     onSuccess: ({ updated_at }, { id }) => {
       patchList(id, { updated_at })
-      // A galeria mostra a última edição.
+      // A galeria mostra a última edição, e a busca precisa achar o texto novo.
       void qc.invalidateQueries({ queryKey: courseKeys.list })
+      void qc.invalidateQueries({ queryKey: [...notebookKeys.all, 'search'] })
     },
   })
 }
@@ -463,6 +478,7 @@ export function useDeletePage(courseId: string) {
     onSettled: () =>
       Promise.all([
         qc.invalidateQueries({ queryKey: notebookKeys.pages(courseId) }),
+        qc.invalidateQueries({ queryKey: [...notebookKeys.all, 'search'] }),
         qc.invalidateQueries({ queryKey: courseKeys.list }),
       ]),
   })

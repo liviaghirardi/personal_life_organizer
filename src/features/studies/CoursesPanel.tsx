@@ -17,6 +17,8 @@ import {
 } from './courses'
 import { UpcomingDeadlines } from './DeadlinesSection'
 import { useCourses } from './hooks'
+import { isSearching, type SearchState } from './notebook'
+import { NotebookSearchControls, NotebookSearchResults } from './NotebookSearch'
 
 const card = 'rounded-card border border-line bg-white'
 
@@ -91,55 +93,61 @@ function NotebookGallery({
   onCreate: () => void
 }) {
   const [now] = useState(() => new Date())
+  const [search, setSearch] = useState<SearchState>({ query: '', tag: null })
   return (
-    <section aria-labelledby="caderno-titulo">
-      <h2 id="caderno-titulo" className="mb-3 font-display text-lg font-semibold">
+    <section aria-labelledby="caderno-titulo" className="flex flex-col gap-3">
+      <h2 id="caderno-titulo" className="font-display text-lg font-semibold">
         Caderno
       </h2>
-      <ul className="grid grid-cols-2 gap-3 sm:grid-cols-3">
-        {courses.map((c) => {
-          const count = c.pages[0]?.count ?? 0
-          const edited = lastEditLabel(c.last_page[0]?.updated_at ?? null, now)
-          const status = c.status !== 'cursando' ? STATUS_LABELS[c.status] : null
-          const label = [c.name, pagesLabel(count), edited, status]
-            .filter(Boolean)
-            .map((part, i) => (i === 0 ? part : part?.toLowerCase()))
-            .join(', ')
-          return (
-            <li key={c.id}>
-              <Link
-                to={`/estudos/disciplinas/${c.id}`}
-                aria-label={label}
-                className={`${card} flex h-full flex-col overflow-hidden hover:border-soft-lilac`}
-              >
-                <span
-                  aria-hidden="true"
-                  className="flex h-20 items-end px-3 pb-2 font-display text-2xl font-semibold text-deep-aubergine"
-                  style={{ backgroundColor: c.color }}
+      <NotebookSearchControls value={search} onChange={setSearch} />
+      {isSearching(search) ? (
+        <NotebookSearchResults value={search} />
+      ) : (
+        <ul className="grid grid-cols-2 gap-3 sm:grid-cols-3">
+          {courses.map((c) => {
+            const count = c.pages[0]?.count ?? 0
+            const edited = lastEditLabel(c.last_page[0]?.updated_at ?? null, now)
+            const status = c.status !== 'cursando' ? STATUS_LABELS[c.status] : null
+            const label = [c.name, pagesLabel(count), edited, status]
+              .filter(Boolean)
+              .map((part, i) => (i === 0 ? part : part?.toLowerCase()))
+              .join(', ')
+            return (
+              <li key={c.id}>
+                <Link
+                  to={`/estudos/disciplinas/${c.id}`}
+                  aria-label={label}
+                  className={`${card} flex h-full flex-col overflow-hidden hover:border-soft-lilac`}
                 >
-                  {c.code || c.name.slice(0, 2).toUpperCase()}
-                </span>
-                <span className="flex flex-1 flex-col gap-0.5 p-3">
-                  <span className="leading-snug font-medium">{c.name}</span>
-                  <span className="text-xs text-muted">{pagesLabel(count)}</span>
-                  {edited && <span className="text-xs text-muted">{edited}</span>}
-                  {status && <span className="text-xs text-muted">{status}</span>}
-                </span>
-              </Link>
-            </li>
-          )
-        })}
-        <li>
-          <button
-            type="button"
-            onClick={onCreate}
-            className="flex h-full min-h-36 w-full flex-col items-center justify-center gap-1.5 rounded-card border border-dashed border-soft-lilac text-sm font-medium text-plum hover:bg-lavender-mist/50"
-          >
-            <Plus size={20} strokeWidth={1.8} aria-hidden="true" />
-            Nova disciplina
-          </button>
-        </li>
-      </ul>
+                  <span
+                    aria-hidden="true"
+                    className="flex h-20 items-end px-3 pb-2 font-display text-2xl font-semibold text-deep-aubergine"
+                    style={{ backgroundColor: c.color }}
+                  >
+                    {c.code || c.name.slice(0, 2).toUpperCase()}
+                  </span>
+                  <span className="flex flex-1 flex-col gap-0.5 p-3">
+                    <span className="leading-snug font-medium">{c.name}</span>
+                    <span className="text-xs text-muted">{pagesLabel(count)}</span>
+                    {edited && <span className="text-xs text-muted">{edited}</span>}
+                    {status && <span className="text-xs text-muted">{status}</span>}
+                  </span>
+                </Link>
+              </li>
+            )
+          })}
+          <li>
+            <button
+              type="button"
+              onClick={onCreate}
+              className="flex h-full min-h-36 w-full flex-col items-center justify-center gap-1.5 rounded-card border border-dashed border-soft-lilac text-sm font-medium text-plum hover:bg-lavender-mist/50"
+            >
+              <Plus size={20} strokeWidth={1.8} aria-hidden="true" />
+              Nova disciplina
+            </button>
+          </li>
+        </ul>
+      )}
     </section>
   )
 }
