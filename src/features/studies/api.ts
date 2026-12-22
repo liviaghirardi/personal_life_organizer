@@ -20,8 +20,11 @@ import type {
   NewQuestionLog,
   QuestionLog,
   ScheduleAdjustment,
+  Material,
 } from '../../lib/db'
+import { MATERIALS_BUCKET } from '../../lib/db'
 import { supabase } from '../../lib/supabase'
+import { fileTitle, storagePath } from './materials'
 
 /** Revisão de um tópico: o intervalo e o item da agenda (com a data e se já foi feito). */
 export type TopicReviewInfo = {
@@ -309,8 +312,97 @@ export async function updateCourse(id: string, changes: CourseChanges): Promise<
 }
 
 export async function deleteCourse(id: string): Promise<void> {
+  // Os registros dos materiais saem em cascata; os arquivos do Storage, não.
+  const { data: files, error: listError } = await supabase
+    .from('materials')
+    .select('storage_path')
+    .eq('course_id', id)
+    .not('storage_path', 'is', null)
+  if (listError) throw listError
   const { error } = await supabase.from('courses').delete().eq('id', id)
   if (error) throw error
+  await removeFiles(files.map((f) => f.storage_path).filter((p): p is string => Boolean(p)))
+}
+
+// ------------------------------------------------------------------ materiais
+
+/** Apaga arquivos do bucket sem travar a exclusão: um arquivo que sobrar não aparece no app. */
+async function removeFiles(paths: string[]) {
+  if (paths.length === 0) return
+  const { error } = await supabase.storage.from(MATERIALS_BUCKET).remove(paths)
+  if (error) console.warn('Não deu para apagar arquivos do Storage', error)
+}
+
+export async function fetchMaterials(courseId: string): Promise<Material[]> {
+  const { data, error } = await supabase
+    .from('materials')
+    .select('*')
+    .eq('course_id', courseId)
+    .order('created_at', { ascending: false })
+  if (error) throw error
+  return data
+}
+
+export async function createLinkMaterial(values: {
+  course_id: string
+  title: string
+  url: string
+}): Promise<Material> {
+  const { data, error } = await supabase
+    .from('materials')
+    .insert({ ...values, kind: 'link' })
+    .select()
+    .single()
+  if (error) throw error
+  return data
+}
+
+/** Envia o arquivo para "<user_id>/<course_id>/..." e cria o material. */
+export async function uploadMaterial(
+  userId: string,
+  courseId: string,
+  file: File,
+): Promise<Material> {
+  const path = storagePath(userId, courseId, file.name, crypto.randomUUID())
+  const { error: uploadError } = await supabase.storage
+    .from(MATERIALS_BUCKET)
+    .upload(path, file, { contentType: file.type || undefined, upsert: false })
+  if (uploadError) throw uploadError
+  const { data, error } = await supabase
+    .from('materials')
+    .insert({
+      course_id: courseId,
+      kind: 'arquivo',
+      title: fileTitle(file.name),
+      storage_path: path,
+      mime_type: file.type || null,
+      size_bytes: file.size,
+    })
+    .select()
+    .single()
+  if (error) {
+    await removeFiles([path])
+    throw error
+  }
+  return data
+}
+
+export async function renameMaterial(id: string, title: string): Promise<void> {
+  const { error } = await supabase.from('materials').update({ title }).eq('id', id)
+  if (error) throw error
+}
+
+export async function deleteMaterial(material: Material): Promise<void> {
+  const { error } = await supabase.from('materials').delete().eq('id', material.id)
+  if (error) throw error
+  if (material.storage_path) await removeFiles([material.storage_path])
+}
+
+/** Link temporário (5 min) para abrir um arquivo do bucket privado. */
+export async function materialFileUrl(path: string): Promise<string> {
+  const { data, error } = await supabase.storage.from(MATERIALS_BUCKET).createSignedUrl(path, 300)
+  if (error) throw error
+  return data.signedUrl
 }
 
 export async function createGrade(values: NewGrade): Promise<Grade> {
