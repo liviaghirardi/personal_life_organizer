@@ -85,3 +85,19 @@ export type PracticeCourseChanges = Table<'practice_courses'>['Update']
 
 export type PracticeLog = Table<'practice_logs'>['Row']
 export type NewPracticeLog = Table<'practice_logs'>['Insert']
+
+// Financeiro: lançamentos, orçamento por categoria e metas
+/** entrada ou saida (enum transaction_kind). */
+export type TransactionKind = PublicSchema['Enums']['transaction_kind']
+
+export type Transaction = Table<'transactions'>['Row']
+export type NewTransaction = Table<'transactions'>['Insert']
+export type TransactionChanges = Table<'transactions'>['Update']
+
+export type Budget = Table<'budgets'>['Row']
+export type NewBudget = Table<'budgets'>['Insert']
+export type BudgetChanges = Table<'budgets'>['Update']
+
+export type FinancialGoal = Table<'financial_goals'>['Row']
+export type NewFinancialGoal = Table<'financial_goals'>['Insert']
+export type FinancialGoalChanges = Table<'financial_goals'>['Update']

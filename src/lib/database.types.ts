@@ -39,6 +39,37 @@ export type Database = {
   }
   public: {
     Tables: {
+      budgets: {
+        Row: {
+          category: string
+          created_at: string
+          id: string
+          monthly_limit: number
+          position: number
+          updated_at: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          category: string
+          created_at?: string
+          id?: string
+          monthly_limit: number
+          position?: number
+          updated_at?: string
+          user_id?: string
+        }
+        Update: {
+          category?: string
+          created_at?: string
+          id?: string
+          monthly_limit?: number
+          position?: number
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
       contest_days_off: {
         Row: {
           contest_id: string
@@ -311,6 +342,52 @@ export type Database = {
           status?: Database["public"]["Enums"]["course_status"]
           teacher?: string | null
           term?: string | null
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
+      financial_goals: {
+        Row: {
+          achieved_at: string | null
+          archived_at: string | null
+          color: string
+          created_at: string
+          id: string
+          name: string
+          position: number
+          starting_amount: number
+          target_amount: number
+          target_date: string | null
+          updated_at: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          achieved_at?: string | null
+          archived_at?: string | null
+          color?: string
+          created_at?: string
+          id?: string
+          name: string
+          position?: number
+          starting_amount?: number
+          target_amount: number
+          target_date?: string | null
+          updated_at?: string
+          user_id?: string
+        }
+        Update: {
+          achieved_at?: string | null
+          archived_at?: string | null
+          color?: string
+          created_at?: string
+          id?: string
+          name?: string
+          position?: number
+          starting_amount?: number
+          target_amount?: number
+          target_date?: string | null
           updated_at?: string
           user_id?: string
         }
@@ -841,6 +918,57 @@ export type Database = {
           },
         ]
       }
+      transactions: {
+        Row: {
+          amount: number
+          category: string | null
+          created_at: string
+          description: string
+          goal_id: string | null
+          id: string
+          kind: Database["public"]["Enums"]["transaction_kind"]
+          notes: string | null
+          occurred_on: string
+          updated_at: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          amount: number
+          category?: string | null
+          created_at?: string
+          description: string
+          goal_id?: string | null
+          id?: string
+          kind: Database["public"]["Enums"]["transaction_kind"]
+          notes?: string | null
+          occurred_on?: string
+          updated_at?: string
+          user_id?: string
+        }
+        Update: {
+          amount?: number
+          category?: string | null
+          created_at?: string
+          description?: string
+          goal_id?: string | null
+          id?: string
+          kind?: Database["public"]["Enums"]["transaction_kind"]
+          notes?: string | null
+          occurred_on?: string
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "transactions_goal_fk"
+            columns: ["goal_id", "user_id"]
+            isOneToOne: false
+            referencedRelation: "financial_goals"
+            referencedColumns: ["id", "user_id"]
+          },
+        ]
+      }
     }
     Views: {
       [_ in never]: never
@@ -971,6 +1099,7 @@ export type Database = {
       notebook_tag: "aula" | "resumo" | "trabalho"
       practice_goal_unit: "minutos" | "licoes"
       practice_kind: "idioma" | "curso"
+      transaction_kind: "entrada" | "saida"
     }
     CompositeTypes: {
       [_ in never]: never
@@ -1119,6 +1248,7 @@ export const Constants = {
       notebook_tag: ["aula", "resumo", "trabalho"],
       practice_goal_unit: ["minutos", "licoes"],
       practice_kind: ["idioma", "curso"],
+      transaction_kind: ["entrada", "saida"],
     },
   },
 } as const
