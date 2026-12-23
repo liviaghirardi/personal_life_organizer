@@ -1,0 +1,98 @@
+import type {
+  NewTransaction,
+  RecurringBill,
+  RecurringBillWithItem,
+  Transaction,
+  TransactionChanges,
+} from '../../lib/db'
+import type { ISODate } from '../../lib/dates'
+import { supabase } from '../../lib/supabase'
+
+/**
+ * Lançamentos com data no período e pagamentos de contas que vencem nele
+ * (uma conta de dezembro paga em novembro ainda aparece como paga em dezembro).
+ */
+export async function fetchTransactions(from: ISODate, to: ISODate): Promise<Transaction[]> {
+  const { data, error } = await supabase
+    .from('transactions')
+    .select('*')
+    .or(
+      `and(occurred_on.gte.${from},occurred_on.lte.${to}),and(bill_due_on.gte.${from},bill_due_on.lte.${to})`,
+    )
+    .order('occurred_on', { ascending: false })
+    .order('created_at', { ascending: false })
+  if (error) throw error
+  return data
+}
+
+export async function createTransaction(values: NewTransaction): Promise<Transaction> {
+  const { data, error } = await supabase.from('transactions').insert(values).select().single()
+  if (error) throw error
+  return data
+}
+
+export async function updateTransaction(id: string, changes: TransactionChanges): Promise<void> {
+  const { error } = await supabase.from('transactions').update(changes).eq('id', id)
+  if (error) throw error
+}
+
+export async function deleteTransaction(id: string): Promise<void> {
+  const { error } = await supabase.from('transactions').delete().eq('id', id)
+  if (error) throw error
+}
+
+export async function fetchBills(): Promise<RecurringBillWithItem[]> {
+  const { data, error } = await supabase
+    .from('recurring_bills')
+    .select('*, item:items(id, date, rrule, archived_at)')
+    .order('due_day')
+    .order('name')
+  if (error) throw error
+  return data as RecurringBillWithItem[]
+}
+
+export type BillInput = {
+  name: string
+  amount: number
+  dueDay: number
+  category: string | null
+}
+
+/** Cria a conta e o item mensal na agenda. */
+export async function createBill(
+  input: BillInput & { firstDue: ISODate; remindDays: number },
+): Promise<RecurringBill> {
+  const { data, error } = await supabase.rpc('create_recurring_bill', {
+    p_name: input.name,
+    p_amount: input.amount,
+    p_due_day: input.dueDay,
+    p_first_due: input.firstDue,
+    p_category: input.category ?? undefined,
+    p_remind_days: input.remindDays,
+  })
+  if (error) throw error
+  return data
+}
+
+/** Altera a conta e o item; mudar o dia recomeça a repetição em nextDue. */
+export async function updateBill(
+  id: string,
+  input: BillInput & { nextDue?: ISODate },
+): Promise<RecurringBill> {
+  const { data, error } = await supabase.rpc('update_recurring_bill', {
+    p_id: id,
+    p_name: input.name,
+    p_amount: input.amount,
+    p_due_day: input.dueDay,
+    p_category: input.category ?? undefined,
+    p_next_due: input.nextDue,
+  })
+  if (error) throw error
+  return data
+}
+
+/** Exclui a conta e o item da agenda; os pagamentos ficam como saídas. */
+export async function deleteBill(id: string): Promise<void> {
+  const { error } = await supabase.from('recurring_bills').delete().eq('id', id)
+  if (error) throw error
+}

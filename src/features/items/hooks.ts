@@ -11,6 +11,13 @@ export const itemKeys = {
   completions: (range: DateRange) => ['item_completions', range] as const,
 }
 
+/**
+ * Contas do Financeiro são itens da agenda: concluir paga a conta, e excluir
+ * ou mudar o item mexe na conta. (Chave literal para não importar o módulo
+ * do Financeiro, que já importa este.)
+ */
+const financeKey = ['finance'] as const
+
 // ------------------------------------------------------------------- consultas
 
 export function useItems(filter: ItemsFilter = {}) {
@@ -60,7 +67,10 @@ export function useUpdateItem() {
     onMutate: ({ id, changes }) =>
       patchItemLists(qc, (items) => items.map((it) => (it.id === id ? { ...it, ...changes } : it))),
     onError: (_err, _vars, snapshot) => restore(qc, snapshot),
-    onSettled: () => qc.invalidateQueries({ queryKey: itemKeys.all }),
+    onSettled: () => {
+      qc.invalidateQueries({ queryKey: itemKeys.all })
+      qc.invalidateQueries({ queryKey: financeKey })
+    },
   })
 }
 
@@ -73,6 +83,7 @@ export function useDeleteItem() {
     onSettled: () => {
       qc.invalidateQueries({ queryKey: itemKeys.all })
       qc.invalidateQueries({ queryKey: itemKeys.completionsAll })
+      qc.invalidateQueries({ queryKey: financeKey })
     },
   })
 }
@@ -113,7 +124,10 @@ export function useToggleCompletion() {
       return snapshot
     },
     onError: (_err, _vars, snapshot) => restore(qc, snapshot),
-    onSettled: () => qc.invalidateQueries({ queryKey: itemKeys.completionsAll }),
+    onSettled: () => {
+      qc.invalidateQueries({ queryKey: itemKeys.completionsAll })
+      qc.invalidateQueries({ queryKey: financeKey })
+    },
   })
 }
 

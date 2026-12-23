@@ -70,7 +70,10 @@ describe('parseRRule e toRRule', () => {
     expect(parseRRule('FREQ=DAILY;INTERVAL=0')).toBeNull()
     expect(parseRRule('FREQ=WEEKLY;BYDAY=XX')).toBeNull()
     expect(parseRRule('FREQ=MONTHLY;BYDAY=MO')).toBeNull()
-    expect(parseRRule('FREQ=MONTHLY;BYMONTHDAY=15')).toBeNull()
+    expect(parseRRule('FREQ=WEEKLY;BYMONTHDAY=15')).toBeNull()
+    expect(parseRRule('FREQ=MONTHLY;BYMONTHDAY=1,15')).toBeNull()
+    expect(parseRRule('FREQ=MONTHLY;BYMONTHDAY=31')).toBeNull()
+    expect(parseRRule('FREQ=MONTHLY;BYMONTHDAY=28,29,30;BYSETPOS=1')).toBeNull()
     expect(parseRRule('FREQ=DAILY;UNTIL=20270231')).toBeNull()
   })
 })
@@ -238,8 +241,59 @@ describe('describeRepeat', () => {
     expect(d('FREQ=WEEKLY;INTERVAL=2;BYDAY=TU')).toBe('A cada 2 semanas (terça)')
     expect(d('FREQ=MONTHLY', '2026-12-10')).toBe('Todo mês no dia 10')
     expect(d('FREQ=MONTHLY;INTERVAL=6', '2026-12-10')).toBe('A cada 6 meses no dia 10')
+    expect(d('FREQ=MONTHLY;BYMONTHDAY=5', '2026-12-05')).toBe('Todo mês no dia 5')
+    expect(d('FREQ=MONTHLY;BYMONTHDAY=28,29,30;BYSETPOS=-1', '2026-12-30')).toBe(
+      'Todo mês no dia 30 (ou no último dia)',
+    )
     expect(d('FREQ=YEARLY')).toBe('Todo ano')
     expect(d('FREQ=DAILY;UNTIL=20270131')).toBe('Todo dia, até 31/01/2027')
     expect(d('FREQ=DAILY;COUNT=5')).toBe('Todo dia, 5 vezes')
+  })
+})
+
+describe('dia fixo do mês (contas a pagar)', () => {
+  it('lê e escreve as duas formas', () => {
+    expect(parseRRule('FREQ=MONTHLY;BYMONTHDAY=10')).toEqual({
+      freq: 'MONTHLY',
+      interval: 1,
+      byDay: [],
+      monthDay: 10,
+    })
+    const r = parseRRule('FREQ=MONTHLY;BYMONTHDAY=28,29,30,31;BYSETPOS=-1')
+    expect(r?.monthDay).toBe(31)
+    expect(toRRule({ freq: 'MONTHLY', interval: 1, byDay: [], monthDay: 10 })).toBe(
+      'FREQ=MONTHLY;BYMONTHDAY=10',
+    )
+    expect(toRRule({ freq: 'MONTHLY', interval: 1, byDay: [], monthDay: 30 })).toBe(
+      'FREQ=MONTHLY;BYMONTHDAY=28,29,30;BYSETPOS=-1',
+    )
+    // Fora do MONTHLY o dia fixo não é escrito.
+    expect(toRRule({ freq: 'WEEKLY', interval: 1, byDay: ['MO'], monthDay: 10 })).toBe(
+      'FREQ=WEEKLY;BYDAY=MO',
+    )
+  })
+
+  it('dia 31 cai no último dia dos meses mais curtos, sem pular nenhum', () => {
+    expect(
+      occ(
+        'FREQ=MONTHLY;BYMONTHDAY=28,29,30,31;BYSETPOS=-1',
+        '2027-01-01',
+        '2027-05-31',
+        '2027-01-31',
+      ),
+    ).toEqual(['2027-01-31', '2027-02-28', '2027-03-31', '2027-04-30', '2027-05-31'])
+  })
+
+  it('dia 29 respeita o ano bissexto', () => {
+    expect(
+      occ('FREQ=MONTHLY;BYMONTHDAY=28,29;BYSETPOS=-1', '2028-01-01', '2028-03-31', '2028-01-29'),
+    ).toEqual(['2028-01-29', '2028-02-29', '2028-03-29'])
+  })
+
+  it('não gera nada antes da data de início', () => {
+    expect(occ('FREQ=MONTHLY;BYMONTHDAY=10', '2026-12-01', '2027-02-28', '2026-12-15')).toEqual([
+      '2027-01-10',
+      '2027-02-10',
+    ])
   })
 })

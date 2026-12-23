@@ -830,6 +830,51 @@ export type Database = {
           },
         ]
       }
+      recurring_bills: {
+        Row: {
+          amount: number
+          category: string | null
+          created_at: string
+          due_day: number
+          id: string
+          item_id: string
+          name: string
+          updated_at: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          amount: number
+          category?: string | null
+          created_at?: string
+          due_day: number
+          id?: string
+          item_id: string
+          name: string
+          updated_at?: string
+          user_id?: string
+        }
+        Update: {
+          amount?: number
+          category?: string | null
+          created_at?: string
+          due_day?: number
+          id?: string
+          item_id?: string
+          name?: string
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "recurring_bills_item_fk"
+            columns: ["item_id", "user_id"]
+            isOneToOne: false
+            referencedRelation: "items"
+            referencedColumns: ["id", "user_id"]
+          },
+        ]
+      }
       schedule_adjustments: {
         Row: {
           changes: NonNullable<Json>
@@ -921,6 +966,8 @@ export type Database = {
       transactions: {
         Row: {
           amount: number
+          bill_due_on: string | null
+          bill_id: string | null
           category: string | null
           created_at: string
           description: string
@@ -935,6 +982,8 @@ export type Database = {
         ComputedFields: never
         Insert: {
           amount: number
+          bill_due_on?: string | null
+          bill_id?: string | null
           category?: string | null
           created_at?: string
           description: string
@@ -948,6 +997,8 @@ export type Database = {
         }
         Update: {
           amount?: number
+          bill_due_on?: string | null
+          bill_id?: string | null
           category?: string | null
           created_at?: string
           description?: string
@@ -960,6 +1011,13 @@ export type Database = {
           user_id?: string
         }
         Relationships: [
+          {
+            foreignKeyName: "transactions_bill_fk"
+            columns: ["bill_id", "user_id"]
+            isOneToOne: false
+            referencedRelation: "recurring_bills"
+            referencedColumns: ["id", "user_id"]
+          },
           {
             foreignKeyName: "transactions_goal_fk"
             columns: ["goal_id", "user_id"]
@@ -985,6 +1043,7 @@ export type Database = {
         }
         Returns: Json
       }
+      bill_rrule: { Args: { p_due_day: number }; Returns: string }
       create_course_deadline: {
         Args: {
           p_course_id: string
@@ -1009,6 +1068,37 @@ export type Database = {
           isOneToOne: true
           isSetofReturn: false
         }
+      }
+      create_recurring_bill: {
+        Args: {
+          p_amount: number
+          p_category?: string
+          p_due_day: number
+          p_first_due: string
+          p_name: string
+          p_remind_days?: number
+        }
+        Returns: {
+          amount: number
+          category: string | null
+          created_at: string
+          due_day: number
+          id: string
+          item_id: string
+          name: string
+          updated_at: string
+          user_id: string
+        }
+        SetofOptions: {
+          from: "*"
+          to: "recurring_bills"
+          isOneToOne: true
+          isSetofReturn: false
+        }
+      }
+      is_bill_due_date: {
+        Args: { p_date: string; p_due_day: number }
+        Returns: boolean
       }
       next_free_day: {
         Args: { p_day: string; p_days_off: string[]; p_minutes: number[] }
@@ -1079,6 +1169,33 @@ export type Database = {
       undo_schedule_adjustment: {
         Args: { p_adjustment_id: string }
         Returns: Json
+      }
+      update_recurring_bill: {
+        Args: {
+          p_amount: number
+          p_category?: string
+          p_due_day: number
+          p_id: string
+          p_name: string
+          p_next_due?: string
+        }
+        Returns: {
+          amount: number
+          category: string | null
+          created_at: string
+          due_day: number
+          id: string
+          item_id: string
+          name: string
+          updated_at: string
+          user_id: string
+        }
+        SetofOptions: {
+          from: "*"
+          to: "recurring_bills"
+          isOneToOne: true
+          isSetofReturn: false
+        }
       }
     }
     Enums: {

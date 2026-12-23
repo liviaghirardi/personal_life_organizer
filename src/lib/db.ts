@@ -101,3 +101,9 @@ export type BudgetChanges = Table<'budgets'>['Update']
 export type FinancialGoal = Table<'financial_goals'>['Row']
 export type NewFinancialGoal = Table<'financial_goals'>['Insert']
 export type FinancialGoalChanges = Table<'financial_goals'>['Update']
+
+export type RecurringBill = Table<'recurring_bills'>['Row']
+/** Conta com o item da agenda que dá os vencimentos. */
+export type RecurringBillWithItem = RecurringBill & {
+  item: Pick<Item, 'id' | 'date' | 'rrule' | 'archived_at'> | null
+}
