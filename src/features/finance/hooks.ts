@@ -1,5 +1,5 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
-import type { NewTransaction, TransactionChanges } from '../../lib/db'
+import type { BudgetChanges, NewBudget, NewTransaction, TransactionChanges } from '../../lib/db'
 import { itemKeys } from '../items/hooks'
 import * as api from './api'
 import { type MonthKey, monthBounds } from './finance'
@@ -8,6 +8,7 @@ export const financeKeys = {
   all: ['finance'] as const,
   transactions: (month: MonthKey) => ['finance', 'transactions', month] as const,
   bills: ['finance', 'bills'] as const,
+  budgets: ['finance', 'budgets'] as const,
 }
 
 export function useMonthTransactions(month: MonthKey) {
@@ -22,6 +23,10 @@ export function useMonthTransactions(month: MonthKey) {
 
 export function useBills() {
   return useQuery({ queryKey: financeKeys.bills, queryFn: api.fetchBills })
+}
+
+export function useBudgets() {
+  return useQuery({ queryKey: financeKeys.budgets, queryFn: api.fetchBudgets })
 }
 
 /**
@@ -68,4 +73,27 @@ export function useUpdateBill() {
 
 export function useDeleteBill() {
   return useFinanceMutation((id: string) => api.deleteBill(id))
+}
+
+/** Orçamentos não mexem na agenda: só o Financeiro precisa recarregar. */
+function useBudgetMutation<T, R>(fn: (vars: T) => Promise<R>) {
+  const qc = useQueryClient()
+  return useMutation({
+    mutationFn: fn,
+    onSettled: () => qc.invalidateQueries({ queryKey: financeKeys.budgets }),
+  })
+}
+
+export function useCreateBudget() {
+  return useBudgetMutation((values: NewBudget) => api.createBudget(values))
+}
+
+export function useUpdateBudget() {
+  return useBudgetMutation(({ id, changes }: { id: string; changes: BudgetChanges }) =>
+    api.updateBudget(id, changes),
+  )
+}
+
+export function useDeleteBudget() {
+  return useBudgetMutation((id: string) => api.deleteBudget(id))
 }

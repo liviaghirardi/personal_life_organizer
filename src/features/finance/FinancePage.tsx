@@ -1,15 +1,20 @@
 import { ChevronLeft, ChevronRight, Pencil, Plus, Receipt } from 'lucide-react'
 import { useMemo, useState } from 'react'
 import { todayISO } from '../../lib/dates'
-import type { RecurringBill, Transaction } from '../../lib/db'
+import type { Budget, RecurringBill, Transaction } from '../../lib/db'
 import { useToast } from '../../ui/useToast'
 import { BillForm } from './BillForm'
+import { BudgetForm } from './BudgetForm'
 import {
   addMonths,
   BILL_STATUS_LABELS,
   type BillStatus,
   billMeta,
   billsOfMonth,
+  type BudgetLevel,
+  budgetMeta,
+  type BudgetUsage,
+  budgetUsage,
   categorySuggestions,
   formatBRL,
   type MonthBill,
@@ -19,7 +24,13 @@ import {
   summarizeMonth,
   transactionsOfMonth,
 } from './finance'
-import { useBills, useCreateTransaction, useDeleteTransaction, useMonthTransactions } from './hooks'
+import {
+  useBills,
+  useBudgets,
+  useCreateTransaction,
+  useDeleteTransaction,
+  useMonthTransactions,
+} from './hooks'
 import { TransactionForm } from './TransactionForm'
 
 const card = 'rounded-card border border-line bg-white'
@@ -33,8 +44,22 @@ const STATUS_STYLE: Record<BillStatus, string> = {
   'a-vencer': 'bg-[#f1eaf5] text-plum',
 }
 
+/** Barra: a cor muda perto do limite e acima dele; o texto ao lado diz o mesmo. */
+const BUDGET_BAR: Record<BudgetLevel, string> = {
+  ok: 'bg-orchid',
+  perto: 'bg-[#9a7010]',
+  acima: 'bg-[#b4475e]',
+}
+
+const BUDGET_PILL: Record<Exclude<BudgetLevel, 'ok'>, { label: string; style: string }> = {
+  perto: { label: 'Perto do limite', style: 'bg-butter text-deep-aubergine' },
+  acima: { label: 'Acima do limite', style: 'bg-rose-dust text-deep-aubergine' },
+}
+
 type Dialog =
-  { kind: 'transaction'; transaction?: Transaction } | { kind: 'bill'; bill?: RecurringBill }
+  | { kind: 'transaction'; transaction?: Transaction }
+  | { kind: 'bill'; bill?: RecurringBill }
+  | { kind: 'budget'; budget?: Budget }
 
 /** Financeiro: resumo do mês, contas fixas e lançamentos. */
 export function FinancePage() {
@@ -42,6 +67,7 @@ export function FinancePage() {
   const [month, setMonth] = useState(() => monthOf(today))
   const transactions = useMonthTransactions(month)
   const bills = useBills()
+  const budgets = useBudgets()
   const [dialog, setDialog] = useState<Dialog | null>(null)
   const close = () => setDialog(null)
 
@@ -49,12 +75,14 @@ export function FinancePage() {
   const summary = summarizeMonth(list, month)
   const monthBills = billsOfMonth(bills.data ?? [], list, month, today)
   const monthTransactions = transactionsOfMonth(list, month)
+  const usage = budgetUsage(budgets.data ?? [], list, month)
   const categories = categorySuggestions([
     ...list.map((t) => t.category),
     ...(bills.data ?? []).map((b) => b.category),
+    ...(budgets.data ?? []).map((b) => b.category),
   ])
-  const loading = transactions.isPending || bills.isPending
-  const failed = transactions.isError || bills.isError
+  const loading = transactions.isPending || bills.isPending || budgets.isPending
+  const failed = transactions.isError || bills.isError || budgets.isError
 
   return (
     <section aria-labelledby="financeiro-titulo" className="flex flex-col gap-6">
@@ -127,6 +155,7 @@ export function FinancePage() {
             onClick={() => {
               void transactions.refetch()
               void bills.refetch()
+              void budgets.refetch()
             }}
             className="mt-3 min-h-11 rounded-xl border border-line px-4 text-sm hover:border-soft-lilac"
           >
@@ -149,6 +178,12 @@ export function FinancePage() {
             today={today}
             onEdit={(bill) => setDialog({ kind: 'bill', bill })}
             onNew={() => setDialog({ kind: 'bill' })}
+          />
+
+          <BudgetsSection
+            usage={usage}
+            onEdit={(budget) => setDialog({ kind: 'budget', budget })}
+            onNew={() => setDialog({ kind: 'budget' })}
           />
 
           <section aria-labelledby="lancamentos-titulo" className={`${card} p-5`}>
@@ -202,6 +237,14 @@ export function FinancePage() {
       )}
       {dialog?.kind === 'bill' && (
         <BillForm bill={dialog.bill} today={today} categories={categories} onClose={close} />
+      )}
+      {dialog?.kind === 'budget' && (
+        <BudgetForm
+          budget={dialog.budget}
+          budgets={budgets.data ?? []}
+          categories={categories}
+          onClose={close}
+        />
       )}
     </section>
   )
@@ -347,6 +390,104 @@ function BillsSection({
               </div>
             </li>
           ))}
+        </ul>
+      )}
+    </section>
+  )
+}
+
+function BudgetsSection({
+  usage,
+  onEdit,
+  onNew,
+}: {
+  usage: BudgetUsage[]
+  onEdit: (budget: Budget) => void
+  onNew: () => void
+}) {
+  return (
+    <section aria-labelledby="orcamento-titulo" className={`${card} p-5`}>
+      <div className="flex items-center justify-between gap-3">
+        <h2 id="orcamento-titulo" className="font-display text-base font-semibold">
+          Orçamento do mês
+        </h2>
+        {usage.length > 0 && (
+          <button
+            type="button"
+            onClick={onNew}
+            className="flex min-h-11 items-center gap-1.5 rounded-xl px-3 text-sm text-plum hover:bg-porcelain"
+          >
+            <Plus size={16} strokeWidth={2} aria-hidden="true" />
+            Novo orçamento
+          </button>
+        )}
+      </div>
+
+      {usage.length === 0 ? (
+        <div className="mt-3 text-sm text-muted">
+          <p>
+            Defina quanto quer gastar por mês em cada categoria, como alimentação ou lazer. O LUNÉ
+            mostra quanto já foi e avisa quando estiver perto do limite.
+          </p>
+          <button
+            type="button"
+            onClick={onNew}
+            className="mt-3 min-h-11 rounded-xl border border-line px-4 text-plum hover:border-soft-lilac"
+          >
+            Criar orçamento
+          </button>
+        </div>
+      ) : (
+        <ul className="mt-2">
+          {usage.map((u) => {
+            const pill = u.level === 'ok' ? null : BUDGET_PILL[u.level]
+            const percent = Math.round(u.ratio * 100)
+            return (
+              <li
+                key={u.budget.id}
+                aria-label={u.budget.category}
+                className="border-b border-line-soft py-3 last:border-b-0"
+              >
+                <div className="flex items-center gap-3">
+                  <p className="min-w-0 flex-1 truncate">{u.budget.category}</p>
+                  <p className="text-sm">
+                    <span className="font-medium">{formatBRL(u.spent)}</span>
+                    <span className="text-muted"> de {formatBRL(u.budget.monthly_limit)}</span>
+                  </p>
+                  <button
+                    type="button"
+                    onClick={() => onEdit(u.budget)}
+                    aria-label={`Editar orçamento de ${u.budget.category}`}
+                    className="flex size-11 items-center justify-center rounded-xl text-muted hover:bg-porcelain"
+                  >
+                    <Pencil size={16} strokeWidth={1.6} aria-hidden="true" />
+                  </button>
+                </div>
+                <div
+                  className="mt-1 h-2 overflow-hidden rounded-full bg-lavender-mist"
+                  aria-hidden="true"
+                >
+                  <div
+                    data-level={u.level}
+                    className={`h-full rounded-full ${BUDGET_BAR[u.level]}`}
+                    style={{ width: `${Math.min(percent, 100)}%` }}
+                  />
+                </div>
+                <div className="mt-2 flex flex-wrap items-center gap-2 text-sm">
+                  <p className="text-muted">
+                    {budgetMeta(u)} · {percent}%
+                  </p>
+                  {pill && (
+                    <span
+                      className={`inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-medium whitespace-nowrap ${pill.style}`}
+                    >
+                      {pill.label}
+                    </span>
+                  )}
+                </div>
+              </li>
+            )
+          })}
         </ul>
       )}
     </section>
