@@ -1,0 +1,225 @@
+/**
+ * Contas do Financeiro: valores em reais, mês, resumo e contas do mês.
+ * Somas em centavos inteiros, para 0,1 + 0,2 dar 0,30 mesmo.
+ */
+import { type ISODate, makeISODate } from '../../lib/dates'
+import type { RecurringBillWithItem, Transaction } from '../../lib/db'
+import { occurrencesBetween } from '../items/recurrence'
+
+// ------------------------------------------------------------------- dinheiro
+
+const MAX_CENTS = 9_999_999_999_99
+
+export const toCents = (value: number) => Math.round(value * 100)
+export const fromCents = (cents: number) => cents / 100
+
+/**
+ * Lê um valor digitado: "49,90", "1.234,56", "R$ 10", "12.5".
+ * Devolve centavos (> 0) ou null se não for um valor válido.
+ */
+export function parseMoney(text: string): number | null {
+  let s = text.replace(/R\$/gi, '').replace(/\s/g, '')
+  if (!s) return null
+  if (s.includes(',')) {
+    // Vírgula decimal: pontos são de milhar.
+    if (!/^\d{1,3}(\.\d{3})*,\d{1,2}$|^\d+,\d{1,2}$/.test(s)) return null
+    s = s.replace(/\./g, '').replace(',', '.')
+  } else if (/^\d{1,3}(\.\d{3})+$/.test(s)) {
+    // "1.234" é mil duzentos e trinta e quatro.
+    s = s.replace(/\./g, '')
+  } else if (!/^\d+(\.\d{1,2})?$/.test(s)) {
+    return null
+  }
+  const cents = Math.round(Number(s) * 100)
+  return cents > 0 && cents <= MAX_CENTS ? cents : null
+}
+
+const brl = new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL' })
+
+/** R$ 1.234,56 (espaço comum, não o espaço fixo do Intl). */
+export function formatBRL(value: number): string {
+  return brl.format(value).replace(/\u00a0/g, ' ')
+}
+
+/** Valor para preencher o campo ao editar: 49,9 → "49,90". */
+export function moneyInput(value: number): string {
+  return value.toFixed(2).replace('.', ',')
+}
+
+// ------------------------------------------------------------------- mês
+
+/** Mês no formato AAAA-MM. */
+export type MonthKey = string
+
+export const monthOf = (date: ISODate): MonthKey => date.slice(0, 7)
+
+export function lastDayOfMonth(year: number, month1: number): number {
+  return new Date(Date.UTC(year, month1, 0)).getUTCDate()
+}
+
+export function monthBounds(month: MonthKey): { from: ISODate; to: ISODate } {
+  const [y, m] = month.split('-').map(Number)
+  return { from: `${month}-01`, to: `${month}-${String(lastDayOfMonth(y, m)).padStart(2, '0')}` }
+}
+
+export function addMonths(month: MonthKey, n: number): MonthKey {
+  const [y, m] = month.split('-').map(Number)
+  const total = y * 12 + (m - 1) + n
+  return `${Math.floor(total / 12)}-${String((total % 12) + 1).padStart(2, '0')}`
+}
+
+const MONTHS = [
+  'janeiro',
+  'fevereiro',
+  'março',
+  'abril',
+  'maio',
+  'junho',
+  'julho',
+  'agosto',
+  'setembro',
+  'outubro',
+  'novembro',
+  'dezembro',
+]
+
+/** "dezembro de 2026". */
+export function monthLabel(month: MonthKey): string {
+  const [y, m] = month.split('-').map(Number)
+  return `${MONTHS[m - 1]} de ${y}`
+}
+
+/** "18/12". */
+export function shortDate(date: ISODate): string {
+  const [, m, d] = date.split('-')
+  return `${d}/${m}`
+}
+
+// ------------------------------------------------------------------- resumo
+
+export type MonthSummary = { income: number; expense: number; balance: number }
+
+/** Entradas, saídas e saldo dos lançamentos com data dentro do mês. */
+export function summarizeMonth(transactions: Transaction[], month: MonthKey): MonthSummary {
+  let income = 0
+  let expense = 0
+  for (const t of transactions) {
+    if (monthOf(t.occurred_on) !== month) continue
+    if (t.kind === 'entrada') income += toCents(t.amount)
+    else expense += toCents(t.amount)
+  }
+  return {
+    income: fromCents(income),
+    expense: fromCents(expense),
+    balance: fromCents(income - expense),
+  }
+}
+
+/** Lançamentos do mês, do mais recente para o mais antigo. */
+export function transactionsOfMonth(transactions: Transaction[], month: MonthKey): Transaction[] {
+  return transactions
+    .filter((t) => monthOf(t.occurred_on) === month)
+    .sort(
+      (a, b) =>
+        b.occurred_on.localeCompare(a.occurred_on) || b.created_at.localeCompare(a.created_at),
+    )
+}
+
+// ------------------------------------------------------------------- contas
+
+/** Vencimento no mês: dia N, ou o último dia se o mês for mais curto. */
+export function dueDateIn(month: MonthKey, dueDay: number): ISODate {
+  const [y, m] = month.split('-').map(Number)
+  return makeISODate(y, m, Math.min(dueDay, lastDayOfMonth(y, m))) as ISODate
+}
+
+/** Primeiro vencimento a partir de hoje (inclusive). */
+export function nextDueDate(dueDay: number, today: ISODate): ISODate {
+  const thisMonth = dueDateIn(monthOf(today), dueDay)
+  return thisMonth >= today ? thisMonth : dueDateIn(addMonths(monthOf(today), 1), dueDay)
+}
+
+export type BillStatus = 'paga' | 'atrasada' | 'hoje' | 'a-vencer'
+
+export type MonthBill = {
+  bill: RecurringBillWithItem
+  dueOn: ISODate
+  payment: Transaction | null
+  status: BillStatus
+}
+
+/**
+ * Contas que vencem no mês, com o pagamento de cada vencimento.
+ * Os vencimentos vêm do item da agenda (a mesma regra que a agenda mostra).
+ */
+export function billsOfMonth(
+  bills: RecurringBillWithItem[],
+  transactions: Transaction[],
+  month: MonthKey,
+  today: ISODate,
+): MonthBill[] {
+  const { from, to } = monthBounds(month)
+  const paid = new Map<string, Transaction>()
+  for (const t of transactions) {
+    if (t.bill_id && t.bill_due_on) paid.set(`${t.bill_id}|${t.bill_due_on}`, t)
+  }
+  const result: MonthBill[] = []
+  for (const bill of bills) {
+    if (!bill.item || bill.item.archived_at) continue
+    for (const dueOn of occurrencesBetween(bill.item, from, to)) {
+      const payment = paid.get(`${bill.id}|${dueOn}`) ?? null
+      const status: BillStatus = payment
+        ? 'paga'
+        : dueOn < today
+          ? 'atrasada'
+          : dueOn === today
+            ? 'hoje'
+            : 'a-vencer'
+      result.push({ bill, dueOn, payment, status })
+    }
+  }
+  return result.sort(
+    (a, b) => a.dueOn.localeCompare(b.dueOn) || a.bill.name.localeCompare(b.bill.name),
+  )
+}
+
+export const BILL_STATUS_LABELS: Record<BillStatus, string> = {
+  paga: 'Paga',
+  atrasada: 'Atrasada',
+  hoje: 'Vence hoje',
+  'a-vencer': 'A vencer',
+}
+
+/** Texto curto embaixo do nome da conta. */
+export function billMeta({ dueOn, payment }: MonthBill): string {
+  if (payment) return `paga em ${shortDate(payment.occurred_on)}`
+  return `vence ${shortDate(dueOn)}`
+}
+
+// ------------------------------------------------------------------- categorias
+
+export const DEFAULT_CATEGORIES = [
+  'Alimentação',
+  'Transporte',
+  'Moradia',
+  'Contas',
+  'Faculdade',
+  'Saúde',
+  'Autocuidado',
+  'Lazer',
+  'Salário',
+  'Investimento',
+]
+
+/** Sugestões: as já usadas primeiro, depois as padrão, sem repetir. */
+export function categorySuggestions(used: (string | null)[]): string[] {
+  const seen = new Set<string>()
+  const result: string[] = []
+  for (const c of [...used, ...DEFAULT_CATEGORIES]) {
+    const name = c?.trim()
+    if (!name || seen.has(name.toLowerCase())) continue
+    seen.add(name.toLowerCase())
+    result.push(name)
+  }
+  return result
+}

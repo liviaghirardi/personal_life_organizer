@@ -1,0 +1,282 @@
+import { screen, waitFor, within } from '@testing-library/react'
+import userEvent from '@testing-library/user-event'
+import type { RecurringBillWithItem, Transaction } from '../../lib/db'
+import { renderApp } from '../../test/renderApp'
+import * as inboxApi from '../inbox/api'
+import * as itemsApi from '../items/api'
+import * as api from './api'
+
+vi.mock('./api')
+vi.mock('../items/api')
+vi.mock('../inbox/api')
+const mocked = vi.mocked(api)
+
+// Quarta-feira, 23/12/2026.
+const TODAY = '2026-12-23'
+
+let seq = 0
+function tx(overrides: Partial<Transaction> = {}): Transaction {
+  seq++
+  return {
+    id: `t${seq}`,
+    user_id: 'u',
+    kind: 'saida',
+    amount: 10,
+    description: 'Mercado',
+    category: null,
+    occurred_on: TODAY,
+    notes: null,
+    goal_id: null,
+    bill_id: null,
+    bill_due_on: null,
+    created_at: '2026-12-01T00:00:00Z',
+    updated_at: '2026-12-01T00:00:00Z',
+    ...overrides,
+  }
+}
+
+function bill(overrides: Partial<RecurringBillWithItem> = {}): RecurringBillWithItem {
+  return {
+    id: 'b1',
+    user_id: 'u',
+    name: 'Celular',
+    amount: 49.9,
+    category: 'Contas',
+    due_day: 28,
+    item_id: 'i1',
+    created_at: '2026-12-01T00:00:00Z',
+    updated_at: '2026-12-01T00:00:00Z',
+    item: { id: 'i1', date: '2026-12-28', rrule: 'FREQ=MONTHLY;BYMONTHDAY=28', archived_at: null },
+    ...overrides,
+  }
+}
+
+beforeEach(() => {
+  vi.resetAllMocks()
+  vi.useFakeTimers({ toFake: ['Date'] })
+  vi.setSystemTime(new Date(2026, 11, 23, 10, 0))
+  mocked.fetchTransactions.mockResolvedValue([])
+  mocked.fetchBills.mockResolvedValue([])
+  vi.mocked(itemsApi).fetchItems.mockResolvedValue([])
+  vi.mocked(itemsApi).fetchCompletions.mockResolvedValue([])
+  vi.mocked(inboxApi).fetchInbox.mockResolvedValue([])
+})
+afterEach(() => vi.useRealTimers())
+
+const card = (label: string) => screen.getByText(label, { selector: 'dt' }).parentElement!
+
+describe('Financeiro', () => {
+  it('mostra o resumo do mês: entradas, saídas e saldo', async () => {
+    mocked.fetchTransactions.mockResolvedValue([
+      tx({
+        kind: 'entrada',
+        amount: 1680,
+        description: 'Salário',
+        category: 'Salário',
+        occurred_on: '2026-12-05',
+      }),
+      tx({ amount: 1067.6, description: 'Mensalidade', occurred_on: '2026-12-10' }),
+      // Pagamento antecipado de conta de dezembro: fica fora do resumo de dezembro.
+      tx({ amount: 99, description: 'Antecipado', occurred_on: '2026-11-30' }),
+    ])
+    renderApp('/financeiro')
+
+    expect(
+      await screen.findByRole('heading', { name: 'Seu dinheiro, sem sustos' }),
+    ).toBeInTheDocument()
+    expect(mocked.fetchTransactions).toHaveBeenCalledWith('2026-12-01', '2026-12-31')
+    await waitFor(() => expect(card('Entradas')).toHaveTextContent('R$ 1.680,00'))
+    expect(card('Saídas')).toHaveTextContent('R$ 1.067,60')
+    expect(card('Saldo do mês')).toHaveTextContent('R$ 612,40')
+
+    const list = screen.getByRole('region', { name: 'Lançamentos' })
+    expect(
+      within(list).getByRole('button', { name: /Salário, entrada de R\$ 1\.680,00 em 05\/12/ }),
+    ).toBeInTheDocument()
+    expect(within(list).queryByText('Antecipado')).not.toBeInTheDocument()
+  })
+
+  it('registra um lançamento, com validação', async () => {
+    const user = userEvent.setup()
+    mocked.createTransaction.mockResolvedValue(tx())
+    renderApp('/financeiro')
+
+    await user.click(await screen.findByRole('button', { name: 'Lançamento' }))
+    const dialog = screen.getByRole('dialog', { name: 'Novo lançamento' })
+    await user.click(within(dialog).getByRole('button', { name: 'Salvar' }))
+    expect(within(dialog).getByLabelText('Valor (R$)')).toHaveFocus()
+    expect(within(dialog).getByText('Quanto foi?')).toBeInTheDocument()
+
+    await user.type(within(dialog).getByLabelText('Valor (R$)'), '12,345')
+    await user.click(within(dialog).getByRole('button', { name: 'Salvar' }))
+    expect(within(dialog).getByText('Use um valor como 49,90.')).toBeInTheDocument()
+
+    await user.clear(within(dialog).getByLabelText('Valor (R$)'))
+    await user.type(within(dialog).getByLabelText('Valor (R$)'), '1.234,56')
+    await user.click(within(dialog).getByRole('radio', { name: 'Entrada' }))
+    await user.type(within(dialog).getByLabelText('Descrição'), ' Bolsa ')
+    await user.type(within(dialog).getByLabelText(/Categoria/), 'Salário')
+    await user.click(within(dialog).getByRole('button', { name: 'Salvar' }))
+
+    await waitFor(() =>
+      expect(mocked.createTransaction).toHaveBeenCalledWith({
+        kind: 'entrada',
+        amount: 1234.56,
+        description: 'Bolsa',
+        category: 'Salário',
+        occurred_on: TODAY,
+        notes: null,
+      }),
+    )
+    expect(await screen.findByText('Entrada registrada.')).toBeInTheDocument()
+  })
+
+  it('edita e exclui um lançamento', async () => {
+    const user = userEvent.setup()
+    mocked.fetchTransactions.mockResolvedValue([
+      tx({ id: 't-x', amount: 49.9, description: 'Mercado' }),
+    ])
+    renderApp('/financeiro')
+
+    await user.click(await screen.findByRole('button', { name: /Mercado, saída de R\$ 49,90/ }))
+    const dialog = screen.getByRole('dialog', { name: 'Editar lançamento' })
+    expect(within(dialog).getByLabelText('Valor (R$)')).toHaveValue('49,90')
+    await user.click(within(dialog).getByRole('button', { name: 'Excluir' }))
+    await user.click(
+      within(within(dialog).getByRole('group', { name: 'Confirmar exclusão' })).getByRole(
+        'button',
+        {
+          name: 'Excluir',
+        },
+      ),
+    )
+    await waitFor(() => expect(mocked.deleteTransaction).toHaveBeenCalledWith('t-x'))
+  })
+
+  it('mostra as contas do mês e marca como paga', async () => {
+    const user = userEvent.setup()
+    mocked.fetchBills.mockResolvedValue([
+      bill(),
+      bill({
+        id: 'b2',
+        name: 'Aluguel',
+        amount: 800,
+        item: {
+          id: 'i2',
+          date: '2026-12-05',
+          rrule: 'FREQ=MONTHLY;BYMONTHDAY=5',
+          archived_at: null,
+        },
+      }),
+    ])
+    mocked.fetchTransactions.mockResolvedValue([
+      tx({
+        id: 'pay',
+        amount: 800,
+        description: 'Aluguel',
+        bill_id: 'b2',
+        bill_due_on: '2026-12-05',
+        occurred_on: '2026-12-04',
+      }),
+    ])
+    mocked.createTransaction.mockResolvedValue(tx())
+    renderApp('/financeiro')
+
+    const section = await screen.findByRole('region', { name: 'Contas do mês' })
+    await within(section).findByText('Celular')
+    expect(within(section).getByText('1 de 2 pagas')).toBeInTheDocument()
+    expect(within(section).getByText('paga em 04/12')).toBeInTheDocument()
+    expect(within(section).getByText('vence 28/12')).toBeInTheDocument()
+    expect(within(section).getByText('A vencer')).toBeInTheDocument()
+
+    await user.click(within(section).getByRole('button', { name: 'Marcar Celular como paga' }))
+    await waitFor(() =>
+      expect(mocked.createTransaction).toHaveBeenCalledWith({
+        kind: 'saida',
+        amount: 49.9,
+        description: 'Celular',
+        category: 'Contas',
+        occurred_on: TODAY,
+        bill_id: 'b1',
+        bill_due_on: '2026-12-28',
+      }),
+    )
+    expect(
+      await screen.findByText('Conta paga. Uma coisa a menos para lembrar.'),
+    ).toBeInTheDocument()
+
+    await user.click(within(section).getByRole('button', { name: 'Desfazer pagamento de Aluguel' }))
+    await waitFor(() => expect(mocked.deleteTransaction).toHaveBeenCalledWith('pay'))
+  })
+
+  it('cadastra uma conta fixa com o primeiro vencimento a partir de hoje', async () => {
+    const user = userEvent.setup()
+    mocked.createBill.mockResolvedValue(bill())
+    renderApp('/financeiro')
+
+    await user.click(await screen.findByRole('button', { name: 'Cadastrar conta fixa' }))
+    const dialog = screen.getByRole('dialog', { name: 'Nova conta fixa' })
+    await user.click(within(dialog).getByRole('button', { name: 'Salvar' }))
+    expect(within(dialog).getByText('Dê um nome à conta.')).toBeInTheDocument()
+    expect(within(dialog).getByText('Um dia de 1 a 31.')).toBeInTheDocument()
+
+    await user.type(within(dialog).getByLabelText('Nome'), 'Aluguel')
+    await user.type(within(dialog).getByLabelText('Valor (R$)'), '800')
+    await user.type(within(dialog).getByLabelText('Vence todo dia'), '31')
+    expect(
+      within(dialog).getByText('Primeiro vencimento: 31/12. Nos meses mais curtos, no último dia.'),
+    ).toBeInTheDocument()
+    await user.selectOptions(within(dialog).getByLabelText('Lembrar'), '3')
+    await user.click(within(dialog).getByRole('button', { name: 'Salvar' }))
+
+    await waitFor(() =>
+      expect(mocked.createBill).toHaveBeenCalledWith({
+        name: 'Aluguel',
+        amount: 800,
+        dueDay: 31,
+        category: null,
+        firstDue: '2026-12-31',
+        remindDays: 3,
+      }),
+    )
+    expect(
+      await screen.findByText('Conta criada. Ela já aparece na agenda todo mês.'),
+    ).toBeInTheDocument()
+  })
+
+  it('mudar o dia da conta recomeça no próximo vencimento', async () => {
+    const user = userEvent.setup()
+    mocked.fetchBills.mockResolvedValue([bill()])
+    mocked.updateBill.mockResolvedValue(bill())
+    renderApp('/financeiro')
+
+    await user.click(await screen.findByRole('button', { name: 'Editar Celular' }))
+    const dialog = screen.getByRole('dialog', { name: 'Editar conta fixa' })
+    await user.clear(within(dialog).getByLabelText('Vence todo dia'))
+    await user.type(within(dialog).getByLabelText('Vence todo dia'), '10')
+    await user.click(within(dialog).getByRole('button', { name: 'Salvar' }))
+
+    await waitFor(() =>
+      expect(mocked.updateBill).toHaveBeenCalledWith('b1', {
+        name: 'Celular',
+        amount: 49.9,
+        dueDay: 10,
+        category: 'Contas',
+        nextDue: '2027-01-10',
+      }),
+    )
+  })
+
+  it('navega entre os meses', async () => {
+    const user = userEvent.setup()
+    renderApp('/financeiro')
+
+    await user.click(await screen.findByRole('button', { name: 'Próximo mês' }))
+    expect(screen.getByText('janeiro de 2027')).toBeInTheDocument()
+    await waitFor(() =>
+      expect(mocked.fetchTransactions).toHaveBeenCalledWith('2027-01-01', '2027-01-31'),
+    )
+    await user.click(screen.getByRole('button', { name: 'Voltar para este mês' }))
+    expect(screen.getByText('dezembro de 2026')).toBeInTheDocument()
+  })
+})

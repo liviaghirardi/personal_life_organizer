@@ -4,6 +4,11 @@
  * Subconjunto suportado: FREQ=DAILY|WEEKLY|MONTHLY|YEARLY, INTERVAL, BYDAY
  * (só com WEEKLY), UNTIL (data) e COUNT. A data de início é items.date.
  * Como no RFC, "todo dia 31" pula os meses sem dia 31, e 29/02 só cai em ano bissexto.
+ *
+ * Com MONTHLY também vale um dia fixo do mês (Repeat.monthDay), usado pelas
+ * contas a pagar: BYMONTHDAY=N até 28; de 29 a 31 vira
+ * BYMONTHDAY=28,…,N;BYSETPOS=-1, que no RFC (e no Google Agenda) quer dizer
+ * "dia N, ou o último dia nos meses mais curtos".
  */
 import type { ItemCompletion } from '../../lib/db'
 import {
@@ -29,6 +34,11 @@ export type Repeat = {
   until?: ISODate
   /** Número máximo de ocorrências. */
   count?: number
+  /**
+   * Só com MONTHLY: dia fixo do mês (1 a 31). Nos meses sem esse dia, cai no
+   * último dia do mês. Sem ele, vale o dia da data de início.
+   */
+  monthDay?: number
 }
 
 const FREQS: Frequency[] = ['DAILY', 'WEEKLY', 'MONTHLY', 'YEARLY']
@@ -49,7 +59,16 @@ export function parseRRule(value: string | null | undefined): Repeat | null {
   const freq = parts.get('FREQ') as Frequency | undefined
   if (!freq || !FREQS.includes(freq)) return null
 
-  const known = new Set(['FREQ', 'INTERVAL', 'BYDAY', 'UNTIL', 'COUNT', 'WKST'])
+  const known = new Set([
+    'FREQ',
+    'INTERVAL',
+    'BYDAY',
+    'UNTIL',
+    'COUNT',
+    'WKST',
+    'BYMONTHDAY',
+    'BYSETPOS',
+  ])
   if ([...parts.keys()].some((k) => !known.has(k))) return null
 
   const interval = Number(parts.get('INTERVAL') ?? '1')
@@ -61,6 +80,13 @@ export function parseRRule(value: string | null | undefined): Repeat | null {
   if (byDay.length > 0 && freq !== 'WEEKLY') return null
 
   const repeat: Repeat = { freq, interval, byDay: sortWeekdays(byDay) }
+
+  if (parts.has('BYMONTHDAY') || parts.has('BYSETPOS')) {
+    if (freq !== 'MONTHLY') return null
+    const monthDay = parseMonthDay(parts.get('BYMONTHDAY'), parts.get('BYSETPOS'))
+    if (monthDay === null) return null
+    repeat.monthDay = monthDay
+  }
 
   const until = parts.get('UNTIL')
   if (until) {
@@ -80,9 +106,34 @@ export function parseRRule(value: string | null | undefined): Repeat | null {
   return repeat
 }
 
+/**
+ * Aceita só as duas formas que toRRule escreve: BYMONTHDAY=N (1 a 28) ou
+ * BYMONTHDAY=28,29,…,N;BYSETPOS=-1 (N de 29 a 31). Devolve N.
+ */
+function parseMonthDay(days: string | undefined, setPos: string | undefined): number | null {
+  if (!days) return null
+  const list = days.split(',').map(Number)
+  if (list.some((d) => !Number.isInteger(d))) return null
+  if (list.length === 1 && setPos === undefined) {
+    const [d] = list
+    return d >= 1 && d <= 28 ? d : null
+  }
+  const last = list.at(-1) ?? 0
+  const expected = Array.from({ length: last - 27 }, (_, i) => 28 + i)
+  const ok = setPos === '-1' && last >= 29 && last <= 31 && list.join(',') === expected.join(',')
+  return ok ? last : null
+}
+
+function monthDayRule(day: number): string {
+  if (day <= 28) return `BYMONTHDAY=${day}`
+  const days = Array.from({ length: day - 27 }, (_, i) => 28 + i)
+  return `BYMONTHDAY=${days.join(',')};BYSETPOS=-1`
+}
+
 export function toRRule(repeat: Repeat): string {
   const parts = [`FREQ=${repeat.freq}`]
   if (repeat.interval > 1) parts.push(`INTERVAL=${repeat.interval}`)
+  if (repeat.freq === 'MONTHLY' && repeat.monthDay) parts.push(monthDayRule(repeat.monthDay))
   if (repeat.freq === 'WEEKLY' && repeat.byDay.length > 0) {
     parts.push(`BYDAY=${sortWeekdays(repeat.byDay).join(',')}`)
   }
@@ -152,11 +203,21 @@ function* generate(start: ISODate, repeat: Repeat): Generator<ISODate> {
   const year0 = s.getUTCFullYear()
   const month0 = s.getUTCMonth() // 0-11
   const day = s.getUTCDate()
+  const monthDay = freq === 'MONTHLY' ? repeat.monthDay : undefined
 
   for (let i = 0; i < MAX_STEPS; i++) {
     const months = freq === 'MONTHLY' ? i * interval : i * interval * 12
     const total = month0 + months
-    const date = makeISODate(year0 + Math.floor(total / 12), (total % 12) + 1, day)
+    const year = year0 + Math.floor(total / 12)
+    const month = (total % 12) + 1
+    if (monthDay) {
+      // Dia fixo; nos meses mais curtos, o último dia.
+      const lastDay = new Date(Date.UTC(year, month, 0)).getUTCDate()
+      const date = makeISODate(year, month, Math.min(monthDay, lastDay))
+      if (date && date >= start) yield date
+      continue
+    }
+    const date = makeISODate(year, month, day)
     if (date) yield date
   }
 }
@@ -234,7 +295,8 @@ export function describeRepeat(repeat: Repeat | null, start?: ISODate | null): s
           : `A cada ${interval} semanas${names ? ` (${names})` : ''}`
     }
   } else if (freq === 'MONTHLY') {
-    const day = start ? ` no dia ${parseISODate(start).getUTCDate()}` : ''
+    const n = repeat.monthDay ?? (start ? parseISODate(start).getUTCDate() : null)
+    const day = n ? ` no dia ${n}${repeat.monthDay && n >= 29 ? ' (ou no último dia)' : ''}` : ''
     text = interval === 1 ? `Todo mês${day}` : `A cada ${interval} meses${day}`
   } else {
     text = interval === 1 ? 'Todo ano' : `A cada ${interval} anos`
