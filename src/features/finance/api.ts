@@ -1,4 +1,7 @@
 import type {
+  Budget,
+  BudgetChanges,
+  NewBudget,
   NewTransaction,
   RecurringBill,
   RecurringBillWithItem,
@@ -94,5 +97,31 @@ export async function updateBill(
 /** Exclui a conta e o item da agenda; os pagamentos ficam como saídas. */
 export async function deleteBill(id: string): Promise<void> {
   const { error } = await supabase.from('recurring_bills').delete().eq('id', id)
+  if (error) throw error
+}
+
+export async function fetchBudgets(): Promise<Budget[]> {
+  const { data, error } = await supabase
+    .from('budgets')
+    .select('*')
+    .order('position')
+    .order('category')
+  if (error) throw error
+  return data
+}
+
+export async function createBudget(values: NewBudget): Promise<Budget> {
+  const { data, error } = await supabase.from('budgets').insert(values).select().single()
+  if (error) throw error
+  return data
+}
+
+export async function updateBudget(id: string, changes: BudgetChanges): Promise<void> {
+  const { error } = await supabase.from('budgets').update(changes).eq('id', id)
+  if (error) throw error
+}
+
+export async function deleteBudget(id: string): Promise<void> {
+  const { error } = await supabase.from('budgets').delete().eq('id', id)
   if (error) throw error
 }

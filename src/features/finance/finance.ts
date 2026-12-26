@@ -3,7 +3,7 @@
  * Somas em centavos inteiros, para 0,1 + 0,2 dar 0,30 mesmo.
  */
 import { type ISODate, makeISODate } from '../../lib/dates'
-import type { RecurringBillWithItem, Transaction } from '../../lib/db'
+import type { Budget, RecurringBillWithItem, Transaction } from '../../lib/db'
 import { occurrencesBetween } from '../items/recurrence'
 
 // ------------------------------------------------------------------- dinheiro
@@ -194,6 +194,70 @@ export const BILL_STATUS_LABELS: Record<BillStatus, string> = {
 export function billMeta({ dueOn, payment }: MonthBill): string {
   if (payment) return `paga em ${shortDate(payment.occurred_on)}`
   return `vence ${shortDate(dueOn)}`
+}
+
+// ------------------------------------------------------------------- orçamento
+
+/** A partir de quanto do limite o orçamento entra em alerta. */
+export const BUDGET_WARNING_RATIO = 0.8
+
+export type BudgetLevel = 'ok' | 'perto' | 'acima'
+
+export type BudgetUsage = {
+  budget: Budget
+  spent: number
+  /** Quanto ainda cabe no limite; negativo quando passou. */
+  remaining: number
+  /** Gasto ÷ limite (1 = no limite). */
+  ratio: number
+  level: BudgetLevel
+}
+
+/** Mesma comparação do banco: sem espaços nas pontas e sem diferença de maiúsculas. */
+export const categoryKey = (category: string) => category.trim().toLocaleLowerCase('pt-BR')
+
+/** Nível do orçamento: abaixo de 80%, de 80% até o limite, ou acima dele. */
+export function budgetLevel(spentCents: number, limitCents: number): BudgetLevel {
+  if (spentCents > limitCents) return 'acima'
+  if (spentCents >= limitCents * BUDGET_WARNING_RATIO) return 'perto'
+  return 'ok'
+}
+
+/**
+ * Quanto já foi gasto em cada categoria com orçamento no mês: soma das saídas
+ * com data no mês e a mesma categoria. Entradas não contam.
+ */
+export function budgetUsage(
+  budgets: Budget[],
+  transactions: Transaction[],
+  month: MonthKey,
+): BudgetUsage[] {
+  const spentByCategory = new Map<string, number>()
+  for (const t of transactions) {
+    if (t.kind !== 'saida' || !t.category || monthOf(t.occurred_on) !== month) continue
+    const key = categoryKey(t.category)
+    spentByCategory.set(key, (spentByCategory.get(key) ?? 0) + toCents(t.amount))
+  }
+  return [...budgets]
+    .sort((a, b) => a.position - b.position || a.category.localeCompare(b.category, 'pt-BR'))
+    .map((budget) => {
+      const limit = toCents(budget.monthly_limit)
+      const spent = spentByCategory.get(categoryKey(budget.category)) ?? 0
+      return {
+        budget,
+        spent: fromCents(spent),
+        remaining: fromCents(limit - spent),
+        ratio: spent / limit,
+        level: budgetLevel(spent, limit),
+      }
+    })
+}
+
+/** Frase embaixo da barra: o que ainda cabe, ou quanto passou. */
+export function budgetMeta({ remaining, level }: BudgetUsage): string {
+  if (level === 'acima') return `Passou ${formatBRL(-remaining)} do limite`
+  if (remaining === 0) return 'Chegou ao limite'
+  return `Ainda cabem ${formatBRL(remaining)}`
 }
 
 // ------------------------------------------------------------------- categorias

@@ -1,6 +1,6 @@
 import { screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
-import type { RecurringBillWithItem, Transaction } from '../../lib/db'
+import type { Budget, RecurringBillWithItem, Transaction } from '../../lib/db'
 import { renderApp } from '../../test/renderApp'
 import * as inboxApi from '../inbox/api'
 import * as itemsApi from '../items/api'
@@ -51,12 +51,26 @@ function bill(overrides: Partial<RecurringBillWithItem> = {}): RecurringBillWith
   }
 }
 
+function budget(overrides: Partial<Budget> = {}): Budget {
+  return {
+    id: 'o1',
+    user_id: 'u',
+    category: 'Alimentação',
+    monthly_limit: 300,
+    position: 0,
+    created_at: '2026-12-01T00:00:00Z',
+    updated_at: '2026-12-01T00:00:00Z',
+    ...overrides,
+  }
+}
+
 beforeEach(() => {
   vi.resetAllMocks()
   vi.useFakeTimers({ toFake: ['Date'] })
   vi.setSystemTime(new Date(2026, 11, 23, 10, 0))
   mocked.fetchTransactions.mockResolvedValue([])
   mocked.fetchBills.mockResolvedValue([])
+  mocked.fetchBudgets.mockResolvedValue([])
   vi.mocked(itemsApi).fetchItems.mockResolvedValue([])
   vi.mocked(itemsApi).fetchCompletions.mockResolvedValue([])
   vi.mocked(inboxApi).fetchInbox.mockResolvedValue([])
@@ -278,5 +292,103 @@ describe('Financeiro', () => {
     )
     await user.click(screen.getByRole('button', { name: 'Voltar para este mês' }))
     expect(screen.getByText('dezembro de 2026')).toBeInTheDocument()
+  })
+
+  it('mostra o orçamento de cada categoria com alerta perto e acima do limite', async () => {
+    mocked.fetchBudgets.mockResolvedValue([
+      budget({ id: 'o1', category: 'Alimentação', monthly_limit: 300, position: 0 }),
+      budget({ id: 'o2', category: 'Lazer', monthly_limit: 100, position: 1 }),
+      budget({ id: 'o3', category: 'Transporte', monthly_limit: 200, position: 2 }),
+    ])
+    mocked.fetchTransactions.mockResolvedValue([
+      tx({ amount: 250, category: 'Alimentação' }),
+      tx({ amount: 130, category: 'Lazer' }),
+      tx({ amount: 20, category: 'Transporte' }),
+    ])
+    renderApp('/financeiro')
+
+    const section = await screen.findByRole('region', { name: 'Orçamento do mês' })
+    const food = await within(section).findByRole('listitem', { name: 'Alimentação' })
+    expect(food).toHaveTextContent('R$ 250,00 de R$ 300,00')
+    expect(food).toHaveTextContent('Ainda cabem R$ 50,00 · 83%')
+    expect(within(food).getByText('Perto do limite')).toBeInTheDocument()
+    expect(food.querySelector('[data-level]')).toHaveAttribute('data-level', 'perto')
+
+    const fun = within(section).getByRole('listitem', { name: 'Lazer' })
+    expect(fun).toHaveTextContent('Passou R$ 30,00 do limite · 130%')
+    expect(within(fun).getByText('Acima do limite')).toBeInTheDocument()
+    expect(fun.querySelector<HTMLElement>('[data-level]')!.style.width).toBe('100%')
+
+    const transport = within(section).getByRole('listitem', { name: 'Transporte' })
+    expect(transport).toHaveTextContent('Ainda cabem R$ 180,00 · 10%')
+    expect(within(transport).queryByText(/limite$/)).not.toBeInTheDocument()
+  })
+
+  it('cria um orçamento e recusa categoria que já tem um', async () => {
+    const user = userEvent.setup()
+    mocked.fetchBudgets.mockResolvedValue([budget()])
+    mocked.createBudget.mockResolvedValue(budget({ id: 'o2', category: 'Lazer' }))
+    renderApp('/financeiro')
+
+    await user.click(await screen.findByRole('button', { name: 'Novo orçamento' }))
+    const dialog = screen.getByRole('dialog', { name: 'Novo orçamento' })
+    await user.type(within(dialog).getByLabelText('Categoria'), ' alimentação')
+    await user.type(within(dialog).getByLabelText('Limite por mês (R$)'), '150')
+    await user.click(within(dialog).getByRole('button', { name: 'Salvar' }))
+    expect(
+      within(dialog).getByText('Essa categoria já tem orçamento. Edite o que já existe.'),
+    ).toBeInTheDocument()
+    expect(mocked.createBudget).not.toHaveBeenCalled()
+
+    await user.clear(within(dialog).getByLabelText('Categoria'))
+    await user.type(within(dialog).getByLabelText('Categoria'), 'Lazer')
+    await user.click(within(dialog).getByRole('button', { name: 'Salvar' }))
+    await waitFor(() =>
+      expect(mocked.createBudget).toHaveBeenCalledWith({
+        category: 'Lazer',
+        monthly_limit: 150,
+        position: 1,
+      }),
+    )
+    expect(await screen.findByText('Orçamento criado.')).toBeInTheDocument()
+  })
+
+  it('edita e exclui um orçamento', async () => {
+    const user = userEvent.setup()
+    mocked.fetchBudgets.mockResolvedValue([budget()])
+    mocked.updateBudget.mockResolvedValue()
+    mocked.deleteBudget.mockResolvedValue()
+    renderApp('/financeiro')
+
+    await user.click(await screen.findByRole('button', { name: 'Editar orçamento de Alimentação' }))
+    let dialog = screen.getByRole('dialog', { name: 'Editar orçamento' })
+    const limit = within(dialog).getByLabelText('Limite por mês (R$)')
+    expect(limit).toHaveValue('300,00')
+    await user.clear(limit)
+    await user.type(limit, '350,50')
+    await user.click(within(dialog).getByRole('button', { name: 'Salvar' }))
+    await waitFor(() =>
+      expect(mocked.updateBudget).toHaveBeenCalledWith('o1', {
+        category: 'Alimentação',
+        monthly_limit: 350.5,
+      }),
+    )
+
+    await user.click(screen.getByRole('button', { name: 'Editar orçamento de Alimentação' }))
+    dialog = screen.getByRole('dialog', { name: 'Editar orçamento' })
+    await user.click(within(dialog).getByRole('button', { name: 'Excluir' }))
+    await user.click(
+      within(within(dialog).getByRole('group', { name: 'Confirmar exclusão' })).getByRole(
+        'button',
+        { name: 'Excluir' },
+      ),
+    )
+    await waitFor(() => expect(mocked.deleteBudget).toHaveBeenCalledWith('o1'))
+  })
+
+  it('sem orçamento, explica e oferece criar', async () => {
+    renderApp('/financeiro')
+    const section = await screen.findByRole('region', { name: 'Orçamento do mês' })
+    expect(within(section).getByRole('button', { name: 'Criar orçamento' })).toBeInTheDocument()
   })
 })

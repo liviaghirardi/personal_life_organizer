@@ -1,7 +1,10 @@
-import type { RecurringBillWithItem, Transaction } from '../../lib/db'
+import type { Budget, RecurringBillWithItem, Transaction } from '../../lib/db'
 import {
   addMonths,
   billsOfMonth,
+  budgetLevel,
+  budgetMeta,
+  budgetUsage,
   categorySuggestions,
   dueDateIn,
   formatBRL,
@@ -203,5 +206,77 @@ describe('categorias', () => {
     expect(list.slice(0, 2)).toEqual(['Pet', 'alimentação'])
     expect(list.filter((c) => c.toLowerCase() === 'alimentação')).toHaveLength(1)
     expect(list).toContain('Transporte')
+  })
+})
+
+function budget(overrides: Partial<Budget> = {}): Budget {
+  return {
+    id: 'o1',
+    user_id: 'u',
+    category: 'Alimentação',
+    monthly_limit: 300,
+    position: 0,
+    created_at: '2026-12-01T00:00:00Z',
+    updated_at: '2026-12-01T00:00:00Z',
+    ...overrides,
+  }
+}
+
+describe('orçamento por categoria', () => {
+  it('soma só as saídas do mês com a mesma categoria', () => {
+    const [usage] = budgetUsage(
+      [budget()],
+      [
+        tx({ amount: 120.1, category: 'Alimentação' }),
+        // Mesma categoria escrita de outro jeito.
+        tx({ amount: 80.2, category: '  alimentação ' }),
+        // Não contam: entrada, outra categoria, sem categoria, outro mês.
+        tx({ kind: 'entrada', amount: 500, category: 'Alimentação' }),
+        tx({ amount: 40, category: 'Lazer' }),
+        tx({ amount: 40, category: null }),
+        tx({ amount: 99, category: 'Alimentação', occurred_on: '2026-11-30' }),
+      ],
+      '2026-12',
+    )
+    expect(usage.spent).toBe(200.3)
+    expect(usage.remaining).toBe(99.7)
+    expect(usage.level).toBe('ok')
+    expect(budgetMeta(usage)).toBe('Ainda cabem R$ 99,70')
+  })
+
+  it('fica em alerta a partir de 80% e acima quando passa do limite', () => {
+    // Em centavos: limite de R$ 300,00.
+    expect(budgetLevel(23_999, 30_000)).toBe('ok')
+    expect(budgetLevel(24_000, 30_000)).toBe('perto')
+    expect(budgetLevel(30_000, 30_000)).toBe('perto')
+    expect(budgetLevel(30_001, 30_000)).toBe('acima')
+  })
+
+  it('diz quanto passou ou que chegou ao limite', () => {
+    const [over, exact] = budgetUsage(
+      [budget(), budget({ id: 'o2', category: 'Lazer', monthly_limit: 50, position: 1 })],
+      [tx({ amount: 345.5, category: 'Alimentação' }), tx({ amount: 50, category: 'Lazer' })],
+      '2026-12',
+    )
+    expect(over.level).toBe('acima')
+    expect(over.ratio).toBeCloseTo(1.1517, 3)
+    expect(budgetMeta(over)).toBe('Passou R$ 45,50 do limite')
+    expect(exact.level).toBe('perto')
+    expect(budgetMeta(exact)).toBe('Chegou ao limite')
+  })
+
+  it('categoria sem gasto aparece zerada, na ordem definida', () => {
+    const usage = budgetUsage(
+      [
+        budget({ id: 'o2', category: 'Transporte', position: 1 }),
+        budget({ id: 'o1', category: 'Lazer', position: 0 }),
+      ],
+      [],
+      '2026-12',
+    )
+    expect(usage.map((u) => [u.budget.category, u.spent, u.level])).toEqual([
+      ['Lazer', 0, 'ok'],
+      ['Transporte', 0, 'ok'],
+    ])
   })
 })
