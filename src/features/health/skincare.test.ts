@@ -116,6 +116,8 @@ describe('skincare', () => {
         category: 'Skincare',
         checked_at: null,
         skincare_product_id: 'p3',
+        source: 'skincare',
+        meal_id: null,
         position: 0,
         created_at: '',
         updated_at: '',

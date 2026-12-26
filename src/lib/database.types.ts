@@ -1109,10 +1109,12 @@ export type Database = {
           checked_at: string | null
           created_at: string
           id: string
+          meal_id: string | null
           name: string
           position: number
           quantity: string | null
           skincare_product_id: string | null
+          source: Database["public"]["Enums"]["shopping_source"]
           updated_at: string
           user_id: string
         }
@@ -1122,10 +1124,12 @@ export type Database = {
           checked_at?: string | null
           created_at?: string
           id?: string
+          meal_id?: string | null
           name: string
           position?: number
           quantity?: string | null
           skincare_product_id?: string | null
+          source?: Database["public"]["Enums"]["shopping_source"]
           updated_at?: string
           user_id?: string
         }
@@ -1134,14 +1138,23 @@ export type Database = {
           checked_at?: string | null
           created_at?: string
           id?: string
+          meal_id?: string | null
           name?: string
           position?: number
           quantity?: string | null
           skincare_product_id?: string | null
+          source?: Database["public"]["Enums"]["shopping_source"]
           updated_at?: string
           user_id?: string
         }
         Relationships: [
+          {
+            foreignKeyName: "shopping_items_meal_fk"
+            columns: ["meal_id", "user_id"]
+            isOneToOne: false
+            referencedRelation: "meals"
+            referencedColumns: ["id", "user_id"]
+          },
           {
             foreignKeyName: "shopping_items_skincare_fk"
             columns: ["skincare_product_id", "user_id"]
@@ -1689,6 +1702,7 @@ export type Database = {
       notebook_tag: "aula" | "resumo" | "trabalho"
       practice_goal_unit: "minutos" | "licoes"
       practice_kind: "idioma" | "curso"
+      shopping_source: "avulso" | "skincare" | "dieta"
       skincare_routine: "manha" | "noite"
       transaction_kind: "entrada" | "saida"
     }
@@ -1839,6 +1853,7 @@ export const Constants = {
       notebook_tag: ["aula", "resumo", "trabalho"],
       practice_goal_unit: ["minutos", "licoes"],
       practice_kind: ["idioma", "curso"],
+      shopping_source: ["avulso", "skincare", "dieta"],
       skincare_routine: ["manha", "noite"],
       transaction_kind: ["entrada", "saida"],
     },
