@@ -122,6 +122,37 @@ export type Database = {
         }
         Relationships: []
       }
+      career_feedbacks: {
+        Row: {
+          author: string
+          content: string
+          created_at: string
+          id: string
+          received_on: string
+          updated_at: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          author: string
+          content: string
+          created_at?: string
+          id?: string
+          received_on?: string
+          updated_at?: string
+          user_id?: string
+        }
+        Update: {
+          author?: string
+          content?: string
+          created_at?: string
+          id?: string
+          received_on?: string
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
       contest_days_off: {
         Row: {
           contest_id: string
