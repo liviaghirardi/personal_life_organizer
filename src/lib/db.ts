@@ -109,6 +109,12 @@ export type MealCheck = Table<'meal_checks'>['Row']
 export type DietSettings = Table<'diet_settings'>['Row']
 export type WaterDay = Table<'water_days'>['Row']
 
+export type WorkoutExercise = Table<'workout_exercises'>['Row']
+export type NewWorkoutExercise = Table<'workout_exercises'>['Insert']
+export type WorkoutExerciseChanges = Table<'workout_exercises'>['Update']
+export type WorkoutSet = Table<'workout_sets'>['Row']
+export type NewWorkoutSet = Table<'workout_sets'>['Insert']
+
 export type RecurringBill = Table<'recurring_bills'>['Row']
 /** Conta com o item da agenda que dá os vencimentos. */
 export type RecurringBillWithItem = RecurringBill & {
