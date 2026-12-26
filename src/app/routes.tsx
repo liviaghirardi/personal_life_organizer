@@ -9,6 +9,7 @@ import { CoursePage } from '../features/studies/CoursePage'
 import { StudiesPage } from '../features/studies/StudiesPage'
 import { InboxPage } from '../features/inbox/InboxPage'
 import { OverviewPage } from '../features/overview/OverviewPage'
+import { PinGate } from '../features/pin/PinGate'
 import { SettingsPage } from '../features/settings/SettingsPage'
 import { ReviewPage } from '../features/review/ReviewPage'
 import { ShoppingPage } from '../features/shopping/ShoppingPage'
@@ -30,13 +31,27 @@ export const routes: RouteObject[] = [
             .filter((m) => !['/', '/agenda', '/estudos', '/financeiro', '/saude'].includes(m.path))
             .map((m) => ({
               path: m.path.slice(1),
-              element: <ModulePlaceholder title={m.label} />,
+              element:
+                m.path === '/diario' ? (
+                  <PinGate title={m.label}>
+                    <ModulePlaceholder title={m.label} />
+                  </PinGate>
+                ) : (
+                  <ModulePlaceholder title={m.label} />
+                ),
             })),
           { path: 'agenda', element: <AgendaPage /> },
           { path: 'estudos', element: <StudiesPage /> },
           { path: 'estudos/concursos/:id', element: <ContestPage /> },
           { path: 'estudos/disciplinas/:id', element: <CoursePage /> },
-          { path: 'financeiro', element: <FinancePage /> },
+          {
+            path: 'financeiro',
+            element: (
+              <PinGate title="Financeiro">
+                <FinancePage />
+              </PinGate>
+            ),
+          },
           { path: 'saude', element: <HealthPage /> },
           { path: 'habitos', element: <HabitsPage /> },
           { path: 'revisao', element: <ReviewPage /> },
