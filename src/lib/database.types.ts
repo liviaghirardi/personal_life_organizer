@@ -347,6 +347,28 @@ export type Database = {
         }
         Relationships: []
       }
+      diet_settings: {
+        Row: {
+          glass_ml: number
+          updated_at: string
+          user_id: string
+          water_goal_ml: number
+        }
+        ComputedFields: never
+        Insert: {
+          glass_ml?: number
+          updated_at?: string
+          user_id?: string
+          water_goal_ml?: number
+        }
+        Update: {
+          glass_ml?: number
+          updated_at?: string
+          user_id?: string
+          water_goal_ml?: number
+        }
+        Relationships: []
+      }
       financial_goals: {
         Row: {
           achieved_at: string | null
@@ -610,6 +632,67 @@ export type Database = {
             referencedColumns: ["id", "user_id"]
           },
         ]
+      }
+      meal_checks: {
+        Row: {
+          created_at: string
+          day: string
+          meal_id: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          day: string
+          meal_id: string
+          user_id?: string
+        }
+        Update: {
+          created_at?: string
+          day?: string
+          meal_id?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "meal_checks_meal_fk"
+            columns: ["meal_id", "user_id"]
+            isOneToOne: false
+            referencedRelation: "meals"
+            referencedColumns: ["id", "user_id"]
+          },
+        ]
+      }
+      meals: {
+        Row: {
+          at_time: string
+          created_at: string
+          id: string
+          name: string
+          notes: string | null
+          updated_at: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          at_time: string
+          created_at?: string
+          id?: string
+          name: string
+          notes?: string | null
+          updated_at?: string
+          user_id?: string
+        }
+        Update: {
+          at_time?: string
+          created_at?: string
+          id?: string
+          name?: string
+          notes?: string | null
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: []
       }
       notebook_pages: {
         Row: {
@@ -1027,11 +1110,52 @@ export type Database = {
           },
         ]
       }
+      water_days: {
+        Row: {
+          day: string
+          goal_ml: number
+          ml: number
+          updated_at: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          day: string
+          goal_ml: number
+          ml?: number
+          updated_at?: string
+          user_id?: string
+        }
+        Update: {
+          day?: string
+          goal_ml?: number
+          ml?: number
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
     }
     Views: {
       [_ in never]: never
     }
     Functions: {
+      add_water: {
+        Args: { p_day: string; p_delta_ml: number }
+        Returns: {
+          day: string
+          goal_ml: number
+          ml: number
+          updated_at: string
+          user_id: string
+        }
+        SetofOptions: {
+          from: "*"
+          to: "water_days"
+          isOneToOne: true
+          isSetofReturn: false
+        }
+      }
       adjust_contest_schedule: {
         Args: {
           p_apply?: boolean

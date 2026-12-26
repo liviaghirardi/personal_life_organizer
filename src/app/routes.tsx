@@ -3,6 +3,7 @@ import { AgendaPage } from '../features/agenda/AgendaPage'
 import { LoginPage } from '../features/auth/LoginPage'
 import { FinancePage } from '../features/finance/FinancePage'
 import { HabitsPage } from '../features/habits/HabitsPage'
+import { HealthPage } from '../features/health/HealthPage'
 import { ContestPage } from '../features/studies/ContestPage'
 import { CoursePage } from '../features/studies/CoursePage'
 import { StudiesPage } from '../features/studies/StudiesPage'
@@ -23,7 +24,7 @@ export const routes: RouteObject[] = [
         children: [
           { index: true, element: <OverviewPage /> },
           ...[...modules, settingsModule]
-            .filter((m) => !['/', '/agenda', '/estudos', '/financeiro'].includes(m.path))
+            .filter((m) => !['/', '/agenda', '/estudos', '/financeiro', '/saude'].includes(m.path))
             .map((m) => ({
               path: m.path.slice(1),
               element: <ModulePlaceholder title={m.label} />,
@@ -33,6 +34,7 @@ export const routes: RouteObject[] = [
           { path: 'estudos/concursos/:id', element: <ContestPage /> },
           { path: 'estudos/disciplinas/:id', element: <CoursePage /> },
           { path: 'financeiro', element: <FinancePage /> },
+          { path: 'saude', element: <HealthPage /> },
           { path: 'habitos', element: <HabitsPage /> },
           { path: 'caixa-de-entrada', element: <InboxPage /> },
           { path: 'mais', element: <MorePage /> },

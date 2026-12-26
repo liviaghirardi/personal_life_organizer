@@ -1,0 +1,81 @@
+import type { ISODate } from '../../lib/dates'
+import type { DietSettings, Meal, MealChanges, MealCheck, NewMeal, WaterDay } from '../../lib/db'
+import { supabase } from '../../lib/supabase'
+
+export async function fetchMeals(): Promise<Meal[]> {
+  const { data, error } = await supabase.from('meals').select('*').order('at_time').order('name')
+  if (error) throw error
+  return data
+}
+
+export async function createMeal(values: NewMeal): Promise<Meal> {
+  const { data, error } = await supabase.from('meals').insert(values).select().single()
+  if (error) throw error
+  return data
+}
+
+export async function updateMeal(id: string, changes: MealChanges): Promise<void> {
+  const { error } = await supabase.from('meals').update(changes).eq('id', id)
+  if (error) throw error
+}
+
+/** Exclui a refeição do plano e as marcações dela. */
+export async function deleteMeal(id: string): Promise<void> {
+  const { error } = await supabase.from('meals').delete().eq('id', id)
+  if (error) throw error
+}
+
+export async function fetchMealChecks(from: ISODate, to: ISODate): Promise<MealCheck[]> {
+  const { data, error } = await supabase
+    .from('meal_checks')
+    .select('*')
+    .gte('day', from)
+    .lte('day', to)
+  if (error) throw error
+  return data
+}
+
+export async function checkMeal(mealId: string, day: ISODate): Promise<void> {
+  // Marcar de novo (outra aba já marcou) não é erro.
+  const { error } = await supabase
+    .from('meal_checks')
+    .upsert({ meal_id: mealId, day }, { onConflict: 'meal_id,day', ignoreDuplicates: true })
+  if (error) throw error
+}
+
+export async function uncheckMeal(mealId: string, day: ISODate): Promise<void> {
+  const { error } = await supabase.from('meal_checks').delete().eq('meal_id', mealId).eq('day', day)
+  if (error) throw error
+}
+
+export async function fetchDietSettings(): Promise<DietSettings | null> {
+  const { data, error } = await supabase.from('diet_settings').select('*').maybeSingle()
+  if (error) throw error
+  return data
+}
+
+export async function saveDietSettings(values: {
+  water_goal_ml: number
+  glass_ml: number
+}): Promise<void> {
+  // user_id vem do default auth.uid(); a linha é uma só por pessoa.
+  const { error } = await supabase.from('diet_settings').upsert(values, { onConflict: 'user_id' })
+  if (error) throw error
+}
+
+export async function fetchWaterDays(from: ISODate, to: ISODate): Promise<WaterDay[]> {
+  const { data, error } = await supabase
+    .from('water_days')
+    .select('*')
+    .gte('day', from)
+    .lte('day', to)
+  if (error) throw error
+  return data
+}
+
+/** Soma (ou tira, com valor negativo) água no dia; o banco não deixa ficar abaixo de zero. */
+export async function addWater(day: ISODate, deltaMl: number): Promise<WaterDay> {
+  const { data, error } = await supabase.rpc('add_water', { p_day: day, p_delta_ml: deltaMl })
+  if (error) throw error
+  return data
+}
