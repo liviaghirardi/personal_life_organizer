@@ -35,7 +35,7 @@ const STATUS_LABEL: Record<PreviewRow['status'], string> = {
 
 const STATUS_STYLE: Record<PreviewRow['status'], string> = {
   novo: 'bg-sage text-deep-aubergine',
-  duplicado: 'bg-[#f1eaf5] text-plum',
+  duplicado: 'bg-lilac-wash text-plum',
   invalido: 'bg-rose-dust text-deep-aubergine',
 }
 
@@ -313,7 +313,7 @@ export function ImportDialog({ onClose }: { onClose: () => void }) {
             type="button"
             onClick={() => void onConfirm()}
             disabled={chosen.length === 0 || importMutation.isPending}
-            className="min-h-11 rounded-xl bg-plum px-5 text-sm font-medium text-white hover:bg-deep-aubergine disabled:opacity-60"
+            className="min-h-11 rounded-xl bg-plum px-5 text-sm font-medium text-on-accent hover:bg-deep-aubergine disabled:opacity-60"
           >
             {importMutation.isPending
               ? 'Importando…'

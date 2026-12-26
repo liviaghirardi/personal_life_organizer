@@ -32,7 +32,7 @@ import { QuestionsSection } from './QuestionsSection'
 import { plannedFor } from './schedule'
 import { ScheduleSection } from './ScheduleSection'
 
-const card = 'rounded-card border border-line bg-white'
+const card = 'rounded-card border border-line bg-surface'
 const iconButton =
   'flex size-9 shrink-0 items-center justify-center rounded-lg text-muted hover:bg-porcelain hover:text-plum'
 const SAVE_ERROR = 'Não deu para salvar agora. Tente de novo.'
@@ -127,7 +127,7 @@ function ContestView({ contest, back }: { contest: ContestDetail; back: ReactNod
           <button
             type="button"
             onClick={() => setEditing(true)}
-            className="flex min-h-11 items-center gap-2 rounded-xl border border-line bg-white px-4 text-sm font-medium hover:bg-lavender-mist"
+            className="flex min-h-11 items-center gap-2 rounded-xl border border-line bg-surface px-4 text-sm font-medium hover:bg-lavender-mist"
           >
             <Pencil size={15} strokeWidth={1.6} aria-hidden="true" />
             Editar concurso
@@ -324,7 +324,7 @@ function SubjectCard({
                       },
                     })
                   }
-                  className="min-h-9 rounded-lg bg-plum px-3 text-xs font-medium text-white"
+                  className="min-h-9 rounded-lg bg-plum px-3 text-xs font-medium text-on-accent"
                 >
                   Excluir matéria e tópicos
                 </button>
@@ -413,12 +413,12 @@ function AddSubjectForm({
           placeholder="Ex.: Língua Portuguesa"
           aria-invalid={error ? true : undefined}
           aria-describedby={error ? `${id}-error` : undefined}
-          className="min-h-11 min-w-0 flex-1 rounded-xl border border-line bg-white px-3"
+          className="min-h-11 min-w-0 flex-1 rounded-xl border border-line bg-surface px-3"
         />
         <button
           type="submit"
           disabled={create.isPending}
-          className="min-h-11 rounded-xl bg-plum px-4 text-sm font-medium text-white hover:bg-deep-aubergine disabled:opacity-60"
+          className="min-h-11 rounded-xl bg-plum px-4 text-sm font-medium text-on-accent hover:bg-deep-aubergine disabled:opacity-60"
         >
           Adicionar
         </button>
@@ -531,7 +531,7 @@ function TopicRow({
           }
           onBlur={() => setConfirming(false)}
           autoFocus
-          className="min-h-9 rounded-lg bg-plum px-3 text-xs font-medium text-white"
+          className="min-h-9 rounded-lg bg-plum px-3 text-xs font-medium text-on-accent"
         >
           Confirmar exclusão
         </button>
@@ -594,7 +594,7 @@ function AddTopicsForm({ subject }: { subject: SubjectWithTopics }) {
         placeholder={'Um por linha. Dá para colar a lista do edital:\n1. Ortografia\n2. Crase'}
         aria-describedby={`${id}-hint${error ? ` ${id}-error` : ''}`}
         aria-invalid={error ? true : undefined}
-        className="w-full rounded-xl border border-line bg-white px-3 py-2 text-sm"
+        className="w-full rounded-xl border border-line bg-surface px-3 py-2 text-sm"
       />
       <p id={`${id}-hint`} className="sr-only">
         Um tópico por linha. Números e marcadores do edital são removidos.
@@ -708,10 +708,10 @@ function ReviewCell({
       }
       className={`inline-flex min-h-9 min-w-[58px] items-center justify-center gap-1 rounded-lg border px-2 text-xs tabular-nums sm:min-w-[72px] ${
         review.done
-          ? 'border-[#9dbfa3] bg-sage text-[#4f6b55]'
+          ? 'border-sage-strong bg-sage text-sage-ink-soft'
           : review.date === today
             ? 'border-orchid bg-lavender-mist font-semibold text-plum'
-            : 'border-line bg-white hover:bg-porcelain'
+            : 'border-line bg-surface hover:bg-porcelain'
       }`}
     >
       {review.done && <Check size={13} strokeWidth={2.4} aria-hidden="true" />}
@@ -757,11 +757,11 @@ function InlineEdit({
         onKeyDown={onKeyDown}
         autoFocus
         maxLength={300}
-        className="min-h-10 min-w-0 flex-1 rounded-lg border border-line bg-white px-3 text-sm"
+        className="min-h-10 min-w-0 flex-1 rounded-lg border border-line bg-surface px-3 text-sm"
       />
       <button
         type="submit"
-        className="min-h-10 rounded-lg bg-plum px-3 text-xs font-medium text-white"
+        className="min-h-10 rounded-lg bg-plum px-3 text-xs font-medium text-on-accent"
       >
         Salvar
       </button>

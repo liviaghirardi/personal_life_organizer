@@ -26,7 +26,7 @@ import {
   workoutRange,
 } from './workout'
 
-const card = 'rounded-card border border-line bg-white'
+const card = 'rounded-card border border-line bg-surface'
 
 const TREND_ICON: Record<Trend, typeof ArrowUpRight> = {
   subiu: ArrowUpRight,
@@ -75,7 +75,7 @@ export function WorkoutSection({ today }: { today: ISODate }) {
               onClick={() => setWeekday(i)}
               aria-pressed={weekday === i}
               aria-label={`${name}${i === todayIndex ? ', hoje' : ''}${count ? `, ${count} ${count === 1 ? 'exercício' : 'exercícios'}` : ''}`}
-              className="flex min-h-11 min-w-11 flex-col items-center justify-center rounded-xl px-2 text-sm hover:bg-porcelain aria-pressed:bg-plum aria-pressed:font-semibold aria-pressed:text-white aria-pressed:hover:bg-plum"
+              className="flex min-h-11 min-w-11 flex-col items-center justify-center rounded-xl px-2 text-sm hover:bg-porcelain aria-pressed:bg-plum aria-pressed:font-semibold aria-pressed:text-on-accent aria-pressed:hover:bg-plum"
             >
               <span aria-hidden="true">{name.slice(0, 3).toLowerCase()}</span>
               <span
@@ -224,7 +224,7 @@ function ExerciseItem({
                       })
                     }
                     aria-label={`Apagar ${i + 1}ª série de ${exercise.name}`}
-                    className="flex size-8 items-center justify-center rounded-full text-muted hover:bg-white"
+                    className="flex size-8 items-center justify-center rounded-full text-muted hover:bg-surface"
                   >
                     <X size={14} strokeWidth={2} aria-hidden="true" />
                   </button>
@@ -234,7 +234,7 @@ function ExerciseItem({
           )}
           {comparison && TrendIcon && (
             <p
-              className={`flex items-center gap-1.5 text-sm ${comparison.trend === 'subiu' ? 'text-[#4f7a5a]' : comparison.trend === 'desceu' ? 'text-plum' : 'text-muted'}`}
+              className={`flex items-center gap-1.5 text-sm ${comparison.trend === 'subiu' ? 'text-success' : comparison.trend === 'desceu' ? 'text-plum' : 'text-muted'}`}
             >
               <TrendIcon size={16} strokeWidth={1.8} aria-hidden="true" />
               {comparison.text}
@@ -298,7 +298,7 @@ function SetForm({
     }
   }
 
-  const input = 'min-h-11 w-full rounded-xl border border-line bg-white px-3'
+  const input = 'min-h-11 w-full rounded-xl border border-line bg-surface px-3'
   return (
     <form
       onSubmit={onSubmit}
@@ -350,7 +350,7 @@ function SetForm({
       <button
         type="submit"
         disabled={create.isPending}
-        className="mt-5 flex min-h-11 items-center gap-1.5 rounded-xl bg-plum px-4 text-sm font-medium text-white hover:bg-deep-aubergine disabled:opacity-60"
+        className="mt-5 flex min-h-11 items-center gap-1.5 rounded-xl bg-plum px-4 text-sm font-medium text-on-accent hover:bg-deep-aubergine disabled:opacity-60"
       >
         <Plus size={16} strokeWidth={2} aria-hidden="true" />
         Registrar série

@@ -166,7 +166,7 @@ export function ContestForm({ contest, onClose }: { contest?: Contest; onClose: 
             onChange={(e) => set('notes')(e.target.value)}
             rows={3}
             maxLength={20000}
-            className="w-full rounded-xl border border-line bg-white px-3 py-2"
+            className="w-full rounded-xl border border-line bg-surface px-3 py-2"
           />
         </Field>
 
@@ -197,7 +197,7 @@ export function ContestForm({ contest, onClose }: { contest?: Contest; onClose: 
                 type="button"
                 onClick={onDelete}
                 disabled={remove.isPending}
-                className="min-h-11 rounded-xl bg-plum px-4 text-sm font-medium text-white hover:bg-deep-aubergine disabled:opacity-60"
+                className="min-h-11 rounded-xl bg-plum px-4 text-sm font-medium text-on-accent hover:bg-deep-aubergine disabled:opacity-60"
               >
                 {remove.isPending ? 'Excluindo…' : 'Excluir'}
               </button>
@@ -224,7 +224,7 @@ export function ContestForm({ contest, onClose }: { contest?: Contest; onClose: 
               <button
                 type="submit"
                 disabled={saving}
-                className="min-h-11 rounded-xl bg-plum px-5 text-sm font-medium text-white hover:bg-deep-aubergine disabled:opacity-60"
+                className="min-h-11 rounded-xl bg-plum px-5 text-sm font-medium text-on-accent hover:bg-deep-aubergine disabled:opacity-60"
               >
                 {saving ? 'Salvando…' : 'Salvar'}
               </button>

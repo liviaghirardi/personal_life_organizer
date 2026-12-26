@@ -96,7 +96,7 @@ export function ExportCoursesDialog({
             type="button"
             onClick={() => void copy()}
             disabled={!text}
-            className="flex min-h-11 items-center gap-2 rounded-xl bg-plum px-5 text-sm font-medium text-white hover:bg-deep-aubergine disabled:opacity-60"
+            className="flex min-h-11 items-center gap-2 rounded-xl bg-plum px-5 text-sm font-medium text-on-accent hover:bg-deep-aubergine disabled:opacity-60"
           >
             <Copy size={16} strokeWidth={1.6} aria-hidden="true" />
             Copiar

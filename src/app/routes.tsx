@@ -9,10 +9,11 @@ import { CoursePage } from '../features/studies/CoursePage'
 import { StudiesPage } from '../features/studies/StudiesPage'
 import { InboxPage } from '../features/inbox/InboxPage'
 import { OverviewPage } from '../features/overview/OverviewPage'
+import { SettingsPage } from '../features/settings/SettingsPage'
 import { ReviewPage } from '../features/review/ReviewPage'
 import { ShoppingPage } from '../features/shopping/ShoppingPage'
 import { AppLayout } from './AppLayout'
-import { modules, settingsModule } from './modules'
+import { modules } from './modules'
 import { ModulePlaceholder, MorePage, NotFoundPage } from './pages'
 import { RequireAuth } from './RequireAuth'
 
@@ -25,7 +26,7 @@ export const routes: RouteObject[] = [
         element: <AppLayout />,
         children: [
           { index: true, element: <OverviewPage /> },
-          ...[...modules, settingsModule]
+          ...modules
             .filter((m) => !['/', '/agenda', '/estudos', '/financeiro', '/saude'].includes(m.path))
             .map((m) => ({
               path: m.path.slice(1),
@@ -41,6 +42,7 @@ export const routes: RouteObject[] = [
           { path: 'revisao', element: <ReviewPage /> },
           { path: 'compras', element: <ShoppingPage /> },
           { path: 'caixa-de-entrada', element: <InboxPage /> },
+          { path: 'configuracoes', element: <SettingsPage /> },
           { path: 'mais', element: <MorePage /> },
           { path: '*', element: <NotFoundPage /> },
         ],

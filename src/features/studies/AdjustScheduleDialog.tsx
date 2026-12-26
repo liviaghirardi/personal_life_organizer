@@ -19,7 +19,7 @@ import {
   nextSkipSuggestion,
 } from './schedule'
 
-const input = 'min-h-11 rounded-xl border border-line bg-white px-3 text-sm'
+const input = 'min-h-11 rounded-xl border border-line bg-surface px-3 text-sm'
 const MODES: AdjustMode[] = ['empurrar', 'redistribuir', 'pular']
 
 /**
@@ -222,7 +222,7 @@ export function AdjustScheduleDialog({
               type="button"
               onClick={() => void onApply()}
               disabled={apply.isPending || result.changes.length === 0}
-              className="min-h-11 rounded-xl bg-plum px-5 text-sm font-medium text-white hover:bg-deep-aubergine disabled:opacity-60"
+              className="min-h-11 rounded-xl bg-plum px-5 text-sm font-medium text-on-accent hover:bg-deep-aubergine disabled:opacity-60"
             >
               {apply.isPending ? 'Aplicando…' : 'Aplicar'}
             </button>
@@ -230,7 +230,7 @@ export function AdjustScheduleDialog({
             <button
               type="submit"
               disabled={preview.isPending}
-              className="min-h-11 rounded-xl bg-plum px-5 text-sm font-medium text-white hover:bg-deep-aubergine disabled:opacity-60"
+              className="min-h-11 rounded-xl bg-plum px-5 text-sm font-medium text-on-accent hover:bg-deep-aubergine disabled:opacity-60"
             >
               {preview.isPending ? 'Calculando…' : 'Ver prévia'}
             </button>

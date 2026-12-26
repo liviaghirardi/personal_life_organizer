@@ -19,7 +19,7 @@ import {
 } from './hooks'
 import { buildWeekReview, movedDate, plannedDays, targetWeek, type WeekReview } from './review'
 
-const card = 'rounded-card border border-line bg-white p-5'
+const card = 'rounded-card border border-line bg-surface p-5'
 const cardTitle = 'font-display text-[16px] font-semibold'
 const ERROR = 'Não deu para salvar agora. Tente de novo.'
 
@@ -48,7 +48,7 @@ export function ReviewPage() {
     setParams(date === current ? {} : { semana: date })
   }
   const navButton =
-    'flex size-11 items-center justify-center rounded-xl border border-line bg-white hover:bg-lavender-mist disabled:opacity-40'
+    'flex size-11 items-center justify-center rounded-xl border border-line bg-surface hover:bg-lavender-mist disabled:opacity-40'
 
   return (
     <section className="flex flex-col gap-5" aria-labelledby="revisao-titulo">
@@ -232,7 +232,7 @@ function PendingCard({
   }
 
   const action =
-    'min-h-11 rounded-xl border border-line bg-white px-3 text-[13px] font-medium hover:border-soft-lilac disabled:opacity-60'
+    'min-h-11 rounded-xl border border-line bg-surface px-3 text-[13px] font-medium hover:border-soft-lilac disabled:opacity-60'
 
   return (
     <section className={card} aria-labelledby="pendentes-titulo">
@@ -245,7 +245,7 @@ function PendingCard({
             type="button"
             onClick={() => void move(movable)}
             disabled={moving}
-            className="min-h-11 rounded-xl bg-plum px-4 text-sm font-medium text-white hover:bg-deep-aubergine disabled:opacity-60"
+            className="min-h-11 rounded-xl bg-plum px-4 text-sm font-medium text-on-accent hover:bg-deep-aubergine disabled:opacity-60"
           >
             Mover tudo para {where}
           </button>
@@ -377,7 +377,7 @@ function ReviewForm({ monday, review }: { monday: ISODate; review: WeeklyReview 
       <button
         type="submit"
         disabled={save.isPending}
-        className="min-h-11 self-end rounded-xl bg-plum px-5 text-sm font-medium text-white hover:bg-deep-aubergine disabled:opacity-60"
+        className="min-h-11 self-end rounded-xl bg-plum px-5 text-sm font-medium text-on-accent hover:bg-deep-aubergine disabled:opacity-60"
       >
         {save.isPending ? 'Salvando…' : 'Salvar revisão'}
       </button>

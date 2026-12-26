@@ -1,7 +1,7 @@
 import type { ReactNode } from 'react'
 
 /** Classe dos campos de texto dos formulários. */
-export const field = 'min-h-11 w-full rounded-xl border border-line bg-white px-3'
+export const field = 'min-h-11 w-full rounded-xl border border-line bg-surface px-3'
 
 /** Rótulo, campo e mensagem de erro ligada ao campo. */
 export function Field({

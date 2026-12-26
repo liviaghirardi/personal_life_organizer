@@ -24,7 +24,7 @@ export function ToastProvider({ children }: { children: ReactNode }) {
         {message && (
           <span
             key={message.key}
-            className="rounded-xl bg-deep-aubergine px-4 py-2.5 text-sm text-white shadow-lg"
+            className="rounded-xl bg-deep-aubergine px-4 py-2.5 text-sm text-on-accent shadow-lg"
           >
             {message.text}
           </span>

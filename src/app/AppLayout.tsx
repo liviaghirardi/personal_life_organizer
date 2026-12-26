@@ -4,7 +4,9 @@ import { Link, NavLink, Outlet, useLocation } from 'react-router'
 import { useInbox } from '../features/inbox/hooks'
 import { QuickCapture } from '../features/inbox/QuickCapture'
 import { ItemEditorProvider } from '../features/items/ItemEditorProvider'
-import { firstName, useAuth } from '../lib/auth'
+import { useMe } from '../features/settings/hooks'
+import { ThemeSync } from '../features/settings/ThemeSync'
+import { useAuth } from '../lib/auth'
 import { Avatar } from '../ui/Avatar'
 import { ToastProvider } from '../ui/Toast'
 import { Logo } from '../ui/Logo'
@@ -25,6 +27,7 @@ const SIDEBAR_KEY = 'lune:sidebar-collapsed'
 export function AppLayout() {
   return (
     <ToastProvider>
+      <ThemeSync />
       <ItemEditorProvider>
         <Shell />
       </ItemEditorProvider>
@@ -41,7 +44,7 @@ function InboxBadge({ count, className = '' }: { count: number; className?: stri
   if (count === 0) return null
   return (
     <span
-      className={`flex h-5 min-w-5 items-center justify-center rounded-full bg-plum px-1.5 text-[11px] leading-none font-semibold text-white ${className}`}
+      className={`flex h-5 min-w-5 items-center justify-center rounded-full bg-plum px-1.5 text-[11px] leading-none font-semibold text-on-accent ${className}`}
     >
       {count > 99 ? '99+' : count}
     </span>
@@ -100,7 +103,7 @@ function Sidebar({ inboxCount }: { inboxCount: number }) {
 
   return (
     <aside
-      className={`hidden shrink-0 flex-col border-r border-line bg-white transition-[width] duration-200 md:flex ${
+      className={`hidden shrink-0 flex-col border-r border-line bg-surface transition-[width] duration-200 md:flex ${
         collapsed ? 'w-[72px]' : 'w-64'
       }`}
     >
@@ -144,13 +147,13 @@ function Sidebar({ inboxCount }: { inboxCount: number }) {
 }
 
 function UserAvatar({ size }: { size?: number }) {
-  const { user } = useAuth()
-  return <Avatar name={firstName(user)} src={user?.user_metadata?.avatar_url} size={size} />
+  const { name, photo } = useMe()
+  return <Avatar name={name} src={photo} size={size} />
 }
 
 function UserRow({ collapsed }: { collapsed: boolean }) {
   const { user, signOut } = useAuth()
-  const name = firstName(user)
+  const { name } = useMe()
 
   return (
     <div
@@ -224,7 +227,7 @@ function BottomNav() {
   return (
     <nav
       aria-label="Navegação"
-      className="fixed inset-x-0 bottom-0 z-10 border-t border-line bg-white pb-safe md:hidden"
+      className="fixed inset-x-0 bottom-0 z-10 border-t border-line bg-surface pb-safe md:hidden"
     >
       <div className="grid h-[76px] grid-cols-5 px-1.5 pt-2 pb-3.5">
         {tabs.map(({ path, label, shortLabel, icon: Icon }) => (

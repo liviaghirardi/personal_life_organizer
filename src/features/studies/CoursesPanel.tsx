@@ -20,7 +20,7 @@ import { useCourses } from './hooks'
 import { isSearching, type SearchState } from './notebook'
 import { NotebookSearchControls, NotebookSearchResults } from './NotebookSearch'
 
-const card = 'rounded-card border border-line bg-white'
+const card = 'rounded-card border border-line bg-surface'
 
 /**
  * Aba Faculdade: a galeria do caderno (uma capa por disciplina) e, ao lado,
@@ -59,7 +59,7 @@ export function CoursesPanel() {
           <button
             type="button"
             onClick={open}
-            className="flex min-h-11 items-center gap-2 rounded-xl bg-plum px-4 text-sm font-semibold text-white hover:bg-deep-aubergine"
+            className="flex min-h-11 items-center gap-2 rounded-xl bg-plum px-4 text-sm font-semibold text-on-accent hover:bg-deep-aubergine"
           >
             <Plus size={16} strokeWidth={2} aria-hidden="true" />
             Nova disciplina
@@ -188,7 +188,7 @@ function Averages({ courses }: { courses: CourseSummary[] }) {
                   <SituationBadge situation={s} />
                 </span>
                 {isBelow(s) && (
-                  <span className="flex items-center gap-1.5 text-xs text-[#7a4552]">
+                  <span className="flex items-center gap-1.5 text-xs text-rose-ink">
                     <TriangleAlert size={13} strokeWidth={1.8} aria-hidden="true" />
                     Média abaixo de {formatScore(passing)}
                   </span>

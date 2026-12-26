@@ -17,6 +17,19 @@
       rel="stylesheet"
     />
     <title>LUNÉ</title>
+    <script>
+      // Tema salvo neste aparelho, antes de desenhar a tela (o resto está em src/lib/theme.ts).
+      try {
+        var theme = localStorage.getItem('lune:theme')
+        if (
+          theme === 'escuro' ||
+          (theme === 'sistema' && matchMedia('(prefers-color-scheme: dark)').matches)
+        ) {
+          document.documentElement.dataset.theme = 'escuro'
+          document.querySelector('meta[name="theme-color"]').content = '#1c161f'
+        }
+      } catch (e) {}
+    </script>
   </head>
   <body>
     <div id="root"></div>

@@ -16,7 +16,7 @@ import {
   streakText,
 } from './stats'
 
-const card = 'rounded-card border border-line bg-white'
+const card = 'rounded-card border border-line bg-surface'
 const GRID =
   'grid grid-cols-7 items-center gap-1.5 md:grid-cols-[180px_repeat(7,minmax(0,1fr))_96px] md:gap-2'
 const LETTERS = ['S', 'T', 'Q', 'Q', 'S', 'S', 'D']
@@ -52,7 +52,7 @@ export function HabitsPage() {
     openEditor({ defaults: { kind: 'habito', rrule: 'FREQ=DAILY', date: today, area: 'saude' } })
 
   const navButton =
-    'flex size-11 items-center justify-center rounded-xl border border-line bg-white hover:bg-lavender-mist md:size-10'
+    'flex size-11 items-center justify-center rounded-xl border border-line bg-surface hover:bg-lavender-mist md:size-10'
 
   return (
     <section className="flex flex-col gap-5" aria-labelledby="habitos-titulo">
@@ -69,7 +69,7 @@ export function HabitsPage() {
         <button
           type="button"
           onClick={newHabit}
-          className="flex min-h-11 items-center gap-2 rounded-xl bg-plum px-4 text-sm font-semibold text-white hover:bg-deep-aubergine md:min-h-10"
+          className="flex min-h-11 items-center gap-2 rounded-xl bg-plum px-4 text-sm font-semibold text-on-accent hover:bg-deep-aubergine md:min-h-10"
         >
           <Plus size={16} strokeWidth={2} aria-hidden="true" />
           Novo hábito
@@ -119,7 +119,7 @@ export function HabitsPage() {
                 type="button"
                 onClick={() => goTo(today)}
                 aria-current={thisWeek ? 'date' : undefined}
-                className="min-h-11 rounded-xl border border-line bg-white px-3.5 text-[13px] font-medium hover:bg-lavender-mist md:min-h-10"
+                className="min-h-11 rounded-xl border border-line bg-surface px-3.5 text-[13px] font-medium hover:bg-lavender-mist md:min-h-10"
               >
                 Hoje
               </button>
@@ -197,7 +197,7 @@ function HabitRowView({ row, today }: { row: HabitRow; today: ISODate }) {
           <span className="hidden md:inline">
             {describeRepeat(parseRRule(habit.rrule), habit.date)}
           </span>
-          <span className="text-[#4f6b55] md:hidden" aria-hidden="true">
+          <span className="text-sage-ink-soft md:hidden" aria-hidden="true">
             {row.streak > 0 && streak}
           </span>
         </span>
@@ -205,7 +205,7 @@ function HabitRowView({ row, today }: { row: HabitRow; today: ISODate }) {
       {row.days.map((day, i) => (
         <DayCell key={day.date} habit={habit} day={day} index={i} isToday={day.date === today} />
       ))}
-      <span className="hidden text-right text-[13px] font-medium text-[#4f6b55] md:block">
+      <span className="hidden text-right text-[13px] font-medium text-sage-ink-soft md:block">
         <span aria-hidden="true">{streak}</span>
       </span>
       <span className="sr-only">
@@ -263,8 +263,8 @@ function DayCell({
       }
       className={`flex h-9 items-center justify-center rounded-lg border transition-colors md:h-8 ${ring} ${
         day.done
-          ? 'border-[#9dbfa3] bg-sage text-[#4f6b55]'
-          : 'border-line bg-white hover:bg-[#f2f6f2]'
+          ? 'border-sage-strong bg-sage text-sage-ink-soft'
+          : 'border-line bg-surface hover:bg-sage-wash-soft'
       }`}
     >
       {day.done && <Check size={15} strokeWidth={2.4} aria-hidden="true" />}

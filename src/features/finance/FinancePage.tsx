@@ -43,22 +43,22 @@ import { ImportDialog } from './ImportDialog'
 import { WishlistSection } from './WishlistSection'
 import { TransactionForm } from './TransactionForm'
 
-const card = 'rounded-card border border-line bg-white'
+const card = 'rounded-card border border-line bg-surface'
 const actionButton =
-  'flex min-h-11 items-center gap-2 rounded-xl border border-line bg-white px-4 text-sm font-medium hover:border-soft-lilac'
+  'flex min-h-11 items-center gap-2 rounded-xl border border-line bg-surface px-4 text-sm font-medium hover:border-soft-lilac'
 
 const STATUS_STYLE: Record<BillStatus, string> = {
   paga: 'bg-sage text-deep-aubergine',
   atrasada: 'bg-rose-dust text-deep-aubergine',
   hoje: 'bg-butter text-deep-aubergine',
-  'a-vencer': 'bg-[#f1eaf5] text-plum',
+  'a-vencer': 'bg-lilac-wash text-plum',
 }
 
 /** Barra: a cor muda perto do limite e acima dele; o texto ao lado diz o mesmo. */
 const BUDGET_BAR: Record<BudgetLevel, string> = {
   ok: 'bg-orchid',
-  perto: 'bg-[#9a7010]',
-  acima: 'bg-[#b4475e]',
+  perto: 'bg-warning',
+  acima: 'bg-danger',
 }
 
 const BUDGET_PILL: Record<Exclude<BudgetLevel, 'ok'>, { label: string; style: string }> = {
@@ -133,7 +133,7 @@ export function FinancePage() {
           <button
             type="button"
             onClick={() => setDialog({ kind: 'transaction' })}
-            className="flex min-h-11 items-center gap-2 rounded-xl bg-plum px-4 text-sm font-medium text-white hover:bg-deep-aubergine"
+            className="flex min-h-11 items-center gap-2 rounded-xl bg-plum px-4 text-sm font-medium text-on-accent hover:bg-deep-aubergine"
           >
             <Plus size={16} strokeWidth={2} aria-hidden="true" />
             Lançamento
@@ -146,7 +146,7 @@ export function FinancePage() {
           type="button"
           onClick={() => setMonth((m) => addMonths(m, -1))}
           aria-label="Mês anterior"
-          className="flex size-11 items-center justify-center rounded-xl hover:bg-white"
+          className="flex size-11 items-center justify-center rounded-xl hover:bg-surface"
         >
           <ChevronLeft size={18} strokeWidth={1.8} aria-hidden="true" />
         </button>
@@ -157,7 +157,7 @@ export function FinancePage() {
           type="button"
           onClick={() => setMonth((m) => addMonths(m, 1))}
           aria-label="Próximo mês"
-          className="flex size-11 items-center justify-center rounded-xl hover:bg-white"
+          className="flex size-11 items-center justify-center rounded-xl hover:bg-surface"
         >
           <ChevronRight size={18} strokeWidth={1.8} aria-hidden="true" />
         </button>
@@ -165,7 +165,7 @@ export function FinancePage() {
           <button
             type="button"
             onClick={() => setMonth(monthOf(today))}
-            className="min-h-11 rounded-xl px-3 text-sm text-plum hover:bg-white"
+            className="min-h-11 rounded-xl px-3 text-sm text-plum hover:bg-surface"
           >
             Voltar para este mês
           </button>
@@ -628,7 +628,7 @@ function GoalsSection({
                   aria-hidden="true"
                 >
                   <div
-                    className={`h-full rounded-full ${p.reached ? 'bg-[#4f7a5a]' : 'bg-orchid'}`}
+                    className={`h-full rounded-full ${p.reached ? 'bg-success' : 'bg-orchid'}`}
                     style={{ width: `${percent}%` }}
                   />
                 </div>

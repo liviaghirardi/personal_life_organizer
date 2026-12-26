@@ -109,7 +109,7 @@ export function PurchaseForm({
           <button
             type="submit"
             disabled={purchase.isPending}
-            className="min-h-11 rounded-xl bg-plum px-5 text-sm font-medium text-white hover:bg-deep-aubergine disabled:opacity-60"
+            className="min-h-11 rounded-xl bg-plum px-5 text-sm font-medium text-on-accent hover:bg-deep-aubergine disabled:opacity-60"
           >
             {purchase.isPending ? 'Registrando…' : 'Registrar compra'}
           </button>

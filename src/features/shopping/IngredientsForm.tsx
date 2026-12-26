@@ -107,7 +107,7 @@ export function IngredientsForm({ meal, onClose }: { meal: Meal; onClose: () => 
             <button
               type="submit"
               disabled={add.isPending || chosen.length === 0}
-              className="min-h-11 rounded-xl bg-plum px-5 text-sm font-medium text-white hover:bg-deep-aubergine disabled:opacity-60"
+              className="min-h-11 rounded-xl bg-plum px-5 text-sm font-medium text-on-accent hover:bg-deep-aubergine disabled:opacity-60"
             >
               {add.isPending ? 'Adicionando…' : 'Pôr na lista'}
             </button>

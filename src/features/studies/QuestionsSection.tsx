@@ -7,15 +7,15 @@ import { shortDate } from './contest'
 import { useDeleteQuestionLog, useLogQuestions, useQuestionLogs } from './hooks'
 import { byDate, bySubject, LEVEL_LABELS, levelFor, type Score, score } from './questions'
 
-const card = 'rounded-card border border-line bg-white'
+const card = 'rounded-card border border-line bg-surface'
 const SAVE_ERROR = 'Não deu para salvar agora. Tente de novo.'
 const HISTORY_SHOWN = 7
 
 /** Cor de desempenho, sempre com o texto junto (a cor sozinha não basta). */
 const LEVEL_STYLE = {
-  otimo: 'bg-sage text-[#3f5a45]',
-  bom: 'bg-butter text-[#6b5a22]',
-  reforcar: 'bg-rose-dust/60 text-[#7a4552]',
+  otimo: 'bg-sage text-sage-ink',
+  bom: 'bg-butter text-butter-ink',
+  reforcar: 'bg-rose-dust/60 text-rose-ink',
 } as const
 
 function ScoreBadge({ score: s }: { score: Score }) {
@@ -130,7 +130,7 @@ export function QuestionsSection({ contest, today }: { contest: ContestDetail; t
                   type="button"
                   onClick={() => quick(subject.id, true)}
                   aria-label={`Acertei uma questão de ${subject.name}`}
-                  className="flex min-h-11 items-center gap-1.5 rounded-xl border border-[#c3d5c6] bg-[#f2f6f2] px-3 text-sm font-medium text-[#3f5a45] hover:bg-sage"
+                  className="flex min-h-11 items-center gap-1.5 rounded-xl border border-sage-line bg-sage-wash-soft px-3 text-sm font-medium text-sage-ink hover:bg-sage"
                 >
                   <Check size={15} strokeWidth={2.2} aria-hidden="true" />
                   Acertei
@@ -139,7 +139,7 @@ export function QuestionsSection({ contest, today }: { contest: ContestDetail; t
                   type="button"
                   onClick={() => quick(subject.id, false)}
                   aria-label={`Errei uma questão de ${subject.name}`}
-                  className="flex min-h-11 items-center gap-1.5 rounded-xl border border-line bg-white px-3 text-sm font-medium hover:bg-porcelain"
+                  className="flex min-h-11 items-center gap-1.5 rounded-xl border border-line bg-surface px-3 text-sm font-medium hover:bg-porcelain"
                 >
                   <X size={15} strokeWidth={2.2} aria-hidden="true" />
                   Errei
@@ -281,7 +281,7 @@ function BatchForm({
     )
   }
 
-  const field = 'min-h-11 w-full rounded-xl border border-line bg-white px-3'
+  const field = 'min-h-11 w-full rounded-xl border border-line bg-surface px-3'
   return (
     <form
       onSubmit={onSubmit}
@@ -371,7 +371,7 @@ function BatchForm({
         <button
           type="submit"
           disabled={log.isPending}
-          className="min-h-11 rounded-xl bg-plum px-5 text-sm font-medium text-white hover:bg-deep-aubergine disabled:opacity-60"
+          className="min-h-11 rounded-xl bg-plum px-5 text-sm font-medium text-on-accent hover:bg-deep-aubergine disabled:opacity-60"
         >
           Registrar
         </button>

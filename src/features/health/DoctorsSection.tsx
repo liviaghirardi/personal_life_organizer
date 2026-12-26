@@ -15,7 +15,7 @@ import {
 } from './doctors'
 import { useDoctors } from './hooks'
 
-const card = 'rounded-card border border-line bg-white'
+const card = 'rounded-card border border-line bg-surface'
 
 const STATUS_STYLE: Partial<Record<DoctorStatus, string>> = {
   atrasado: 'bg-rose-dust text-deep-aubergine',

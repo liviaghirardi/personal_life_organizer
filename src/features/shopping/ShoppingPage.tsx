@@ -14,7 +14,7 @@ import {
 } from './hooks'
 import { SOURCE_LABELS, sortPending } from './shopping'
 
-const card = 'rounded-card border border-line bg-white'
+const card = 'rounded-card border border-line bg-surface'
 
 /** "Skincare", "Dieta · Almoço" ou nada para os itens avulsos. */
 function sourceLabel(item: ShoppingItem, meals: Meal[]): string | null {
@@ -140,7 +140,7 @@ function AddForm() {
         <button
           type="submit"
           disabled={add.isPending}
-          className="flex min-h-11 items-center justify-center gap-1.5 rounded-xl bg-plum px-4 text-sm font-semibold text-white hover:bg-deep-aubergine disabled:opacity-60"
+          className="flex min-h-11 items-center justify-center gap-1.5 rounded-xl bg-plum px-4 text-sm font-semibold text-on-accent hover:bg-deep-aubergine disabled:opacity-60"
         >
           <Plus size={16} strokeWidth={2} aria-hidden="true" />
           Adicionar
@@ -274,7 +274,7 @@ function CheckedList({ items, meals }: { items: ShoppingItem[]; meals: Meal[] })
                   onError: () => toast.show('Não deu para limpar agora. Tente de novo.'),
                 })
               }
-              className="min-h-11 rounded-xl bg-plum px-4 text-sm font-medium text-white hover:bg-deep-aubergine disabled:opacity-60"
+              className="min-h-11 rounded-xl bg-plum px-4 text-sm font-medium text-on-accent hover:bg-deep-aubergine disabled:opacity-60"
             >
               Apagar
             </button>
@@ -299,7 +299,7 @@ function CheckedList({ items, meals }: { items: ShoppingItem[]; meals: Meal[] })
               aria-hidden="true"
               className="flex size-6 shrink-0 items-center justify-center rounded-full border border-plum bg-plum"
             >
-              <Check size={14} strokeWidth={2.5} className="text-white" />
+              <Check size={14} strokeWidth={2.5} className="text-on-accent" />
             </span>
             <span className="flex min-h-12 flex-1 items-center">
               <ItemText item={item} meals={meals} done />

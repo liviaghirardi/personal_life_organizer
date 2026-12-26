@@ -1073,25 +1073,37 @@ export type Database = {
       }
       profiles: {
         Row: {
+          avatar_path: string | null
           avatar_url: string | null
           created_at: string
           display_name: string | null
           id: string
+          notify_daily_summary: boolean
+          notify_reminders: boolean
+          theme: string
           updated_at: string
         }
         ComputedFields: never
         Insert: {
+          avatar_path?: string | null
           avatar_url?: string | null
           created_at?: string
           display_name?: string | null
           id: string
+          notify_daily_summary?: boolean
+          notify_reminders?: boolean
+          theme?: string
           updated_at?: string
         }
         Update: {
+          avatar_path?: string | null
           avatar_url?: string | null
           created_at?: string
           display_name?: string | null
           id?: string
+          notify_daily_summary?: boolean
+          notify_reminders?: boolean
+          theme?: string
           updated_at?: string
         }
         Relationships: []

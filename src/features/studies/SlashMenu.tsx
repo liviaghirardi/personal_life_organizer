@@ -46,7 +46,7 @@ export const SlashMenuList = forwardRef<SlashMenuHandle, SlashMenuProps>(functio
 
   if (items.length === 0) {
     return (
-      <div className="w-64 rounded-xl border border-line bg-white p-3 text-sm text-muted shadow-lg">
+      <div className="w-64 rounded-xl border border-line bg-surface p-3 text-sm text-muted shadow-lg">
         Nenhum bloco com esse nome.
       </div>
     )
@@ -57,7 +57,7 @@ export const SlashMenuList = forwardRef<SlashMenuHandle, SlashMenuProps>(functio
       role="listbox"
       aria-label="Inserir bloco"
       aria-activedescendant={`slash-${items[active].id}`}
-      className="max-h-80 w-64 overflow-y-auto rounded-xl border border-line bg-white p-1 shadow-lg"
+      className="max-h-80 w-64 overflow-y-auto rounded-xl border border-line bg-surface p-1 shadow-lg"
     >
       {items.map((item, i) => (
         <div
