@@ -39,6 +39,58 @@ export type Database = {
   }
   public: {
     Tables: {
+      appointments: {
+        Row: {
+          at_time: string | null
+          created_at: string
+          doctor_id: string
+          id: string
+          item_id: string | null
+          notes: string | null
+          on_date: string
+          updated_at: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          at_time?: string | null
+          created_at?: string
+          doctor_id: string
+          id?: string
+          item_id?: string | null
+          notes?: string | null
+          on_date: string
+          updated_at?: string
+          user_id?: string
+        }
+        Update: {
+          at_time?: string | null
+          created_at?: string
+          doctor_id?: string
+          id?: string
+          item_id?: string | null
+          notes?: string | null
+          on_date?: string
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "appointments_doctor_fk"
+            columns: ["doctor_id", "user_id"]
+            isOneToOne: false
+            referencedRelation: "doctors"
+            referencedColumns: ["id", "user_id"]
+          },
+          {
+            foreignKeyName: "appointments_item_fk"
+            columns: ["item_id", "user_id"]
+            isOneToOne: false
+            referencedRelation: "items"
+            referencedColumns: ["id", "user_id"]
+          },
+        ]
+      }
       budgets: {
         Row: {
           category: string
@@ -368,6 +420,54 @@ export type Database = {
           water_goal_ml?: number
         }
         Relationships: []
+      }
+      doctors: {
+        Row: {
+          contact: string | null
+          created_at: string
+          doctor_name: string | null
+          id: string
+          interval_months: number | null
+          notes: string | null
+          return_item_id: string | null
+          specialty: string
+          updated_at: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          contact?: string | null
+          created_at?: string
+          doctor_name?: string | null
+          id?: string
+          interval_months?: number | null
+          notes?: string | null
+          return_item_id?: string | null
+          specialty: string
+          updated_at?: string
+          user_id?: string
+        }
+        Update: {
+          contact?: string | null
+          created_at?: string
+          doctor_name?: string | null
+          id?: string
+          interval_months?: number | null
+          notes?: string | null
+          return_item_id?: string | null
+          specialty?: string
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "doctors_return_item_fk"
+            columns: ["return_item_id", "user_id"]
+            isOneToOne: false
+            referencedRelation: "items"
+            referencedColumns: ["id", "user_id"]
+          },
+        ]
       }
       financial_goals: {
         Row: {
@@ -1372,6 +1472,7 @@ export type Database = {
         Args: { p_studied_on: string; p_topic_id: string }
         Returns: undefined
       }
+      sync_doctor_return: { Args: { p_doctor_id: string }; Returns: undefined }
       undo_schedule_adjustment: {
         Args: { p_adjustment_id: string }
         Returns: Json

@@ -22,6 +22,7 @@ import {
   useToggleMeal,
   useWaterDays,
 } from './hooks'
+import { DoctorsSection } from './DoctorsSection'
 import { MealForm } from './MealForm'
 import { WaterGoalForm } from './WaterGoalForm'
 import { WorkoutSection } from './WorkoutSection'
@@ -30,7 +31,7 @@ const card = 'rounded-card border border-line bg-white'
 
 type Dialog = { kind: 'meal'; meal?: Meal } | { kind: 'water' }
 
-/** Saúde e autocuidado: dieta (refeições e água) e treino. */
+/** Saúde e autocuidado: dieta (refeições e água), treino e médicos. */
 export function HealthPage() {
   const [today] = useState(() => todayISO())
   const { from, to } = weekBounds(today)
@@ -100,6 +101,7 @@ export function HealthPage() {
       )}
 
       <WorkoutSection today={today} />
+      <DoctorsSection today={today} />
 
       {dialog?.kind === 'meal' && <MealForm meal={dialog.meal} onClose={close} />}
       {dialog?.kind === 'water' && (

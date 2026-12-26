@@ -115,6 +115,15 @@ export type WorkoutExerciseChanges = Table<'workout_exercises'>['Update']
 export type WorkoutSet = Table<'workout_sets'>['Row']
 export type NewWorkoutSet = Table<'workout_sets'>['Insert']
 
+export type Doctor = Table<'doctors'>['Row']
+export type NewDoctor = Table<'doctors'>['Insert']
+export type DoctorChanges = Table<'doctors'>['Update']
+export type Appointment = Table<'appointments'>['Row']
+export type NewAppointment = Table<'appointments'>['Insert']
+export type AppointmentChanges = Table<'appointments'>['Update']
+/** Especialidade com as consultas dela. */
+export type DoctorWithAppointments = Doctor & { appointments: Appointment[] }
+
 export type RecurringBill = Table<'recurring_bills'>['Row']
 /** Conta com o item da agenda que dá os vencimentos. */
 export type RecurringBillWithItem = RecurringBill & {

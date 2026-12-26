@@ -1,14 +1,19 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import type { ISODate } from '../../lib/dates'
 import type {
+  AppointmentChanges,
+  DoctorChanges,
   MealChanges,
   MealCheck,
+  NewAppointment,
+  NewDoctor,
   NewMeal,
   NewWorkoutExercise,
   NewWorkoutSet,
   WaterDay,
   WorkoutExerciseChanges,
 } from '../../lib/db'
+import { itemKeys } from '../items/hooks'
 import * as api from './api'
 
 export const dietKeys = {
@@ -184,4 +189,54 @@ export function useCreateWorkoutSet() {
 
 export function useDeleteWorkoutSet() {
   return useWorkoutMutation((id: string) => api.deleteWorkoutSet(id))
+}
+
+// ------------------------------------------------------------------- médicos
+
+export const doctorKeys = { all: ['doctors'] as const }
+
+export function useDoctors() {
+  return useQuery({ queryKey: doctorKeys.all, queryFn: api.fetchDoctors })
+}
+
+/** Consultas e retornos viram itens da agenda: ela também recarrega. */
+function useDoctorMutation<T, R>(fn: (vars: T) => Promise<R>) {
+  const qc = useQueryClient()
+  return useMutation({
+    mutationFn: fn,
+    onSettled: () =>
+      Promise.all([
+        qc.invalidateQueries({ queryKey: doctorKeys.all }),
+        qc.invalidateQueries({ queryKey: itemKeys.all }),
+        qc.invalidateQueries({ queryKey: itemKeys.completionsAll }),
+      ]),
+  })
+}
+
+export function useCreateDoctor() {
+  return useDoctorMutation((values: NewDoctor) => api.createDoctor(values))
+}
+
+export function useUpdateDoctor() {
+  return useDoctorMutation(({ id, changes }: { id: string; changes: DoctorChanges }) =>
+    api.updateDoctor(id, changes),
+  )
+}
+
+export function useDeleteDoctor() {
+  return useDoctorMutation((id: string) => api.deleteDoctor(id))
+}
+
+export function useCreateAppointment() {
+  return useDoctorMutation((values: NewAppointment) => api.createAppointment(values))
+}
+
+export function useUpdateAppointment() {
+  return useDoctorMutation(({ id, changes }: { id: string; changes: AppointmentChanges }) =>
+    api.updateAppointment(id, changes),
+  )
+}
+
+export function useDeleteAppointment() {
+  return useDoctorMutation((id: string) => api.deleteAppointment(id))
 }
