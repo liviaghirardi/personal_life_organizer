@@ -91,6 +91,7 @@ beforeEach(() => {
   mocked.fetchBudgets.mockResolvedValue([])
   mocked.fetchGoals.mockResolvedValue([])
   mocked.fetchGoalMovements.mockResolvedValue([])
+  mocked.fetchWishlist.mockResolvedValue([])
   vi.mocked(itemsApi).fetchItems.mockResolvedValue([])
   vi.mocked(itemsApi).fetchCompletions.mockResolvedValue([])
   vi.mocked(inboxApi).fetchInbox.mockResolvedValue([])

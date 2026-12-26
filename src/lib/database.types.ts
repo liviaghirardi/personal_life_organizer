@@ -1414,6 +1414,73 @@ export type Database = {
         }
         Relationships: []
       }
+      wishlist_items: {
+        Row: {
+          created_at: string
+          goal_id: string | null
+          id: string
+          name: string
+          notes: string | null
+          position: number
+          price: number
+          priority: Database["public"]["Enums"]["wishlist_priority"]
+          purchased_at: string | null
+          saved_amount: number
+          transaction_id: string | null
+          updated_at: string
+          url: string | null
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          goal_id?: string | null
+          id?: string
+          name: string
+          notes?: string | null
+          position?: number
+          price: number
+          priority?: Database["public"]["Enums"]["wishlist_priority"]
+          purchased_at?: string | null
+          saved_amount?: number
+          transaction_id?: string | null
+          updated_at?: string
+          url?: string | null
+          user_id?: string
+        }
+        Update: {
+          created_at?: string
+          goal_id?: string | null
+          id?: string
+          name?: string
+          notes?: string | null
+          position?: number
+          price?: number
+          priority?: Database["public"]["Enums"]["wishlist_priority"]
+          purchased_at?: string | null
+          saved_amount?: number
+          transaction_id?: string | null
+          updated_at?: string
+          url?: string | null
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "wishlist_items_goal_fk"
+            columns: ["goal_id", "user_id"]
+            isOneToOne: false
+            referencedRelation: "financial_goals"
+            referencedColumns: ["id", "user_id"]
+          },
+          {
+            foreignKeyName: "wishlist_items_transaction_fk"
+            columns: ["transaction_id"]
+            isOneToOne: false
+            referencedRelation: "transactions"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       workout_exercises: {
         Row: {
           created_at: string
@@ -1627,6 +1694,10 @@ export type Database = {
           isSetofReturn: false
         }
       }
+      purchase_wishlist_item: {
+        Args: { p_amount?: number; p_id: string; p_on?: string }
+        Returns: string
+      }
       review_is_done: { Args: { p_item_id: string }; Returns: boolean }
       search_notebook: {
         Args: {
@@ -1656,6 +1727,7 @@ export type Database = {
         Args: { p_adjustment_id: string }
         Returns: Json
       }
+      undo_wishlist_purchase: { Args: { p_id: string }; Returns: undefined }
       update_recurring_bill: {
         Args: {
           p_amount: number
@@ -1705,6 +1777,7 @@ export type Database = {
       shopping_source: "avulso" | "skincare" | "dieta"
       skincare_routine: "manha" | "noite"
       transaction_kind: "entrada" | "saida"
+      wishlist_priority: "alta" | "media" | "baixa"
     }
     CompositeTypes: {
       [_ in never]: never
@@ -1856,6 +1929,7 @@ export const Constants = {
       shopping_source: ["avulso", "skincare", "dieta"],
       skincare_routine: ["manha", "noite"],
       transaction_kind: ["entrada", "saida"],
+      wishlist_priority: ["alta", "media", "baixa"],
     },
   },
 } as const
