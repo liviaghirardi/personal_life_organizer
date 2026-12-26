@@ -1,6 +1,14 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import type { ISODate } from '../../lib/dates'
-import type { MealChanges, MealCheck, NewMeal, WaterDay } from '../../lib/db'
+import type {
+  MealChanges,
+  MealCheck,
+  NewMeal,
+  NewWorkoutExercise,
+  NewWorkoutSet,
+  WaterDay,
+  WorkoutExerciseChanges,
+} from '../../lib/db'
 import * as api from './api'
 
 export const dietKeys = {
@@ -126,4 +134,54 @@ export function useAddWater(weekFrom: ISODate) {
     },
     mutationKey: ['diet', 'add-water'],
   })
+}
+
+// ------------------------------------------------------------------- treino
+
+export const workoutKeys = {
+  all: ['workout'] as const,
+  exercises: ['workout', 'exercises'] as const,
+  sets: (from: ISODate) => ['workout', 'sets', from] as const,
+}
+
+export function useWorkoutExercises() {
+  return useQuery({ queryKey: workoutKeys.exercises, queryFn: api.fetchWorkoutExercises })
+}
+
+/** Séries da semana passada e desta (de `from` a `to`). */
+export function useWorkoutSets(from: ISODate, to: ISODate) {
+  return useQuery({
+    queryKey: workoutKeys.sets(from),
+    queryFn: () => api.fetchWorkoutSets(from, to),
+  })
+}
+
+function useWorkoutMutation<T, R>(fn: (vars: T) => Promise<R>) {
+  const qc = useQueryClient()
+  return useMutation({
+    mutationFn: fn,
+    onSettled: () => qc.invalidateQueries({ queryKey: workoutKeys.all }),
+  })
+}
+
+export function useCreateWorkoutExercise() {
+  return useWorkoutMutation((values: NewWorkoutExercise) => api.createWorkoutExercise(values))
+}
+
+export function useUpdateWorkoutExercise() {
+  return useWorkoutMutation(({ id, changes }: { id: string; changes: WorkoutExerciseChanges }) =>
+    api.updateWorkoutExercise(id, changes),
+  )
+}
+
+export function useDeleteWorkoutExercise() {
+  return useWorkoutMutation((id: string) => api.deleteWorkoutExercise(id))
+}
+
+export function useCreateWorkoutSet() {
+  return useWorkoutMutation((values: NewWorkoutSet) => api.createWorkoutSet(values))
+}
+
+export function useDeleteWorkoutSet() {
+  return useWorkoutMutation((id: string) => api.deleteWorkoutSet(id))
 }

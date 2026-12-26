@@ -50,6 +50,8 @@ beforeEach(() => {
   mocked.fetchDietSettings.mockResolvedValue(null)
   mocked.fetchMealChecks.mockResolvedValue([])
   mocked.fetchWaterDays.mockResolvedValue([])
+  mocked.fetchWorkoutExercises.mockResolvedValue([])
+  mocked.fetchWorkoutSets.mockResolvedValue([])
   vi.mocked(itemsApi).fetchItems.mockResolvedValue([])
   vi.mocked(itemsApi).fetchCompletions.mockResolvedValue([])
   vi.mocked(inboxApi).fetchInbox.mockResolvedValue([])

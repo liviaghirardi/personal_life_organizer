@@ -1135,6 +1135,88 @@ export type Database = {
         }
         Relationships: []
       }
+      workout_exercises: {
+        Row: {
+          created_at: string
+          id: string
+          name: string
+          notes: string | null
+          position: number
+          target_reps: string | null
+          target_sets: number | null
+          updated_at: string
+          user_id: string
+          weekday: number
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          id?: string
+          name: string
+          notes?: string | null
+          position?: number
+          target_reps?: string | null
+          target_sets?: number | null
+          updated_at?: string
+          user_id?: string
+          weekday: number
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          name?: string
+          notes?: string | null
+          position?: number
+          target_reps?: string | null
+          target_sets?: number | null
+          updated_at?: string
+          user_id?: string
+          weekday?: number
+        }
+        Relationships: []
+      }
+      workout_sets: {
+        Row: {
+          created_at: string
+          done_on: string
+          exercise_id: string | null
+          exercise_name: string
+          id: string
+          load_kg: number | null
+          reps: number
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          done_on?: string
+          exercise_id?: string | null
+          exercise_name: string
+          id?: string
+          load_kg?: number | null
+          reps: number
+          user_id?: string
+        }
+        Update: {
+          created_at?: string
+          done_on?: string
+          exercise_id?: string | null
+          exercise_name?: string
+          id?: string
+          load_kg?: number | null
+          reps?: number
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "workout_sets_exercise_fk"
+            columns: ["exercise_id", "user_id"]
+            isOneToOne: false
+            referencedRelation: "workout_exercises"
+            referencedColumns: ["id", "user_id"]
+          },
+        ]
+      }
     }
     Views: {
       [_ in never]: never

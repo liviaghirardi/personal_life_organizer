@@ -1,5 +1,17 @@
 import type { ISODate } from '../../lib/dates'
-import type { DietSettings, Meal, MealChanges, MealCheck, NewMeal, WaterDay } from '../../lib/db'
+import type {
+  DietSettings,
+  Meal,
+  MealChanges,
+  MealCheck,
+  NewMeal,
+  NewWorkoutExercise,
+  NewWorkoutSet,
+  WaterDay,
+  WorkoutExercise,
+  WorkoutExerciseChanges,
+  WorkoutSet,
+} from '../../lib/db'
 import { supabase } from '../../lib/supabase'
 
 export async function fetchMeals(): Promise<Meal[]> {
@@ -78,4 +90,60 @@ export async function addWater(day: ISODate, deltaMl: number): Promise<WaterDay>
   const { data, error } = await supabase.rpc('add_water', { p_day: day, p_delta_ml: deltaMl })
   if (error) throw error
   return data
+}
+
+// ------------------------------------------------------------------- treino
+
+export async function fetchWorkoutExercises(): Promise<WorkoutExercise[]> {
+  const { data, error } = await supabase
+    .from('workout_exercises')
+    .select('*')
+    .order('weekday')
+    .order('position')
+    .order('name')
+  if (error) throw error
+  return data
+}
+
+export async function createWorkoutExercise(values: NewWorkoutExercise): Promise<WorkoutExercise> {
+  const { data, error } = await supabase.from('workout_exercises').insert(values).select().single()
+  if (error) throw error
+  return data
+}
+
+export async function updateWorkoutExercise(
+  id: string,
+  changes: WorkoutExerciseChanges,
+): Promise<void> {
+  const { error } = await supabase.from('workout_exercises').update(changes).eq('id', id)
+  if (error) throw error
+}
+
+/** Tira o exercício do plano; as séries ficam no histórico. */
+export async function deleteWorkoutExercise(id: string): Promise<void> {
+  const { error } = await supabase.from('workout_exercises').delete().eq('id', id)
+  if (error) throw error
+}
+
+export async function fetchWorkoutSets(from: ISODate, to: ISODate): Promise<WorkoutSet[]> {
+  const { data, error } = await supabase
+    .from('workout_sets')
+    .select('*')
+    .gte('done_on', from)
+    .lte('done_on', to)
+    .order('done_on')
+    .order('created_at')
+  if (error) throw error
+  return data
+}
+
+export async function createWorkoutSet(values: NewWorkoutSet): Promise<WorkoutSet> {
+  const { data, error } = await supabase.from('workout_sets').insert(values).select().single()
+  if (error) throw error
+  return data
+}
+
+export async function deleteWorkoutSet(id: string): Promise<void> {
+  const { error } = await supabase.from('workout_sets').delete().eq('id', id)
+  if (error) throw error
 }
