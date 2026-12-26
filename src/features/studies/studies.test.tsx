@@ -79,6 +79,8 @@ beforeEach(() => {
   vi.resetAllMocks()
   mocked.fetchDeadlines.mockResolvedValue([])
   vi.mocked(careerApi).fetchFeedbacks.mockResolvedValue([])
+  vi.mocked(careerApi).fetchSelfReviews.mockResolvedValue([])
+  vi.mocked(careerApi).fetchReviewReminder.mockResolvedValue(null)
   vi.useFakeTimers({ toFake: ['Date'] })
   vi.setSystemTime(new Date(2026, 11, 23, 10, 0))
   vi.mocked(inboxApi).fetchInbox.mockResolvedValue([])

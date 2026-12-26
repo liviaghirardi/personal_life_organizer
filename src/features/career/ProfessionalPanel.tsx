@@ -5,6 +5,7 @@ import type { CareerFeedback } from '../../lib/db'
 import { FeedbackForm } from './FeedbackForm'
 import { authorSuggestions, groupByMonth, shortDate } from './feedbacks'
 import { useFeedbacks } from './hooks'
+import { SelfReviewsSection } from './SelfReviewsSection'
 
 const card = 'rounded-card border border-line bg-white'
 
@@ -13,6 +14,7 @@ export function ProfessionalPanel() {
   const [today] = useState(() => todayISO())
   return (
     <div className="flex flex-col gap-5">
+      <SelfReviewsSection today={today} />
       <FeedbacksSection today={today} />
     </div>
   )
