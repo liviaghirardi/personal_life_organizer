@@ -7,6 +7,7 @@ import {
   habitsModule,
   inboxModule,
   modules,
+  reviewModule,
   settingsModule,
   shoppingModule,
 } from './modules'
@@ -29,6 +30,7 @@ export function MorePage() {
   const items = [
     inboxModule,
     habitsModule,
+    reviewModule,
     shoppingModule,
     ...modules.filter((m) => !bottomNavPaths.includes(m.path)),
     settingsModule,

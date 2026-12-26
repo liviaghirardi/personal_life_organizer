@@ -15,6 +15,7 @@ import {
   inboxModule,
   modules,
   moreIcon as MoreIcon,
+  reviewModule,
   settingsModule,
   shoppingModule,
 } from './modules'
@@ -130,6 +131,7 @@ function Sidebar({ inboxCount }: { inboxCount: number }) {
             ariaLabel={inboxLabel(inboxCount)}
           />
           <SidebarLink module={habitsModule} collapsed={collapsed} />
+          <SidebarLink module={reviewModule} collapsed={collapsed} />
           <SidebarLink module={shoppingModule} collapsed={collapsed} />
         </div>
         <div className="mt-auto border-t border-line-soft pt-2">

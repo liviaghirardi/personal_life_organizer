@@ -1,5 +1,6 @@
 import {
   Ellipsis,
+  CalendarCheck,
   CalendarDays,
   GraduationCap,
   HeartPulse,
@@ -55,6 +56,13 @@ export const habitsModule: AppModule = {
   path: '/habitos',
   label: 'Hábitos',
   icon: Sprout,
+}
+
+/** Revisão da semana: números, pendentes e planejamento. */
+export const reviewModule: AppModule = {
+  path: '/revisao',
+  label: 'Revisão semanal',
+  icon: CalendarCheck,
 }
 
 /** Lista de compras com itens vindos do skincare e da dieta. */
