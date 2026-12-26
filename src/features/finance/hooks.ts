@@ -7,6 +7,7 @@ import type {
   NewTransaction,
   TransactionChanges,
 } from '../../lib/db'
+import type { ISODate } from '../../lib/dates'
 import { itemKeys } from '../items/hooks'
 import * as api from './api'
 import { type MonthKey, monthBounds } from './finance'
@@ -65,6 +66,19 @@ function useFinanceMutation<T, R>(fn: (vars: T) => Promise<R>) {
 
 export function useCreateTransaction() {
   return useFinanceMutation((values: NewTransaction) => api.createTransaction(values))
+}
+
+export function useImportTransactions() {
+  return useFinanceMutation((values: NewTransaction[]) => api.createTransactions(values))
+}
+
+/** O que já está registrado no período do extrato, para achar duplicados. */
+export function useExistingTransactions(range: { from: ISODate; to: ISODate } | null) {
+  return useQuery({
+    queryKey: ['finance', 'import-existing', range?.from, range?.to] as const,
+    queryFn: () => api.fetchTransactions(range!.from, range!.to),
+    enabled: range !== null,
+  })
 }
 
 export function useUpdateTransaction() {

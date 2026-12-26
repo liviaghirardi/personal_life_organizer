@@ -38,6 +38,13 @@ export async function createTransaction(values: NewTransaction): Promise<Transac
   return data
 }
 
+/** Vários lançamentos de uma vez (importação): ou entram todos, ou nenhum. */
+export async function createTransactions(values: NewTransaction[]): Promise<number> {
+  const { error, count } = await supabase.from('transactions').insert(values, { count: 'exact' })
+  if (error) throw error
+  return count ?? values.length
+}
+
 export async function updateTransaction(id: string, changes: TransactionChanges): Promise<void> {
   const { error } = await supabase.from('transactions').update(changes).eq('id', id)
   if (error) throw error

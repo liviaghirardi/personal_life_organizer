@@ -1,4 +1,4 @@
-import { ChevronLeft, ChevronRight, PiggyBank, Pencil, Plus, Receipt } from 'lucide-react'
+import { ChevronLeft, ChevronRight, FileUp, PiggyBank, Pencil, Plus, Receipt } from 'lucide-react'
 import { useMemo, useState } from 'react'
 import { todayISO } from '../../lib/dates'
 import type { Budget, FinancialGoal, RecurringBill, Transaction } from '../../lib/db'
@@ -39,6 +39,7 @@ import {
   useMonthTransactions,
 } from './hooks'
 import { GoalForm } from './GoalForm'
+import { ImportDialog } from './ImportDialog'
 import { TransactionForm } from './TransactionForm'
 
 const card = 'rounded-card border border-line bg-white'
@@ -70,6 +71,7 @@ type Dialog =
   | { kind: 'budget'; budget?: Budget }
   | { kind: 'goal'; goal?: FinancialGoal }
   | { kind: 'contribution'; progress: GoalProgress }
+  | { kind: 'import' }
 
 /** Financeiro: resumo do mês, contas fixas e lançamentos. */
 export function FinancePage() {
@@ -111,6 +113,14 @@ export function FinancePage() {
           </h1>
         </div>
         <div className="flex flex-wrap gap-2">
+          <button
+            type="button"
+            onClick={() => setDialog({ kind: 'import' })}
+            className={actionButton}
+          >
+            <FileUp size={16} strokeWidth={1.8} aria-hidden="true" />
+            Importar CSV
+          </button>
           <button
             type="button"
             onClick={() => setDialog({ kind: 'bill' })}
@@ -266,6 +276,7 @@ export function FinancePage() {
           onClose={close}
         />
       )}
+      {dialog?.kind === 'import' && <ImportDialog onClose={close} />}
       {dialog?.kind === 'goal' && (
         <GoalForm goal={dialog.goal} goals={goals.data ?? []} today={today} onClose={close} />
       )}
