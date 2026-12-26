@@ -1549,6 +1549,64 @@ export type Database = {
         }
         Relationships: []
       }
+      weekly_review_reminders: {
+        Row: {
+          created_at: string
+          item_id: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          item_id: string
+          user_id?: string
+        }
+        Update: {
+          created_at?: string
+          item_id?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "weekly_review_reminders_item_fk"
+            columns: ["item_id", "user_id"]
+            isOneToOne: false
+            referencedRelation: "items"
+            referencedColumns: ["id", "user_id"]
+          },
+        ]
+      }
+      weekly_reviews: {
+        Row: {
+          created_at: string
+          id: string
+          learnings: string
+          priorities: string
+          updated_at: string
+          user_id: string
+          week_start: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          id?: string
+          learnings?: string
+          priorities?: string
+          updated_at?: string
+          user_id?: string
+          week_start: string
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          learnings?: string
+          priorities?: string
+          updated_at?: string
+          user_id?: string
+          week_start?: string
+        }
+        Relationships: []
+      }
       wishlist_items: {
         Row: {
           created_at: string
@@ -1793,6 +1851,20 @@ export type Database = {
         SetofOptions: {
           from: "*"
           to: "career_review_reminders"
+          isOneToOne: true
+          isSetofReturn: false
+        }
+      }
+      enable_weekly_review_reminder: {
+        Args: { p_first: string }
+        Returns: {
+          created_at: string
+          item_id: string
+          user_id: string
+        }
+        SetofOptions: {
+          from: "*"
+          to: "weekly_review_reminders"
           isOneToOne: true
           isSetofReturn: false
         }

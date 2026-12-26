@@ -1,4 +1,13 @@
-import { Check, ChevronRight, Inbox, ListTodo, Plus, Repeat2, Star } from 'lucide-react'
+import {
+  CalendarCheck,
+  Check,
+  ChevronRight,
+  Inbox,
+  ListTodo,
+  Plus,
+  Repeat2,
+  Star,
+} from 'lucide-react'
 import { type ReactNode, useMemo, useState } from 'react'
 import { Link } from 'react-router'
 import { firstName, useAuth } from '../../lib/auth'
@@ -127,6 +136,8 @@ function Dashboard({
         <WeekCard overview={overview} today={today} />
       </div>
 
+      {weekdayIndex(today) === 6 && <SundayReviewLink />}
+
       <Leftovers items={items} today={today} />
 
       <PracticeWeekCard today={today} />
@@ -166,6 +177,25 @@ function Dashboard({
 }
 
 // ------------------------------------------------------------------- blocos
+
+/** No domingo, um convite para fechar a semana. */
+function SundayReviewLink() {
+  return (
+    <Link
+      to="/revisao"
+      className="flex min-h-14 items-center gap-3 rounded-card border border-line bg-white px-5 py-3 hover:border-soft-lilac"
+    >
+      <CalendarCheck size={20} strokeWidth={1.6} aria-hidden="true" className="text-orchid" />
+      <span className="flex-1">
+        <span className="font-medium">Revisão da semana</span>
+        <span className="block text-sm text-muted">
+          Veja como foi e prepare a próxima, com calma.
+        </span>
+      </span>
+      <ChevronRight size={18} strokeWidth={1.6} aria-hidden="true" className="text-muted" />
+    </Link>
+  )
+}
 
 function StatTile({
   value,
