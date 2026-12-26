@@ -94,7 +94,7 @@ export function QuickCapture() {
         aria-label="Anotar rapidinho"
         title="Anotar rapidinho (N)"
         aria-haspopup="dialog"
-        className="fixed right-5 bottom-[calc(76px+env(safe-area-inset-bottom)+16px)] z-20 flex size-14 items-center justify-center rounded-full bg-plum text-white shadow-[0_6px_20px_rgba(56,44,64,0.25)] transition-colors hover:bg-deep-aubergine md:right-8 md:bottom-8"
+        className="fixed right-5 bottom-[calc(76px+env(safe-area-inset-bottom)+16px)] z-20 flex size-14 items-center justify-center rounded-full bg-plum text-on-accent shadow-[0_6px_20px_rgba(56,44,64,0.25)] transition-colors hover:bg-deep-aubergine md:right-8 md:bottom-8"
       >
         <Plus size={26} strokeWidth={2} aria-hidden="true" />
       </button>
@@ -162,7 +162,7 @@ function CapturePanel({
     `inline-flex min-h-10 items-center gap-1.5 rounded-full border px-3 text-sm ${
       extras.has(x) || on
         ? 'border-soft-lilac bg-lavender-mist text-plum'
-        : 'border-line text-muted hover:bg-porcelain bg-white'
+        : 'border-line text-muted hover:bg-porcelain bg-surface'
     }`
 
   return (
@@ -228,7 +228,7 @@ function CapturePanel({
                   onClick={() => setDraft((d) => ({ ...d, area: on ? null : a }))}
                   className={`min-h-9 rounded-full px-3 text-sm ${
                     on
-                      ? 'bg-plum text-white'
+                      ? 'bg-plum text-on-accent'
                       : 'bg-porcelain text-deep-aubergine hover:bg-lavender-mist'
                   }`}
                 >
@@ -290,7 +290,7 @@ function CapturePanel({
           )}
           <button
             type="submit"
-            className="ml-auto min-h-11 rounded-xl bg-plum px-6 font-medium text-white hover:bg-deep-aubergine"
+            className="ml-auto min-h-11 rounded-xl bg-plum px-6 font-medium text-on-accent hover:bg-deep-aubergine"
           >
             Salvar
           </button>

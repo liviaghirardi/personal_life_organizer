@@ -7,11 +7,13 @@ import { routes } from './app/routes'
 import { AuthProvider } from './lib/AuthProvider'
 import { ClearCacheOnUserChange } from './lib/ClearCacheOnUserChange'
 import { createQueryClient } from './lib/queryClient'
+import { followSystemTheme } from './lib/theme'
 import './index.css'
 
 const router = createBrowserRouter(routes)
 const queryClient = createQueryClient()
 
+followSystemTheme()
 registerSW({ immediate: true })
 
 createRoot(document.getElementById('root')!).render(

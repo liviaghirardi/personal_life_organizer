@@ -13,7 +13,7 @@ import {
   TAG_LABELS,
 } from './notebook'
 
-const card = 'rounded-card border border-line bg-white'
+const card = 'rounded-card border border-line bg-surface'
 const TAGS = Object.keys(TAG_LABELS) as NotebookTag[]
 
 /** Espera a pessoa parar de digitar antes de buscar. */
@@ -60,7 +60,7 @@ export function NotebookSearchControls({
           }}
           maxLength={200}
           placeholder="Buscar em todas as páginas"
-          className="min-h-11 w-full rounded-xl border border-line bg-white pr-10 pl-9 [&::-webkit-search-cancel-button]:hidden"
+          className="min-h-11 w-full rounded-xl border border-line bg-surface pr-10 pl-9 [&::-webkit-search-cancel-button]:hidden"
         />
         {value.query && (
           <button
@@ -85,7 +85,7 @@ export function NotebookSearchControls({
               className={`min-h-11 rounded-full border px-3.5 text-sm ${
                 on
                   ? 'border-plum bg-lavender-mist font-medium text-plum'
-                  : 'border-line bg-white hover:bg-porcelain'
+                  : 'border-line bg-surface hover:bg-porcelain'
               }`}
             >
               {TAG_LABELS[t]}
@@ -138,7 +138,7 @@ export function NotebookSearchResults({ value }: { value: SearchState }) {
                       {r.course_name} · {pageMeta(r.page_date, r.tag)}
                     </span>
                     {r.snippet && (
-                      <span className="mt-1 line-clamp-2 text-sm text-[#5c4f66]">
+                      <span className="mt-1 line-clamp-2 text-sm text-ink-soft">
                         {highlightParts(r.snippet).map((part, i) =>
                           part.hit ? (
                             <mark key={i} className="rounded bg-butter px-0.5 text-deep-aubergine">

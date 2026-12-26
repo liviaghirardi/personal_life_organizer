@@ -16,7 +16,7 @@ import {
 } from './wishlist'
 import { WishlistForm } from './WishlistForm'
 
-const card = 'rounded-card border border-line bg-white'
+const card = 'rounded-card border border-line bg-surface'
 
 const PRIORITY_PILL = {
   alta: 'bg-rose-dust text-deep-aubergine',
@@ -180,7 +180,7 @@ function WishRow({
       </div>
       <div className="mt-1 h-2 overflow-hidden rounded-full bg-lavender-mist" aria-hidden="true">
         <div
-          className={`h-full rounded-full ${p.ready ? 'bg-[#4f7a5a]' : 'bg-orchid'}`}
+          className={`h-full rounded-full ${p.ready ? 'bg-success' : 'bg-orchid'}`}
           style={{ width: `${percent}%` }}
         />
       </div>

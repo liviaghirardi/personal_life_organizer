@@ -13,7 +13,7 @@ import {
   TOPIC_MINUTE_OPTIONS,
 } from './schedule'
 
-const select = 'min-h-11 w-full rounded-xl border border-line bg-white px-3 text-sm'
+const select = 'min-h-11 w-full rounded-xl border border-line bg-surface px-3 text-sm'
 
 /** Horas de estudo em cada dia da semana e tempo de cada tópico. */
 export function StudyPlanDialog({
@@ -131,7 +131,7 @@ export function StudyPlanDialog({
           <button
             type="submit"
             disabled={update.isPending}
-            className="min-h-11 rounded-xl bg-plum px-5 text-sm font-medium text-white hover:bg-deep-aubergine disabled:opacity-60"
+            className="min-h-11 rounded-xl bg-plum px-5 text-sm font-medium text-on-accent hover:bg-deep-aubergine disabled:opacity-60"
           >
             Salvar plano
           </button>

@@ -23,26 +23,26 @@ import {
 /** Altura de uma hora na grade, em px. */
 const HOUR_PX = 42
 const LABEL_COL = 'grid-cols-[44px_repeat(7,minmax(0,1fr))]'
-const card = 'rounded-card border border-line bg-white'
+const card = 'rounded-card border border-line bg-surface'
 
 /** Cores de cada área nos blocos da agenda. */
 const AREA_STYLE: Record<ItemArea, string> = {
-  geral: 'bg-[#f7f5f8] border-[#e6e0ea]',
-  agenda: 'bg-[#fbf6e8] border-[#ebddb2]',
-  estudos: 'bg-[#f1eaf5] border-[#d9c8e4]',
-  financeiro: 'bg-[#fbf6e8] border-[#ebddb2]',
-  saude: 'bg-[#e8f0e9] border-[#c3d5c6]',
-  projetos: 'bg-[#f1eaf5] border-[#d9c8e4]',
-  biblioteca: 'bg-[#f7e7eb] border-[#e7c7ce]',
-  metas: 'bg-[#f1eaf5] border-[#d9c8e4]',
-  diario: 'bg-[#f7e7eb] border-[#e7c7ce]',
+  geral: 'bg-mist-wash border-mist-line',
+  agenda: 'bg-butter-wash border-butter-line',
+  estudos: 'bg-lilac-wash border-lilac-line',
+  financeiro: 'bg-butter-wash border-butter-line',
+  saude: 'bg-sage-wash border-sage-line',
+  projetos: 'bg-lilac-wash border-lilac-line',
+  biblioteca: 'bg-rose-wash border-rose-dust',
+  metas: 'bg-lilac-wash border-lilac-line',
+  diario: 'bg-rose-wash border-rose-dust',
 }
 const AREA_DOT: Record<ItemArea, string> = {
-  geral: 'bg-[#c9c0cf]',
-  agenda: 'bg-[#e0cd8f]',
+  geral: 'bg-mist-strong',
+  agenda: 'bg-butter-strong',
   estudos: 'bg-soft-lilac',
-  financeiro: 'bg-[#e0cd8f]',
-  saude: 'bg-[#9dbfa3]',
+  financeiro: 'bg-butter-strong',
+  saude: 'bg-sage-strong',
   projetos: 'bg-orchid',
   biblioteca: 'bg-rose-dust',
   metas: 'bg-orchid',
@@ -83,7 +83,7 @@ export function AgendaPage() {
   }
 
   const navButton =
-    'flex size-11 items-center justify-center rounded-xl border border-line bg-white hover:bg-lavender-mist md:size-10'
+    'flex size-11 items-center justify-center rounded-xl border border-line bg-surface hover:bg-lavender-mist md:size-10'
 
   return (
     <section className="flex flex-col gap-5" aria-labelledby="agenda-titulo">
@@ -112,7 +112,7 @@ export function AgendaPage() {
               type="button"
               onClick={() => goTo(now.today)}
               aria-current={thisWeek ? 'date' : undefined}
-              className="min-h-11 rounded-xl border border-line bg-white px-3.5 text-[13px] font-medium hover:bg-lavender-mist md:min-h-10"
+              className="min-h-11 rounded-xl border border-line bg-surface px-3.5 text-[13px] font-medium hover:bg-lavender-mist md:min-h-10"
             >
               Hoje
             </button>
@@ -128,7 +128,7 @@ export function AgendaPage() {
           <button
             type="button"
             onClick={() => openEditor({ defaults: { date: thisWeek ? now.today : monday } })}
-            className="flex min-h-11 items-center gap-2 rounded-xl bg-plum px-4 text-sm font-semibold text-white hover:bg-deep-aubergine md:min-h-10"
+            className="flex min-h-11 items-center gap-2 rounded-xl bg-plum px-4 text-sm font-semibold text-on-accent hover:bg-deep-aubergine md:min-h-10"
           >
             <Plus size={16} strokeWidth={2} aria-hidden="true" />
             Novo
@@ -201,7 +201,7 @@ function WeekGrid({
       <div ref={scrollRef} className="overflow-x-auto">
         <div className={`grid min-w-[720px] ${LABEL_COL} px-3 pt-3.5 pb-4 md:px-4`}>
           {/* Coluna das horas */}
-          <div className="sticky left-0 z-10 bg-white" aria-hidden="true">
+          <div className="sticky left-0 z-10 bg-surface" aria-hidden="true">
             <div className="h-[62px] border-b border-line-soft" />
             {maxAllDay > 0 && (
               <div
@@ -232,7 +232,7 @@ function WeekGrid({
                 key={day.date}
                 ref={isToday ? todayRef : undefined}
                 aria-labelledby={headingId}
-                className={`border-l border-line-soft ${isToday ? 'bg-[#fcfafd]' : ''}`}
+                className={`border-l border-line-soft ${isToday ? 'bg-today-wash' : ''}`}
               >
                 <h2
                   id={headingId}
@@ -244,7 +244,7 @@ function WeekGrid({
                   <span
                     aria-hidden="true"
                     className={`mt-1 flex size-[30px] items-center justify-center rounded-full font-display text-sm font-semibold ${
-                      isToday ? 'bg-plum text-white' : ''
+                      isToday ? 'bg-plum text-on-accent' : ''
                     }`}
                   >
                     {Number(day.date.slice(8))}
@@ -366,7 +366,7 @@ function TimedBlock({ occurrence: o, first }: { occurrence: TimedOccurrence; fir
           {o.item.title}
         </span>
         {blockHeight >= 34 && (
-          <span className="mt-0.5 flex items-center gap-1 text-[11.5px] leading-tight text-[#5c4f66]">
+          <span className="mt-0.5 flex items-center gap-1 text-[11.5px] leading-tight text-ink-soft">
             {time}
             {o.item.rrule && <Repeat2 size={11} strokeWidth={1.8} aria-hidden="true" />}
           </span>
@@ -422,11 +422,11 @@ function MiniMonth({
                       aria-current={isToday ? 'date' : undefined}
                       className={`h-[30px] w-full rounded-lg text-[12.5px] ${
                         isToday
-                          ? 'bg-plum font-semibold text-white'
+                          ? 'bg-plum font-semibold text-on-accent'
                           : inWeek
-                            ? 'bg-[#f1eaf5]'
+                            ? 'bg-lilac-wash'
                             : 'hover:bg-porcelain'
-                      } ${c.inMonth || isToday ? '' : 'text-[#9a8fa3]'}`}
+                      } ${c.inMonth || isToday ? '' : 'text-faint'}`}
                     >
                       {Number(c.date.slice(8))}
                     </button>

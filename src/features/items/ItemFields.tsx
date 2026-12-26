@@ -45,7 +45,7 @@ function Field({
 
 /** Campos de um item, reaproveitados pela caixa de entrada, pelo editor e pelos módulos. */
 export function ItemFields({ id, draft, errors, onChange, full = false }: ItemFieldsProps) {
-  const field = 'border-line min-h-11 w-full rounded-xl border bg-white px-3'
+  const field = 'border-line min-h-11 w-full rounded-xl border bg-surface px-3'
   const optional = <span className="text-muted/80">(opcional)</span>
   const kinds: ItemKind[] = FORM_KINDS.includes(draft.kind)
     ? FORM_KINDS
@@ -80,7 +80,7 @@ export function ItemFields({ id, draft, errors, onChange, full = false }: ItemFi
             <label
               key={k}
               className={`flex min-h-10 cursor-pointer items-center rounded-lg px-4 text-sm has-focus-visible:outline-2 has-focus-visible:outline-plum ${
-                draft.kind === k ? 'bg-white font-semibold text-plum shadow-sm' : 'text-muted'
+                draft.kind === k ? 'bg-surface font-semibold text-plum shadow-sm' : 'text-muted'
               }`}
             >
               <input
@@ -207,7 +207,7 @@ export function ItemFields({ id, draft, errors, onChange, full = false }: ItemFi
           rows={3}
           value={draft.notes}
           onChange={(e) => onChange('notes', e.target.value)}
-          className="w-full resize-y rounded-xl border border-line bg-white px-3 py-2.5"
+          className="w-full resize-y rounded-xl border border-line bg-surface px-3 py-2.5"
         />
       </Field>
 

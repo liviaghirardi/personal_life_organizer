@@ -24,12 +24,12 @@ import {
 } from './skincare'
 import { StepForm } from './StepForm'
 
-const card = 'rounded-card border border-line bg-white'
+const card = 'rounded-card border border-line bg-surface'
 
 const ALERT_PILL: Record<ProductAlert, { label: string; style: string }> = {
   vencido: { label: 'Vencido', style: 'bg-rose-dust text-deep-aubergine' },
   vencendo: { label: 'Vencendo', style: 'bg-butter text-deep-aubergine' },
-  acabando: { label: 'Acabando', style: 'bg-[#f1eaf5] text-plum' },
+  acabando: { label: 'Acabando', style: 'bg-lilac-wash text-plum' },
 }
 
 type Dialog =
@@ -174,9 +174,9 @@ function RoutineList({
                 />
                 <span
                   aria-hidden="true"
-                  className="flex size-6 shrink-0 items-center justify-center rounded-full border border-line bg-white peer-checked:border-plum peer-checked:bg-plum peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-plum"
+                  className="flex size-6 shrink-0 items-center justify-center rounded-full border border-line bg-surface peer-checked:border-plum peer-checked:bg-plum peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-plum"
                 >
-                  {d.done && <Check size={14} strokeWidth={2.5} className="text-white" />}
+                  {d.done && <Check size={14} strokeWidth={2.5} className="text-on-accent" />}
                 </span>
                 <span className={d.done ? 'text-muted line-through' : ''}>{d.step.name}</span>
               </label>
@@ -184,7 +184,7 @@ function RoutineList({
                 type="button"
                 onClick={() => onEdit(d.step)}
                 aria-label={`Editar ${d.step.name} (${label.toLowerCase()})`}
-                className="flex size-11 items-center justify-center rounded-xl text-muted hover:bg-white"
+                className="flex size-11 items-center justify-center rounded-xl text-muted hover:bg-surface"
               >
                 <Pencil size={14} strokeWidth={1.6} aria-hidden="true" />
               </button>
@@ -196,7 +196,7 @@ function RoutineList({
         type="button"
         onClick={onNew}
         aria-label={`Novo passo na rotina ${routine === 'manha' ? 'da manhã' : 'da noite'}`}
-        className="mt-1 flex min-h-11 items-center gap-1.5 rounded-xl px-2 text-sm text-plum hover:bg-white"
+        className="mt-1 flex min-h-11 items-center gap-1.5 rounded-xl px-2 text-sm text-plum hover:bg-surface"
       >
         <Plus size={16} strokeWidth={2} aria-hidden="true" />
         Passo
@@ -298,7 +298,7 @@ function ProductsList({
                       onClick={() => void offShopping(s)}
                       disabled={remove.isPending}
                       aria-label={`Tirar ${s.product.name} da lista de compras`}
-                      className="flex min-h-11 items-center gap-1.5 rounded-xl px-3 text-sm text-[#4f7a5a] hover:bg-porcelain disabled:opacity-60"
+                      className="flex min-h-11 items-center gap-1.5 rounded-xl px-3 text-sm text-success hover:bg-porcelain disabled:opacity-60"
                     >
                       <Check size={16} strokeWidth={2} aria-hidden="true" />
                       Na lista

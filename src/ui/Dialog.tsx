@@ -55,18 +55,18 @@ export function Dialog({ title, onClose, children, size = 'md' }: DialogProps) {
 
   return (
     <div className="fixed inset-0 z-40 flex items-end justify-center md:items-center">
-      <div className="absolute inset-0 bg-deep-aubergine/30" onClick={onClose} aria-hidden="true" />
+      <div className="absolute inset-0 bg-scrim" onClick={onClose} aria-hidden="true" />
       <div
         ref={panelRef}
         role="dialog"
         aria-modal="true"
         aria-labelledby={titleId}
         onKeyDown={onKeyDown}
-        className={`relative max-h-[90dvh] w-full overflow-y-auto rounded-t-[22px] bg-white pb-safe shadow-xl md:rounded-[22px] md:pb-0 ${
+        className={`relative max-h-[90dvh] w-full overflow-y-auto rounded-t-[22px] bg-surface pb-safe shadow-xl md:rounded-[22px] md:pb-0 ${
           size === 'lg' ? 'md:max-w-2xl' : 'md:max-w-lg'
         }`}
       >
-        <div className="sticky top-0 z-10 flex items-center justify-between bg-white px-5 pt-5 pb-1">
+        <div className="sticky top-0 z-10 flex items-center justify-between bg-surface px-5 pt-5 pb-1">
           <h2 id={titleId} className="font-display text-lg font-semibold">
             {title}
           </h2>

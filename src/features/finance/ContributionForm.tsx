@@ -89,7 +89,7 @@ export function ContributionForm({
                   onChange={() => setKind(k)}
                   className="peer sr-only"
                 />
-                <span className="flex min-h-11 items-center rounded-xl border border-line px-4 text-sm peer-checked:border-plum peer-checked:bg-[#f1eaf5] peer-checked:font-semibold peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-plum">
+                <span className="flex min-h-11 items-center rounded-xl border border-line px-4 text-sm peer-checked:border-plum peer-checked:bg-lilac-wash peer-checked:font-semibold peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-plum">
                   {k === 'saida' ? 'Aporte' : 'Resgate'}
                 </span>
               </label>
@@ -141,7 +141,7 @@ export function ContributionForm({
           <button
             type="submit"
             disabled={create.isPending}
-            className="min-h-11 rounded-xl bg-plum px-5 text-sm font-medium text-white hover:bg-deep-aubergine disabled:opacity-60"
+            className="min-h-11 rounded-xl bg-plum px-5 text-sm font-medium text-on-accent hover:bg-deep-aubergine disabled:opacity-60"
           >
             {create.isPending ? 'Salvando…' : isDeposit ? 'Registrar aporte' : 'Registrar resgate'}
           </button>

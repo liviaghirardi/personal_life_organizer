@@ -157,7 +157,7 @@ export function StepForm({
                 type="button"
                 onClick={onDelete}
                 disabled={remove.isPending}
-                className="min-h-11 rounded-xl bg-plum px-4 text-sm font-medium text-white hover:bg-deep-aubergine disabled:opacity-60"
+                className="min-h-11 rounded-xl bg-plum px-4 text-sm font-medium text-on-accent hover:bg-deep-aubergine disabled:opacity-60"
               >
                 {remove.isPending ? 'Excluindo…' : 'Excluir'}
               </button>
@@ -184,7 +184,7 @@ export function StepForm({
               <button
                 type="submit"
                 disabled={saving}
-                className="min-h-11 rounded-xl bg-plum px-5 text-sm font-medium text-white hover:bg-deep-aubergine disabled:opacity-60"
+                className="min-h-11 rounded-xl bg-plum px-5 text-sm font-medium text-on-accent hover:bg-deep-aubergine disabled:opacity-60"
               >
                 {saving ? 'Salvando…' : 'Salvar'}
               </button>

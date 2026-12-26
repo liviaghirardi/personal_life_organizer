@@ -5,7 +5,7 @@ import { STATUS_LABELS } from './courses'
 import { useUpdateCourse } from './hooks'
 
 const inline =
-  'min-h-9 w-full rounded-lg border border-transparent bg-transparent px-1.5 placeholder:text-muted/60 hover:border-line focus:border-line focus:bg-white'
+  'min-h-9 w-full rounded-lg border border-transparent bg-transparent px-1.5 placeholder:text-muted/60 hover:border-line focus:border-line focus:bg-surface'
 
 type TextKey = 'teacher' | 'schedule' | 'term'
 

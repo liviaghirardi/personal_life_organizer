@@ -32,7 +32,7 @@ export function LoginPage() {
         <Logo size="lg" />
         <p className="mt-3 font-logo text-xl text-muted italic">No seu tempo, do seu jeito.</p>
 
-        <div className="mt-10 rounded-card border border-line bg-white p-6">
+        <div className="mt-10 rounded-card border border-line bg-surface p-6">
           <h1 className="font-display text-xl font-semibold">Que bom te ver por aqui</h1>
           <p className="mt-2 text-sm text-muted">
             Entre para ver seu dia, seus estudos e tudo o que você está construindo.
@@ -41,7 +41,7 @@ export function LoginPage() {
             type="button"
             onClick={handleClick}
             disabled={pending}
-            className="mt-6 inline-flex min-h-12 w-full items-center justify-center gap-3 rounded-xl border border-line bg-white px-5 font-medium text-deep-aubergine hover:bg-porcelain disabled:opacity-60"
+            className="mt-6 inline-flex min-h-12 w-full items-center justify-center gap-3 rounded-xl border border-line bg-surface px-5 font-medium text-deep-aubergine hover:bg-porcelain disabled:opacity-60"
           >
             <GoogleIcon />
             {pending ? 'Abrindo o Google…' : 'Entrar com Google'}

@@ -10,7 +10,6 @@ import {
 } from 'lucide-react'
 import { type ReactNode, useMemo, useState } from 'react'
 import { Link } from 'react-router'
-import { firstName, useAuth } from '../../lib/auth'
 import { todayISO, weekdayIndex } from '../../lib/dates'
 import type { Item } from '../../lib/db'
 import { useToast } from '../../ui/useToast'
@@ -20,6 +19,7 @@ import { useCompletions, useItems, useToggleCompletion, useUpdateItem } from '..
 import { useItemEditor } from '../items/itemEditorContext'
 import { describeRepeat, type Occurrence, parseRRule } from '../items/recurrence'
 import { buildHabitWeek, type HabitWeek } from '../habits/stats'
+import { useMe } from '../settings/hooks'
 import { PracticeWeekCard } from '../practice/PracticeWeekCard'
 import { Leftovers } from './LeftoversCard'
 import { buildOverview, dayMessage, MAX_PRIORITIES, type Overview, weekRange } from './today'
@@ -32,11 +32,10 @@ const longDate = new Intl.DateTimeFormat('pt-BR', {
 const WEEK_LETTERS = ['S', 'T', 'Q', 'Q', 'S', 'S', 'D']
 const WEEK_NAMES = ['Segunda', 'Terça', 'Quarta', 'Quinta', 'Sexta', 'Sábado', 'Domingo']
 
-const card = 'rounded-card border-line border bg-white p-5'
+const card = 'rounded-card border-line border bg-surface p-5'
 
 export function OverviewPage() {
-  const { user } = useAuth()
-  const name = firstName(user)
+  const { name } = useMe()
   const [today] = useState(() => todayISO())
   const [dateLabel] = useState(() => longDate.format(new Date()))
   const range = useMemo(() => weekRange(today), [today])
@@ -183,7 +182,7 @@ function SundayReviewLink() {
   return (
     <Link
       to="/revisao"
-      className="flex min-h-14 items-center gap-3 rounded-card border border-line bg-white px-5 py-3 hover:border-soft-lilac"
+      className="flex min-h-14 items-center gap-3 rounded-card border border-line bg-surface px-5 py-3 hover:border-soft-lilac"
     >
       <CalendarCheck size={20} strokeWidth={1.6} aria-hidden="true" className="text-orchid" />
       <span className="flex-1">
@@ -214,7 +213,7 @@ function StatTile({
       <span className="text-[12px] text-muted">{label}</span>
     </>
   )
-  const cls = 'rounded-tile border-line block border bg-white p-3'
+  const cls = 'rounded-tile border-line block border bg-surface p-3'
   return to ? (
     <Link to={to} aria-label={ariaLabel} className={`${cls} hover:bg-porcelain`}>
       {body}
@@ -391,7 +390,7 @@ function NewItemButton({ today }: { today: string }) {
     <button
       type="button"
       onClick={() => openEditor({ defaults: { date: today } })}
-      className="absolute top-0 right-0 hidden min-h-11 items-center gap-2 rounded-xl border border-line bg-white px-4 text-sm font-medium text-plum hover:bg-lavender-mist md:flex"
+      className="absolute top-0 right-0 hidden min-h-11 items-center gap-2 rounded-xl border border-line bg-surface px-4 text-sm font-medium text-plum hover:bg-lavender-mist md:flex"
     >
       <Plus size={16} strokeWidth={1.8} aria-hidden="true" />
       Novo item
@@ -430,7 +429,7 @@ function HabitsCard({ habits, today }: { habits: HabitWeek; today: string }) {
                     !d.scheduled
                       ? 'bg-transparent'
                       : d.done
-                        ? 'bg-[#9dbfa3]'
+                        ? 'bg-sage-strong'
                         : d.date === today
                           ? 'bg-soft-lilac'
                           : 'bg-line'
@@ -455,7 +454,7 @@ function DoneButton({ occurrence: o }: { occurrence: Occurrence<Item> }) {
       aria-label={`${o.item.title}: feito`}
       onClick={() => toggle.mutate({ itemId: o.item.id, occurrenceDate: o.date, done: !o.done })}
       className={`flex size-6 shrink-0 items-center justify-center rounded-full border-[1.5px] transition-colors ${
-        o.done ? 'border-orchid bg-orchid text-white' : 'border-orchid hover:bg-lavender-mist'
+        o.done ? 'border-orchid bg-orchid text-on-accent' : 'border-orchid hover:bg-lavender-mist'
       }`}
     >
       {o.done && <Check size={14} strokeWidth={2.5} aria-hidden="true" />}

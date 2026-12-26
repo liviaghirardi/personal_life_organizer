@@ -29,7 +29,7 @@ import { SkincareSection } from './SkincareSection'
 import { WaterGoalForm } from './WaterGoalForm'
 import { WorkoutSection } from './WorkoutSection'
 
-const card = 'rounded-card border border-line bg-white'
+const card = 'rounded-card border border-line bg-surface'
 
 type Dialog = { kind: 'meal'; meal?: Meal } | { kind: 'water' } | { kind: 'shopping'; meal: Meal }
 
@@ -199,7 +199,7 @@ function MealsSection({
                   aria-hidden="true"
                   className="flex size-6 shrink-0 items-center justify-center rounded-full border border-line peer-checked:border-plum peer-checked:bg-plum peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-plum"
                 >
-                  {d.done && <Check size={14} strokeWidth={2.5} className="text-white" />}
+                  {d.done && <Check size={14} strokeWidth={2.5} className="text-on-accent" />}
                 </span>
                 <span aria-hidden="true" className="w-12 shrink-0 text-sm text-muted tabular-nums">
                   {formatTime(d.meal.at_time)}
@@ -294,7 +294,7 @@ function WaterSection({
         className="h-2 overflow-hidden rounded-full bg-lavender-mist"
       >
         <div
-          className={`h-full rounded-full ${reached ? 'bg-[#4f7a5a]' : 'bg-orchid'}`}
+          className={`h-full rounded-full ${reached ? 'bg-success' : 'bg-orchid'}`}
           style={{ width: `${percent}%` }}
         />
       </div>
@@ -307,7 +307,7 @@ function WaterSection({
         <button
           type="button"
           onClick={() => change(glassMl)}
-          className="flex min-h-11 flex-1 items-center justify-center gap-2 rounded-xl bg-plum px-4 text-sm font-medium text-white hover:bg-deep-aubergine"
+          className="flex min-h-11 flex-1 items-center justify-center gap-2 rounded-xl bg-plum px-4 text-sm font-medium text-on-accent hover:bg-deep-aubergine"
         >
           <Droplet size={16} strokeWidth={1.8} aria-hidden="true" />+ 1 copo ({glassMl} ml)
         </button>
@@ -360,7 +360,7 @@ function WeekSection({ history }: { history: HistoryDay[] }) {
                 className="relative h-12 w-3 overflow-hidden rounded-full bg-lavender-mist"
               >
                 <span
-                  className={`absolute inset-x-0 bottom-0 rounded-full ${d.waterMl >= d.waterGoalMl ? 'bg-[#4f7a5a]' : 'bg-orchid'}`}
+                  className={`absolute inset-x-0 bottom-0 rounded-full ${d.waterMl >= d.waterGoalMl ? 'bg-success' : 'bg-orchid'}`}
                   style={{ height: `${d.future ? 0 : waterPercent}%` }}
                 />
               </span>

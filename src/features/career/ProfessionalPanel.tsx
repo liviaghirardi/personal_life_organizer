@@ -8,7 +8,7 @@ import { authorSuggestions, groupByMonth, shortDate } from './feedbacks'
 import { useFeedbacks } from './hooks'
 import { SelfReviewsSection } from './SelfReviewsSection'
 
-const card = 'rounded-card border border-line bg-white'
+const card = 'rounded-card border border-line bg-surface'
 
 /** Aba Profissional de Estudos e carreira. */
 export function ProfessionalPanel() {

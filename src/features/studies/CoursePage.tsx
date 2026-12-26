@@ -22,8 +22,8 @@ import { useCourse, useCreateGrade, useDeleteGrade, useUpdateGrade } from './hoo
 import { MaterialsSection } from './MaterialsSection'
 import { NotebookSection } from './NotebookSection'
 
-const card = 'rounded-card border border-line bg-white'
-const cell = 'min-h-11 w-full rounded-lg border border-line bg-white px-2.5'
+const card = 'rounded-card border border-line bg-surface'
+const cell = 'min-h-11 w-full rounded-lg border border-line bg-surface px-2.5'
 const SAVE_ERROR = 'Não deu para salvar agora. Tente de novo.'
 
 export function CoursePage() {
@@ -134,7 +134,7 @@ function CourseView({ course, back }: { course: CourseWithGrades; back: ReactNod
           <button
             type="button"
             onClick={() => setEditing(true)}
-            className="flex min-h-11 items-center gap-2 rounded-xl border border-line bg-white px-4 text-sm font-medium hover:bg-lavender-mist"
+            className="flex min-h-11 items-center gap-2 rounded-xl border border-line bg-surface px-4 text-sm font-medium hover:bg-lavender-mist"
           >
             <Pencil size={15} strokeWidth={1.6} aria-hidden="true" />
             Editar disciplina
@@ -149,7 +149,7 @@ function CourseView({ course, back }: { course: CourseWithGrades; back: ReactNod
         role="tablist"
         aria-label="Partes da disciplina"
         onKeyDown={onTabKey}
-        className="flex w-fit gap-1 rounded-xl bg-[#f1eaf5] p-[3px]"
+        className="flex w-fit gap-1 rounded-xl bg-lilac-wash p-[3px]"
       >
         {COURSE_TABS.map((t) => (
           <button
@@ -163,8 +163,8 @@ function CourseView({ course, back }: { course: CourseWithGrades; back: ReactNod
             onClick={() => select(t.id)}
             className={`min-h-10 rounded-[9px] px-3.5 text-[13px] whitespace-nowrap ${
               active === t.id
-                ? 'bg-white font-semibold shadow-sm'
-                : 'font-medium text-[#5c4f66] hover:text-deep-aubergine'
+                ? 'bg-surface font-semibold shadow-sm'
+                : 'font-medium text-ink-soft hover:text-deep-aubergine'
             }`}
           >
             {t.label}
@@ -364,7 +364,7 @@ function GradesSection({ course }: { course: CourseWithGrades }) {
         <button
           type="submit"
           disabled={create.isPending}
-          className="flex min-h-11 items-center justify-center gap-2 self-end rounded-xl bg-plum px-4 text-sm font-medium text-white hover:bg-deep-aubergine disabled:opacity-60"
+          className="flex min-h-11 items-center justify-center gap-2 self-end rounded-xl bg-plum px-4 text-sm font-medium text-on-accent hover:bg-deep-aubergine disabled:opacity-60"
         >
           <Plus size={16} strokeWidth={2} aria-hidden="true" />
           Adicionar

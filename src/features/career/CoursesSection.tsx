@@ -26,7 +26,7 @@ export function CoursesSection({ today }: { today: ISODate }) {
   return (
     <section
       aria-labelledby="cursos-carreira-titulo"
-      className="rounded-card border border-line bg-white p-5"
+      className="rounded-card border border-line bg-surface p-5"
     >
       <div className="flex flex-wrap items-center justify-between gap-x-3">
         <h2 id="cursos-carreira-titulo" className="font-display text-base font-semibold">

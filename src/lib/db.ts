@@ -18,6 +18,7 @@ export type InboxEntry = Table<'inbox'>['Row']
 export type NewInboxEntry = Table<'inbox'>['Insert']
 
 export type Profile = Table<'profiles'>['Row']
+export type ProfileChanges = Omit<Table<'profiles'>['Update'], 'id'>
 
 // Estudos para concursos
 export type Contest = Table<'contests'>['Row']

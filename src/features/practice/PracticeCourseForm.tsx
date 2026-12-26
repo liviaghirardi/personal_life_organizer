@@ -167,7 +167,7 @@ export function PracticeCourseForm({
                   onChange={() => set('goal_unit')(unit)}
                   className="peer sr-only"
                 />
-                <span className="flex min-h-11 items-center rounded-xl border border-line px-4 text-sm peer-checked:border-plum peer-checked:bg-[#f1eaf5] peer-checked:font-semibold peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-plum">
+                <span className="flex min-h-11 items-center rounded-xl border border-line px-4 text-sm peer-checked:border-plum peer-checked:bg-lilac-wash peer-checked:font-semibold peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-plum">
                   {unit === 'minutos' ? 'Tempo' : 'Lições'}
                 </span>
               </label>
@@ -243,7 +243,7 @@ export function PracticeCourseForm({
                 type="button"
                 onClick={onDelete}
                 disabled={remove.isPending}
-                className="min-h-11 rounded-xl bg-plum px-4 text-sm font-medium text-white hover:bg-deep-aubergine disabled:opacity-60"
+                className="min-h-11 rounded-xl bg-plum px-4 text-sm font-medium text-on-accent hover:bg-deep-aubergine disabled:opacity-60"
               >
                 {remove.isPending ? 'Excluindo…' : 'Excluir'}
               </button>
@@ -270,7 +270,7 @@ export function PracticeCourseForm({
               <button
                 type="submit"
                 disabled={saving}
-                className="min-h-11 rounded-xl bg-plum px-5 text-sm font-medium text-white hover:bg-deep-aubergine disabled:opacity-60"
+                className="min-h-11 rounded-xl bg-plum px-5 text-sm font-medium text-on-accent hover:bg-deep-aubergine disabled:opacity-60"
               >
                 {saving ? 'Salvando…' : 'Salvar'}
               </button>

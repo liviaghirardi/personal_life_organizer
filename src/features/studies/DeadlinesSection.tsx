@@ -20,15 +20,15 @@ import {
 } from './deadlines'
 import { useDeadlines, useDeleteDeadline, useToggleDeadline } from './hooks'
 
-const card = 'rounded-card border border-line bg-white'
+const card = 'rounded-card border border-line bg-surface'
 const UPCOMING_SHOWN = 5
 
 /** Cor da etiqueta, sempre com o texto junto (a cor sozinha não basta). */
 const TONE_STYLE: Record<Tone, string> = {
   feito: 'bg-line-soft text-muted',
-  atrasado: 'bg-rose-dust/60 text-[#7a4552]',
-  urgente: 'bg-rose-dust/60 text-[#7a4552]',
-  perto: 'bg-butter text-[#6b5a22]',
+  atrasado: 'bg-rose-dust/60 text-rose-ink',
+  urgente: 'bg-rose-dust/60 text-rose-ink',
+  perto: 'bg-butter text-butter-ink',
   longe: 'bg-lavender-mist text-plum',
 }
 

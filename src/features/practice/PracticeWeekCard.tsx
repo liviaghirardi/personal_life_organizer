@@ -20,7 +20,7 @@ export function PracticeWeekCard({ today }: { today: ISODate }) {
 
   return (
     <section
-      className="rounded-card border border-line bg-white p-5"
+      className="rounded-card border border-line bg-surface p-5"
       aria-labelledby="cursos-semana"
     >
       <div className="mb-3 flex items-baseline justify-between gap-3">

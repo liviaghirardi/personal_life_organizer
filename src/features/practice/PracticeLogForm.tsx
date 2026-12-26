@@ -113,7 +113,7 @@ export function PracticeLogForm({
               type="button"
               aria-pressed={parseDuration(draft.minutes) === m}
               onClick={() => set('minutes')(String(m))}
-              className="min-h-9 rounded-full border border-line px-3 text-[13px] aria-pressed:border-plum aria-pressed:bg-[#f1eaf5] aria-pressed:font-semibold"
+              className="min-h-9 rounded-full border border-line px-3 text-[13px] aria-pressed:border-plum aria-pressed:bg-lilac-wash aria-pressed:font-semibold"
             >
               {formatMinutes(m)}
             </button>
@@ -202,7 +202,7 @@ export function PracticeLogForm({
           <button
             type="submit"
             disabled={create.isPending}
-            className="min-h-11 rounded-xl bg-plum px-5 text-sm font-medium text-white hover:bg-deep-aubergine disabled:opacity-60"
+            className="min-h-11 rounded-xl bg-plum px-5 text-sm font-medium text-on-accent hover:bg-deep-aubergine disabled:opacity-60"
           >
             {create.isPending ? 'Salvando…' : 'Registrar'}
           </button>

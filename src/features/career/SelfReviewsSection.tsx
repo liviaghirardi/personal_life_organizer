@@ -22,7 +22,7 @@ export function SelfReviewsSection({ today }: { today: ISODate }) {
   return (
     <section
       aria-labelledby="autoavaliacao-titulo"
-      className="rounded-card border border-line bg-white p-5"
+      className="rounded-card border border-line bg-surface p-5"
     >
       <div className="flex items-center justify-between gap-3">
         <h2 id="autoavaliacao-titulo" className="font-display text-base font-semibold">

@@ -17,7 +17,7 @@ export function ModulePlaceholder({ title }: { title: string }) {
   return (
     <section>
       <h1 className="font-display text-2xl font-semibold md:text-3xl">{title}</h1>
-      <div className="mt-6 rounded-card border border-line bg-white p-6 text-muted">
+      <div className="mt-6 rounded-card border border-line bg-surface p-6 text-muted">
         Este cantinho ainda está sendo preparado. Logo, logo ele chega.
       </div>
     </section>
@@ -38,7 +38,7 @@ export function MorePage() {
   return (
     <section>
       <h1 className="font-display text-2xl font-semibold">Mais</h1>
-      <ul className="mt-6 overflow-hidden rounded-card border border-line bg-white">
+      <ul className="mt-6 overflow-hidden rounded-card border border-line bg-surface">
         {items.map(({ path, label, icon: Icon }) => (
           <li key={path} className="border-b border-line-soft last:border-b-0">
             <Link to={path} className="flex min-h-14 items-center gap-3 px-4 hover:bg-porcelain">
@@ -52,7 +52,7 @@ export function MorePage() {
       <button
         type="button"
         onClick={() => void signOut()}
-        className="mt-4 flex min-h-14 w-full items-center gap-3 rounded-card border border-line bg-white px-4 text-plum hover:bg-porcelain"
+        className="mt-4 flex min-h-14 w-full items-center gap-3 rounded-card border border-line bg-surface px-4 text-plum hover:bg-porcelain"
       >
         <LogOut size={20} strokeWidth={1.6} aria-hidden="true" />
         Sair
@@ -71,7 +71,7 @@ export function NotFoundPage() {
       </p>
       <Link
         to="/"
-        className="mt-6 inline-flex min-h-11 items-center rounded-xl bg-plum px-5 font-medium text-white hover:bg-deep-aubergine"
+        className="mt-6 inline-flex min-h-11 items-center rounded-xl bg-plum px-5 font-medium text-on-accent hover:bg-deep-aubergine"
       >
         Voltar para a visão geral
       </Link>

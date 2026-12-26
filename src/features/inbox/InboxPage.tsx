@@ -47,7 +47,7 @@ export function InboxPage() {
             Carregando suas capturas…
           </p>
         ) : isError ? (
-          <div className="rounded-card border border-line bg-white p-6">
+          <div className="rounded-card border border-line bg-surface p-6">
             <p>Não deu para carregar a caixa de entrada agora.</p>
             <button
               type="button"
@@ -73,7 +73,7 @@ export function InboxPage() {
 
 function EmptyInbox() {
   return (
-    <div className="flex flex-col items-center rounded-card border border-line bg-white px-6 py-12 text-center">
+    <div className="flex flex-col items-center rounded-card border border-line bg-surface px-6 py-12 text-center">
       <span className="flex size-14 items-center justify-center rounded-full bg-lavender-mist text-plum">
         <Inbox size={26} strokeWidth={1.6} aria-hidden="true" />
       </span>
@@ -101,7 +101,7 @@ function InboxCard({ entry }: { entry: InboxEntry }) {
   }
 
   return (
-    <li className="rounded-card border border-line bg-white p-4 md:p-5">
+    <li className="rounded-card border border-line bg-surface p-4 md:p-5">
       <p className="break-words whitespace-pre-line">{entry.content}</p>
 
       <div className="mt-2 flex flex-wrap items-center gap-x-3 gap-y-1 text-[13px] text-muted">
@@ -132,7 +132,7 @@ function InboxCard({ entry }: { entry: InboxEntry }) {
             type="button"
             onClick={() => setMode('organize')}
             disabled={optimistic}
-            className="min-h-11 rounded-xl bg-plum px-4 text-sm font-medium text-white hover:bg-deep-aubergine disabled:opacity-50"
+            className="min-h-11 rounded-xl bg-plum px-4 text-sm font-medium text-on-accent hover:bg-deep-aubergine disabled:opacity-50"
           >
             Organizar
           </button>
@@ -165,7 +165,7 @@ function InboxCard({ entry }: { entry: InboxEntry }) {
           <button
             type="button"
             onClick={handleDelete}
-            className="min-h-11 rounded-xl border border-line bg-white px-3 text-sm font-medium hover:bg-lavender-mist"
+            className="min-h-11 rounded-xl border border-line bg-surface px-3 text-sm font-medium hover:bg-lavender-mist"
           >
             Excluir
           </button>
@@ -252,7 +252,7 @@ function OrganizeForm({ entry, onCancel }: { entry: InboxEntry; onCancel: () => 
         <button
           type="submit"
           disabled={organize.isPending}
-          className="min-h-11 rounded-xl bg-plum px-5 text-sm font-medium text-white hover:bg-deep-aubergine disabled:opacity-60"
+          className="min-h-11 rounded-xl bg-plum px-5 text-sm font-medium text-on-accent hover:bg-deep-aubergine disabled:opacity-60"
         >
           {organize.isPending ? 'Organizando…' : `Transformar em ${kindLabel}`}
         </button>

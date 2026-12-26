@@ -53,14 +53,14 @@ function LeftoversBlock({
   return (
     <section
       aria-labelledby="ficou-para-hoje"
-      className="rounded-card border border-butter bg-[#fbf6e8] p-5 md:px-6"
+      className="rounded-card border border-butter bg-butter-wash p-5 md:px-6"
     >
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div>
           <h2 id="ficou-para-hoje" className="font-display text-[15px] font-semibold">
             Ficou para hoje?
           </h2>
-          <p className="mt-1 text-[13px] text-[#5c4f66]">
+          <p className="mt-1 text-[13px] text-ink-soft">
             Tudo bem, amanhã é uma nova oportunidade. Escolha o que faz sentido.
           </p>
         </div>
@@ -68,7 +68,7 @@ function LeftoversBlock({
           <button
             type="button"
             onClick={allToday}
-            className="min-h-11 rounded-[10px] bg-deep-aubergine px-4 text-[13px] font-medium text-white hover:bg-plum md:min-h-10"
+            className="min-h-11 rounded-[10px] bg-deep-aubergine px-4 text-[13px] font-medium text-on-accent hover:bg-plum md:min-h-10"
           >
             Fazer tudo hoje
           </button>
@@ -110,7 +110,7 @@ function LeftoverRow({ item, today }: { item: Item; today: ISODate }) {
   }
 
   const action =
-    'min-h-10 rounded-[10px] border border-[#e6d9b0] bg-white px-3 text-[13px] font-medium hover:bg-porcelain'
+    'min-h-10 rounded-[10px] border border-butter-edge bg-surface px-3 text-[13px] font-medium hover:bg-porcelain'
 
   return (
     <li className="flex flex-col gap-2 border-t border-butter/70 py-3 md:flex-row md:items-center md:gap-4">
@@ -130,7 +130,7 @@ function LeftoverRow({ item, today }: { item: Item; today: ISODate }) {
               },
             )
           }
-          className="group flex size-6 shrink-0 items-center justify-center rounded-full border-[1.5px] border-orchid bg-white hover:bg-lavender-mist"
+          className="group flex size-6 shrink-0 items-center justify-center rounded-full border-[1.5px] border-orchid bg-surface hover:bg-lavender-mist"
         >
           <Check
             size={13}
@@ -181,7 +181,7 @@ function LeftoverRow({ item, today }: { item: Item; today: ISODate }) {
         <button
           type="button"
           onClick={() => change({ archived_at: new Date().toISOString() }, 'Arquivado. Sem culpa.')}
-          className="min-h-10 rounded-[10px] px-3 text-[13px] text-muted hover:bg-white"
+          className="min-h-10 rounded-[10px] px-3 text-[13px] text-muted hover:bg-surface"
         >
           Arquivar
         </button>

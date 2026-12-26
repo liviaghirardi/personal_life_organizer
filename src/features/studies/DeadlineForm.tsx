@@ -150,7 +150,7 @@ export function DeadlineForm({ courseId, onClose }: { courseId: string; onClose:
             rows={2}
             maxLength={20000}
             placeholder="Ex.: matéria até a aula 8, entregar no Moodle"
-            className="w-full rounded-xl border border-line bg-white px-3 py-2"
+            className="w-full rounded-xl border border-line bg-surface px-3 py-2"
           />
         </Field>
 
@@ -167,7 +167,7 @@ export function DeadlineForm({ courseId, onClose }: { courseId: string; onClose:
           <button
             type="submit"
             disabled={create.isPending}
-            className="min-h-11 rounded-xl bg-plum px-5 text-sm font-medium text-white hover:bg-deep-aubergine disabled:opacity-60"
+            className="min-h-11 rounded-xl bg-plum px-5 text-sm font-medium text-on-accent hover:bg-deep-aubergine disabled:opacity-60"
           >
             {create.isPending ? 'Salvando…' : 'Salvar'}
           </button>

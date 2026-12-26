@@ -19,7 +19,7 @@ import {
   weekProgress,
 } from './practice'
 
-const card = 'rounded-card border border-line bg-white'
+const card = 'rounded-card border border-line bg-surface'
 const WEEK_LETTERS = ['S', 'T', 'Q', 'Q', 'S', 'S', 'D']
 const WEEK_NAMES = ['segunda', 'terça', 'quarta', 'quinta', 'sexta', 'sábado', 'domingo']
 const RECENT_LIMIT = 8
@@ -41,7 +41,7 @@ export function PracticePanel() {
     <button
       type="button"
       onClick={() => setDialog({ kind: 'new-course' })}
-      className="flex min-h-11 items-center gap-2 rounded-xl border border-line bg-white px-4 text-sm font-medium hover:border-soft-lilac"
+      className="flex min-h-11 items-center gap-2 rounded-xl border border-line bg-surface px-4 text-sm font-medium hover:border-soft-lilac"
     >
       <Plus size={16} strokeWidth={2} aria-hidden="true" />
       Novo curso
@@ -93,7 +93,7 @@ export function PracticePanel() {
           <button
             type="button"
             onClick={() => setDialog({ kind: 'log' })}
-            className="flex min-h-11 items-center gap-2 rounded-xl bg-plum px-4 text-sm font-semibold text-white hover:bg-deep-aubergine"
+            className="flex min-h-11 items-center gap-2 rounded-xl bg-plum px-4 text-sm font-semibold text-on-accent hover:bg-deep-aubergine"
           >
             <Plus size={16} strokeWidth={2} aria-hidden="true" />
             Registrar prática
@@ -203,7 +203,7 @@ function CourseCard({
           <li
             key={i}
             className={`flex h-8 items-center justify-center rounded-lg text-[12px] ${
-              on ? 'bg-orchid font-semibold text-white' : 'bg-line-soft text-muted'
+              on ? 'bg-orchid font-semibold text-on-accent' : 'bg-line-soft text-muted'
             }`}
           >
             <span aria-hidden="true">{WEEK_LETTERS[i]}</span>

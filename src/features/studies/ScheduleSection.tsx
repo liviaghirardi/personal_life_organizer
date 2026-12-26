@@ -8,7 +8,7 @@ import { useLastAdjustment, useUndoAdjustment } from './hooks'
 import { dayText, durationText, MODE_LABELS, planSummary, scheduleCoverage } from './schedule'
 import { StudyPlanDialog } from './StudyPlanDialog'
 
-const card = 'rounded-card border border-line bg-white'
+const card = 'rounded-card border border-line bg-surface'
 
 /** Cronograma do concurso: plano da semana, reajuste e desfazer. */
 export function ScheduleSection({ contest, today }: { contest: ContestDetail; today: ISODate }) {
@@ -44,7 +44,7 @@ export function ScheduleSection({ contest, today }: { contest: ContestDetail; to
         <button
           type="button"
           onClick={() => setPlanOpen(true)}
-          className="flex min-h-11 items-center gap-2 rounded-xl border border-line bg-white px-4 text-sm font-medium hover:bg-lavender-mist"
+          className="flex min-h-11 items-center gap-2 rounded-xl border border-line bg-surface px-4 text-sm font-medium hover:bg-lavender-mist"
         >
           <Settings2 size={15} strokeWidth={1.6} aria-hidden="true" />
           Plano de estudo
@@ -63,7 +63,7 @@ export function ScheduleSection({ contest, today }: { contest: ContestDetail; to
         <button
           type="button"
           onClick={() => setAdjustOpen(true)}
-          className="flex min-h-11 items-center gap-2 rounded-xl bg-plum px-4 text-sm font-medium text-white hover:bg-deep-aubergine"
+          className="flex min-h-11 items-center gap-2 rounded-xl bg-plum px-4 text-sm font-medium text-on-accent hover:bg-deep-aubergine"
         >
           <CalendarClock size={16} strokeWidth={1.6} aria-hidden="true" />
           Reajustar cronograma

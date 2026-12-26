@@ -19,7 +19,7 @@ const TABS = [
 ] as const
 type TabId = (typeof TABS)[number]['id']
 
-const card = 'rounded-card border border-line bg-white'
+const card = 'rounded-card border border-line bg-surface'
 
 export function StudiesPage() {
   const [params, setParams] = useSearchParams()
@@ -64,7 +64,7 @@ export function StudiesPage() {
           role="tablist"
           aria-label="Tipos de estudo"
           onKeyDown={onKeyDown}
-          className="-mx-1 flex gap-1 overflow-x-auto rounded-xl bg-[#f1eaf5] p-[3px]"
+          className="-mx-1 flex gap-1 overflow-x-auto rounded-xl bg-lilac-wash p-[3px]"
         >
           {TABS.map((t) => (
             <button
@@ -78,8 +78,8 @@ export function StudiesPage() {
               onClick={() => select(t.id)}
               className={`min-h-10 shrink-0 rounded-[9px] px-3.5 text-[13px] whitespace-nowrap ${
                 active === t.id
-                  ? 'bg-white font-semibold shadow-sm'
-                  : 'font-medium text-[#5c4f66] hover:text-deep-aubergine'
+                  ? 'bg-surface font-semibold shadow-sm'
+                  : 'font-medium text-ink-soft hover:text-deep-aubergine'
               }`}
             >
               {t.label}
@@ -112,7 +112,7 @@ function ContestList() {
     <button
       type="button"
       onClick={() => setCreating(true)}
-      className="flex min-h-11 items-center gap-2 rounded-xl bg-plum px-4 text-sm font-semibold text-white hover:bg-deep-aubergine"
+      className="flex min-h-11 items-center gap-2 rounded-xl bg-plum px-4 text-sm font-semibold text-on-accent hover:bg-deep-aubergine"
     >
       <Plus size={16} strokeWidth={2} aria-hidden="true" />
       Novo concurso

@@ -15,7 +15,7 @@ const NotebookEditor = lazy(() =>
   import('./NotebookEditor').then((m) => ({ default: m.NotebookEditor })),
 )
 
-const card = 'rounded-card border border-line bg-white'
+const card = 'rounded-card border border-line bg-surface'
 const iconButton =
   'flex size-9 shrink-0 items-center justify-center rounded-lg text-muted hover:bg-porcelain hover:text-plum disabled:opacity-30 disabled:hover:bg-transparent'
 
@@ -83,7 +83,7 @@ export function NotebookSection({
       type="button"
       onClick={onCreate}
       disabled={create.isPending}
-      className="flex min-h-11 items-center gap-2 rounded-xl bg-plum px-4 text-sm font-semibold text-white hover:bg-deep-aubergine disabled:opacity-60"
+      className="flex min-h-11 items-center gap-2 rounded-xl bg-plum px-4 text-sm font-semibold text-on-accent hover:bg-deep-aubergine disabled:opacity-60"
     >
       <FilePlus2 size={16} strokeWidth={1.8} aria-hidden="true" />
       Nova página
@@ -187,7 +187,7 @@ function PageList({
                       type="button"
                       onClick={() => onDelete(p)}
                       disabled={remove.isPending}
-                      className="min-h-9 rounded-lg bg-plum px-3 text-sm font-medium text-white disabled:opacity-60"
+                      className="min-h-9 rounded-lg bg-plum px-3 text-sm font-medium text-on-accent disabled:opacity-60"
                     >
                       Excluir
                     </button>

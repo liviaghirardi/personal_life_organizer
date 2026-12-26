@@ -34,7 +34,7 @@ import {
   validateLink,
 } from './materials'
 
-const card = 'rounded-card border border-line bg-white p-5'
+const card = 'rounded-card border border-line bg-surface p-5'
 
 /** Materiais da disciplina: arquivos no Storage e links externos. */
 export function MaterialsSection({ courseId }: { courseId: string }) {
@@ -145,7 +145,7 @@ function FileDrop({ courseId }: { courseId: string }) {
         <button
           type="button"
           onClick={() => input.current?.click()}
-          className="min-h-11 rounded-xl border border-line bg-white px-4 text-sm font-medium hover:border-soft-lilac"
+          className="min-h-11 rounded-xl border border-line bg-surface px-4 text-sm font-medium hover:border-soft-lilac"
         >
           Escolher arquivos
         </button>
@@ -259,7 +259,7 @@ function LinkForm({ courseId }: { courseId: string }) {
       <button
         type="submit"
         disabled={create.isPending}
-        className="mt-1 flex min-h-11 items-center justify-center gap-2 rounded-xl bg-plum px-4 text-sm font-medium text-white hover:bg-deep-aubergine disabled:opacity-60"
+        className="mt-1 flex min-h-11 items-center justify-center gap-2 rounded-xl bg-plum px-4 text-sm font-medium text-on-accent hover:bg-deep-aubergine disabled:opacity-60"
       >
         <Link2 size={16} strokeWidth={1.8} aria-hidden="true" />
         {create.isPending ? 'Salvando…' : 'Salvar link'}
@@ -400,7 +400,7 @@ function MaterialRow({ material: m, courseId }: { material: Material; courseId: 
             type="button"
             onClick={() => void onDelete()}
             disabled={remove.isPending}
-            className="min-h-11 rounded-xl bg-plum px-3 text-sm font-medium text-white hover:bg-deep-aubergine disabled:opacity-60"
+            className="min-h-11 rounded-xl bg-plum px-3 text-sm font-medium text-on-accent hover:bg-deep-aubergine disabled:opacity-60"
           >
             Excluir
           </button>

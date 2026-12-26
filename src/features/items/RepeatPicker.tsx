@@ -110,7 +110,7 @@ export function RepeatPicker({ value, onChange, startDate, id }: RepeatPickerPro
         id={selectId}
         value={selectValue}
         onChange={(e) => handleSelect(e.target.value)}
-        className="min-h-11 rounded-xl border border-line bg-white px-3 text-[15px] focus-visible:outline-plum"
+        className="min-h-11 rounded-xl border border-line bg-surface px-3 text-[15px] focus-visible:outline-plum"
       >
         <option value="">Não se repete</option>
         {options.map((o) => (
@@ -139,7 +139,7 @@ export function RepeatPicker({ value, onChange, startDate, id }: RepeatPickerPro
                 if (n >= 1 && n <= 999) update({ interval: n })
               }}
               onBlur={() => setIntervalDraft(null)}
-              className="min-h-11 w-16 rounded-xl border border-line bg-white px-2 text-center"
+              className="min-h-11 w-16 rounded-xl border border-line bg-surface px-2 text-center"
             />
             <label htmlFor={`${selectId}-freq`} className="sr-only">
               Unidade
@@ -148,7 +148,7 @@ export function RepeatPicker({ value, onChange, startDate, id }: RepeatPickerPro
               id={`${selectId}-freq`}
               value={repeat.freq}
               onChange={(e) => update({ freq: e.target.value as Frequency })}
-              className="min-h-11 rounded-xl border border-line bg-white px-3"
+              className="min-h-11 rounded-xl border border-line bg-surface px-3"
             >
               {(Object.keys(UNIT) as Frequency[]).map((f) => (
                 <option key={f} value={f}>
@@ -172,8 +172,8 @@ export function RepeatPicker({ value, onChange, startDate, id }: RepeatPickerPro
                     onClick={() => toggleDay(day)}
                     className={`size-10 rounded-full text-sm font-medium ${
                       on
-                        ? 'bg-plum text-white'
-                        : 'border border-line bg-white text-muted hover:bg-lavender-mist'
+                        ? 'bg-plum text-on-accent'
+                        : 'border border-line bg-surface text-muted hover:bg-lavender-mist'
                     }`}
                   >
                     {SHORT[day]}
