@@ -30,7 +30,16 @@ O LUNÉ é um único app web responsivo: no computador ele tem o menu lateral, e
 - **iPhone (Safari):** toque em Compartilhar > Adicionar à Tela de Início.
 - **Computador (Chrome/Edge):** clique no ícone de instalar na barra de endereço.
 
-Depois de instalado, ele abre em tela cheia, com ícone próprio, e as telas já visitadas abrem mesmo sem internet.
+Depois de instalado, ele abre em tela cheia e com ícone próprio. Quando o navegador permite, há também um botão em Configurações > LUNÉ como app.
+
+### Sem internet
+
+- As telas já visitadas abrem com os últimos dados, guardados no aparelho.
+- O que você faz no dia a dia fica numa fila e é enviado, na ordem, quando a conexão volta, mesmo que o app tenha sido fechado: anotar na caixa de entrada, criar, editar, excluir e concluir itens, lista de compras, refeições, água, séries de treino, skincare, questões, tópicos estudados, prática e páginas do caderno.
+- Os outros cadastros (disciplinas, concursos, refeições do plano, revisão semanal etc.) precisam de conexão e avisam se não der para salvar.
+- Financeiro, Médicos e Diário nunca são guardados no aparelho, por causa do PIN, e pedem internet.
+
+O código fica em `src/lib/offline/`. Para uma ação nova funcionar sem internet, declare-a com `offlineAction` e use-a com `useOfflineAction`.
 
 ## Como rodar
 

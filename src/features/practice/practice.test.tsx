@@ -167,6 +167,7 @@ describe('aba Cursos e inglês', () => {
 
     await waitFor(() =>
       expect(mocked.createPracticeLog).toHaveBeenCalledWith({
+        id: expect.any(String),
         course_id: 'c1',
         practiced_on: TODAY,
         minutes: 30,

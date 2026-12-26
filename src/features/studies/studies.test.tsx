@@ -420,6 +420,7 @@ describe('questões', () => {
       await screen.findByRole('button', { name: 'Acertei uma questão de Português' }),
     )
     expect(mocked.createQuestionLog).toHaveBeenCalledWith({
+      id: expect.any(String),
       subject_id: 's1',
       logged_on: '2026-12-23',
       correct: 1,
@@ -427,6 +428,7 @@ describe('questões', () => {
     })
     await user.click(screen.getByRole('button', { name: 'Errei uma questão de Informática' }))
     expect(mocked.createQuestionLog).toHaveBeenLastCalledWith({
+      id: expect.any(String),
       subject_id: 's2',
       logged_on: '2026-12-23',
       correct: 0,
@@ -456,6 +458,7 @@ describe('questões', () => {
     await user.click(within(form).getByRole('button', { name: 'Registrar' }))
 
     expect(mocked.createQuestionLog).toHaveBeenCalledWith({
+      id: expect.any(String),
       subject_id: 's2',
       logged_on: '2026-12-23',
       correct: 8,

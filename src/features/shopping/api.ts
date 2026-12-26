@@ -1,4 +1,5 @@
 import type { NewShoppingItem, ShoppingItem } from '../../lib/db'
+import { insertOnce } from '../../lib/offline/actions'
 import { supabase } from '../../lib/supabase'
 
 /** Itens ainda não comprados. */
@@ -14,9 +15,11 @@ export async function fetchPendingShopping(): Promise<ShoppingItem[]> {
 }
 
 export async function createShoppingItem(values: NewShoppingItem): Promise<ShoppingItem> {
-  const { data, error } = await supabase.from('shopping_items').insert(values).select().single()
-  if (error) throw error
-  return data
+  const { id } = values
+  return insertOnce(
+    supabase.from('shopping_items').insert(values).select().single(),
+    id ? () => supabase.from('shopping_items').select('*').eq('id', id).single() : null,
+  )
 }
 
 export async function deleteShoppingItem(id: string): Promise<void> {

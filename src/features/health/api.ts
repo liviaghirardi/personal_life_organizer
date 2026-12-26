@@ -26,6 +26,7 @@ import type {
   WorkoutExerciseChanges,
   WorkoutSet,
 } from '../../lib/db'
+import { insertOnce } from '../../lib/offline/actions'
 import { supabase } from '../../lib/supabase'
 
 export async function fetchMeals(): Promise<Meal[]> {
@@ -152,9 +153,11 @@ export async function fetchWorkoutSets(from: ISODate, to: ISODate): Promise<Work
 }
 
 export async function createWorkoutSet(values: NewWorkoutSet): Promise<WorkoutSet> {
-  const { data, error } = await supabase.from('workout_sets').insert(values).select().single()
-  if (error) throw error
-  return data
+  const { id } = values
+  return insertOnce(
+    supabase.from('workout_sets').insert(values).select().single(),
+    id ? () => supabase.from('workout_sets').select('*').eq('id', id).single() : null,
+  )
 }
 
 export async function deleteWorkoutSet(id: string): Promise<void> {

@@ -252,6 +252,11 @@ function PageList({
 
 function PagePanel({ pageId, courseId }: { pageId: string; courseId: string }) {
   const page = usePage(pageId)
+  // Com internet, espera a versão mais nova: o editor só lê o documento ao abrir.
+  // Depois de aberto, ele é a fonte de verdade e não fecha por causa de uma recarga.
+  const [opened, setOpened] = useState<NotebookPage | null>(null)
+  if (!opened && page.data && page.fetchStatus !== 'fetching') setOpened(page.data)
+  if (opened) return <PageEditor page={opened} courseId={courseId} />
   if (page.isError) {
     return (
       <div className={`${card} p-5`}>
@@ -266,14 +271,11 @@ function PagePanel({ pageId, courseId }: { pageId: string; courseId: string }) {
       </div>
     )
   }
-  if (!page.data) {
-    return (
-      <p className="text-muted" role="status">
-        {page.data === null ? 'Esta página não existe mais.' : 'Abrindo a página…'}
-      </p>
-    )
-  }
-  return <PageEditor page={page.data} courseId={courseId} />
+  return (
+    <p className="text-muted" role="status">
+      {page.data === null ? 'Esta página não existe mais.' : 'Abrindo a página…'}
+    </p>
+  )
 }
 
 const STATUS_TEXT: Record<SaveStatus, string> = {

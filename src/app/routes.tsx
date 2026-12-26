@@ -13,6 +13,7 @@ import { PinGate } from '../features/pin/PinGate'
 import { SettingsPage } from '../features/settings/SettingsPage'
 import { ReviewPage } from '../features/review/ReviewPage'
 import { ShoppingPage } from '../features/shopping/ShoppingPage'
+import { NeedsConnection } from '../ui/NeedsConnection'
 import { AppLayout } from './AppLayout'
 import { modules } from './modules'
 import { ModulePlaceholder, MorePage, NotFoundPage } from './pages'
@@ -48,7 +49,9 @@ export const routes: RouteObject[] = [
             path: 'financeiro',
             element: (
               <PinGate title="Financeiro">
-                <FinancePage />
+                <NeedsConnection title="Financeiro" queryKey={['finance']}>
+                  <FinancePage />
+                </NeedsConnection>
               </PinGate>
             ),
           },

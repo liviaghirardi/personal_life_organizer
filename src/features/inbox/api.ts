@@ -1,4 +1,5 @@
 import type { InboxEntry, Item, ItemArea, ItemKind, NewInboxEntry } from '../../lib/db'
+import { insertOnce } from '../../lib/offline/actions'
 import { supabase } from '../../lib/supabase'
 
 export async function fetchInbox(): Promise<InboxEntry[]> {
@@ -11,9 +12,11 @@ export async function fetchInbox(): Promise<InboxEntry[]> {
 }
 
 export async function createInboxEntry(entry: NewInboxEntry): Promise<InboxEntry> {
-  const { data, error } = await supabase.from('inbox').insert(entry).select().single()
-  if (error) throw error
-  return data
+  const { id } = entry
+  return insertOnce(
+    supabase.from('inbox').insert(entry).select().single(),
+    id ? () => supabase.from('inbox').select('*').eq('id', id).single() : null,
+  )
 }
 
 export async function deleteInboxEntry(id: string): Promise<void> {

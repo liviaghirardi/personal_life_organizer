@@ -7,6 +7,9 @@ import { routes } from './app/routes'
 import { AuthProvider } from './lib/AuthProvider'
 import { ClearCacheOnUserChange } from './lib/ClearCacheOnUserChange'
 import { createQueryClient } from './lib/queryClient'
+import { captureInstallPrompt } from './lib/install'
+import { watchConnection } from './lib/offline/connection'
+import { OfflineCache } from './lib/offline/OfflineCache'
 import { followSystemTheme } from './lib/theme'
 import './index.css'
 
@@ -14,6 +17,8 @@ const router = createBrowserRouter(routes)
 const queryClient = createQueryClient()
 
 followSystemTheme()
+watchConnection()
+captureInstallPrompt()
 registerSW({ immediate: true })
 
 createRoot(document.getElementById('root')!).render(
@@ -21,7 +26,9 @@ createRoot(document.getElementById('root')!).render(
     <QueryClientProvider client={queryClient}>
       <AuthProvider>
         <ClearCacheOnUserChange />
-        <RouterProvider router={router} />
+        <OfflineCache>
+          <RouterProvider router={router} />
+        </OfflineCache>
       </AuthProvider>
     </QueryClientProvider>
   </StrictMode>,

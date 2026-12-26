@@ -11,6 +11,8 @@ import { useAuth } from '../lib/auth'
 import { Avatar } from '../ui/Avatar'
 import { ToastProvider } from '../ui/Toast'
 import { Logo } from '../ui/Logo'
+import { useToast } from '../ui/useToast'
+import { ConnectionBanner } from './ConnectionBanner'
 import {
   type AppModule,
   bottomNavPaths,
@@ -65,6 +67,7 @@ function Shell() {
     <div className="flex h-full">
       <Sidebar inboxCount={inboxCount} />
       <main className="flex-1 overflow-y-auto pt-safe pb-[calc(76px+env(safe-area-inset-bottom)+72px)] md:pb-24">
+        <ConnectionBanner />
         <header className="flex items-center justify-between px-5 pt-5 md:hidden">
           <Logo />
           <div className="flex items-center gap-2">
@@ -156,6 +159,15 @@ function UserAvatar({ size }: { size?: number }) {
 function UserRow({ collapsed }: { collapsed: boolean }) {
   const { user, signOut } = useAuth()
   const { name } = useMe()
+  const toast = useToast()
+
+  async function leave() {
+    try {
+      await signOut()
+    } catch {
+      toast.show('Não deu para sair agora. Confira sua conexão e tente de novo.')
+    }
+  }
 
   return (
     <div
@@ -169,7 +181,7 @@ function UserRow({ collapsed }: { collapsed: boolean }) {
       )}
       <button
         type="button"
-        onClick={() => void signOut()}
+        onClick={() => void leave()}
         className="rounded-lg p-2 text-muted hover:bg-lavender-mist hover:text-plum"
         aria-label="Sair"
         title="Sair"

@@ -246,6 +246,7 @@ describe('Saúde: skincare', () => {
     )
     await waitFor(() =>
       expect(shopping.createShoppingItem).toHaveBeenCalledWith({
+        id: expect.any(String),
         name: 'Protetor solar (Marca X)',
         category: 'Skincare',
         source: 'skincare',

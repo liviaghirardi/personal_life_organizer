@@ -108,6 +108,7 @@ describe('Lista de compras', () => {
     await user.click(within(form).getByRole('button', { name: 'Adicionar' }))
     await waitFor(() =>
       expect(mocked.createShoppingItem).toHaveBeenCalledWith({
+        id: expect.any(String),
         name: 'Pão',
         quantity: '2 pacotes',
         source: 'avulso',

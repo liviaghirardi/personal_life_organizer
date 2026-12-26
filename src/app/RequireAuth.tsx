@@ -1,6 +1,6 @@
 import { Navigate, Outlet, useLocation } from 'react-router'
 import { useAuth } from '../lib/auth'
-import { Logo } from '../ui/Logo'
+import { SplashScreen } from '../ui/SplashScreen'
 
 /** Protege as rotas do app: sem sessão, manda para o login e volta depois. */
 export function RequireAuth() {
@@ -16,12 +16,4 @@ export function RequireAuth() {
   }
 
   return <Outlet />
-}
-
-export function SplashScreen() {
-  return (
-    <div className="flex h-full items-center justify-center" role="status" aria-label="Carregando">
-      <Logo className="animate-pulse" />
-    </div>
-  )
 }

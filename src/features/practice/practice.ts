@@ -55,7 +55,10 @@ export function parseCount(text: string): number | null {
 }
 
 /** Quanto um registro conta para a meta do curso. */
-export function logAmount(log: PracticeLog, unit: PracticeGoalUnit): number {
+export function logAmount(
+  log: Pick<PracticeLog, 'minutes' | 'lessons'>,
+  unit: PracticeGoalUnit,
+): number {
   return (unit === 'minutos' ? log.minutes : log.lessons) ?? 0
 }
 

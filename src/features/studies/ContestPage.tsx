@@ -447,7 +447,7 @@ function TopicRow({
   const [renaming, setRenaming] = useState(false)
   const [confirming, setConfirming] = useState(false)
   const rename = useRenameTopic()
-  const studied = useSetTopicStudied(contestId)
+  const studied = useSetTopicStudied()
   const remove = useDeleteTopic()
   const toast = useToast()
   const planned = plannedFor(topic)
@@ -481,7 +481,7 @@ function TopicRow({
         onChange={(e) => {
           const checked = e.target.checked
           studied.mutate(
-            { id: topic.id, studiedOn: checked ? today : null },
+            { contestId, id: topic.id, studiedOn: checked ? today : null },
             {
               onSuccess: () =>
                 toast.show(
