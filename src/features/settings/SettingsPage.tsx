@@ -4,6 +4,7 @@ import type { Profile, ProfileChanges } from '../../lib/db'
 import { type Theme, toTheme } from '../../lib/theme'
 import { Avatar } from '../../ui/Avatar'
 import { useToast } from '../../ui/useToast'
+import { PinCard } from '../pin/PinCard'
 import { Field, field } from '../studies/Field'
 import { useMe, useProfile, useSavePhoto, useUpdateProfile } from './hooks'
 import { PHOTO_TYPES, photoProblem } from './settings'
@@ -47,6 +48,7 @@ export function SettingsPage() {
           Carregando suas configurações…
         </p>
       )}
+      <PinCard />
     </section>
   )
 }

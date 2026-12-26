@@ -4,6 +4,7 @@ import { Link, NavLink, Outlet, useLocation } from 'react-router'
 import { useInbox } from '../features/inbox/hooks'
 import { QuickCapture } from '../features/inbox/QuickCapture'
 import { ItemEditorProvider } from '../features/items/ItemEditorProvider'
+import { useAutoLock } from '../features/pin/hooks'
 import { useMe } from '../features/settings/hooks'
 import { ThemeSync } from '../features/settings/ThemeSync'
 import { useAuth } from '../lib/auth'
@@ -59,6 +60,7 @@ function inboxLabel(count: number) {
 
 function Shell() {
   const inboxCount = useInboxCount()
+  useAutoLock()
   return (
     <div className="flex h-full">
       <Sidebar inboxCount={inboxCount} />

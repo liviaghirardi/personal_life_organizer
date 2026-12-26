@@ -22,6 +22,7 @@ import {
   useToggleMeal,
   useWaterDays,
 } from './hooks'
+import { PinGate } from '../pin/PinGate'
 import { DoctorsSection } from './DoctorsSection'
 import { IngredientsForm } from '../shopping/IngredientsForm'
 import { MealForm } from './MealForm'
@@ -105,7 +106,9 @@ export function HealthPage() {
 
       <WorkoutSection today={today} />
       <SkincareSection today={today} />
-      <DoctorsSection today={today} />
+      <PinGate title="Médicos" level={2}>
+        <DoctorsSection today={today} />
+      </PinGate>
 
       {dialog?.kind === 'meal' && <MealForm meal={dialog.meal} onClose={close} />}
       {dialog?.kind === 'shopping' && <IngredientsForm meal={dialog.meal} onClose={close} />}
