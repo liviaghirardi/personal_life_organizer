@@ -223,6 +223,7 @@ function ProductsList({
       await add.mutateAsync({
         name: shoppingName(s.product),
         category: 'Skincare',
+        source: 'skincare',
         skincare_product_id: s.product.id,
       })
       toast.show('Na lista de compras.')

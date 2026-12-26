@@ -56,19 +56,19 @@ exception when check_violation then
 end $$;
 
 -- Lista de compras
-insert into public.shopping_items (name, skincare_product_id)
-values ('Protetor solar (Marca X)', '00000000-0000-4000-c000-000000000001');
+insert into public.shopping_items (name, source, skincare_product_id)
+values ('Protetor solar (Marca X)', 'skincare', '00000000-0000-4000-c000-000000000001');
 do $$
 begin
-  insert into public.shopping_items (name, skincare_product_id)
-  values ('Protetor de novo', '00000000-0000-4000-c000-000000000001');
+  insert into public.shopping_items (name, source, skincare_product_id)
+  values ('Protetor de novo', 'skincare', '00000000-0000-4000-c000-000000000001');
   insert into checks values ('O mesmo produto não entra duas vezes na lista', false);
 exception when unique_violation then
   insert into checks values ('O mesmo produto não entra duas vezes na lista', true);
 end $$;
 update public.shopping_items set checked_at = now();
-insert into public.shopping_items (name, skincare_product_id)
-values ('Protetor solar (Marca X)', '00000000-0000-4000-c000-000000000001');
+insert into public.shopping_items (name, source, skincare_product_id)
+values ('Protetor solar (Marca X)', 'skincare', '00000000-0000-4000-c000-000000000001');
 insert into checks select 'Depois de comprado, o produto pode voltar para a lista',
   (select count(*) = 2 from public.shopping_items);
 insert into public.shopping_items (name, quantity) values ('Café', '2 pacotes');
@@ -102,8 +102,8 @@ end $$;
 
 do $$
 begin
-  insert into public.shopping_items (name, skincare_product_id)
-  values ('Roubo', '00000000-0000-4000-c000-000000000001');
+  insert into public.shopping_items (name, source, skincare_product_id)
+  values ('Roubo', 'skincare', '00000000-0000-4000-c000-000000000001');
   insert into checks values ('B não põe produto de A na lista', false);
 exception when foreign_key_violation then
   insert into checks values ('B não põe produto de A na lista', true);

@@ -57,6 +57,8 @@ const listItem = (overrides: Partial<ShoppingItem> = {}): ShoppingItem => ({
   category: 'Skincare',
   checked_at: null,
   skincare_product_id: 'p1',
+  source: 'skincare',
+  meal_id: null,
   position: 0,
   created_at: '',
   updated_at: '',
@@ -246,6 +248,7 @@ describe('Saúde: skincare', () => {
       expect(shopping.createShoppingItem).toHaveBeenCalledWith({
         name: 'Protetor solar (Marca X)',
         category: 'Skincare',
+        source: 'skincare',
         skincare_product_id: 'p1',
       }),
     )
