@@ -122,6 +122,98 @@ export type Database = {
         }
         Relationships: []
       }
+      career_feedbacks: {
+        Row: {
+          author: string
+          content: string
+          created_at: string
+          id: string
+          received_on: string
+          updated_at: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          author: string
+          content: string
+          created_at?: string
+          id?: string
+          received_on?: string
+          updated_at?: string
+          user_id?: string
+        }
+        Update: {
+          author?: string
+          content?: string
+          created_at?: string
+          id?: string
+          received_on?: string
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
+      career_review_reminders: {
+        Row: {
+          created_at: string
+          item_id: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          item_id: string
+          user_id?: string
+        }
+        Update: {
+          created_at?: string
+          item_id?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "career_review_reminders_item_fk"
+            columns: ["item_id", "user_id"]
+            isOneToOne: false
+            referencedRelation: "items"
+            referencedColumns: ["id", "user_id"]
+          },
+        ]
+      }
+      career_self_reviews: {
+        Row: {
+          created_at: string
+          goal: string
+          id: string
+          month: string
+          to_improve: string
+          updated_at: string
+          user_id: string
+          went_well: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          goal?: string
+          id?: string
+          month: string
+          to_improve?: string
+          updated_at?: string
+          user_id?: string
+          went_well?: string
+        }
+        Update: {
+          created_at?: string
+          goal?: string
+          id?: string
+          month?: string
+          to_improve?: string
+          updated_at?: string
+          user_id?: string
+          went_well?: string
+        }
+        Relationships: []
+      }
       contest_days_off: {
         Row: {
           contest_id: string
@@ -1648,10 +1740,25 @@ export type Database = {
           isSetofReturn: false
         }
       }
+      enable_review_reminder: {
+        Args: { p_first: string }
+        Returns: {
+          created_at: string
+          item_id: string
+          user_id: string
+        }
+        SetofOptions: {
+          from: "*"
+          to: "career_review_reminders"
+          isOneToOne: true
+          isSetofReturn: false
+        }
+      }
       is_bill_due_date: {
         Args: { p_date: string; p_due_day: number }
         Returns: boolean
       }
+      month_last_day: { Args: { p_date: string }; Returns: string }
       next_free_day: {
         Args: { p_day: string; p_days_off: string[]; p_minutes: number[] }
         Returns: string
