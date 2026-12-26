@@ -3,6 +3,7 @@ import { useId, useState } from 'react'
 import { Dialog } from '../../ui/Dialog'
 import { useToast } from '../../ui/useToast'
 import { field } from '../studies/Field'
+import { AccountField } from './AccountField'
 import {
   buildPreview,
   type ColumnMap,
@@ -16,7 +17,7 @@ import {
   type PreviewRow,
 } from './csvImport'
 import { formatBRL, shortDate } from './finance'
-import { useExistingTransactions, useImportTransactions } from './hooks'
+import { useAccountChoice, useExistingTransactions, useImportTransactions } from './hooks'
 
 type Loaded = { name: string; rows: string[][] }
 
@@ -67,6 +68,7 @@ export function ImportDialog({ onClose }: { onClose: () => void }) {
   // Linhas que a pessoa marcou ou desmarcou; as outras seguem o padrão (só as novas).
   const [picked, setPicked] = useState<Map<number, boolean>>(new Map())
   const [serverError, setServerError] = useState<string | null>(null)
+  const account = useAccountChoice()
   const importMutation = useImportTransactions()
   const toast = useToast()
 
@@ -120,7 +122,9 @@ export function ImportDialog({ onClose }: { onClose: () => void }) {
     if (chosen.length === 0) return
     setServerError(null)
     try {
-      const n = await importMutation.mutateAsync(chosen.map((r) => r.transaction!))
+      const n = await importMutation.mutateAsync(
+        chosen.map((r) => ({ ...r.transaction!, ...account.values })),
+      )
       toast.show(n === 1 ? '1 lançamento importado.' : `${n} lançamentos importados.`)
       onClose()
     } catch {
@@ -170,6 +174,10 @@ export function ImportDialog({ onClose }: { onClose: () => void }) {
             </p>
           )}
         </div>
+
+        {loaded && (
+          <AccountField id={`${id}-account`} label="Conta deste extrato" choice={account} />
+        )}
 
         {loaded && (
           <fieldset className="flex flex-col gap-3">

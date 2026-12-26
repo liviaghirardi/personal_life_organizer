@@ -4,6 +4,7 @@ import type { FinancialGoal, SavingsPot, TransactionKind } from '../../lib/db'
 import { Dialog } from '../../ui/Dialog'
 import { useToast } from '../../ui/useToast'
 import { Field, field } from '../studies/Field'
+import { AccountField } from './AccountField'
 import {
   formatBRL,
   fromCents,
@@ -12,7 +13,7 @@ import {
   parseMoney,
   RESERVE_CATEGORY,
 } from './finance'
-import { useCreateTransaction } from './hooks'
+import { useAccountChoice, useCreateTransaction } from './hooks'
 
 /** Para onde vai (ou de onde sai) o dinheiro: uma meta, um cofrinho ou nenhum deles. */
 export type ReserveTarget =
@@ -56,6 +57,7 @@ export function ContributionForm({
   const [date, setDate] = useState<string>(today)
   const [errors, setErrors] = useState<Errors>({})
   const [serverError, setServerError] = useState<string | null>(null)
+  const account = useAccountChoice()
   const create = useCreateTransaction()
   const toast = useToast()
   const isDeposit = kind === 'saida'
@@ -94,6 +96,7 @@ export function ContributionForm({
         is_reserve: true,
         goal_id: isGoal ? target.goal.id : null,
         pot_id: isGoal ? null : (target.pot?.id ?? null),
+        ...account.values,
       })
       toast.show(words[kind].done)
       onClose()
@@ -156,6 +159,13 @@ export function ContributionForm({
             />
           </Field>
         </div>
+
+        <AccountField
+          id={`${id}-account`}
+          label={isDeposit ? 'Sai da conta' : 'Volta para a conta'}
+          choice={account}
+          date={date}
+        />
 
         {serverError && (
           <p role="alert" className="text-sm text-plum">

@@ -1,6 +1,9 @@
+import { useState } from 'react'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { useSearchParams } from 'react-router'
 import type {
+  AccountTransferChanges,
+  BankAccountChanges,
   NewWishlistItem,
   WishlistItemChanges,
   BudgetChanges,
@@ -9,6 +12,8 @@ import type {
   NewFinancialGoal,
   NewSavingsPot,
   CardPurchaseChanges,
+  NewAccountTransfer,
+  NewBankAccount,
   NewBillPlan,
   NewCardPurchase,
   NewTransaction,
@@ -24,6 +29,9 @@ export const financeKeys = {
   all: ['finance'] as const,
   transactions: (month: MonthKey) => ['finance', 'transactions', month] as const,
   bills: ['finance', 'bills'] as const,
+  accounts: ['finance', 'accounts'] as const,
+  accountBalances: (until: ISODate) => ['finance', 'account-balances', until] as const,
+  transfers: (month: MonthKey) => ['finance', 'transfers', month] as const,
   cards: ['finance', 'cards'] as const,
   cardPurchases: (from: ISODate) => ['finance', 'card-purchases', from] as const,
   billPayments: ['finance', 'bill-payments'] as const,
@@ -298,4 +306,69 @@ export function useUpdateCardPurchase() {
 
 export function useDeleteCardPurchase() {
   return useGoalMutation((id: string) => api.deleteCardPurchase(id))
+}
+
+export function useAccounts() {
+  return useQuery({ queryKey: financeKeys.accounts, queryFn: api.fetchAccounts })
+}
+
+export function useAccountBalances(today: ISODate) {
+  return useQuery({
+    queryKey: financeKeys.accountBalances(today),
+    queryFn: () => api.fetchAccountBalances(today),
+  })
+}
+
+export function useTransfers(month: MonthKey) {
+  return useQuery({
+    queryKey: financeKeys.transfers(month),
+    queryFn: () => {
+      const { from, to } = monthBounds(month)
+      return api.fetchTransfers(from, to)
+    },
+  })
+}
+
+/**
+ * Conta escolhida num formulário. Ao criar (sem `current`), começa na principal.
+ * `values` entra no que é salvo; vazio enquanto não há contas cadastradas.
+ */
+export function useAccountChoice(current?: string | null) {
+  const accounts = useAccounts().data ?? []
+  const [chosen, setChosen] = useState(current === undefined ? undefined : (current ?? ''))
+  const value = chosen ?? accounts.find((a) => a.is_default)?.id ?? ''
+  return {
+    accounts,
+    value,
+    onChange: setChosen,
+    values: accounts.length > 0 ? { account_id: value || null } : {},
+  }
+}
+
+export function useCreateAccount() {
+  return useGoalMutation((values: NewBankAccount) => api.createAccount(values))
+}
+
+export function useUpdateAccount() {
+  return useGoalMutation(({ id, changes }: { id: string; changes: BankAccountChanges }) =>
+    api.updateAccount(id, changes),
+  )
+}
+
+export function useDeleteAccount() {
+  return useGoalMutation((id: string) => api.deleteAccount(id))
+}
+
+export function useCreateTransfer() {
+  return useGoalMutation((values: NewAccountTransfer) => api.createTransfer(values))
+}
+
+export function useUpdateTransfer() {
+  return useGoalMutation(({ id, changes }: { id: string; changes: AccountTransferChanges }) =>
+    api.updateTransfer(id, changes),
+  )
+}
+
+export function useDeleteTransfer() {
+  return useGoalMutation((id: string) => api.deleteTransfer(id))
 }

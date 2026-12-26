@@ -3,6 +3,7 @@ import { useMemo, useState } from 'react'
 import { Link } from 'react-router'
 import { todayISO } from '../../lib/dates'
 import type { Budget, FinancialGoal, RecurringBill, SavingsPot, Transaction } from '../../lib/db'
+import { AccountsSection } from './AccountsSection'
 import { BillForm } from './BillForm'
 import { BillList } from './BillList'
 import { BudgetForm } from './BudgetForm'
@@ -28,6 +29,8 @@ import {
   transactionsOfMonth,
 } from './finance'
 import {
+  useAccountBalances,
+  useAccounts,
   useBillPayments,
   useBillPlans,
   useBills,
@@ -85,6 +88,8 @@ export function FinancePage() {
   const bills = useBills()
   const payments = useBillPayments()
   const plans = useBillPlans()
+  const accounts = useAccounts()
+  const balances = useAccountBalances(today)
   const cards = useCards()
   const purchases = useCardPurchases(month, today)
   const budgets = useBudgets()
@@ -114,6 +119,8 @@ export function FinancePage() {
     bills,
     payments,
     plans,
+    accounts,
+    balances,
     cards,
     purchases,
     budgets,
@@ -184,6 +191,12 @@ export function FinancePage() {
       ) : (
         <>
           <SummaryCards summary={summary} />
+
+          <AccountsSection
+            accounts={accounts.data ?? []}
+            balances={balances.data ?? []}
+            month={month}
+          />
 
           <BillsSection
             bills={monthBills}

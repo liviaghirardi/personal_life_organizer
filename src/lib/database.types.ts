@@ -39,6 +39,58 @@ export type Database = {
   }
   public: {
     Tables: {
+      account_transfers: {
+        Row: {
+          amount: number
+          created_at: string
+          from_account_id: string | null
+          id: string
+          notes: string | null
+          occurred_on: string
+          to_account_id: string | null
+          updated_at: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          amount: number
+          created_at?: string
+          from_account_id?: string | null
+          id?: string
+          notes?: string | null
+          occurred_on?: string
+          to_account_id?: string | null
+          updated_at?: string
+          user_id?: string
+        }
+        Update: {
+          amount?: number
+          created_at?: string
+          from_account_id?: string | null
+          id?: string
+          notes?: string | null
+          occurred_on?: string
+          to_account_id?: string | null
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "account_transfers_from_fk"
+            columns: ["from_account_id", "user_id"]
+            isOneToOne: false
+            referencedRelation: "bank_accounts"
+            referencedColumns: ["id", "user_id"]
+          },
+          {
+            foreignKeyName: "account_transfers_to_fk"
+            columns: ["to_account_id", "user_id"]
+            isOneToOne: false
+            referencedRelation: "bank_accounts"
+            referencedColumns: ["id", "user_id"]
+          },
+        ]
+      }
       appointments: {
         Row: {
           at_time: string | null
@@ -90,6 +142,40 @@ export type Database = {
             referencedColumns: ["id", "user_id"]
           },
         ]
+      }
+      bank_accounts: {
+        Row: {
+          created_at: string
+          id: string
+          is_default: boolean
+          name: string
+          starting_amount: number
+          starting_on: string
+          updated_at: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          id?: string
+          is_default?: boolean
+          name: string
+          starting_amount?: number
+          starting_on?: string
+          updated_at?: string
+          user_id?: string
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          is_default?: boolean
+          name?: string
+          starting_amount?: number
+          starting_on?: string
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: []
       }
       bill_plans: {
         Row: {
@@ -1636,6 +1722,7 @@ export type Database = {
       }
       transactions: {
         Row: {
+          account_id: string | null
           amount: number
           bill_due_on: string | null
           bill_id: string | null
@@ -1654,6 +1741,7 @@ export type Database = {
         }
         ComputedFields: never
         Insert: {
+          account_id?: string | null
           amount: number
           bill_due_on?: string | null
           bill_id?: string | null
@@ -1671,6 +1759,7 @@ export type Database = {
           user_id?: string
         }
         Update: {
+          account_id?: string | null
           amount?: number
           bill_due_on?: string | null
           bill_id?: string | null
@@ -1688,6 +1777,13 @@ export type Database = {
           user_id?: string
         }
         Relationships: [
+          {
+            foreignKeyName: "transactions_account_fk"
+            columns: ["account_id", "user_id"]
+            isOneToOne: false
+            referencedRelation: "bank_accounts"
+            referencedColumns: ["id", "user_id"]
+          },
           {
             foreignKeyName: "transactions_bill_fk"
             columns: ["bill_id", "user_id"]
@@ -1948,6 +2044,13 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
+      account_balances: {
+        Args: { p_until: string }
+        Returns: {
+          account_id: string
+          balance: number
+        }[]
+      }
       add_water: {
         Args: { p_day: string; p_delta_ml: number }
         Returns: {
@@ -2094,6 +2197,7 @@ export type Database = {
           isSetofReturn: false
         }
       }
+      default_account_id: { Args: never; Returns: string }
       enable_review_reminder: {
         Args: { p_first: string }
         Returns: {

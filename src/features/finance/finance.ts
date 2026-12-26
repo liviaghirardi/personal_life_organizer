@@ -43,6 +43,15 @@ export function parseMoney(text: string): number | null {
   return cents > 0 && cents <= MAX_CENTS ? cents : null
 }
 
+/** Saldo digitado: como parseMoney, mas aceita zero e negativo. Devolve centavos. */
+export function parseBalance(text: string): number | null {
+  const s = text.replace(/R\$/gi, '').replace(/\s/g, '')
+  const body = s.replace(/^[-−]/, '')
+  if (/^0+([.,]0{1,2})?$/.test(body)) return 0
+  const cents = parseMoney(body)
+  return cents === null || body === s ? cents : -cents
+}
+
 const brl = new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL' })
 
 /** R$ 1.234,56 (espaço comum, não o espaço fixo do Intl). */
