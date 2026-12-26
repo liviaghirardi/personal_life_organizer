@@ -56,7 +56,8 @@ beforeEach(() => {
   mocked.fetchBills.mockResolvedValue([])
   mocked.fetchBudgets.mockResolvedValue([])
   mocked.fetchGoals.mockResolvedValue([])
-  mocked.fetchGoalMovements.mockResolvedValue([])
+  mocked.fetchPots.mockResolvedValue([])
+  mocked.fetchReserveMovements.mockResolvedValue([])
   mocked.fetchWishlist.mockResolvedValue([])
   vi.mocked(itemsApi).fetchItems.mockResolvedValue([])
   vi.mocked(itemsApi).fetchCompletions.mockResolvedValue([])
@@ -76,7 +77,9 @@ describe('Financeiro: wishlist', () => {
 
   it('mostra preço, prioridade, quanto falta e o link da loja', async () => {
     mocked.fetchGoals.mockResolvedValue([goal()])
-    mocked.fetchGoalMovements.mockResolvedValue([{ goal_id: 'g1', kind: 'saida', amount: 1000 }])
+    mocked.fetchReserveMovements.mockResolvedValue([
+      { goal_id: 'g1', pot_id: null, kind: 'saida', amount: 1000 },
+    ])
     mocked.fetchWishlist.mockResolvedValue([
       wish({
         id: 'w2',

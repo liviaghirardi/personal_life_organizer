@@ -1205,6 +1205,37 @@ export type Database = {
           },
         ]
       }
+      savings_pots: {
+        Row: {
+          created_at: string
+          id: string
+          name: string
+          position: number
+          starting_amount: number
+          updated_at: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          id?: string
+          name: string
+          position?: number
+          starting_amount?: number
+          updated_at?: string
+          user_id?: string
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          name?: string
+          position?: number
+          starting_amount?: number
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
       schedule_adjustments: {
         Row: {
           changes: NonNullable<Json>
@@ -1482,9 +1513,11 @@ export type Database = {
           description: string
           goal_id: string | null
           id: string
+          is_reserve: boolean
           kind: Database["public"]["Enums"]["transaction_kind"]
           notes: string | null
           occurred_on: string
+          pot_id: string | null
           updated_at: string
           user_id: string
         }
@@ -1498,9 +1531,11 @@ export type Database = {
           description: string
           goal_id?: string | null
           id?: string
+          is_reserve?: boolean
           kind: Database["public"]["Enums"]["transaction_kind"]
           notes?: string | null
           occurred_on?: string
+          pot_id?: string | null
           updated_at?: string
           user_id?: string
         }
@@ -1513,9 +1548,11 @@ export type Database = {
           description?: string
           goal_id?: string | null
           id?: string
+          is_reserve?: boolean
           kind?: Database["public"]["Enums"]["transaction_kind"]
           notes?: string | null
           occurred_on?: string
+          pot_id?: string | null
           updated_at?: string
           user_id?: string
         }
@@ -1532,6 +1569,13 @@ export type Database = {
             columns: ["goal_id", "user_id"]
             isOneToOne: false
             referencedRelation: "financial_goals"
+            referencedColumns: ["id", "user_id"]
+          },
+          {
+            foreignKeyName: "transactions_pot_fk"
+            columns: ["pot_id", "user_id"]
+            isOneToOne: false
+            referencedRelation: "savings_pots"
             referencedColumns: ["id", "user_id"]
           },
         ]

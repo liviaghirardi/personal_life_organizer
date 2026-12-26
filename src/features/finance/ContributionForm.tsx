@@ -1,30 +1,52 @@
 import { type FormEvent, useId, useState } from 'react'
 import type { ISODate } from '../../lib/dates'
-import type { FinancialGoal, TransactionKind } from '../../lib/db'
+import type { FinancialGoal, SavingsPot, TransactionKind } from '../../lib/db'
 import { Dialog } from '../../ui/Dialog'
 import { useToast } from '../../ui/useToast'
 import { Field, field } from '../studies/Field'
-import { formatBRL, fromCents, parseMoney } from './finance'
+import {
+  formatBRL,
+  fromCents,
+  GOAL_CATEGORY,
+  NO_POT_NAME,
+  parseMoney,
+  RESERVE_CATEGORY,
+} from './finance'
 import { useCreateTransaction } from './hooks'
 
-/** Categoria dos aportes e resgates, para aparecerem juntos nos lançamentos. */
-export const GOAL_CATEGORY = 'Investimento'
+/** Para onde vai (ou de onde sai) o dinheiro: uma meta, um cofrinho ou nenhum deles. */
+export type ReserveTarget =
+  /** `suggested`: aporte mensal sugerido, para mostrar como dica. */
+  | { kind: 'goal'; goal: FinancialGoal; suggested: number | null }
+  | { kind: 'pot'; pot: SavingsPot | null }
+
+const WORDS = {
+  goal: {
+    saida: {
+      tab: 'Aporte',
+      action: 'Registrar aporte',
+      done: 'Aporte registrado. Mais perto da meta.',
+    },
+    entrada: { tab: 'Resgate', action: 'Registrar resgate', done: 'Resgate registrado.' },
+  },
+  pot: {
+    saida: { tab: 'Guardar', action: 'Guardar dinheiro', done: 'Guardado no cofrinho.' },
+    entrada: { tab: 'Retirar', action: 'Retirar dinheiro', done: 'Retirada registrada.' },
+  },
+}
 
 type Errors = Partial<Record<'amount' | 'date', string>>
 
 /**
- * Registra um aporte (saída do dia a dia para a meta) ou um resgate (entrada
- * de volta). Os dois viram lançamentos ligados à meta.
+ * Guarda ou retira dinheiro de uma meta ou de um cofrinho. Vira um lançamento
+ * de reserva, que não conta como saída nem como entrada.
  */
 export function ContributionForm({
-  goal,
-  suggested,
+  target,
   today,
   onClose,
 }: {
-  goal: FinancialGoal
-  /** Aporte mensal sugerido, para preencher como dica. */
-  suggested: number | null
+  target: ReserveTarget
   today: ISODate
   onClose: () => void
 }) {
@@ -37,6 +59,11 @@ export function ContributionForm({
   const create = useCreateTransaction()
   const toast = useToast()
   const isDeposit = kind === 'saida'
+  const isGoal = target.kind === 'goal'
+  const name = isGoal ? target.goal.name : (target.pot?.name ?? NO_POT_NAME)
+  const suggested = isGoal ? target.suggested : null
+  const words = WORDS[target.kind]
+  const label = isGoal ? words[kind].tab : isDeposit ? 'Guardado' : 'Retirado'
 
   const a11y = (key: keyof Errors) => ({
     id: `${id}-${key}`,
@@ -61,12 +88,14 @@ export function ContributionForm({
       await create.mutateAsync({
         kind,
         amount: fromCents(parseMoney(amount) ?? 0),
-        description: `${isDeposit ? 'Aporte' : 'Resgate'}: ${goal.name}`.slice(0, 200),
-        category: GOAL_CATEGORY,
+        description: `${label}: ${name}`.slice(0, 200),
+        category: isGoal ? GOAL_CATEGORY : RESERVE_CATEGORY,
         occurred_on: date,
-        goal_id: goal.id,
+        is_reserve: true,
+        goal_id: isGoal ? target.goal.id : null,
+        pot_id: isGoal ? null : (target.pot?.id ?? null),
       })
-      toast.show(isDeposit ? 'Aporte registrado. Mais perto da meta.' : 'Resgate registrado.')
+      toast.show(words[kind].done)
       onClose()
     } catch {
       setServerError('Não deu para salvar agora. Confira sua conexão e tente de novo.')
@@ -74,7 +103,7 @@ export function ContributionForm({
   }
 
   return (
-    <Dialog title={`Movimentar ${goal.name}`} onClose={onClose}>
+    <Dialog title={`Movimentar ${name}`} onClose={onClose}>
       <form onSubmit={onSubmit} noValidate className="flex flex-col gap-4">
         <fieldset>
           <legend className="mb-1.5 text-sm text-muted">Tipo</legend>
@@ -90,7 +119,7 @@ export function ContributionForm({
                   className="peer sr-only"
                 />
                 <span className="flex min-h-11 items-center rounded-xl border border-line px-4 text-sm peer-checked:border-plum peer-checked:bg-lilac-wash peer-checked:font-semibold peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-plum">
-                  {k === 'saida' ? 'Aporte' : 'Resgate'}
+                  {words[k].tab}
                 </span>
               </label>
             ))}
@@ -99,8 +128,8 @@ export function ContributionForm({
 
         <p className="text-sm text-muted">
           {isDeposit
-            ? 'Entra como saída nos lançamentos do mês e soma na meta.'
-            : 'Entra como entrada nos lançamentos do mês e sai da meta.'}
+            ? 'Conta como reserva, não como saída. O valor sai do saldo do mês.'
+            : 'O valor volta para o saldo do mês, sem contar como entrada.'}
           {isDeposit && suggested !== null && ` Sugestão para este mês: ${formatBRL(suggested)}.`}
         </p>
 
@@ -143,7 +172,7 @@ export function ContributionForm({
             disabled={create.isPending}
             className="min-h-11 rounded-xl bg-plum px-5 text-sm font-medium text-on-accent hover:bg-deep-aubergine disabled:opacity-60"
           >
-            {create.isPending ? 'Salvando…' : isDeposit ? 'Registrar aporte' : 'Registrar resgate'}
+            {create.isPending ? 'Salvando…' : words[kind].action}
           </button>
         </div>
       </form>

@@ -27,6 +27,8 @@ function tx(overrides: Partial<Transaction> = {}): Transaction {
     occurred_on: TODAY,
     notes: null,
     goal_id: null,
+    is_reserve: false,
+    pot_id: null,
     bill_id: null,
     bill_due_on: null,
     created_at: '2026-12-01T00:00:00Z',
@@ -90,7 +92,8 @@ beforeEach(() => {
   mocked.fetchBills.mockResolvedValue([])
   mocked.fetchBudgets.mockResolvedValue([])
   mocked.fetchGoals.mockResolvedValue([])
-  mocked.fetchGoalMovements.mockResolvedValue([])
+  mocked.fetchPots.mockResolvedValue([])
+  mocked.fetchReserveMovements.mockResolvedValue([])
   mocked.fetchWishlist.mockResolvedValue([])
   vi.mocked(itemsApi).fetchItems.mockResolvedValue([])
   vi.mocked(itemsApi).fetchCompletions.mockResolvedValue([])
@@ -124,7 +127,7 @@ describe('Financeiro', () => {
     expect(card('Saídas')).toHaveTextContent('R$ 1.067,60')
     expect(card('Saldo do mês')).toHaveTextContent('R$ 612,40')
 
-    const list = screen.getByRole('region', { name: 'Lançamentos' })
+    const list = screen.getByRole('region', { name: 'Últimos lançamentos' })
     expect(
       within(list).getByRole('button', { name: /Salário, entrada de R\$ 1\.680,00 em 05\/12/ }),
     ).toBeInTheDocument()
@@ -161,7 +164,9 @@ describe('Financeiro', () => {
         category: 'Salário',
         occurred_on: TODAY,
         notes: null,
+        is_reserve: false,
         goal_id: null,
+        pot_id: null,
       }),
     )
     expect(await screen.findByText('Entrada registrada.')).toBeInTheDocument()
@@ -426,10 +431,10 @@ describe('Financeiro', () => {
         position: 1,
       }),
     ])
-    mocked.fetchGoalMovements.mockResolvedValue([
-      { goal_id: 'g1', kind: 'saida', amount: 1500 },
-      { goal_id: 'g1', kind: 'entrada', amount: 500 },
-      { goal_id: 'g2', kind: 'saida', amount: 500 },
+    mocked.fetchReserveMovements.mockResolvedValue([
+      { goal_id: 'g1', pot_id: null, kind: 'saida', amount: 1500 },
+      { goal_id: 'g1', pot_id: null, kind: 'entrada', amount: 500 },
+      { goal_id: 'g2', pot_id: null, kind: 'saida', amount: 500 },
     ])
     renderApp('/financeiro')
 
@@ -503,12 +508,14 @@ describe('Financeiro', () => {
         description: 'Aporte: Reserva de emergência',
         category: 'Investimento',
         occurred_on: TODAY,
+        is_reserve: true,
         goal_id: 'g1',
+        pot_id: null,
       }),
     )
     expect(await screen.findByText('Aporte registrado. Mais perto da meta.')).toBeInTheDocument()
     // O progresso recarrega depois do aporte.
-    await waitFor(() => expect(mocked.fetchGoalMovements).toHaveBeenCalledTimes(2))
+    await waitFor(() => expect(mocked.fetchReserveMovements).toHaveBeenCalledTimes(2))
   })
 
   it('registra um resgate como entrada', async () => {
@@ -547,13 +554,14 @@ describe('Financeiro', () => {
 
     await user.click(await screen.findByRole('button', { name: /^Tesouro Selic/ }))
     const dialog = screen.getByRole('dialog', { name: 'Editar lançamento' })
-    await user.selectOptions(within(dialog).getByLabelText(/Meta/), 'Reserva de emergência')
-    expect(dialog).toHaveTextContent('Saída ligada a uma meta conta como aporte.')
+    await user.click(within(dialog).getByRole('radio', { name: 'Reserva' }))
+    await user.selectOptions(within(dialog).getByLabelText('Onde'), 'Reserva de emergência')
+    expect(dialog).toHaveTextContent('Reserva não conta como entrada nem como saída.')
     await user.click(within(dialog).getByRole('button', { name: 'Salvar' }))
     await waitFor(() =>
       expect(mocked.updateTransaction).toHaveBeenCalledWith(
         't-x',
-        expect.objectContaining({ goal_id: 'g1' }),
+        expect.objectContaining({ kind: 'saida', is_reserve: true, goal_id: 'g1', pot_id: null }),
       ),
     )
   })
