@@ -2,6 +2,7 @@ import { Outlet, type RouteObject } from 'react-router'
 import { AgendaPage } from '../features/agenda/AgendaPage'
 import { LoginPage } from '../features/auth/LoginPage'
 import { BillsPage } from '../features/finance/BillsPage'
+import { CardsPage } from '../features/finance/CardsPage'
 import { FinancePage } from '../features/finance/FinancePage'
 import { MovementsPage } from '../features/finance/MovementsPage'
 import { HabitsPage } from '../features/habits/HabitsPage'
@@ -58,6 +59,7 @@ export const routes: RouteObject[] = [
             ),
             children: [
               { index: true, element: <FinancePage /> },
+              { path: 'cartoes', element: <CardsPage /> },
               { path: 'contas', element: <BillsPage /> },
               { path: 'lancamentos', element: <MovementsPage /> },
             ],

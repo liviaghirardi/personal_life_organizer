@@ -161,6 +161,60 @@ export type Database = {
         }
         Relationships: []
       }
+      card_purchases: {
+        Row: {
+          amount: number
+          card_id: string
+          category: string | null
+          created_at: string
+          description: string
+          first_invoice: string
+          id: string
+          installments: number
+          last_invoice: string
+          purchased_on: string
+          updated_at: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          amount: number
+          card_id: string
+          category?: string | null
+          created_at?: string
+          description: string
+          first_invoice: string
+          id?: string
+          installments?: number
+          last_invoice?: never
+          purchased_on?: string
+          updated_at?: string
+          user_id?: string
+        }
+        Update: {
+          amount?: number
+          card_id?: string
+          category?: string | null
+          created_at?: string
+          description?: string
+          first_invoice?: string
+          id?: string
+          installments?: number
+          last_invoice?: never
+          purchased_on?: string
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "card_purchases_card_fk"
+            columns: ["card_id", "user_id"]
+            isOneToOne: false
+            referencedRelation: "credit_cards"
+            referencedColumns: ["id", "user_id"]
+          },
+        ]
+      }
       career_courses: {
         Row: {
           certificate_name: string | null
@@ -568,6 +622,34 @@ export type Database = {
           status?: Database["public"]["Enums"]["course_status"]
           teacher?: string | null
           term?: string | null
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
+      credit_cards: {
+        Row: {
+          closing_day: number
+          created_at: string
+          id: string
+          name: string
+          updated_at: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          closing_day: number
+          created_at?: string
+          id?: string
+          name: string
+          updated_at?: string
+          user_id?: string
+        }
+        Update: {
+          closing_day?: number
+          created_at?: string
+          id?: string
+          name?: string
           updated_at?: string
           user_id?: string
         }
@@ -1202,6 +1284,7 @@ export type Database = {
       recurring_bills: {
         Row: {
           amount: number
+          card_id: string | null
           category: string | null
           created_at: string
           due_day: number | null
@@ -1214,6 +1297,7 @@ export type Database = {
         ComputedFields: never
         Insert: {
           amount: number
+          card_id?: string | null
           category?: string | null
           created_at?: string
           due_day?: number | null
@@ -1225,6 +1309,7 @@ export type Database = {
         }
         Update: {
           amount?: number
+          card_id?: string | null
           category?: string | null
           created_at?: string
           due_day?: number | null
@@ -1235,6 +1320,13 @@ export type Database = {
           user_id?: string
         }
         Relationships: [
+          {
+            foreignKeyName: "recurring_bills_card_fk"
+            columns: ["card_id", "user_id"]
+            isOneToOne: false
+            referencedRelation: "credit_cards"
+            referencedColumns: ["id", "user_id"]
+          },
           {
             foreignKeyName: "recurring_bills_item_fk"
             columns: ["item_id", "user_id"]
@@ -1884,6 +1976,20 @@ export type Database = {
         Returns: Json
       }
       bill_rrule: { Args: { p_due_day: number }; Returns: string }
+      card_invoice_total: {
+        Args: { p_card_id: string; p_date: string }
+        Returns: number
+      }
+      create_card_bill: {
+        Args: {
+          p_card_id: string
+          p_due_day: number
+          p_first_due: string
+          p_name: string
+          p_remind_days: number
+        }
+        Returns: undefined
+      }
       create_course_deadline: {
         Args: {
           p_course_id: string
@@ -1909,6 +2015,29 @@ export type Database = {
           isSetofReturn: false
         }
       }
+      create_credit_card: {
+        Args: {
+          p_closing_day: number
+          p_due_day: number
+          p_first_due: string
+          p_name: string
+          p_remind_days?: number
+        }
+        Returns: {
+          closing_day: number
+          created_at: string
+          id: string
+          name: string
+          updated_at: string
+          user_id: string
+        }
+        SetofOptions: {
+          from: "*"
+          to: "credit_cards"
+          isOneToOne: true
+          isSetofReturn: false
+        }
+      }
       create_one_off_bill: {
         Args: {
           p_amount: number
@@ -1920,6 +2049,7 @@ export type Database = {
         }
         Returns: {
           amount: number
+          card_id: string | null
           category: string | null
           created_at: string
           due_day: number | null
@@ -1947,6 +2077,7 @@ export type Database = {
         }
         Returns: {
           amount: number
+          card_id: string | null
           category: string | null
           created_at: string
           due_day: number | null
@@ -2072,6 +2203,29 @@ export type Database = {
         Returns: Json
       }
       undo_wishlist_purchase: { Args: { p_id: string }; Returns: undefined }
+      update_credit_card: {
+        Args: {
+          p_closing_day: number
+          p_due_day: number
+          p_id: string
+          p_name: string
+          p_next_due: string
+        }
+        Returns: {
+          closing_day: number
+          created_at: string
+          id: string
+          name: string
+          updated_at: string
+          user_id: string
+        }
+        SetofOptions: {
+          from: "*"
+          to: "credit_cards"
+          isOneToOne: true
+          isSetofReturn: false
+        }
+      }
       update_one_off_bill: {
         Args: {
           p_amount: number
@@ -2082,6 +2236,7 @@ export type Database = {
         }
         Returns: {
           amount: number
+          card_id: string | null
           category: string | null
           created_at: string
           due_day: number | null
@@ -2109,6 +2264,7 @@ export type Database = {
         }
         Returns: {
           amount: number
+          card_id: string | null
           category: string | null
           created_at: string
           due_day: number | null

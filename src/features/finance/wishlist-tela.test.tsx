@@ -56,6 +56,8 @@ beforeEach(() => {
   mocked.fetchBills.mockResolvedValue([])
   mocked.fetchBillPayments.mockResolvedValue([])
   mocked.fetchBillPlans.mockResolvedValue([])
+  mocked.fetchCards.mockResolvedValue([])
+  mocked.fetchCardPurchases.mockResolvedValue([])
   mocked.fetchBudgets.mockResolvedValue([])
   mocked.fetchGoals.mockResolvedValue([])
   mocked.fetchPots.mockResolvedValue([])

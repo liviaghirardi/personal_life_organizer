@@ -8,7 +8,9 @@ import type {
   NewBudget,
   NewFinancialGoal,
   NewSavingsPot,
+  CardPurchaseChanges,
   NewBillPlan,
+  NewCardPurchase,
   NewTransaction,
   SavingsPotChanges,
   TransactionChanges,
@@ -16,12 +18,14 @@ import type {
 import type { ISODate } from '../../lib/dates'
 import { itemKeys } from '../items/hooks'
 import * as api from './api'
-import { type MonthKey, monthBounds, monthOf } from './finance'
+import { addMonths, type MonthKey, monthBounds, monthOf, OVERDUE_MONTHS } from './finance'
 
 export const financeKeys = {
   all: ['finance'] as const,
   transactions: (month: MonthKey) => ['finance', 'transactions', month] as const,
   bills: ['finance', 'bills'] as const,
+  cards: ['finance', 'cards'] as const,
+  cardPurchases: (from: ISODate) => ['finance', 'card-purchases', from] as const,
   billPayments: ['finance', 'bill-payments'] as const,
   billPlans: ['finance', 'bill-plans'] as const,
   budgets: ['finance', 'budgets'] as const,
@@ -249,4 +253,49 @@ export function useMonthParam(today: ISODate): [MonthKey, (month: MonthKey) => v
   const asked = params.get('mes')
   const month = asked && /^\d{4}-(0[1-9]|1[0-2])$/.test(asked) ? asked : monthOf(today)
   return [month, (next) => setParams({ mes: next }, { replace: true })]
+}
+
+export function useCards() {
+  return useQuery({ queryKey: financeKeys.cards, queryFn: api.fetchCards })
+}
+
+/**
+ * Compras que interessam ao mês mostrado e ao de hoje, com folga para as
+ * faturas em aberto de meses anteriores.
+ */
+export function useCardPurchases(month: MonthKey, today: ISODate) {
+  const oldest = month < monthOf(today) ? month : monthOf(today)
+  const from = `${addMonths(oldest, -OVERDUE_MONTHS)}-01`
+  return useQuery({
+    queryKey: financeKeys.cardPurchases(from),
+    queryFn: () => api.fetchCardPurchases(from),
+  })
+}
+
+export function useCreateCard() {
+  return useFinanceMutation((input: api.CardInput) => api.createCard(input))
+}
+
+export function useUpdateCard() {
+  return useFinanceMutation(({ id, input }: { id: string; input: api.CardInput }) =>
+    api.updateCard(id, input),
+  )
+}
+
+export function useDeleteCard() {
+  return useFinanceMutation((id: string) => api.deleteCard(id))
+}
+
+export function useCreateCardPurchase() {
+  return useGoalMutation((values: NewCardPurchase) => api.createCardPurchase(values))
+}
+
+export function useUpdateCardPurchase() {
+  return useGoalMutation(({ id, changes }: { id: string; changes: CardPurchaseChanges }) =>
+    api.updateCardPurchase(id, changes),
+  )
+}
+
+export function useDeleteCardPurchase() {
+  return useGoalMutation((id: string) => api.deleteCardPurchase(id))
 }

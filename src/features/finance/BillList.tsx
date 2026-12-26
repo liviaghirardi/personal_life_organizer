@@ -1,9 +1,17 @@
-import { CalendarClock, Pencil } from 'lucide-react'
+import { CalendarClock, CreditCard, Pencil } from 'lucide-react'
 import { useState } from 'react'
+import { Link } from 'react-router'
 import type { ISODate } from '../../lib/dates'
 import type { RecurringBill } from '../../lib/db'
 import { useToast } from '../../ui/useToast'
-import { BILL_STATUS_LABELS, type BillStatus, billMeta, type DueBill, formatBRL } from './finance'
+import {
+  BILL_STATUS_LABELS,
+  type BillStatus,
+  billMeta,
+  type DueBill,
+  formatBRL,
+  monthOf,
+} from './finance'
 import { useDeleteTransaction } from './hooks'
 import { PayForm } from './PayForm'
 import { PlanForm } from './PlanForm'
@@ -23,7 +31,8 @@ export function BillList({
 }: {
   bills: DueBill[]
   today: ISODate
-  onEdit: (bill: RecurringBill) => void
+  /** Sem onEdit, a lista já está na tela do cartão. */
+  onEdit?: (bill: RecurringBill) => void
 }) {
   const [dialog, setDialog] = useState<{ kind: 'pay' | 'plan'; due: DueBill } | null>(null)
   const unpay = useDeleteTransaction()
@@ -52,7 +61,7 @@ export function BillList({
               <p className="break-words">{b.bill.name}</p>
               <p className="text-sm text-muted">{billMeta(b)}</p>
             </div>
-            <p className="font-medium">{formatBRL(b.payment?.amount ?? b.bill.amount)}</p>
+            <p className="font-medium">{formatBRL(b.payment?.amount ?? b.amount)}</p>
             <span
               className={`inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-medium whitespace-nowrap ${STATUS_STYLE[b.status]}`}
             >
@@ -90,14 +99,25 @@ export function BillList({
                   </button>
                 </>
               )}
-              <button
-                type="button"
-                onClick={() => onEdit(b.bill)}
-                aria-label={`Editar ${b.bill.name}`}
-                className="flex size-11 items-center justify-center rounded-xl text-muted hover:bg-porcelain"
-              >
-                <Pencil size={16} strokeWidth={1.6} aria-hidden="true" />
-              </button>
+              {onEdit &&
+                (b.bill.card_id ? (
+                  <Link
+                    to={`/financeiro/cartoes?mes=${monthOf(b.dueOn)}`}
+                    aria-label={`Ver compras: ${b.bill.name}`}
+                    className="flex size-11 items-center justify-center rounded-xl text-muted hover:bg-porcelain"
+                  >
+                    <CreditCard size={16} strokeWidth={1.6} aria-hidden="true" />
+                  </Link>
+                ) : (
+                  <button
+                    type="button"
+                    onClick={() => onEdit(b.bill)}
+                    aria-label={`Editar ${b.bill.name}`}
+                    className="flex size-11 items-center justify-center rounded-xl text-muted hover:bg-porcelain"
+                  >
+                    <Pencil size={16} strokeWidth={1.6} aria-hidden="true" />
+                  </button>
+                ))}
             </div>
           </li>
         ))}

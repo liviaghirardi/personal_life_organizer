@@ -155,6 +155,10 @@ export type ShoppingItem = Table<'shopping_items'>['Row']
 export type NewShoppingItem = Table<'shopping_items'>['Insert']
 
 export type RecurringBill = Table<'recurring_bills'>['Row']
+export type CreditCard = Table<'credit_cards'>['Row']
+export type CardPurchase = Table<'card_purchases'>['Row']
+export type NewCardPurchase = Table<'card_purchases'>['Insert']
+export type CardPurchaseChanges = Table<'card_purchases'>['Update']
 /** Data prevista para pagar um vencimento. */
 export type BillPlan = Table<'bill_plans'>['Row']
 export type NewBillPlan = Table<'bill_plans'>['Insert']

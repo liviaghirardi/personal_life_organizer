@@ -6,6 +6,7 @@ import { type ISODate, makeISODate } from '../../lib/dates'
 import type {
   BillPlan,
   Budget,
+  CardPurchase,
   FinancialGoal,
   RecurringBillWithItem,
   SavingsPot,
@@ -164,14 +165,109 @@ export function nextDueDate(dueDay: number, today: ISODate): ISODate {
   return thisMonth >= today ? thisMonth : dueDateIn(addMonths(monthOf(today), 1), dueDay)
 }
 
+// ------------------------------------------------------------------- cartão
+
+export const MAX_INSTALLMENTS = 60
+
+/** Dia do mês digitado, de 1 a 31. */
+export function parseMonthDay(text: string): number | null {
+  const n = Number(text.trim())
+  return Number.isInteger(n) && n >= 1 && n <= 31 ? n : null
+}
+
+const monthsBetween = (from: MonthKey, to: MonthKey) => {
+  const [y1, m1] = from.split('-').map(Number)
+  const [y2, m2] = to.split('-').map(Number)
+  return (y2 - y1) * 12 + (m2 - m1)
+}
+
+/**
+ * Mês de vencimento da fatura em que a compra entra. Do dia do fechamento em
+ * diante, ela já vai para a fatura seguinte.
+ */
+export function invoiceMonthFor(
+  date: ISODate,
+  closingDay: number,
+  dueDay: number | null,
+): MonthKey {
+  const month = monthOf(date)
+  const closes = date < dueDateIn(month, closingDay) ? month : addMonths(month, 1)
+  return dueDay !== null && dueDay > closingDay ? closes : addMonths(closes, 1)
+}
+
+/**
+ * Valor da parcela de número `n` (a partir de 1). Os centavos que sobram ficam
+ * na primeira, como em card_invoice_total no banco.
+ */
+export function installmentAmount(total: number, installments: number, n: number): number {
+  const cents = toCents(total)
+  const each = Math.floor(cents / installments)
+  return fromCents(n === 1 ? cents - each * (installments - 1) : each)
+}
+
+export type InvoiceItem = { purchase: CardPurchase; number: number; amount: number }
+
+/** Compras e parcelas da fatura que vence no mês, da mais recente para a mais antiga. */
+export function invoiceItems(
+  purchases: CardPurchase[],
+  cardId: string,
+  month: MonthKey,
+): InvoiceItem[] {
+  return purchases
+    .filter((p) => p.card_id === cardId)
+    .map((purchase) => {
+      const number = monthsBetween(monthOf(purchase.first_invoice), month) + 1
+      return {
+        purchase,
+        number,
+        amount: installmentAmount(purchase.amount, purchase.installments, number),
+      }
+    })
+    .filter(({ purchase, number }) => number >= 1 && number <= purchase.installments)
+    .sort((a, b) => b.purchase.purchased_on.localeCompare(a.purchase.purchased_on))
+}
+
+export const invoiceTotal = (purchases: CardPurchase[], cardId: string, month: MonthKey) =>
+  sumMoney(invoiceItems(purchases, cardId, month).map((i) => i.amount))
+
+/**
+ * Próxima fatura quando o dia do vencimento muda: a deste mês, se ainda estiver
+ * em aberto; se já foi paga, a do mês que vem.
+ */
+export function nextInvoiceDue(
+  dueDay: number,
+  today: ISODate,
+  bill: RecurringBillWithItem | undefined,
+  payments: Transaction[],
+  purchases: CardPurchase[],
+): ISODate {
+  const month = monthOf(today)
+  if (bill?.card_id && bill.item) {
+    const isPaid = payments.some(
+      (p) => p.bill_id === bill.id && p.bill_due_on && monthOf(p.bill_due_on) === month,
+    )
+    if (isPaid) return dueDateIn(addMonths(month, 1), dueDay)
+    const { from, to } = monthBounds(month)
+    const open =
+      occurrencesBetween(bill.item, from, to).length > 0 &&
+      invoiceTotal(purchases, bill.card_id, month) > 0
+    if (open) return dueDateIn(month, dueDay)
+  }
+  return nextDueDate(dueDay, today)
+}
+
+// ------------------------------------------------------------------- vencimentos
+
 export type BillStatus = 'paga' | 'atrasada' | 'hoje' | 'a-vencer'
 
-/** Um vencimento de uma conta fixa ou de um gasto variável. */
+/** Um vencimento de uma conta fixa, de um gasto variável ou de uma fatura. */
 export type DueBill = {
   bill: RecurringBillWithItem
   dueOn: ISODate
   /** Quando a pessoa pretende pagar, se já escolheu. */
   plannedOn: ISODate | null
+  /** Valor previsto: o da conta, ou a soma das compras na fatura. */
+  amount: number
   payment: Transaction | null
   status: BillStatus
 }
@@ -184,6 +280,7 @@ function dueBetween(
   bills: RecurringBillWithItem[],
   transactions: Transaction[],
   plans: BillPlan[],
+  purchases: CardPurchase[],
   today: ISODate,
   from: ISODate,
   to: ISODate,
@@ -198,6 +295,11 @@ function dueBetween(
     if (!bill.item || bill.item.archived_at) continue
     for (const dueOn of occurrencesBetween(bill.item, from, to)) {
       const payment = paid.get(`${bill.id}|${dueOn}`) ?? null
+      const amount = bill.card_id
+        ? invoiceTotal(purchases, bill.card_id, monthOf(dueOn))
+        : bill.amount
+      // Fatura sem compras não tem o que pagar.
+      if (amount === 0 && !payment) continue
       const status: BillStatus = payment
         ? 'paga'
         : dueOn < today
@@ -206,7 +308,7 @@ function dueBetween(
             ? 'hoje'
             : 'a-vencer'
       const plannedOn = planned.get(`${bill.id}|${dueOn}`) ?? null
-      result.push({ bill, dueOn, plannedOn, payment, status })
+      result.push({ bill, dueOn, plannedOn, amount, payment, status })
     }
   }
   // Na ordem em que o dinheiro deve sair: a data prevista vale mais que o vencimento.
@@ -223,9 +325,10 @@ export function billsOfMonth(
   month: MonthKey,
   today: ISODate,
   plans: BillPlan[] = [],
+  purchases: CardPurchase[] = [],
 ): DueBill[] {
   const { from, to } = monthBounds(month)
-  return dueBetween(bills, transactions, plans, today, from, to)
+  return dueBetween(bills, transactions, plans, purchases, today, from, to)
 }
 
 /** Até quantos meses atrás uma conta fixa em aberto ainda é cobrada. */
@@ -240,18 +343,19 @@ export function overdueBills(
   transactions: Transaction[],
   today: ISODate,
   plans: BillPlan[] = [],
+  purchases: CardPurchase[] = [],
 ): DueBill[] {
   const month = monthOf(today)
   const { to } = monthBounds(addMonths(month, -1))
   const recent = monthBounds(addMonths(month, -OVERDUE_MONTHS)).from
-  return dueBetween(bills, transactions, plans, today, '0001-01-01', to).filter(
+  return dueBetween(bills, transactions, plans, purchases, today, '0001-01-01', to).filter(
     (b) => !b.payment && (b.bill.due_day === null || b.dueOn >= recent),
   )
 }
 
 export function billTotals(bills: DueBill[]) {
   const paid = sumMoney(bills.map((b) => b.payment?.amount ?? 0))
-  const open = sumMoney(bills.map((b) => (b.payment ? 0 : b.bill.amount)))
+  const open = sumMoney(bills.map((b) => (b.payment ? 0 : b.amount)))
   return { paid, open, total: sumMoney([paid, open]) }
 }
 
@@ -300,15 +404,29 @@ export function budgetLevel(spentCents: number, limitCents: number): BudgetLevel
 /**
  * Quanto já foi gasto em cada categoria com orçamento no mês: soma das saídas
  * com data no mês e a mesma categoria. Entradas e reservas não contam.
+ * No cartão conta a compra, parcela por parcela a partir do mês dela, e não o
+ * pagamento da fatura.
  */
 export function budgetUsage(
   budgets: Budget[],
   transactions: Transaction[],
   month: MonthKey,
+  purchases: CardPurchase[] = [],
+  /** Contas que são fatura de cartão. */
+  invoiceBillIds: Set<string> = new Set(),
 ): BudgetUsage[] {
   const spentByCategory = new Map<string, number>()
+  for (const p of purchases) {
+    const number = monthsBetween(monthOf(p.purchased_on), month) + 1
+    if (!p.category || number < 1 || number > p.installments) continue
+    const key = categoryKey(p.category)
+    const cents = toCents(installmentAmount(p.amount, p.installments, number))
+    spentByCategory.set(key, (spentByCategory.get(key) ?? 0) + cents)
+  }
   for (const t of transactions) {
     if (entryType(t) !== 'saida' || !t.category || monthOf(t.occurred_on) !== month) continue
+    // As compras da fatura já contaram, cada uma na sua categoria.
+    if (t.bill_id && invoiceBillIds.has(t.bill_id)) continue
     const key = categoryKey(t.category)
     spentByCategory.set(key, (spentByCategory.get(key) ?? 0) + toCents(t.amount))
   }

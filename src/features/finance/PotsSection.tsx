@@ -63,7 +63,7 @@ export function PotsSection({
                   aria-label={name}
                   className="flex flex-wrap items-center gap-3 border-b border-line-soft py-3 last:border-b-0"
                 >
-                  <p className="min-w-0 flex-1 truncate">{name}</p>
+                  <p className="min-w-40 flex-1 break-words">{name}</p>
                   <p className="font-medium">{formatBRL(saved)}</p>
                   <div className="flex gap-1">
                     <button

@@ -1,5 +1,9 @@
 import type {
   BillPlan,
+  CardPurchase,
+  CardPurchaseChanges,
+  CreditCard,
+  NewCardPurchase,
   NewWishlistItem,
   WishlistItem,
   WishlistItemChanges,
@@ -323,5 +327,69 @@ export async function purchaseWishlistItem(
 /** Volta para a wishlist e apaga a saída lançada na compra. */
 export async function undoWishlistPurchase(id: string): Promise<void> {
   const { error } = await supabase.rpc('undo_wishlist_purchase', { p_id: id })
+  if (error) throw error
+}
+
+export async function fetchCards(): Promise<CreditCard[]> {
+  const { data, error } = await supabase.from('credit_cards').select('*').order('name')
+  if (error) throw error
+  return data
+}
+
+export type CardInput = { name: string; closingDay: number; dueDay: number; nextDue: ISODate }
+
+/** Cria o cartão, a fatura mensal e o item dela na agenda. */
+export async function createCard(input: CardInput): Promise<CreditCard> {
+  const { data, error } = await supabase.rpc('create_credit_card', {
+    p_name: input.name,
+    p_closing_day: input.closingDay,
+    p_due_day: input.dueDay,
+    p_first_due: input.nextDue,
+  })
+  if (error) throw error
+  return data
+}
+
+export async function updateCard(id: string, input: CardInput): Promise<CreditCard> {
+  const { data, error } = await supabase.rpc('update_credit_card', {
+    p_id: id,
+    p_name: input.name,
+    p_closing_day: input.closingDay,
+    p_due_day: input.dueDay,
+    p_next_due: input.nextDue,
+  })
+  if (error) throw error
+  return data
+}
+
+/** Exclui o cartão, as compras e a fatura; os pagamentos ficam como saídas. */
+export async function deleteCard(id: string): Promise<void> {
+  const { error } = await supabase.from('credit_cards').delete().eq('id', id)
+  if (error) throw error
+}
+
+/** Compras com alguma parcela em fatura a partir do dia 1 informado. */
+export async function fetchCardPurchases(fromInvoice: ISODate): Promise<CardPurchase[]> {
+  const { data, error } = await supabase
+    .from('card_purchases')
+    .select('*')
+    .gte('last_invoice', fromInvoice)
+    .order('purchased_on', { ascending: false })
+  if (error) throw error
+  return data
+}
+
+export async function createCardPurchase(values: NewCardPurchase): Promise<void> {
+  const { error } = await supabase.from('card_purchases').insert(values)
+  if (error) throw error
+}
+
+export async function updateCardPurchase(id: string, changes: CardPurchaseChanges): Promise<void> {
+  const { error } = await supabase.from('card_purchases').update(changes).eq('id', id)
+  if (error) throw error
+}
+
+export async function deleteCardPurchase(id: string): Promise<void> {
+  const { error } = await supabase.from('card_purchases').delete().eq('id', id)
   if (error) throw error
 }
