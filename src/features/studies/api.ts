@@ -23,6 +23,7 @@ import type {
   Material,
 } from '../../lib/db'
 import { MATERIALS_BUCKET } from '../../lib/db'
+import { insertOnce } from '../../lib/offline/actions'
 import { supabase } from '../../lib/supabase'
 import { fileTitle, storagePath } from './materials'
 
@@ -172,9 +173,11 @@ export async function fetchQuestionLogs(subjectIds: string[]): Promise<QuestionL
 }
 
 export async function createQuestionLog(values: NewQuestionLog): Promise<QuestionLog> {
-  const { data, error } = await supabase.from('question_logs').insert(values).select().single()
-  if (error) throw error
-  return data
+  const { id } = values
+  return insertOnce(
+    supabase.from('question_logs').insert(values).select().single(),
+    id ? () => supabase.from('question_logs').select('*').eq('id', id).single() : null,
+  )
 }
 
 export async function deleteQuestionLog(id: string): Promise<void> {

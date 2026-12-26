@@ -6,6 +6,7 @@ import type {
   PracticeLog,
 } from '../../lib/db'
 import type { ISODate } from '../../lib/dates'
+import { insertOnce } from '../../lib/offline/actions'
 import { supabase } from '../../lib/supabase'
 
 export async function fetchPracticeCourses(): Promise<PracticeCourse[]> {
@@ -51,9 +52,11 @@ export async function fetchPracticeLogs(from: ISODate): Promise<PracticeLog[]> {
 }
 
 export async function createPracticeLog(values: NewPracticeLog): Promise<PracticeLog> {
-  const { data, error } = await supabase.from('practice_logs').insert(values).select().single()
-  if (error) throw error
-  return data
+  const { id } = values
+  return insertOnce(
+    supabase.from('practice_logs').insert(values).select().single(),
+    id ? () => supabase.from('practice_logs').select('*').eq('id', id).single() : null,
+  )
 }
 
 export async function deletePracticeLog(id: string): Promise<void> {

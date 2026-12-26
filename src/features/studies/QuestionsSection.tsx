@@ -50,14 +50,19 @@ export function QuestionsSection({ contest, today }: { contest: ContestDetail; t
   const history = byDate(list)
   const shownHistory = showAllHistory ? history : history.slice(0, HISTORY_SHOWN)
 
-  function quick(subjectId: string, correct: boolean) {
-    log.mutate(
-      { subject_id: subjectId, logged_on: today, correct: correct ? 1 : 0, wrong: correct ? 0 : 1 },
-      {
-        onSuccess: (created) => setLastId(created.id),
-        onError: () => toast.show(SAVE_ERROR),
-      },
-    )
+  async function quick(subjectId: string, correct: boolean) {
+    try {
+      const created = await log.mutateAsync({
+        subject_id: subjectId,
+        logged_on: today,
+        correct: correct ? 1 : 0,
+        wrong: correct ? 0 : 1,
+      })
+      // Sem internet, o registro ainda vai ser enviado: não dá para desfazer.
+      setLastId(created?.id ?? null)
+    } catch {
+      toast.show(SAVE_ERROR)
+    }
   }
 
   function undo() {
@@ -234,7 +239,7 @@ function BatchForm({
 }: {
   contest: ContestDetail
   today: ISODate
-  onLogged: (id: string) => void
+  onLogged: (id: string | null) => void
 }) {
   const id = useId()
   const [subjectId, setSubjectId] = useState(contest.contest_subjects[0]?.id ?? '')
@@ -246,7 +251,7 @@ function BatchForm({
   const log = useLogQuestions(contest.id)
   const toast = useToast()
 
-  function onSubmit(e: FormEvent) {
+  async function onSubmit(e: FormEvent) {
     e.preventDefault()
     const c = Number(correct || 0)
     const w = Number(wrong || 0)
@@ -263,22 +268,19 @@ function BatchForm({
       return
     }
     setError(null)
-    log.mutate(
-      {
+    try {
+      const created = await log.mutateAsync({
         subject_id: subjectId,
         logged_on: date,
         correct: c,
         wrong: w,
         source: source.trim() || null,
-      },
-      {
-        onSuccess: (created) => {
-          toast.show(`${c + w} ${c + w === 1 ? 'questão registrada' : 'questões registradas'}.`)
-          onLogged(created.id)
-        },
-        onError: () => setError(SAVE_ERROR),
-      },
-    )
+      })
+      toast.show(`${c + w} ${c + w === 1 ? 'questão registrada' : 'questões registradas'}.`)
+      onLogged(created?.id ?? null)
+    } catch {
+      setError(SAVE_ERROR)
+    }
   }
 
   const field = 'min-h-11 w-full rounded-xl border border-line bg-surface px-3'

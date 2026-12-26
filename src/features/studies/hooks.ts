@@ -1,4 +1,12 @@
-import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
+import {
+  onlineManager,
+  type QueryClient,
+  useMutation,
+  useQuery,
+  useQueryClient,
+} from '@tanstack/react-query'
+import { useCallback } from 'react'
+import { todayISO } from '../../lib/dates'
 import type {
   ContestChanges,
   CourseChanges,
@@ -8,11 +16,13 @@ import type {
   NewCourse,
   NewGrade,
   NewQuestionLog,
+  NotebookPage,
   NotebookPageChanges,
   NotebookPageMeta,
   NotebookTag,
   QuestionLog,
 } from '../../lib/db'
+import { newId, OFFLINE_KEY, offlineAction, useOfflineAction } from '../../lib/offline/actions'
 import * as itemsApi from '../items/api'
 import { itemKeys } from '../items/hooks'
 import * as api from './api'
@@ -100,35 +110,39 @@ function invalidateStudyAndAgenda(qc: ReturnType<typeof useQueryClient>) {
   ])
 }
 
+type StudiedVars = { contestId: string; id: string; studiedOn: string | null }
+
+const setTopicStudied = offlineAction('studies.topic', {
+  run: ({ id, studiedOn }: StudiedVars) => api.setTopicStudied(id, studiedOn),
+  label: () => 'marcar um tópico como estudado',
+  onMutate: async ({ contestId, id, studiedOn }, { client: qc }) => {
+    const key = contestKeys.detail(contestId)
+    await qc.cancelQueries({ queryKey: key })
+    const previous = qc.getQueryData<ContestDetail | null>(key)
+    if (previous) {
+      qc.setQueryData<ContestDetail>(key, {
+        ...previous,
+        contest_subjects: previous.contest_subjects.map((s) => ({
+          ...s,
+          contest_topics: s.contest_topics.map((t) =>
+            t.id === id ? { ...t, studied_on: studiedOn } : t,
+          ),
+        })),
+      })
+    }
+    return previous
+  },
+  onError: (_err, { contestId }, previous, { client }) =>
+    client.setQueryData(contestKeys.detail(contestId), previous),
+  onSettled: (_data, _err, _vars, _ctx, { client }) => invalidateStudyAndAgenda(client),
+})
+
 /**
  * Marca (dia) ou desmarca (null) um tópico como estudado. A caixa responde na
  * hora; o banco cria ou remarca as revisões de 1, 7 e 30 dias na agenda.
  */
-export function useSetTopicStudied(contestId: string) {
-  const qc = useQueryClient()
-  const key = contestKeys.detail(contestId)
-  return useMutation({
-    mutationFn: ({ id, studiedOn }: { id: string; studiedOn: string | null }) =>
-      api.setTopicStudied(id, studiedOn),
-    onMutate: async ({ id, studiedOn }) => {
-      await qc.cancelQueries({ queryKey: key })
-      const previous = qc.getQueryData<ContestDetail | null>(key)
-      if (previous) {
-        qc.setQueryData<ContestDetail>(key, {
-          ...previous,
-          contest_subjects: previous.contest_subjects.map((s) => ({
-            ...s,
-            contest_topics: s.contest_topics.map((t) =>
-              t.id === id ? { ...t, studied_on: studiedOn } : t,
-            ),
-          })),
-        })
-      }
-      return previous
-    },
-    onError: (_err, _vars, previous) => qc.setQueryData(key, previous),
-    onSettled: () => invalidateStudyAndAgenda(qc),
-  })
+export function useSetTopicStudied() {
+  return useOfflineAction(setTopicStudied)
 }
 
 /** Marca ou desmarca uma revisão como feita (é um item da agenda). */
@@ -193,34 +207,46 @@ export function useQuestionLogs(contestId: string, subjectIds: string[]) {
   })
 }
 
-/** Registrar questões: entra na hora na tela (otimista) e confirma com o banco. */
+type LogVars = { contestId: string; values: NewQuestionLog }
+
+const logQuestions = offlineAction('studies.questions', {
+  run: ({ values }: LogVars) => api.createQuestionLog(values),
+  label: () => 'um registro de questões',
+  onMutate: async ({ contestId, values }, { client: qc }) => {
+    const key = contestKeys.questions(contestId)
+    await qc.cancelQueries({ queryKey: key })
+    const snapshot = qc.getQueriesData<QuestionLog[]>({ queryKey: key })
+    const optimistic: QuestionLog = {
+      id: values.id ?? newId(),
+      user_id: '',
+      subject_id: values.subject_id,
+      topic_id: values.topic_id ?? null,
+      logged_on: values.logged_on ?? todayISO(),
+      correct: values.correct ?? 0,
+      wrong: values.wrong ?? 0,
+      source: values.source ?? null,
+      created_at: new Date().toISOString(),
+    }
+    qc.setQueriesData<QuestionLog[]>({ queryKey: key }, (old) => (old ? [optimistic, ...old] : old))
+    return snapshot
+  },
+  onError: (_err, _vars, snapshot, { client }) =>
+    snapshot?.forEach(([k, data]) => client.setQueryData(k, data)),
+  onSettled: (_data, _err, { contestId }, _ctx, { client }) =>
+    client.invalidateQueries({ queryKey: contestKeys.questions(contestId) }),
+})
+
+/**
+ * Registrar questões: entra na hora na tela (otimista) e confirma com o banco.
+ * Devolve o registro confirmado ou undefined, se ficou para enviar depois.
+ */
 export function useLogQuestions(contestId: string) {
-  const qc = useQueryClient()
-  const key = contestKeys.questions(contestId)
-  return useMutation({
-    mutationFn: (values: NewQuestionLog) => api.createQuestionLog(values),
-    onMutate: async (values) => {
-      await qc.cancelQueries({ queryKey: key })
-      const snapshot = qc.getQueriesData<QuestionLog[]>({ queryKey: key })
-      const optimistic: QuestionLog = {
-        id: `otimista-${Date.now()}`,
-        user_id: '',
-        subject_id: values.subject_id,
-        topic_id: values.topic_id ?? null,
-        logged_on: values.logged_on ?? '',
-        correct: values.correct ?? 0,
-        wrong: values.wrong ?? 0,
-        source: values.source ?? null,
-        created_at: new Date().toISOString(),
-      }
-      qc.setQueriesData<QuestionLog[]>({ queryKey: key }, (old) =>
-        old ? [optimistic, ...old] : old,
-      )
-      return snapshot
-    },
-    onError: (_err, _vars, snapshot) => snapshot?.forEach(([k, data]) => qc.setQueryData(k, data)),
-    onSettled: () => qc.invalidateQueries({ queryKey: key }),
-  })
+  const action = useOfflineAction(logQuestions)
+  return {
+    ...action,
+    mutateAsync: (values: NewQuestionLog) =>
+      action.mutateAsync({ contestId, values: { id: newId(), ...values } }),
+  }
 }
 
 export function useDeleteQuestionLog(contestId: string) {
@@ -385,6 +411,9 @@ export function usePages(courseId: string) {
   })
 }
 
+/** Reabrir a página depois disso busca de novo: pode ter mudado em outro aparelho. */
+const PAGE_STALE_MS = 5 * 60_000
+
 /**
  * O documento de uma página. Não recarrega sozinho: o editor é a fonte de
  * verdade enquanto a página está aberta.
@@ -393,8 +422,9 @@ export function usePage(id: string) {
   return useQuery({
     queryKey: notebookKeys.page(id),
     queryFn: () => api.fetchPage(id),
-    staleTime: Number.POSITIVE_INFINITY,
+    staleTime: PAGE_STALE_MS,
     refetchOnWindowFocus: false,
+    refetchOnReconnect: false,
   })
 }
 
@@ -415,34 +445,69 @@ export function useCreatePage(courseId: string) {
   })
 }
 
+type SavePageVars = { courseId: string; id: string; changes: NotebookPageChanges }
+
+function patchPageList(qc: QueryClient, vars: SavePageVars, patch: Partial<NotebookPageMeta>) {
+  qc.setQueryData<NotebookPageMeta[]>(notebookKeys.pages(vars.courseId), (old) =>
+    old?.map((p) => (p.id === vars.id ? { ...p, ...patch } : p)),
+  )
+}
+
+const savePage = offlineAction('notebook.save', {
+  run: ({ id, changes }: SavePageVars) => api.updatePage(id, changes),
+  label: ({ changes }) => `a página ${changes.title ?? 'do caderno'}`,
+  onMutate: (vars, { client }) => {
+    const { title, tag, page_date } = vars.changes
+    patchPageList(client, vars, {
+      ...(title !== undefined ? { title } : {}),
+      ...(tag !== undefined ? { tag } : {}),
+      ...(page_date !== undefined ? { page_date } : {}),
+    })
+    // Reabrir a página, mesmo sem internet, mostra o que acabou de ser escrito.
+    client.setQueryData<NotebookPage | null>(notebookKeys.page(vars.id), (old) =>
+      old ? { ...old, ...vars.changes } : old,
+    )
+  },
+  onSuccess: ({ updated_at }, vars, _ctx, { client }) => {
+    patchPageList(client, vars, { updated_at })
+    // A galeria mostra a última edição, e a busca precisa achar o texto novo.
+    void client.invalidateQueries({ queryKey: courseKeys.list })
+    void client.invalidateQueries({ queryKey: [...notebookKeys.all, 'search'] })
+  },
+})
+
+/**
+ * Tira da fila os salvamentos desta página que ainda não saíram e devolve o que
+ * eles mudavam: escrever muito sem internet vira um envio só.
+ */
+function takeQueuedChanges(qc: QueryClient, pageId: string): NotebookPageChanges {
+  const cache = qc.getMutationCache()
+  let changes: NotebookPageChanges = {}
+  for (const mutation of cache.findAll({ mutationKey: [OFFLINE_KEY, 'notebook.save'] })) {
+    const vars = mutation.state.variables as SavePageVars | undefined
+    if (mutation.state.status !== 'pending' || !mutation.state.isPaused || vars?.id !== pageId)
+      continue
+    changes = { ...changes, ...vars.changes }
+    cache.remove(mutation)
+  }
+  return changes
+}
+
 /**
  * Salva mudanças de uma página (usado pelo salvamento automático). A lista
  * é atualizada na hora com o título, a etiqueta, a data e a hora da edição.
  */
 export function useSavePage(courseId: string) {
   const qc = useQueryClient()
-  const patchList = (id: string, patch: Partial<NotebookPageMeta>) =>
-    qc.setQueryData<NotebookPageMeta[]>(notebookKeys.pages(courseId), (old) =>
-      old?.map((p) => (p.id === id ? { ...p, ...patch } : p)),
-    )
-  return useMutation({
-    mutationFn: ({ id, changes }: { id: string; changes: NotebookPageChanges }) =>
-      api.updatePage(id, changes),
-    onMutate: ({ id, changes }) => {
-      const { title, tag, page_date } = changes
-      patchList(id, {
-        ...(title !== undefined ? { title } : {}),
-        ...(tag !== undefined ? { tag } : {}),
-        ...(page_date !== undefined ? { page_date } : {}),
-      })
+  const { mutateAsync: send } = useOfflineAction(savePage)
+  const mutateAsync = useCallback(
+    ({ id, changes }: { id: string; changes: NotebookPageChanges }) => {
+      const queued = onlineManager.isOnline() ? {} : takeQueuedChanges(qc, id)
+      return send({ courseId, id, changes: { ...queued, ...changes } })
     },
-    onSuccess: ({ updated_at }, { id }) => {
-      patchList(id, { updated_at })
-      // A galeria mostra a última edição, e a busca precisa achar o texto novo.
-      void qc.invalidateQueries({ queryKey: courseKeys.list })
-      void qc.invalidateQueries({ queryKey: [...notebookKeys.all, 'search'] })
-    },
-  })
+    [qc, send, courseId],
+  )
+  return { mutateAsync }
 }
 
 export function useMovePage(courseId: string) {

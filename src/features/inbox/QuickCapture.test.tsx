@@ -45,6 +45,7 @@ describe('captura rápida', () => {
     await userEvent.click(screen.getByRole('button', { name: 'Salvar' }))
 
     expect(mocked.createInboxEntry).toHaveBeenCalledWith({
+      id: expect.any(String),
       content: 'Comprar protetor solar',
       area: null,
       rrule: null,
@@ -115,6 +116,7 @@ describe('captura rápida', () => {
 
     await userEvent.click(screen.getByRole('button', { name: 'Salvar' }))
     expect(mocked.createInboxEntry).toHaveBeenCalledWith({
+      id: expect.any(String),
       content: 'Revisar crase',
       area: 'estudos',
       rrule: 'FREQ=DAILY',

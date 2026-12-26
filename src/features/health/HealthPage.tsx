@@ -22,6 +22,7 @@ import {
   useToggleMeal,
   useWaterDays,
 } from './hooks'
+import { NeedsConnection } from '../../ui/NeedsConnection'
 import { PinGate } from '../pin/PinGate'
 import { DoctorsSection } from './DoctorsSection'
 import { IngredientsForm } from '../shopping/IngredientsForm'
@@ -85,7 +86,6 @@ export function HealthPage() {
           <MealsSection
             day={day}
             today={today}
-            weekFrom={from}
             onNew={() => setDialog({ kind: 'meal' })}
             onEdit={(meal) => setDialog({ kind: 'meal', meal })}
             onShop={(meal) => setDialog({ kind: 'shopping', meal })}
@@ -95,7 +95,6 @@ export function HealthPage() {
             goalMl={goalMl}
             glassMl={glassMl}
             today={today}
-            weekFrom={from}
             onSettings={() => setDialog({ kind: 'water' })}
           />
           <div className="lg:col-span-2">
@@ -107,7 +106,9 @@ export function HealthPage() {
       <WorkoutSection today={today} />
       <SkincareSection today={today} />
       <PinGate title="Médicos" level={2}>
-        <DoctorsSection today={today} />
+        <NeedsConnection title="Médicos" level={2} queryKey={['doctors']}>
+          <DoctorsSection today={today} />
+        </NeedsConnection>
       </PinGate>
 
       {dialog?.kind === 'meal' && <MealForm meal={dialog.meal} onClose={close} />}
@@ -122,19 +123,17 @@ export function HealthPage() {
 function MealsSection({
   day,
   today,
-  weekFrom,
   onNew,
   onEdit,
   onShop,
 }: {
   day: DayMeal[]
   today: string
-  weekFrom: string
   onNew: () => void
   onEdit: (meal: Meal) => void
   onShop: (meal: Meal) => void
 }) {
-  const toggle = useToggleMeal(weekFrom)
+  const toggle = useToggleMeal()
   const toast = useToast()
   const done = day.filter((d) => d.done).length
 
@@ -248,17 +247,15 @@ function WaterSection({
   goalMl,
   glassMl,
   today,
-  weekFrom,
   onSettings,
 }: {
   ml: number
   goalMl: number
   glassMl: number
   today: string
-  weekFrom: string
   onSettings: () => void
 }) {
-  const add = useAddWater(weekFrom)
+  const add = useAddWater()
   const toast = useToast()
   const percent = Math.min(Math.round((ml / goalMl) * 100), 100)
   const reached = ml >= goalMl

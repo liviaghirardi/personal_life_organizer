@@ -1,5 +1,5 @@
-import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
-import type { ISODate } from '../../lib/dates'
+import { type QueryClient, useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
+import { type ISODate, startOfWeek, todayISO } from '../../lib/dates'
 import type {
   AppointmentChanges,
   DoctorChanges,
@@ -17,8 +17,11 @@ import type {
   SkincareStepChanges,
   WaterDay,
   WorkoutExerciseChanges,
+  WorkoutSet,
 } from '../../lib/db'
 import { itemKeys } from '../items/hooks'
+import { newId, OFFLINE_KEY, offlineAction, useOfflineAction } from '../../lib/offline/actions'
+import { offlineSeed } from '../../lib/offline/seed'
 import * as api from './api'
 
 export const dietKeys = {
@@ -39,17 +42,31 @@ export function useDietSettings() {
 
 /** Marcações da semana (de segunda a domingo). */
 export function useMealChecks(from: ISODate, to: ISODate) {
+  const qc = useQueryClient()
   return useQuery({
     queryKey: dietKeys.checks(from),
     queryFn: () => api.fetchMealChecks(from, to),
+    ...offlineSeed<MealCheck>(
+      qc,
+      ['diet', 'checks'],
+      (c) => c.day >= from && c.day <= to,
+      (c) => `${c.meal_id} ${c.day}`,
+    ),
   })
 }
 
 /** Água da semana (de segunda a domingo). */
 export function useWaterDays(from: ISODate, to: ISODate) {
+  const qc = useQueryClient()
   return useQuery({
     queryKey: dietKeys.water(from),
     queryFn: () => api.fetchWaterDays(from, to),
+    ...offlineSeed<WaterDay>(
+      qc,
+      ['diet', 'water'],
+      (w) => w.day >= from && w.day <= to,
+      (w) => w.day,
+    ),
   })
 }
 
@@ -83,67 +100,74 @@ export function useSaveDietSettings() {
 
 type CheckVars = { mealId: string; day: ISODate; done: boolean }
 
+const toggleMeal = offlineAction('diet.meal', {
+  run: ({ mealId, day, done }: CheckVars) =>
+    done ? api.checkMeal(mealId, day) : api.uncheckMeal(mealId, day),
+  label: () => 'marcar uma refeição',
+  onMutate: async ({ mealId, day, done }, { client: qc }) => {
+    const key = dietKeys.checks(startOfWeek(day))
+    await qc.cancelQueries({ queryKey: key })
+    const previous = qc.getQueryData<MealCheck[]>(key)
+    qc.setQueryData<MealCheck[]>(key, (list = []) =>
+      done
+        ? [
+            ...list.filter((c) => !(c.meal_id === mealId && c.day === day)),
+            { meal_id: mealId, day, user_id: '', created_at: new Date().toISOString() },
+          ]
+        : list.filter((c) => !(c.meal_id === mealId && c.day === day)),
+    )
+    return { previous }
+  },
+  onError: (_err, { day }, ctx, { client }) =>
+    client.setQueryData(dietKeys.checks(startOfWeek(day)), ctx?.previous),
+  onSettled: (_data, _err, { day }, _ctx, { client }) =>
+    client.invalidateQueries({ queryKey: dietKeys.checks(startOfWeek(day)) }),
+})
+
 /** Marca ou desmarca na hora; se o banco recusar, volta como estava. */
-export function useToggleMeal(weekFrom: ISODate) {
-  const qc = useQueryClient()
-  const key = dietKeys.checks(weekFrom)
-  return useMutation({
-    mutationFn: ({ mealId, day, done }: CheckVars) =>
-      done ? api.checkMeal(mealId, day) : api.uncheckMeal(mealId, day),
-    onMutate: async ({ mealId, day, done }: CheckVars) => {
-      await qc.cancelQueries({ queryKey: key })
-      const previous = qc.getQueryData<MealCheck[]>(key)
-      qc.setQueryData<MealCheck[]>(key, (list = []) =>
-        done
-          ? [
-              ...list.filter((c) => !(c.meal_id === mealId && c.day === day)),
-              { meal_id: mealId, day, user_id: '', created_at: new Date().toISOString() },
-            ]
-          : list.filter((c) => !(c.meal_id === mealId && c.day === day)),
-      )
-      return { previous }
-    },
-    onError: (_err, _vars, ctx) => qc.setQueryData(key, ctx?.previous),
-    onSettled: () => qc.invalidateQueries({ queryKey: key }),
-  })
+export function useToggleMeal() {
+  return useOfflineAction(toggleMeal)
 }
 
 type WaterVars = { day: ISODate; deltaMl: number; goalMl: number }
+
+const addWater = offlineAction('diet.water', {
+  run: ({ day, deltaMl }: WaterVars) => api.addWater(day, deltaMl),
+  label: () => 'um registro de água',
+  repeatable: false,
+  onMutate: async ({ day, deltaMl, goalMl }, { client: qc }) => {
+    const key = dietKeys.water(startOfWeek(day))
+    await qc.cancelQueries({ queryKey: key })
+    const previous = qc.getQueryData<WaterDay[]>(key)
+    qc.setQueryData<WaterDay[]>(key, (list = []) => {
+      const current = list.find((w) => w.day === day)
+      const ml = Math.max(0, Math.min(20000, (current?.ml ?? 0) + deltaMl))
+      const row: WaterDay = {
+        user_id: current?.user_id ?? '',
+        day,
+        ml,
+        goal_ml: goalMl,
+        updated_at: new Date().toISOString(),
+      }
+      return [...list.filter((w) => w.day !== day), row]
+    })
+    return { previous }
+  },
+  onError: (_err, { day }, ctx, { client }) =>
+    client.setQueryData(dietKeys.water(startOfWeek(day)), ctx?.previous),
+  onSettled: (_data, _err, { day }, _ctx, { client }) => {
+    // Só recarrega quando o último toque terminar, para a conta não pular.
+    if (client.isMutating({ mutationKey: [OFFLINE_KEY, 'diet.water'] }) <= 1)
+      void client.invalidateQueries({ queryKey: dietKeys.water(startOfWeek(day)) })
+  },
+})
 
 /**
  * Soma água na hora, sem esperar o banco; cada toque chama add_water, que
  * soma no banco, então tocar rápido várias vezes não perde nenhum copo.
  */
-export function useAddWater(weekFrom: ISODate) {
-  const qc = useQueryClient()
-  const key = dietKeys.water(weekFrom)
-  return useMutation({
-    mutationFn: ({ day, deltaMl }: WaterVars) => api.addWater(day, deltaMl),
-    onMutate: async ({ day, deltaMl, goalMl }: WaterVars) => {
-      await qc.cancelQueries({ queryKey: key })
-      const previous = qc.getQueryData<WaterDay[]>(key)
-      qc.setQueryData<WaterDay[]>(key, (list = []) => {
-        const current = list.find((w) => w.day === day)
-        const ml = Math.max(0, Math.min(20000, (current?.ml ?? 0) + deltaMl))
-        const row: WaterDay = {
-          user_id: current?.user_id ?? '',
-          day,
-          ml,
-          goal_ml: goalMl,
-          updated_at: new Date().toISOString(),
-        }
-        return [...list.filter((w) => w.day !== day), row]
-      })
-      return { previous }
-    },
-    onError: (_err, _vars, ctx) => qc.setQueryData(key, ctx?.previous),
-    onSettled: () => {
-      // Só recarrega quando o último toque terminar, para a conta não pular.
-      if (qc.isMutating({ mutationKey: ['diet', 'add-water'] }) <= 1)
-        void qc.invalidateQueries({ queryKey: key })
-    },
-    mutationKey: ['diet', 'add-water'],
-  })
+export function useAddWater() {
+  return useOfflineAction(addWater)
 }
 
 // ------------------------------------------------------------------- treino
@@ -151,6 +175,7 @@ export function useAddWater(weekFrom: ISODate) {
 export const workoutKeys = {
   all: ['workout'] as const,
   exercises: ['workout', 'exercises'] as const,
+  setsAll: ['workout', 'sets'] as const,
   sets: (from: ISODate) => ['workout', 'sets', from] as const,
 }
 
@@ -160,9 +185,16 @@ export function useWorkoutExercises() {
 
 /** Séries da semana passada e desta (de `from` a `to`). */
 export function useWorkoutSets(from: ISODate, to: ISODate) {
+  const qc = useQueryClient()
   return useQuery({
     queryKey: workoutKeys.sets(from),
     queryFn: () => api.fetchWorkoutSets(from, to),
+    ...offlineSeed<WorkoutSet>(
+      qc,
+      workoutKeys.setsAll,
+      (s) => s.done_on >= from && s.done_on <= to,
+      (s) => s.id,
+    ),
   })
 }
 
@@ -188,12 +220,61 @@ export function useDeleteWorkoutExercise() {
   return useWorkoutMutation((id: string) => api.deleteWorkoutExercise(id))
 }
 
-export function useCreateWorkoutSet() {
-  return useWorkoutMutation((values: NewWorkoutSet) => api.createWorkoutSet(values))
+type SetLists = [readonly unknown[], WorkoutSet[] | undefined][]
+
+async function patchSets(
+  qc: QueryClient,
+  patch: (list: WorkoutSet[], from: ISODate) => WorkoutSet[],
+): Promise<SetLists> {
+  await qc.cancelQueries({ queryKey: workoutKeys.setsAll })
+  const before = qc.getQueriesData<WorkoutSet[]>({ queryKey: workoutKeys.setsAll })
+  for (const [key, list] of before)
+    if (list) qc.setQueryData<WorkoutSet[]>(key, patch(list, key[2] as ISODate))
+  return before
 }
 
+const createSet = offlineAction('workout.set', {
+  run: (values: NewWorkoutSet) => api.createWorkoutSet(values),
+  label: (values) => `uma série de ${values.exercise_name}`,
+  onMutate: (values, { client }) => {
+    const added: WorkoutSet = {
+      id: values.id ?? newId(),
+      user_id: '',
+      exercise_id: values.exercise_id ?? null,
+      exercise_name: values.exercise_name,
+      done_on: values.done_on ?? todayISO(),
+      reps: values.reps,
+      load_kg: values.load_kg ?? null,
+      created_at: new Date().toISOString(),
+    }
+    return patchSets(client, (list, from) => (added.done_on >= from ? [...list, added] : list))
+  },
+  onError: (_err, _vars, before, { client }) =>
+    before?.forEach(([key, list]) => client.setQueryData(key, list)),
+  onSettled: (_data, _err, _vars, _ctx, { client }) =>
+    client.invalidateQueries({ queryKey: workoutKeys.all }),
+})
+
+export function useCreateWorkoutSet() {
+  const action = useOfflineAction(createSet)
+  return {
+    ...action,
+    mutateAsync: (values: NewWorkoutSet) => action.mutateAsync({ id: newId(), ...values }),
+  }
+}
+
+const deleteSet = offlineAction('workout.delete-set', {
+  run: (id: string) => api.deleteWorkoutSet(id),
+  label: () => 'a exclusão de uma série',
+  onMutate: (id, { client }) => patchSets(client, (list) => list.filter((s) => s.id !== id)),
+  onError: (_err, _vars, before, { client }) =>
+    before?.forEach(([key, list]) => client.setQueryData(key, list)),
+  onSettled: (_data, _err, _vars, _ctx, { client }) =>
+    client.invalidateQueries({ queryKey: workoutKeys.all }),
+})
+
 export function useDeleteWorkoutSet() {
-  return useWorkoutMutation((id: string) => api.deleteWorkoutSet(id))
+  return useOfflineAction(deleteSet)
 }
 
 // ------------------------------------------------------------------- médicos
@@ -264,9 +345,16 @@ export function useSkincareSteps() {
 }
 
 export function useSkincareChecks(day: ISODate) {
+  const qc = useQueryClient()
   return useQuery({
     queryKey: skincareKeys.checks(day),
     queryFn: () => api.fetchSkincareChecks(day),
+    ...offlineSeed<SkincareCheck>(
+      qc,
+      ['skincare', 'checks'],
+      (c) => c.day === day,
+      (c) => c.step_id,
+    ),
   })
 }
 
@@ -313,25 +401,29 @@ export function useDeleteSkincareStep() {
 
 type SkincareCheckVars = { stepId: string; day: ISODate; done: boolean }
 
+const toggleStep = offlineAction('skincare.step', {
+  run: ({ stepId, day, done }: SkincareCheckVars) =>
+    done ? api.checkSkincareStep(stepId, day) : api.uncheckSkincareStep(stepId, day),
+  label: () => 'marcar um passo de skincare',
+  onMutate: async ({ stepId, day, done }, { client: qc }) => {
+    const key = skincareKeys.checks(day)
+    await qc.cancelQueries({ queryKey: key })
+    const previous = qc.getQueryData<SkincareCheck[]>(key)
+    qc.setQueryData<SkincareCheck[]>(key, (list = []) => {
+      const rest = list.filter((c) => c.step_id !== stepId)
+      return done
+        ? [...rest, { step_id: stepId, day, user_id: '', created_at: new Date().toISOString() }]
+        : rest
+    })
+    return { previous }
+  },
+  onError: (_err, { day }, ctx, { client }) =>
+    client.setQueryData(skincareKeys.checks(day), ctx?.previous),
+  onSettled: (_data, _err, { day }, _ctx, { client }) =>
+    client.invalidateQueries({ queryKey: skincareKeys.checks(day) }),
+})
+
 /** Marca ou desmarca na hora; se o banco recusar, volta como estava. */
-export function useToggleSkincareStep(day: ISODate) {
-  const qc = useQueryClient()
-  const key = skincareKeys.checks(day)
-  return useMutation({
-    mutationFn: ({ stepId, day, done }: SkincareCheckVars) =>
-      done ? api.checkSkincareStep(stepId, day) : api.uncheckSkincareStep(stepId, day),
-    onMutate: async ({ stepId, day, done }: SkincareCheckVars) => {
-      await qc.cancelQueries({ queryKey: key })
-      const previous = qc.getQueryData<SkincareCheck[]>(key)
-      qc.setQueryData<SkincareCheck[]>(key, (list = []) => {
-        const rest = list.filter((c) => c.step_id !== stepId)
-        return done
-          ? [...rest, { step_id: stepId, day, user_id: '', created_at: new Date().toISOString() }]
-          : rest
-      })
-      return { previous }
-    },
-    onError: (_err, _vars, ctx) => qc.setQueryData(key, ctx?.previous),
-    onSettled: () => qc.invalidateQueries({ queryKey: key }),
-  })
+export function useToggleSkincareStep() {
+  return useOfflineAction(toggleStep)
 }

@@ -1,22 +1,38 @@
 import type { Session } from '@supabase/supabase-js'
 import { type ReactNode, useEffect, useState } from 'react'
 import { AuthContext, type AuthState } from './auth'
+import { readStoredSession } from './storedSession'
 import { supabase } from './supabase'
+
+/** Quanto esperar a renovação do acesso antes de abrir com os dados salvos. */
+const REFRESH_WAIT_MS = 3000
 
 export function AuthProvider({ children }: { children: ReactNode }) {
   const [session, setSession] = useState<Session | null>(null)
   const [loading, setLoading] = useState(true)
 
   useEffect(() => {
-    supabase.auth.getSession().then(({ data }) => {
-      setSession(data.session)
-      setLoading(false)
-    })
-    const { data } = supabase.auth.onAuthStateChange((_event, next) => {
+    const settle = (next: Session | null) => {
       setSession(next)
       setLoading(false)
-    })
-    return () => data.subscription.unsubscribe()
+    }
+    // Sem internet, o acesso vencido não se renova e o Supabase responde "sem
+    // sessão". Enquanto ela estiver guardada, a pessoa continua dentro.
+    supabase.auth.getSession().then(({ data }) => settle(data.session ?? readStoredSession()))
+    const { data } = supabase.auth.onAuthStateChange((event, next) =>
+      settle(next ?? (event === 'SIGNED_OUT' ? null : readStoredSession())),
+    )
+    const openAnyway = () => {
+      const stored = readStoredSession()
+      if (!stored) return
+      setSession((current) => current ?? stored)
+      setLoading(false)
+    }
+    const timer = setTimeout(openAnyway, navigator.onLine ? REFRESH_WAIT_MS : 0)
+    return () => {
+      clearTimeout(timer)
+      data.subscription.unsubscribe()
+    }
   }, [])
 
   const value: AuthState = {

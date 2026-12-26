@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { Navigate, useSearchParams } from 'react-router'
-import { SplashScreen } from '../../app/RequireAuth'
+import { SplashScreen } from '../../ui/SplashScreen'
 import { useAuth } from '../../lib/auth'
 import { Logo } from '../../ui/Logo'
 import { safeReturnPath } from './returnPath'

@@ -1,6 +1,6 @@
 import { type FormEvent, useId, useState } from 'react'
 import { type ISODate, startOfWeek } from '../../lib/dates'
-import type { PracticeCourse, PracticeLog } from '../../lib/db'
+import type { NewPracticeLog, PracticeCourse, PracticeLog } from '../../lib/db'
 import { Dialog } from '../../ui/Dialog'
 import { useToast } from '../../ui/useToast'
 import { Field, field } from '../studies/Field'
@@ -66,13 +66,14 @@ export function PracticeLogForm({
     }
     setServerError(null)
     try {
-      const log = await create.mutateAsync({
+      const log: NewPracticeLog & Pick<PracticeLog, 'practiced_on' | 'minutes' | 'lessons'> = {
         course_id: course.id,
         practiced_on: draft.practiced_on,
         minutes: draft.minutes.trim() ? parseDuration(draft.minutes) : null,
         lessons: draft.lessons.trim() ? parseCount(draft.lessons) : null,
         note: draft.note.trim() || null,
-      })
+      }
+      await create.mutateAsync(log)
       const weekStart = startOfWeek(today)
       const before = weekProgress(course, logs, weekStart)
       const reached =

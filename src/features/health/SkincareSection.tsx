@@ -134,7 +134,7 @@ function RoutineList({
   onEdit: (step: SkincareStep) => void
 }) {
   const day = stepsOfRoutine(steps, checks, routine, today)
-  const toggle = useToggleSkincareStep(today)
+  const toggle = useToggleSkincareStep()
   const toast = useToast()
   const done = day.filter((d) => d.done).length
   const label = ROUTINE_LABELS[routine]

@@ -1,4 +1,5 @@
 import type { Item, ItemArea, ItemChanges, ItemCompletion, NewItem } from '../../lib/db'
+import { insertOnce } from '../../lib/offline/actions'
 import { supabase } from '../../lib/supabase'
 
 export type ItemsFilter = {
@@ -25,9 +26,11 @@ export async function fetchItems(filter: ItemsFilter = {}): Promise<Item[]> {
 }
 
 export async function createItem(item: NewItem): Promise<Item> {
-  const { data, error } = await supabase.from('items').insert(item).select().single()
-  if (error) throw error
-  return data
+  const { id } = item
+  return insertOnce(
+    supabase.from('items').insert(item).select().single(),
+    id ? () => supabase.from('items').select('*').eq('id', id).single() : null,
+  )
 }
 
 export async function updateItem(id: string, changes: ItemChanges): Promise<Item> {

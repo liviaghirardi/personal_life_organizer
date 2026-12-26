@@ -153,6 +153,7 @@ describe('Saúde: treino', () => {
     await user.click(within(form).getByRole('button', { name: 'Registrar série' }))
     await waitFor(() =>
       expect(mocked.createWorkoutSet).toHaveBeenCalledWith({
+        id: expect.any(String),
         exercise_id: 'e1',
         exercise_name: 'Agachamento',
         done_on: TODAY,

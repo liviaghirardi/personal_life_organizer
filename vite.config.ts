@@ -13,6 +13,7 @@ export default defineConfig({
       registerType: 'autoUpdate',
       includeAssets: ['favicon.svg', 'apple-touch-icon-180x180.png'],
       manifest: {
+        id: '/',
         name: 'LUNÉ · Organizador pessoal',
         short_name: 'LUNÉ',
         description: 'No seu tempo, do seu jeito.',
