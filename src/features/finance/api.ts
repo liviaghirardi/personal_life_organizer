@@ -1,7 +1,10 @@
 import type {
   Budget,
   BudgetChanges,
+  FinancialGoal,
+  FinancialGoalChanges,
   NewBudget,
+  NewFinancialGoal,
   NewTransaction,
   RecurringBill,
   RecurringBillWithItem,
@@ -10,6 +13,7 @@ import type {
 } from '../../lib/db'
 import type { ISODate } from '../../lib/dates'
 import { supabase } from '../../lib/supabase'
+import type { GoalMovement } from './finance'
 
 /**
  * Lançamentos com data no período e pagamentos de contas que vencem nele
@@ -123,5 +127,44 @@ export async function updateBudget(id: string, changes: BudgetChanges): Promise<
 
 export async function deleteBudget(id: string): Promise<void> {
   const { error } = await supabase.from('budgets').delete().eq('id', id)
+  if (error) throw error
+}
+
+/** Metas ativas (as arquivadas ficam de fora). */
+export async function fetchGoals(): Promise<FinancialGoal[]> {
+  const { data, error } = await supabase
+    .from('financial_goals')
+    .select('*')
+    .is('archived_at', null)
+    .order('position')
+    .order('name')
+  if (error) throw error
+  return data
+}
+
+/** Todos os aportes e resgates, de qualquer mês: o progresso soma a história toda. */
+export async function fetchGoalMovements(): Promise<GoalMovement[]> {
+  const { data, error } = await supabase
+    .from('transactions')
+    .select('goal_id, kind, amount')
+    .not('goal_id', 'is', null)
+  if (error) throw error
+  return data
+}
+
+export async function createGoal(values: NewFinancialGoal): Promise<FinancialGoal> {
+  const { data, error } = await supabase.from('financial_goals').insert(values).select().single()
+  if (error) throw error
+  return data
+}
+
+export async function updateGoal(id: string, changes: FinancialGoalChanges): Promise<void> {
+  const { error } = await supabase.from('financial_goals').update(changes).eq('id', id)
+  if (error) throw error
+}
+
+/** Exclui a meta; os aportes ficam como lançamentos, sem a ligação. */
+export async function deleteGoal(id: string): Promise<void> {
+  const { error } = await supabase.from('financial_goals').delete().eq('id', id)
   if (error) throw error
 }

@@ -1,4 +1,4 @@
-import type { Budget, RecurringBillWithItem, Transaction } from '../../lib/db'
+import type { Budget, FinancialGoal, RecurringBillWithItem, Transaction } from '../../lib/db'
 import {
   addMonths,
   billsOfMonth,
@@ -8,8 +8,11 @@ import {
   categorySuggestions,
   dueDateIn,
   formatBRL,
+  goalMeta,
+  goalProgress,
   monthBounds,
   monthLabel,
+  monthsUntil,
   moneyInput,
   nextDueDate,
   parseMoney,
@@ -278,5 +281,97 @@ describe('orçamento por categoria', () => {
       ['Lazer', 0, 'ok'],
       ['Transporte', 0, 'ok'],
     ])
+  })
+})
+
+function goal(overrides: Partial<FinancialGoal> = {}): FinancialGoal {
+  return {
+    id: 'g1',
+    user_id: 'u',
+    name: 'Reserva',
+    target_amount: 1000,
+    target_date: '2027-03-31',
+    starting_amount: 0,
+    color: '#F0E4BD',
+    position: 0,
+    achieved_at: null,
+    archived_at: null,
+    created_at: '2026-12-01T00:00:00Z',
+    updated_at: '2026-12-01T00:00:00Z',
+    ...overrides,
+  }
+}
+
+const TODAY = '2026-12-25'
+
+describe('metas de investimento', () => {
+  it('conta os meses até a data, incluindo este e o da data', () => {
+    expect(monthsUntil(TODAY, '2026-12-31')).toBe(1)
+    expect(monthsUntil(TODAY, '2026-12-25')).toBe(1)
+    expect(monthsUntil(TODAY, '2027-03-01')).toBe(4)
+    expect(monthsUntil(TODAY, '2027-12-31')).toBe(13)
+    expect(monthsUntil(TODAY, '2026-12-24')).toBe(0)
+  })
+
+  it('soma valor inicial e aportes, desconta resgates e sugere o aporte mensal', () => {
+    const [p] = goalProgress(
+      [goal({ starting_amount: 100.1 })],
+      [
+        { goal_id: 'g1', kind: 'saida', amount: 200.2 },
+        { goal_id: 'g1', kind: 'entrada', amount: 50 },
+        // De outra meta ou sem meta: não contam.
+        { goal_id: 'g2', kind: 'saida', amount: 999 },
+        { goal_id: null, kind: 'saida', amount: 999 },
+      ],
+      TODAY,
+    )
+    expect(p.saved).toBe(250.3)
+    expect(p.remaining).toBe(749.7)
+    expect(p.ratio).toBeCloseTo(0.2503, 4)
+    expect(p.monthsLeft).toBe(4)
+    // 749,70 ÷ 4 = 187,425 → arredonda para cima.
+    expect(p.suggestedMonthly).toBe(187.43)
+    expect(goalMeta(p)).toBe('Faltam R$ 749,70. Guarde R$ 187,43 por mês até março de 2027.')
+  })
+
+  it('meta batida não sugere aporte e a barra para em 100%', () => {
+    const [p] = goalProgress(
+      [goal({ starting_amount: 900 })],
+      [{ goal_id: 'g1', kind: 'saida', amount: 300 }],
+      TODAY,
+    )
+    expect(p.reached).toBe(true)
+    expect(p.remaining).toBe(0)
+    expect(p.ratio).toBe(1)
+    expect(p.suggestedMonthly).toBeNull()
+    expect(goalMeta(p)).toBe('Meta alcançada. Que conquista!')
+  })
+
+  it('sem data, com prazo vencido ou no último mês', () => {
+    const [noDate, late, last] = goalProgress(
+      [
+        goal({ id: 'a', target_date: null, position: 0 }),
+        goal({ id: 'b', target_date: '2026-11-30', position: 1 }),
+        goal({ id: 'c', target_date: '2026-12-31', position: 2 }),
+      ],
+      [],
+      TODAY,
+    )
+    expect(noDate.suggestedMonthly).toBeNull()
+    expect(goalMeta(noDate)).toBe(
+      'Faltam R$ 1.000,00. Defina uma data para ver quanto guardar por mês.',
+    )
+    expect(late.monthsLeft).toBe(0)
+    expect(late.suggestedMonthly).toBeNull()
+    expect(goalMeta(late)).toBe('Faltam R$ 1.000,00 e a data já passou. Que tal escolher uma nova?')
+    expect(last.suggestedMonthly).toBe(1000)
+    expect(goalMeta(last)).toBe('Faltam R$ 1.000,00. Guarde R$ 1.000,00 até 31/12/2026.')
+  })
+
+  it('resgate maior que o guardado não deixa a barra negativa', () => {
+    const [p] = goalProgress([goal()], [{ goal_id: 'g1', kind: 'entrada', amount: 50 }], TODAY)
+    expect(p.saved).toBe(-50)
+    expect(p.ratio).toBe(0)
+    expect(p.remaining).toBe(1050)
   })
 })

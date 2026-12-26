@@ -1,10 +1,11 @@
-import { ChevronLeft, ChevronRight, Pencil, Plus, Receipt } from 'lucide-react'
+import { ChevronLeft, ChevronRight, PiggyBank, Pencil, Plus, Receipt } from 'lucide-react'
 import { useMemo, useState } from 'react'
 import { todayISO } from '../../lib/dates'
-import type { Budget, RecurringBill, Transaction } from '../../lib/db'
+import type { Budget, FinancialGoal, RecurringBill, Transaction } from '../../lib/db'
 import { useToast } from '../../ui/useToast'
 import { BillForm } from './BillForm'
 import { BudgetForm } from './BudgetForm'
+import { ContributionForm } from './ContributionForm'
 import {
   addMonths,
   BILL_STATUS_LABELS,
@@ -17,6 +18,10 @@ import {
   budgetUsage,
   categorySuggestions,
   formatBRL,
+  fullDate,
+  goalMeta,
+  type GoalProgress,
+  goalProgress,
   type MonthBill,
   monthLabel,
   monthOf,
@@ -29,8 +34,11 @@ import {
   useBudgets,
   useCreateTransaction,
   useDeleteTransaction,
+  useGoalMovements,
+  useGoals,
   useMonthTransactions,
 } from './hooks'
+import { GoalForm } from './GoalForm'
 import { TransactionForm } from './TransactionForm'
 
 const card = 'rounded-card border border-line bg-white'
@@ -60,6 +68,8 @@ type Dialog =
   | { kind: 'transaction'; transaction?: Transaction }
   | { kind: 'bill'; bill?: RecurringBill }
   | { kind: 'budget'; budget?: Budget }
+  | { kind: 'goal'; goal?: FinancialGoal }
+  | { kind: 'contribution'; progress: GoalProgress }
 
 /** Financeiro: resumo do mês, contas fixas e lançamentos. */
 export function FinancePage() {
@@ -68,6 +78,8 @@ export function FinancePage() {
   const transactions = useMonthTransactions(month)
   const bills = useBills()
   const budgets = useBudgets()
+  const goals = useGoals()
+  const movements = useGoalMovements()
   const [dialog, setDialog] = useState<Dialog | null>(null)
   const close = () => setDialog(null)
 
@@ -76,13 +88,15 @@ export function FinancePage() {
   const monthBills = billsOfMonth(bills.data ?? [], list, month, today)
   const monthTransactions = transactionsOfMonth(list, month)
   const usage = budgetUsage(budgets.data ?? [], list, month)
+  const progress = goalProgress(goals.data ?? [], movements.data ?? [], today)
   const categories = categorySuggestions([
     ...list.map((t) => t.category),
     ...(bills.data ?? []).map((b) => b.category),
     ...(budgets.data ?? []).map((b) => b.category),
   ])
-  const loading = transactions.isPending || bills.isPending || budgets.isPending
-  const failed = transactions.isError || bills.isError || budgets.isError
+  const queries = [transactions, bills, budgets, goals, movements]
+  const loading = queries.some((q) => q.isPending)
+  const failed = queries.some((q) => q.isError)
 
   return (
     <section aria-labelledby="financeiro-titulo" className="flex flex-col gap-6">
@@ -153,9 +167,7 @@ export function FinancePage() {
           <button
             type="button"
             onClick={() => {
-              void transactions.refetch()
-              void bills.refetch()
-              void budgets.refetch()
+              for (const q of queries) if (q.isError) void q.refetch()
             }}
             className="mt-3 min-h-11 rounded-xl border border-line px-4 text-sm hover:border-soft-lilac"
           >
@@ -184,6 +196,13 @@ export function FinancePage() {
             usage={usage}
             onEdit={(budget) => setDialog({ kind: 'budget', budget })}
             onNew={() => setDialog({ kind: 'budget' })}
+          />
+
+          <GoalsSection
+            progress={progress}
+            onEdit={(goal) => setDialog({ kind: 'goal', goal })}
+            onNew={() => setDialog({ kind: 'goal' })}
+            onMove={(p) => setDialog({ kind: 'contribution', progress: p })}
           />
 
           <section aria-labelledby="lancamentos-titulo" className={`${card} p-5`}>
@@ -232,6 +251,7 @@ export function FinancePage() {
           transaction={dialog.transaction}
           today={today}
           categories={categories}
+          goals={goals.data ?? []}
           onClose={close}
         />
       )}
@@ -243,6 +263,17 @@ export function FinancePage() {
           budget={dialog.budget}
           budgets={budgets.data ?? []}
           categories={categories}
+          onClose={close}
+        />
+      )}
+      {dialog?.kind === 'goal' && (
+        <GoalForm goal={dialog.goal} goals={goals.data ?? []} today={today} onClose={close} />
+      )}
+      {dialog?.kind === 'contribution' && (
+        <ContributionForm
+          goal={dialog.progress.goal}
+          suggested={dialog.progress.suggestedMonthly}
+          today={today}
           onClose={close}
         />
       )}
@@ -482,6 +513,118 @@ function BudgetsSection({
                       className={`inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-medium whitespace-nowrap ${pill.style}`}
                     >
                       {pill.label}
+                    </span>
+                  )}
+                </div>
+              </li>
+            )
+          })}
+        </ul>
+      )}
+    </section>
+  )
+}
+
+function GoalsSection({
+  progress,
+  onEdit,
+  onNew,
+  onMove,
+}: {
+  progress: GoalProgress[]
+  onEdit: (goal: FinancialGoal) => void
+  onNew: () => void
+  onMove: (progress: GoalProgress) => void
+}) {
+  return (
+    <section aria-labelledby="metas-titulo" className={`${card} p-5`}>
+      <div className="flex items-center justify-between gap-3">
+        <h2 id="metas-titulo" className="font-display text-base font-semibold">
+          Metas de investimento
+        </h2>
+        {progress.length > 0 && (
+          <button
+            type="button"
+            onClick={onNew}
+            className="flex min-h-11 items-center gap-1.5 rounded-xl px-3 text-sm text-plum hover:bg-porcelain"
+          >
+            <Plus size={16} strokeWidth={2} aria-hidden="true" />
+            Nova meta
+          </button>
+        )}
+      </div>
+
+      {progress.length === 0 ? (
+        <div className="mt-3 text-sm text-muted">
+          <p>
+            Junte para a reserva, uma viagem ou um curso. Diga quanto e até quando, e o LUNÉ mostra
+            quanto guardar por mês.
+          </p>
+          <button
+            type="button"
+            onClick={onNew}
+            className="mt-3 min-h-11 rounded-xl border border-line px-4 text-plum hover:border-soft-lilac"
+          >
+            Criar meta
+          </button>
+        </div>
+      ) : (
+        <ul className="mt-2">
+          {progress.map((p) => {
+            const percent = Math.floor(p.ratio * 100)
+            return (
+              <li
+                key={p.goal.id}
+                aria-label={p.goal.name}
+                className="border-b border-line-soft py-3 last:border-b-0"
+              >
+                <div className="flex flex-wrap items-center gap-3">
+                  <div className="min-w-0 flex-1">
+                    <p className="truncate">{p.goal.name}</p>
+                    {p.goal.target_date && (
+                      <p className="text-sm text-muted">até {fullDate(p.goal.target_date)}</p>
+                    )}
+                  </div>
+                  <p className="text-sm">
+                    <span className="font-medium">{formatBRL(p.saved)}</span>
+                    <span className="text-muted"> de {formatBRL(p.goal.target_amount)}</span>
+                  </p>
+                  <div className="flex gap-1">
+                    <button
+                      type="button"
+                      onClick={() => onMove(p)}
+                      aria-label={`Registrar aporte em ${p.goal.name}`}
+                      className="flex min-h-11 items-center gap-1.5 rounded-xl border border-line px-3 text-sm hover:border-soft-lilac"
+                    >
+                      <PiggyBank size={16} strokeWidth={1.6} aria-hidden="true" />
+                      Aporte
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => onEdit(p.goal)}
+                      aria-label={`Editar meta ${p.goal.name}`}
+                      className="flex size-11 items-center justify-center rounded-xl text-muted hover:bg-porcelain"
+                    >
+                      <Pencil size={16} strokeWidth={1.6} aria-hidden="true" />
+                    </button>
+                  </div>
+                </div>
+                <div
+                  className="mt-1 h-2 overflow-hidden rounded-full bg-lavender-mist"
+                  aria-hidden="true"
+                >
+                  <div
+                    className={`h-full rounded-full ${p.reached ? 'bg-[#4f7a5a]' : 'bg-orchid'}`}
+                    style={{ width: `${percent}%` }}
+                  />
+                </div>
+                <div className="mt-2 flex flex-wrap items-center gap-2 text-sm">
+                  <p className="text-muted">
+                    {goalMeta(p)} · {percent}%
+                  </p>
+                  {p.reached && (
+                    <span className="inline-flex items-center rounded-full bg-sage px-2.5 py-0.5 text-xs font-medium whitespace-nowrap text-deep-aubergine">
+                      Alcançada
                     </span>
                   )}
                 </div>

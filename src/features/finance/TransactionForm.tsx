@@ -1,7 +1,7 @@
 import { Trash2 } from 'lucide-react'
 import { type FormEvent, useId, useState } from 'react'
 import type { ISODate } from '../../lib/dates'
-import type { Transaction, TransactionKind } from '../../lib/db'
+import type { FinancialGoal, Transaction, TransactionKind } from '../../lib/db'
 import { Dialog } from '../../ui/Dialog'
 import { useToast } from '../../ui/useToast'
 import { Field, field } from '../studies/Field'
@@ -15,6 +15,7 @@ type Draft = {
   category: string
   occurred_on: ISODate
   notes: string
+  goal_id: string
 }
 type Errors = Partial<Record<'amount' | 'description' | 'occurred_on', string>>
 
@@ -32,11 +33,14 @@ export function TransactionForm({
   transaction,
   today,
   categories,
+  goals = [],
   onClose,
 }: {
   transaction?: Transaction
   today: ISODate
   categories: string[]
+  /** Metas ativas: um lançamento pode ser aporte (saída) ou resgate (entrada) de uma. */
+  goals?: FinancialGoal[]
   onClose: () => void
 }) {
   const id = useId()
@@ -47,6 +51,7 @@ export function TransactionForm({
     category: transaction?.category ?? '',
     occurred_on: transaction?.occurred_on ?? today,
     notes: transaction?.notes ?? '',
+    goal_id: transaction?.goal_id ?? '',
   }))
   const [errors, setErrors] = useState<Errors>({})
   const [serverError, setServerError] = useState<string | null>(null)
@@ -57,6 +62,7 @@ export function TransactionForm({
   const toast = useToast()
   const saving = create.isPending || update.isPending
   const isBillPayment = Boolean(transaction?.bill_id)
+  const showGoal = !isBillPayment && (goals.length > 0 || Boolean(draft.goal_id))
 
   const set =
     <K extends keyof Draft>(key: K) =>
@@ -85,6 +91,7 @@ export function TransactionForm({
       category: draft.category.trim() || null,
       occurred_on: draft.occurred_on,
       notes: draft.notes.trim() || null,
+      goal_id: isBillPayment ? null : draft.goal_id || null,
     }
     try {
       if (transaction) {
@@ -197,6 +204,33 @@ export function TransactionForm({
             ))}
           </datalist>
         </Field>
+
+        {showGoal && (
+          <Field id={`${id}-goal`} label="Meta" optional>
+            <select
+              id={`${id}-goal`}
+              value={draft.goal_id}
+              onChange={(e) => set('goal_id')(e.target.value)}
+              aria-describedby={`${id}-goal-hint`}
+              className={field}
+            >
+              <option value="">Nenhuma</option>
+              {goals.map((g) => (
+                <option key={g.id} value={g.id}>
+                  {g.name}
+                </option>
+              ))}
+              {draft.goal_id && !goals.some((g) => g.id === draft.goal_id) && (
+                <option value={draft.goal_id}>Meta arquivada</option>
+              )}
+            </select>
+            <p id={`${id}-goal-hint`} className="text-sm text-muted">
+              {draft.kind === 'saida'
+                ? 'Saída ligada a uma meta conta como aporte.'
+                : 'Entrada ligada a uma meta conta como resgate.'}
+            </p>
+          </Field>
+        )}
 
         <Field id={`${id}-notes`} label="Observações" optional>
           <textarea
