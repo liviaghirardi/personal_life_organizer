@@ -8,8 +8,13 @@ import type {
   NewAppointment,
   NewDoctor,
   NewMeal,
+  NewSkincareProduct,
+  NewSkincareStep,
   NewWorkoutExercise,
   NewWorkoutSet,
+  SkincareCheck,
+  SkincareProductChanges,
+  SkincareStepChanges,
   WaterDay,
   WorkoutExerciseChanges,
 } from '../../lib/db'
@@ -239,4 +244,94 @@ export function useUpdateAppointment() {
 
 export function useDeleteAppointment() {
   return useDoctorMutation((id: string) => api.deleteAppointment(id))
+}
+
+// ------------------------------------------------------------------- skincare
+
+export const skincareKeys = {
+  all: ['skincare'] as const,
+  products: ['skincare', 'products'] as const,
+  steps: ['skincare', 'steps'] as const,
+  checks: (day: ISODate) => ['skincare', 'checks', day] as const,
+}
+
+export function useSkincareProducts() {
+  return useQuery({ queryKey: skincareKeys.products, queryFn: api.fetchSkincareProducts })
+}
+
+export function useSkincareSteps() {
+  return useQuery({ queryKey: skincareKeys.steps, queryFn: api.fetchSkincareSteps })
+}
+
+export function useSkincareChecks(day: ISODate) {
+  return useQuery({
+    queryKey: skincareKeys.checks(day),
+    queryFn: () => api.fetchSkincareChecks(day),
+  })
+}
+
+function useSkincareMutation<T, R>(fn: (vars: T) => Promise<R>) {
+  const qc = useQueryClient()
+  return useMutation({
+    mutationFn: fn,
+    // Excluir um produto tira a ligação na lista de compras.
+    onSettled: () =>
+      Promise.all([
+        qc.invalidateQueries({ queryKey: skincareKeys.all }),
+        qc.invalidateQueries({ queryKey: ['shopping'] }),
+      ]),
+  })
+}
+
+export function useCreateSkincareProduct() {
+  return useSkincareMutation((values: NewSkincareProduct) => api.createSkincareProduct(values))
+}
+
+export function useUpdateSkincareProduct() {
+  return useSkincareMutation(({ id, changes }: { id: string; changes: SkincareProductChanges }) =>
+    api.updateSkincareProduct(id, changes),
+  )
+}
+
+export function useDeleteSkincareProduct() {
+  return useSkincareMutation((id: string) => api.deleteSkincareProduct(id))
+}
+
+export function useCreateSkincareStep() {
+  return useSkincareMutation((values: NewSkincareStep) => api.createSkincareStep(values))
+}
+
+export function useUpdateSkincareStep() {
+  return useSkincareMutation(({ id, changes }: { id: string; changes: SkincareStepChanges }) =>
+    api.updateSkincareStep(id, changes),
+  )
+}
+
+export function useDeleteSkincareStep() {
+  return useSkincareMutation((id: string) => api.deleteSkincareStep(id))
+}
+
+type SkincareCheckVars = { stepId: string; day: ISODate; done: boolean }
+
+/** Marca ou desmarca na hora; se o banco recusar, volta como estava. */
+export function useToggleSkincareStep(day: ISODate) {
+  const qc = useQueryClient()
+  const key = skincareKeys.checks(day)
+  return useMutation({
+    mutationFn: ({ stepId, day, done }: SkincareCheckVars) =>
+      done ? api.checkSkincareStep(stepId, day) : api.uncheckSkincareStep(stepId, day),
+    onMutate: async ({ stepId, day, done }: SkincareCheckVars) => {
+      await qc.cancelQueries({ queryKey: key })
+      const previous = qc.getQueryData<SkincareCheck[]>(key)
+      qc.setQueryData<SkincareCheck[]>(key, (list = []) => {
+        const rest = list.filter((c) => c.step_id !== stepId)
+        return done
+          ? [...rest, { step_id: stepId, day, user_id: '', created_at: new Date().toISOString() }]
+          : rest
+      })
+      return { previous }
+    },
+    onError: (_err, _vars, ctx) => qc.setQueryData(key, ctx?.previous),
+    onSettled: () => qc.invalidateQueries({ queryKey: key }),
+  })
 }

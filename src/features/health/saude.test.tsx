@@ -4,11 +4,13 @@ import type { Meal, MealCheck, WaterDay } from '../../lib/db'
 import { renderApp } from '../../test/renderApp'
 import * as inboxApi from '../inbox/api'
 import * as itemsApi from '../items/api'
+import * as shoppingApi from '../shopping/api'
 import * as api from './api'
 
 vi.mock('./api')
 vi.mock('../items/api')
 vi.mock('../inbox/api')
+vi.mock('../shopping/api')
 const mocked = vi.mocked(api)
 
 // Quarta-feira, 30/12/2026.
@@ -53,6 +55,10 @@ beforeEach(() => {
   mocked.fetchWorkoutExercises.mockResolvedValue([])
   mocked.fetchWorkoutSets.mockResolvedValue([])
   mocked.fetchDoctors.mockResolvedValue([])
+  mocked.fetchSkincareProducts.mockResolvedValue([])
+  mocked.fetchSkincareSteps.mockResolvedValue([])
+  mocked.fetchSkincareChecks.mockResolvedValue([])
+  vi.mocked(shoppingApi).fetchPendingShopping.mockResolvedValue([])
   vi.mocked(itemsApi).fetchItems.mockResolvedValue([])
   vi.mocked(itemsApi).fetchCompletions.mockResolvedValue([])
   vi.mocked(inboxApi).fetchInbox.mockResolvedValue([])

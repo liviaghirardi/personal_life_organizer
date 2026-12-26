@@ -12,8 +12,15 @@ import type {
   NewAppointment,
   NewDoctor,
   NewMeal,
+  NewSkincareProduct,
+  NewSkincareStep,
   NewWorkoutExercise,
   NewWorkoutSet,
+  SkincareCheck,
+  SkincareProduct,
+  SkincareProductChanges,
+  SkincareStep,
+  SkincareStepChanges,
   WaterDay,
   WorkoutExercise,
   WorkoutExerciseChanges,
@@ -196,5 +203,81 @@ export async function updateAppointment(id: string, changes: AppointmentChanges)
 
 export async function deleteAppointment(id: string): Promise<void> {
   const { error } = await supabase.from('appointments').delete().eq('id', id)
+  if (error) throw error
+}
+
+// ------------------------------------------------------------------- skincare
+
+export async function fetchSkincareProducts(): Promise<SkincareProduct[]> {
+  const { data, error } = await supabase.from('skincare_products').select('*').order('name')
+  if (error) throw error
+  return data
+}
+
+export async function createSkincareProduct(values: NewSkincareProduct): Promise<SkincareProduct> {
+  const { data, error } = await supabase.from('skincare_products').insert(values).select().single()
+  if (error) throw error
+  return data
+}
+
+export async function updateSkincareProduct(
+  id: string,
+  changes: SkincareProductChanges,
+): Promise<void> {
+  const { error } = await supabase.from('skincare_products').update(changes).eq('id', id)
+  if (error) throw error
+}
+
+/** Exclui o produto; os passos e a lista de compras ficam, sem a ligação. */
+export async function deleteSkincareProduct(id: string): Promise<void> {
+  const { error } = await supabase.from('skincare_products').delete().eq('id', id)
+  if (error) throw error
+}
+
+export async function fetchSkincareSteps(): Promise<SkincareStep[]> {
+  const { data, error } = await supabase
+    .from('skincare_steps')
+    .select('*')
+    .order('routine')
+    .order('position')
+  if (error) throw error
+  return data
+}
+
+export async function createSkincareStep(values: NewSkincareStep): Promise<SkincareStep> {
+  const { data, error } = await supabase.from('skincare_steps').insert(values).select().single()
+  if (error) throw error
+  return data
+}
+
+export async function updateSkincareStep(id: string, changes: SkincareStepChanges): Promise<void> {
+  const { error } = await supabase.from('skincare_steps').update(changes).eq('id', id)
+  if (error) throw error
+}
+
+export async function deleteSkincareStep(id: string): Promise<void> {
+  const { error } = await supabase.from('skincare_steps').delete().eq('id', id)
+  if (error) throw error
+}
+
+export async function fetchSkincareChecks(day: ISODate): Promise<SkincareCheck[]> {
+  const { data, error } = await supabase.from('skincare_checks').select('*').eq('day', day)
+  if (error) throw error
+  return data
+}
+
+export async function checkSkincareStep(stepId: string, day: ISODate): Promise<void> {
+  const { error } = await supabase
+    .from('skincare_checks')
+    .upsert({ step_id: stepId, day }, { onConflict: 'step_id,day', ignoreDuplicates: true })
+  if (error) throw error
+}
+
+export async function uncheckSkincareStep(stepId: string, day: ISODate): Promise<void> {
+  const { error } = await supabase
+    .from('skincare_checks')
+    .delete()
+    .eq('step_id', stepId)
+    .eq('day', day)
   if (error) throw error
 }
