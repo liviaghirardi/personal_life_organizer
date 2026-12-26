@@ -50,6 +50,8 @@ beforeEach(() => {
   vi.setSystemTime(new Date(2026, 11, 23, 10, 0))
   mocked.fetchTransactions.mockResolvedValue([])
   mocked.fetchBills.mockResolvedValue([])
+  mocked.fetchBillPayments.mockResolvedValue([])
+  mocked.fetchBillPlans.mockResolvedValue([])
   mocked.fetchBudgets.mockResolvedValue([])
   mocked.fetchGoals.mockResolvedValue([])
   mocked.fetchPots.mockResolvedValue([])

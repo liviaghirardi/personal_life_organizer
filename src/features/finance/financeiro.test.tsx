@@ -90,6 +90,8 @@ beforeEach(() => {
   vi.setSystemTime(new Date(2026, 11, 23, 10, 0))
   mocked.fetchTransactions.mockResolvedValue([])
   mocked.fetchBills.mockResolvedValue([])
+  mocked.fetchBillPayments.mockResolvedValue([])
+  mocked.fetchBillPlans.mockResolvedValue([])
   mocked.fetchBudgets.mockResolvedValue([])
   mocked.fetchGoals.mockResolvedValue([])
   mocked.fetchPots.mockResolvedValue([])
@@ -210,7 +212,7 @@ describe('Financeiro', () => {
         },
       }),
     ])
-    mocked.fetchTransactions.mockResolvedValue([
+    mocked.fetchBillPayments.mockResolvedValue([
       tx({
         id: 'pay',
         amount: 800,
@@ -230,7 +232,8 @@ describe('Financeiro', () => {
     expect(within(section).getByText('vence 28/12')).toBeInTheDocument()
     expect(within(section).getByText('A vencer')).toBeInTheDocument()
 
-    await user.click(within(section).getByRole('button', { name: 'Marcar Celular como paga' }))
+    await user.click(within(section).getByRole('button', { name: 'Pagar Celular' }))
+    await user.click(screen.getByRole('button', { name: 'Marcar como paga' }))
     await waitFor(() =>
       expect(mocked.createTransaction).toHaveBeenCalledWith({
         kind: 'saida',

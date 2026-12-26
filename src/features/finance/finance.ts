@@ -4,6 +4,7 @@
  */
 import { type ISODate, makeISODate } from '../../lib/dates'
 import type {
+  BillPlan,
   Budget,
   FinancialGoal,
   RecurringBillWithItem,
@@ -165,29 +166,34 @@ export function nextDueDate(dueDay: number, today: ISODate): ISODate {
 
 export type BillStatus = 'paga' | 'atrasada' | 'hoje' | 'a-vencer'
 
-export type MonthBill = {
+/** Um vencimento de uma conta fixa ou de um gasto variável. */
+export type DueBill = {
   bill: RecurringBillWithItem
   dueOn: ISODate
+  /** Quando a pessoa pretende pagar, se já escolheu. */
+  plannedOn: ISODate | null
   payment: Transaction | null
   status: BillStatus
 }
 
 /**
- * Contas que vencem no mês, com o pagamento de cada vencimento.
- * Os vencimentos vêm do item da agenda (a mesma regra que a agenda mostra).
+ * Vencimentos das contas em [from, to], com o pagamento e a previsão de cada um.
+ * As datas vêm do item da agenda (a mesma regra que a agenda mostra).
  */
-export function billsOfMonth(
+function dueBetween(
   bills: RecurringBillWithItem[],
   transactions: Transaction[],
-  month: MonthKey,
+  plans: BillPlan[],
   today: ISODate,
-): MonthBill[] {
-  const { from, to } = monthBounds(month)
+  from: ISODate,
+  to: ISODate,
+): DueBill[] {
   const paid = new Map<string, Transaction>()
   for (const t of transactions) {
     if (t.bill_id && t.bill_due_on) paid.set(`${t.bill_id}|${t.bill_due_on}`, t)
   }
-  const result: MonthBill[] = []
+  const planned = new Map(plans.map((p) => [`${p.bill_id}|${p.due_on}`, p.planned_on]))
+  const result: DueBill[] = []
   for (const bill of bills) {
     if (!bill.item || bill.item.archived_at) continue
     for (const dueOn of occurrencesBetween(bill.item, from, to)) {
@@ -199,12 +205,54 @@ export function billsOfMonth(
           : dueOn === today
             ? 'hoje'
             : 'a-vencer'
-      result.push({ bill, dueOn, payment, status })
+      const plannedOn = planned.get(`${bill.id}|${dueOn}`) ?? null
+      result.push({ bill, dueOn, plannedOn, payment, status })
     }
   }
+  // Na ordem em que o dinheiro deve sair: a data prevista vale mais que o vencimento.
+  const when = (b: DueBill) => b.plannedOn ?? b.dueOn
   return result.sort(
-    (a, b) => a.dueOn.localeCompare(b.dueOn) || a.bill.name.localeCompare(b.bill.name),
+    (a, b) => when(a).localeCompare(when(b)) || a.bill.name.localeCompare(b.bill.name),
   )
+}
+
+/** Contas que vencem no mês, pagas ou não. */
+export function billsOfMonth(
+  bills: RecurringBillWithItem[],
+  transactions: Transaction[],
+  month: MonthKey,
+  today: ISODate,
+  plans: BillPlan[] = [],
+): DueBill[] {
+  const { from, to } = monthBounds(month)
+  return dueBetween(bills, transactions, plans, today, from, to)
+}
+
+/** Até quantos meses atrás uma conta fixa em aberto ainda é cobrada. */
+export const OVERDUE_MONTHS = 3
+
+/**
+ * O que ficou em aberto antes do mês de hoje: todos os gastos variáveis e os
+ * vencimentos recentes das contas fixas.
+ */
+export function overdueBills(
+  bills: RecurringBillWithItem[],
+  transactions: Transaction[],
+  today: ISODate,
+  plans: BillPlan[] = [],
+): DueBill[] {
+  const month = monthOf(today)
+  const { to } = monthBounds(addMonths(month, -1))
+  const recent = monthBounds(addMonths(month, -OVERDUE_MONTHS)).from
+  return dueBetween(bills, transactions, plans, today, '0001-01-01', to).filter(
+    (b) => !b.payment && (b.bill.due_day === null || b.dueOn >= recent),
+  )
+}
+
+export function billTotals(bills: DueBill[]) {
+  const paid = sumMoney(bills.map((b) => b.payment?.amount ?? 0))
+  const open = sumMoney(bills.map((b) => (b.payment ? 0 : b.bill.amount)))
+  return { paid, open, total: sumMoney([paid, open]) }
 }
 
 export const BILL_STATUS_LABELS: Record<BillStatus, string> = {
@@ -215,9 +263,11 @@ export const BILL_STATUS_LABELS: Record<BillStatus, string> = {
 }
 
 /** Texto curto embaixo do nome da conta. */
-export function billMeta({ dueOn, payment }: MonthBill): string {
-  if (payment) return `paga em ${shortDate(payment.occurred_on)}`
-  return `vence ${shortDate(dueOn)}`
+export function billMeta({ bill, dueOn, plannedOn, payment }: DueBill): string {
+  const when = payment
+    ? `paga em ${shortDate(payment.occurred_on)}`
+    : `vence ${shortDate(dueOn)}${plannedOn ? ` · pagar em ${shortDate(plannedOn)}` : ''}`
+  return bill.due_day === null ? `${when} · gasto variável` : when
 }
 
 // ------------------------------------------------------------------- orçamento

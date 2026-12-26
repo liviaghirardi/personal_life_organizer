@@ -1,4 +1,5 @@
 import type {
+  BillPlan,
   NewWishlistItem,
   WishlistItem,
   WishlistItemChanges,
@@ -9,6 +10,7 @@ import type {
   NewBudget,
   NewFinancialGoal,
   NewSavingsPot,
+  NewBillPlan,
   NewTransaction,
   RecurringBill,
   RecurringBillWithItem,
@@ -76,6 +78,76 @@ export type BillInput = {
   amount: number
   dueDay: number
   category: string | null
+}
+
+/** Todos os pagamentos de contas, do vencimento mais recente para o mais antigo. */
+export async function fetchBillPayments(): Promise<Transaction[]> {
+  const { data, error } = await supabase
+    .from('transactions')
+    .select('*')
+    .not('bill_id', 'is', null)
+    .order('bill_due_on', { ascending: false })
+  if (error) throw error
+  return data
+}
+
+export async function fetchBillPlans(): Promise<BillPlan[]> {
+  const { data, error } = await supabase
+    .from('bill_plans')
+    .select('*')
+    .order('due_on', { ascending: false })
+  if (error) throw error
+  return data
+}
+
+/** Cria ou troca a data prevista de um vencimento. */
+export async function saveBillPlan(plan: NewBillPlan): Promise<void> {
+  const { error } = await supabase.from('bill_plans').upsert(plan, { onConflict: 'bill_id,due_on' })
+  if (error) throw error
+}
+
+export async function deleteBillPlan(plan: { bill_id: string; due_on: ISODate }): Promise<void> {
+  const { error } = await supabase
+    .from('bill_plans')
+    .delete()
+    .eq('bill_id', plan.bill_id)
+    .eq('due_on', plan.due_on)
+  if (error) throw error
+}
+
+export type OneOffInput = {
+  name: string
+  amount: number
+  dueOn: ISODate
+  category: string | null
+}
+
+/** Cria um gasto variável e o item, sem repetição, na agenda. */
+export async function createOneOffBill(
+  input: OneOffInput & { remindDays: number; plannedOn: ISODate | null },
+): Promise<RecurringBill> {
+  const { data, error } = await supabase.rpc('create_one_off_bill', {
+    p_name: input.name,
+    p_amount: input.amount,
+    p_due_on: input.dueOn,
+    p_category: input.category ?? undefined,
+    p_remind_days: input.remindDays,
+    p_planned_on: input.plannedOn ?? undefined,
+  })
+  if (error) throw error
+  return data
+}
+
+export async function updateOneOffBill(id: string, input: OneOffInput): Promise<RecurringBill> {
+  const { data, error } = await supabase.rpc('update_one_off_bill', {
+    p_id: id,
+    p_name: input.name,
+    p_amount: input.amount,
+    p_due_on: input.dueOn,
+    p_category: input.category ?? undefined,
+  })
+  if (error) throw error
+  return data
 }
 
 /** Cria a conta e o item mensal na agenda. */
