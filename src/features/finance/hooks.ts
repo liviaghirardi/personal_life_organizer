@@ -1,5 +1,7 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import type {
+  NewWishlistItem,
+  WishlistItemChanges,
   BudgetChanges,
   FinancialGoalChanges,
   NewBudget,
@@ -19,6 +21,7 @@ export const financeKeys = {
   budgets: ['finance', 'budgets'] as const,
   goals: ['finance', 'goals'] as const,
   goalMovements: ['finance', 'goal-movements'] as const,
+  wishlist: ['finance', 'wishlist'] as const,
 }
 
 export function useMonthTransactions(month: MonthKey) {
@@ -45,6 +48,10 @@ export function useGoals() {
 
 export function useGoalMovements() {
   return useQuery({ queryKey: financeKeys.goalMovements, queryFn: api.fetchGoalMovements })
+}
+
+export function useWishlist() {
+  return useQuery({ queryKey: financeKeys.wishlist, queryFn: api.fetchWishlist })
 }
 
 /**
@@ -153,4 +160,29 @@ export function useUpdateGoal() {
 
 export function useDeleteGoal() {
   return useGoalMutation((id: string) => api.deleteGoal(id))
+}
+
+export function useCreateWishlistItem() {
+  return useFinanceMutation((values: NewWishlistItem) => api.createWishlistItem(values))
+}
+
+export function useUpdateWishlistItem() {
+  return useFinanceMutation(({ id, changes }: { id: string; changes: WishlistItemChanges }) =>
+    api.updateWishlistItem(id, changes),
+  )
+}
+
+export function useDeleteWishlistItem() {
+  return useFinanceMutation((id: string) => api.deleteWishlistItem(id))
+}
+
+export function usePurchaseWishlistItem() {
+  return useFinanceMutation(
+    ({ id, expense }: { id: string; expense: { amount: number; on: ISODate } | null }) =>
+      api.purchaseWishlistItem(id, expense),
+  )
+}
+
+export function useUndoWishlistPurchase() {
+  return useFinanceMutation((id: string) => api.undoWishlistPurchase(id))
 }

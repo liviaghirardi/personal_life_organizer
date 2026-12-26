@@ -40,6 +40,7 @@ import {
 } from './hooks'
 import { GoalForm } from './GoalForm'
 import { ImportDialog } from './ImportDialog'
+import { WishlistSection } from './WishlistSection'
 import { TransactionForm } from './TransactionForm'
 
 const card = 'rounded-card border border-line bg-white'
@@ -214,6 +215,8 @@ export function FinancePage() {
             onNew={() => setDialog({ kind: 'goal' })}
             onMove={(p) => setDialog({ kind: 'contribution', progress: p })}
           />
+
+          <WishlistSection goals={progress} today={today} />
 
           <section aria-labelledby="lancamentos-titulo" className={`${card} p-5`}>
             <h2 id="lancamentos-titulo" className="font-display text-base font-semibold">

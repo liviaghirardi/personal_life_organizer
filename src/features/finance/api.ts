@@ -1,4 +1,7 @@
 import type {
+  NewWishlistItem,
+  WishlistItem,
+  WishlistItemChanges,
   Budget,
   BudgetChanges,
   FinancialGoal,
@@ -173,5 +176,50 @@ export async function updateGoal(id: string, changes: FinancialGoalChanges): Pro
 /** Exclui a meta; os aportes ficam como lançamentos, sem a ligação. */
 export async function deleteGoal(id: string): Promise<void> {
   const { error } = await supabase.from('financial_goals').delete().eq('id', id)
+  if (error) throw error
+}
+
+/** Toda a wishlist: os que faltam comprar e os já comprados. */
+export async function fetchWishlist(): Promise<WishlistItem[]> {
+  const { data, error } = await supabase
+    .from('wishlist_items')
+    .select('*')
+    .order('position')
+    .order('created_at')
+  if (error) throw error
+  return data
+}
+
+export async function createWishlistItem(values: NewWishlistItem): Promise<WishlistItem> {
+  const { data, error } = await supabase.from('wishlist_items').insert(values).select().single()
+  if (error) throw error
+  return data
+}
+
+export async function updateWishlistItem(id: string, changes: WishlistItemChanges): Promise<void> {
+  const { error } = await supabase.from('wishlist_items').update(changes).eq('id', id)
+  if (error) throw error
+}
+
+export async function deleteWishlistItem(id: string): Promise<void> {
+  const { error } = await supabase.from('wishlist_items').delete().eq('id', id)
+  if (error) throw error
+}
+
+/** Marca como comprado; com amount, lança a saída em "Compras" na data on. */
+export async function purchaseWishlistItem(
+  id: string,
+  expense: { amount: number; on: ISODate } | null,
+): Promise<void> {
+  const { error } = await supabase.rpc('purchase_wishlist_item', {
+    p_id: id,
+    ...(expense ? { p_amount: expense.amount, p_on: expense.on } : {}),
+  })
+  if (error) throw error
+}
+
+/** Volta para a wishlist e apaga a saída lançada na compra. */
+export async function undoWishlistPurchase(id: string): Promise<void> {
+  const { error } = await supabase.rpc('undo_wishlist_purchase', { p_id: id })
   if (error) throw error
 }
