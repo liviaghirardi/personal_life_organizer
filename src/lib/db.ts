@@ -124,6 +124,16 @@ export type AppointmentChanges = Table<'appointments'>['Update']
 /** Especialidade com as consultas dela. */
 export type DoctorWithAppointments = Doctor & { appointments: Appointment[] }
 
+export type SkincareProduct = Table<'skincare_products'>['Row']
+export type NewSkincareProduct = Table<'skincare_products'>['Insert']
+export type SkincareProductChanges = Table<'skincare_products'>['Update']
+export type SkincareStep = Table<'skincare_steps'>['Row']
+export type NewSkincareStep = Table<'skincare_steps'>['Insert']
+export type SkincareStepChanges = Table<'skincare_steps'>['Update']
+export type SkincareCheck = Table<'skincare_checks'>['Row']
+export type ShoppingItem = Table<'shopping_items'>['Row']
+export type NewShoppingItem = Table<'shopping_items'>['Insert']
+
 export type RecurringBill = Table<'recurring_bills'>['Row']
 /** Conta com o item da agenda que dá os vencimentos. */
 export type RecurringBillWithItem = RecurringBill & {

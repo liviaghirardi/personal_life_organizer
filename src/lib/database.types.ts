@@ -1103,6 +1103,172 @@ export type Database = {
           },
         ]
       }
+      shopping_items: {
+        Row: {
+          category: string | null
+          checked_at: string | null
+          created_at: string
+          id: string
+          name: string
+          position: number
+          quantity: string | null
+          skincare_product_id: string | null
+          updated_at: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          category?: string | null
+          checked_at?: string | null
+          created_at?: string
+          id?: string
+          name: string
+          position?: number
+          quantity?: string | null
+          skincare_product_id?: string | null
+          updated_at?: string
+          user_id?: string
+        }
+        Update: {
+          category?: string | null
+          checked_at?: string | null
+          created_at?: string
+          id?: string
+          name?: string
+          position?: number
+          quantity?: string | null
+          skincare_product_id?: string | null
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "shopping_items_skincare_fk"
+            columns: ["skincare_product_id", "user_id"]
+            isOneToOne: false
+            referencedRelation: "skincare_products"
+            referencedColumns: ["id", "user_id"]
+          },
+        ]
+      }
+      skincare_checks: {
+        Row: {
+          created_at: string
+          day: string
+          step_id: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          day: string
+          step_id: string
+          user_id?: string
+        }
+        Update: {
+          created_at?: string
+          day?: string
+          step_id?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "skincare_checks_step_fk"
+            columns: ["step_id", "user_id"]
+            isOneToOne: false
+            referencedRelation: "skincare_steps"
+            referencedColumns: ["id", "user_id"]
+          },
+        ]
+      }
+      skincare_products: {
+        Row: {
+          brand: string | null
+          created_at: string
+          expires_on: string | null
+          finished_on: string | null
+          id: string
+          name: string
+          notes: string | null
+          opened_on: string | null
+          pao_months: number | null
+          running_low: boolean
+          updated_at: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          brand?: string | null
+          created_at?: string
+          expires_on?: string | null
+          finished_on?: string | null
+          id?: string
+          name: string
+          notes?: string | null
+          opened_on?: string | null
+          pao_months?: number | null
+          running_low?: boolean
+          updated_at?: string
+          user_id?: string
+        }
+        Update: {
+          brand?: string | null
+          created_at?: string
+          expires_on?: string | null
+          finished_on?: string | null
+          id?: string
+          name?: string
+          notes?: string | null
+          opened_on?: string | null
+          pao_months?: number | null
+          running_low?: boolean
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
+      skincare_steps: {
+        Row: {
+          created_at: string
+          id: string
+          name: string
+          position: number
+          product_id: string | null
+          routine: Database["public"]["Enums"]["skincare_routine"]
+          updated_at: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          id?: string
+          name: string
+          position?: number
+          product_id?: string | null
+          routine: Database["public"]["Enums"]["skincare_routine"]
+          updated_at?: string
+          user_id?: string
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          name?: string
+          position?: number
+          product_id?: string | null
+          routine?: Database["public"]["Enums"]["skincare_routine"]
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "skincare_steps_product_fk"
+            columns: ["product_id", "user_id"]
+            isOneToOne: false
+            referencedRelation: "skincare_products"
+            referencedColumns: ["id", "user_id"]
+          },
+        ]
+      }
       topic_reviews: {
         Row: {
           created_at: string
@@ -1523,6 +1689,7 @@ export type Database = {
       notebook_tag: "aula" | "resumo" | "trabalho"
       practice_goal_unit: "minutos" | "licoes"
       practice_kind: "idioma" | "curso"
+      skincare_routine: "manha" | "noite"
       transaction_kind: "entrada" | "saida"
     }
     CompositeTypes: {
@@ -1672,6 +1839,7 @@ export const Constants = {
       notebook_tag: ["aula", "resumo", "trabalho"],
       practice_goal_unit: ["minutos", "licoes"],
       practice_kind: ["idioma", "curso"],
+      skincare_routine: ["manha", "noite"],
       transaction_kind: ["entrada", "saida"],
     },
   },
