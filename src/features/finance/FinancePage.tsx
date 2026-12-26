@@ -3,14 +3,11 @@ import { useMemo, useState } from 'react'
 import { Link } from 'react-router'
 import { todayISO } from '../../lib/dates'
 import type { Budget, FinancialGoal, RecurringBill, SavingsPot, Transaction } from '../../lib/db'
-import { useToast } from '../../ui/useToast'
 import { BillForm } from './BillForm'
+import { BillList } from './BillList'
 import { BudgetForm } from './BudgetForm'
 import { ContributionForm, type ReserveTarget } from './ContributionForm'
 import {
-  BILL_STATUS_LABELS,
-  type BillStatus,
-  billMeta,
   billsOfMonth,
   type BudgetLevel,
   budgetMeta,
@@ -22,7 +19,8 @@ import {
   goalMeta,
   type GoalProgress,
   goalProgress,
-  type MonthBill,
+  type DueBill,
+  overdueBills,
   monthOf,
   placeNames,
   potBalances,
@@ -30,10 +28,10 @@ import {
   transactionsOfMonth,
 } from './finance'
 import {
+  useBillPayments,
+  useBillPlans,
   useBills,
   useBudgets,
-  useCreateTransaction,
-  useDeleteTransaction,
   useGoals,
   useMonthParam,
   useMonthTransactions,
@@ -51,13 +49,6 @@ import { TransactionForm } from './TransactionForm'
 const card = 'rounded-card border border-line bg-surface'
 const actionButton =
   'flex min-h-11 items-center gap-2 rounded-xl border border-line bg-surface px-4 text-sm font-medium hover:border-soft-lilac'
-
-const STATUS_STYLE: Record<BillStatus, string> = {
-  paga: 'bg-sage text-deep-aubergine',
-  atrasada: 'bg-rose-dust text-deep-aubergine',
-  hoje: 'bg-butter text-deep-aubergine',
-  'a-vencer': 'bg-lilac-wash text-plum',
-}
 
 /** Barra: a cor muda perto do limite e acima dele; o texto ao lado diz o mesmo. */
 const BUDGET_BAR: Record<BudgetLevel, string> = {
@@ -89,6 +80,8 @@ export function FinancePage() {
   const [month, setMonth] = useMonthParam(today)
   const transactions = useMonthTransactions(month)
   const bills = useBills()
+  const payments = useBillPayments()
+  const plans = useBillPlans()
   const budgets = useBudgets()
   const goals = useGoals()
   const pots = usePots()
@@ -98,13 +91,15 @@ export function FinancePage() {
 
   const list = useMemo(() => transactions.data ?? [], [transactions.data])
   const summary = summarizeMonth(list, month)
-  const monthBills = billsOfMonth(bills.data ?? [], list, month, today)
+  const paid = payments.data ?? []
+  const monthBills = billsOfMonth(bills.data ?? [], paid, month, today, plans.data ?? [])
+  const overdue = month === monthOf(today) ? overdueBills(bills.data ?? [], paid, today) : []
   const monthTransactions = transactionsOfMonth(list, month)
   const usage = budgetUsage(budgets.data ?? [], list, month)
   const progress = goalProgress(goals.data ?? [], movements.data ?? [], today)
   const potList = potBalances(pots.data ?? [], movements.data ?? [])
   const categories = financeCategories(list, bills.data ?? [], budgets.data ?? [])
-  const queries = [transactions, bills, budgets, goals, pots, movements]
+  const queries = [transactions, bills, payments, plans, budgets, goals, pots, movements]
   const loading = queries.some((q) => q.isPending)
   const failed = queries.some((q) => q.isError)
 
@@ -171,6 +166,8 @@ export function FinancePage() {
 
           <BillsSection
             bills={monthBills}
+            overdue={overdue}
+            month={month}
             hasAnyBill={(bills.data ?? []).length > 0}
             today={today}
             onEdit={(bill) => setDialog({ kind: 'bill', bill })}
@@ -245,6 +242,9 @@ export function FinancePage() {
       {dialog?.kind === 'bill' && (
         <BillForm
           bill={dialog.bill}
+          oneOff={dialog.bill?.due_day === null}
+          dueOn={bills.data?.find((b) => b.id === dialog.bill?.id)?.item?.date ?? null}
+          paid={paid.some((p) => p.bill_id === dialog.bill?.id)}
           today={today}
           categories={categories.expense}
           onClose={close}
@@ -274,63 +274,53 @@ export function FinancePage() {
 
 function BillsSection({
   bills,
+  overdue,
   hasAnyBill,
+  month,
   today,
   onEdit,
   onNew,
 }: {
-  bills: MonthBill[]
+  bills: DueBill[]
+  overdue: DueBill[]
   hasAnyBill: boolean
+  month: string
   today: string
   onEdit: (bill: RecurringBill) => void
   onNew: () => void
 }) {
-  const pay = useCreateTransaction()
-  const unpay = useDeleteTransaction()
-  const toast = useToast()
   const paidCount = bills.filter((b) => b.payment).length
-
-  async function onPay(b: MonthBill) {
-    try {
-      await pay.mutateAsync({
-        kind: 'saida',
-        amount: b.bill.amount,
-        description: b.bill.name,
-        category: b.bill.category,
-        occurred_on: today,
-        bill_id: b.bill.id,
-        bill_due_on: b.dueOn,
-      })
-      toast.show('Conta paga. Uma coisa a menos para lembrar.')
-    } catch {
-      toast.show('Não deu para marcar como paga agora. Tente de novo.')
-    }
-  }
-
-  async function onUnpay(b: MonthBill) {
-    if (!b.payment) return
-    try {
-      await unpay.mutateAsync(b.payment.id)
-      toast.show('Pagamento desfeito.')
-    } catch {
-      toast.show('Não deu para desfazer agora. Tente de novo.')
-    }
-  }
 
   return (
     <section aria-labelledby="contas-titulo" className={`${card} p-5`}>
-      <div className="flex items-baseline justify-between gap-3">
+      <div className="flex flex-wrap items-center justify-between gap-x-3">
         <h2 id="contas-titulo" className="font-display text-base font-semibold">
           Contas do mês
         </h2>
-        {bills.length > 0 && (
-          <p className="text-sm text-muted" aria-live="polite">
-            {paidCount} de {bills.length} {bills.length === 1 ? 'paga' : 'pagas'}
-          </p>
-        )}
+        <Link
+          to={`/financeiro/contas?mes=${month}`}
+          className="flex min-h-11 items-center gap-1.5 rounded-xl px-3 text-sm text-plum hover:bg-porcelain"
+        >
+          Ver contas a pagar
+          <ArrowRight size={16} strokeWidth={1.8} aria-hidden="true" />
+        </Link>
       </div>
+      {bills.length > 0 && (
+        <p className="text-sm text-muted" aria-live="polite">
+          {paidCount} de {bills.length} {bills.length === 1 ? 'paga' : 'pagas'}
+        </p>
+      )}
+      {overdue.length > 0 && (
+        <p className="mt-2 text-sm">
+          {overdue.length === 1
+            ? '1 conta de meses anteriores ainda está em aberto.'
+            : `${overdue.length} contas de meses anteriores ainda estão em aberto.`}
+        </p>
+      )}
 
-      {bills.length === 0 ? (
+      {bills.length > 0 ? (
+        <BillList bills={bills} today={today} onEdit={onEdit} />
+      ) : (
         <div className="mt-3 text-sm text-muted">
           {hasAnyBill ? (
             <p>Nenhuma conta vence neste mês.</p>
@@ -350,57 +340,6 @@ function BillsSection({
             </>
           )}
         </div>
-      ) : (
-        <ul className="mt-2">
-          {bills.map((b) => (
-            <li
-              key={`${b.bill.id}|${b.dueOn}`}
-              className="flex flex-wrap items-center gap-3 border-b border-line-soft py-3 last:border-b-0"
-            >
-              <div className="min-w-0 flex-1">
-                <p className="truncate">{b.bill.name}</p>
-                <p className="text-sm text-muted">{billMeta(b)}</p>
-              </div>
-              <p className="font-medium">{formatBRL(b.payment?.amount ?? b.bill.amount)}</p>
-              <span
-                className={`inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-medium whitespace-nowrap ${STATUS_STYLE[b.status]}`}
-              >
-                {BILL_STATUS_LABELS[b.status]}
-              </span>
-              <div className="flex gap-1">
-                {b.payment ? (
-                  <button
-                    type="button"
-                    onClick={() => void onUnpay(b)}
-                    disabled={unpay.isPending}
-                    aria-label={`Desfazer pagamento de ${b.bill.name}`}
-                    className="min-h-11 rounded-xl px-3 text-sm text-plum hover:bg-porcelain disabled:opacity-60"
-                  >
-                    Desfazer
-                  </button>
-                ) : (
-                  <button
-                    type="button"
-                    onClick={() => void onPay(b)}
-                    disabled={pay.isPending}
-                    aria-label={`Marcar ${b.bill.name} como paga`}
-                    className="min-h-11 rounded-xl border border-line px-3 text-sm hover:border-soft-lilac disabled:opacity-60"
-                  >
-                    Marcar como paga
-                  </button>
-                )}
-                <button
-                  type="button"
-                  onClick={() => onEdit(b.bill)}
-                  aria-label={`Editar ${b.bill.name}`}
-                  className="flex size-11 items-center justify-center rounded-xl text-muted hover:bg-porcelain"
-                >
-                  <Pencil size={16} strokeWidth={1.6} aria-hidden="true" />
-                </button>
-              </div>
-            </li>
-          ))}
-        </ul>
       )}
     </section>
   )

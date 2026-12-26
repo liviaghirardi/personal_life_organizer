@@ -8,6 +8,7 @@ import type {
   NewBudget,
   NewFinancialGoal,
   NewSavingsPot,
+  NewBillPlan,
   NewTransaction,
   SavingsPotChanges,
   TransactionChanges,
@@ -21,6 +22,8 @@ export const financeKeys = {
   all: ['finance'] as const,
   transactions: (month: MonthKey) => ['finance', 'transactions', month] as const,
   bills: ['finance', 'bills'] as const,
+  billPayments: ['finance', 'bill-payments'] as const,
+  billPlans: ['finance', 'bill-plans'] as const,
   budgets: ['finance', 'budgets'] as const,
   goals: ['finance', 'goals'] as const,
   pots: ['finance', 'pots'] as const,
@@ -40,6 +43,14 @@ export function useMonthTransactions(month: MonthKey) {
 
 export function useBills() {
   return useQuery({ queryKey: financeKeys.bills, queryFn: api.fetchBills })
+}
+
+export function useBillPayments() {
+  return useQuery({ queryKey: financeKeys.billPayments, queryFn: api.fetchBillPayments })
+}
+
+export function useBillPlans() {
+  return useQuery({ queryKey: financeKeys.billPlans, queryFn: api.fetchBillPlans })
 }
 
 export function useBudgets() {
@@ -120,6 +131,18 @@ export function useUpdateBill() {
   )
 }
 
+export function useCreateOneOffBill() {
+  return useFinanceMutation((input: Parameters<typeof api.createOneOffBill>[0]) =>
+    api.createOneOffBill(input),
+  )
+}
+
+export function useUpdateOneOffBill() {
+  return useFinanceMutation(({ id, input }: { id: string; input: api.OneOffInput }) =>
+    api.updateOneOffBill(id, input),
+  )
+}
+
 export function useDeleteBill() {
   return useFinanceMutation((id: string) => api.deleteBill(id))
 }
@@ -157,6 +180,14 @@ function useGoalMutation<T, R>(fn: (vars: T) => Promise<R>) {
     mutationFn: fn,
     onSettled: () => qc.invalidateQueries({ queryKey: financeKeys.all }),
   })
+}
+
+export function useSaveBillPlan() {
+  return useGoalMutation((plan: NewBillPlan) => api.saveBillPlan(plan))
+}
+
+export function useDeleteBillPlan() {
+  return useGoalMutation((plan: { bill_id: string; due_on: ISODate }) => api.deleteBillPlan(plan))
 }
 
 export function useCreateGoal() {

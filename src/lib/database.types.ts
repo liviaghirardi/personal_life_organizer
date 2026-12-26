@@ -91,6 +91,45 @@ export type Database = {
           },
         ]
       }
+      bill_plans: {
+        Row: {
+          bill_id: string
+          created_at: string
+          due_on: string
+          id: string
+          planned_on: string
+          updated_at: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          bill_id: string
+          created_at?: string
+          due_on: string
+          id?: string
+          planned_on: string
+          updated_at?: string
+          user_id?: string
+        }
+        Update: {
+          bill_id?: string
+          created_at?: string
+          due_on?: string
+          id?: string
+          planned_on?: string
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "bill_plans_bill_fk"
+            columns: ["bill_id", "user_id"]
+            isOneToOne: false
+            referencedRelation: "recurring_bills"
+            referencedColumns: ["id", "user_id"]
+          },
+        ]
+      }
       budgets: {
         Row: {
           category: string
@@ -1165,7 +1204,7 @@ export type Database = {
           amount: number
           category: string | null
           created_at: string
-          due_day: number
+          due_day: number | null
           id: string
           item_id: string
           name: string
@@ -1177,7 +1216,7 @@ export type Database = {
           amount: number
           category?: string | null
           created_at?: string
-          due_day: number
+          due_day?: number | null
           id?: string
           item_id: string
           name: string
@@ -1188,7 +1227,7 @@ export type Database = {
           amount?: number
           category?: string | null
           created_at?: string
-          due_day?: number
+          due_day?: number | null
           id?: string
           item_id?: string
           name?: string
@@ -1870,6 +1909,33 @@ export type Database = {
           isSetofReturn: false
         }
       }
+      create_one_off_bill: {
+        Args: {
+          p_amount: number
+          p_category?: string
+          p_due_on: string
+          p_name: string
+          p_planned_on?: string
+          p_remind_days?: number
+        }
+        Returns: {
+          amount: number
+          category: string | null
+          created_at: string
+          due_day: number | null
+          id: string
+          item_id: string
+          name: string
+          updated_at: string
+          user_id: string
+        }
+        SetofOptions: {
+          from: "*"
+          to: "recurring_bills"
+          isOneToOne: true
+          isSetofReturn: false
+        }
+      }
       create_recurring_bill: {
         Args: {
           p_amount: number
@@ -1883,7 +1949,7 @@ export type Database = {
           amount: number
           category: string | null
           created_at: string
-          due_day: number
+          due_day: number | null
           id: string
           item_id: string
           name: string
@@ -2006,6 +2072,32 @@ export type Database = {
         Returns: Json
       }
       undo_wishlist_purchase: { Args: { p_id: string }; Returns: undefined }
+      update_one_off_bill: {
+        Args: {
+          p_amount: number
+          p_category?: string
+          p_due_on: string
+          p_id: string
+          p_name: string
+        }
+        Returns: {
+          amount: number
+          category: string | null
+          created_at: string
+          due_day: number | null
+          id: string
+          item_id: string
+          name: string
+          updated_at: string
+          user_id: string
+        }
+        SetofOptions: {
+          from: "*"
+          to: "recurring_bills"
+          isOneToOne: true
+          isSetofReturn: false
+        }
+      }
       update_recurring_bill: {
         Args: {
           p_amount: number
@@ -2019,7 +2111,7 @@ export type Database = {
           amount: number
           category: string | null
           created_at: string
-          due_day: number
+          due_day: number | null
           id: string
           item_id: string
           name: string

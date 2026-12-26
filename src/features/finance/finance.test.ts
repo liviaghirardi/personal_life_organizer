@@ -7,7 +7,9 @@ import type {
 } from '../../lib/db'
 import {
   addMonths,
+  billMeta,
   billsOfMonth,
+  billTotals,
   budgetLevel,
   budgetMeta,
   budgetUsage,
@@ -22,6 +24,7 @@ import {
   monthsUntil,
   moneyInput,
   nextDueDate,
+  overdueBills,
   parseMoney,
   potBalances,
   summarizeMonth,
@@ -460,5 +463,46 @@ describe('totais por categoria', () => {
       { category: 'Lazer', total: 20.3, count: 2 },
       { category: null, total: 500, count: 1 },
     ])
+  })
+})
+
+describe('gastos variáveis e previsões', () => {
+  const HOJE = '2026-12-10'
+  const oneOff = (id: string, date: string) =>
+    bill({ id, name: id, due_day: null, item: { id, date, rrule: null, archived_at: null } })
+  const plan = (bill_id: string, due_on: string, planned_on: string) => ({
+    id: 'p',
+    user_id: 'u',
+    bill_id,
+    due_on,
+    planned_on,
+    created_at: '',
+    updated_at: '',
+  })
+
+  it('aparece só no mês do vencimento e ordena pela data prevista', () => {
+    const bills = [bill(), oneOff('IPTU', '2026-12-28')]
+    const plans = [plan('IPTU', '2026-12-28', '2026-12-15')]
+    const december = billsOfMonth(bills, [], '2026-12', HOJE, plans)
+    expect(december.map((b) => b.bill.name)).toEqual(['IPTU', 'Celular'])
+    expect(billMeta(december[0])).toBe('vence 28/12 · pagar em 15/12 · gasto variável')
+    expect(billsOfMonth(bills, [], '2027-01', HOJE, plans).map((b) => b.bill.name)).toEqual([
+      'Celular',
+    ])
+  })
+
+  it('soma o que foi pago pelo valor real e o que falta pelo previsto', () => {
+    const payment = tx({ amount: 52.3, bill_id: 'b1', bill_due_on: '2026-12-20' })
+    const due = billsOfMonth([bill(), oneOff('IPTU', '2026-12-28')], [payment], '2026-12', HOJE)
+    expect(billTotals(due)).toEqual({ paid: 52.3, open: 49.9, total: 102.2 })
+  })
+
+  it('cobra o que ficou para trás: variáveis sempre, fixas até 3 meses', () => {
+    const old = bill({
+      item: { id: 'i', date: '2026-01-20', rrule: 'FREQ=MONTHLY;BYMONTHDAY=20', archived_at: null },
+    })
+    const paid = tx({ bill_id: 'b1', bill_due_on: '2026-10-20' })
+    const open = overdueBills([old, oneOff('Multa', '2026-02-01')], [paid], HOJE)
+    expect(open.map((b) => b.dueOn)).toEqual(['2026-02-01', '2026-09-20', '2026-11-20'])
   })
 })

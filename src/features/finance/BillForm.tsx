@@ -6,10 +6,26 @@ import { Dialog } from '../../ui/Dialog'
 import { useToast } from '../../ui/useToast'
 import { Field, field } from '../studies/Field'
 import { fromCents, moneyInput, nextDueDate, parseMoney, shortDate } from './finance'
-import { useCreateBill, useDeleteBill, useUpdateBill } from './hooks'
+import {
+  useCreateBill,
+  useCreateOneOffBill,
+  useDeleteBill,
+  useUpdateBill,
+  useUpdateOneOffBill,
+} from './hooks'
 
-type Draft = { name: string; amount: string; dueDay: string; category: string; remindDays: string }
-type Errors = Partial<Record<'name' | 'amount' | 'dueDay', string>>
+type Draft = {
+  name: string
+  amount: string
+  /** Conta fixa. */
+  dueDay: string
+  /** Gasto variável. */
+  dueOn: string
+  plannedOn: string
+  category: string
+  remindDays: string
+}
+type Errors = Partial<Record<'name' | 'amount' | 'dueDay' | 'dueOn', string>>
 
 const REMIND_OPTIONS = [
   { value: '0', label: 'No dia' },
@@ -23,12 +39,14 @@ function parseDueDay(text: string): number | null {
   return Number.isInteger(n) && n >= 1 && n <= 31 ? n : null
 }
 
-function validate(d: Draft): Errors {
+function validate(d: Draft, oneOff: boolean): Errors {
   const errors: Errors = {}
-  if (!d.name.trim()) errors.name = 'Dê um nome à conta.'
-  if (!d.amount.trim()) errors.amount = 'Quanto costuma vir?'
+  if (!d.name.trim()) errors.name = oneOff ? 'Dê um nome ao gasto.' : 'Dê um nome à conta.'
+  if (!d.amount.trim()) errors.amount = oneOff ? 'Quanto deve ser?' : 'Quanto costuma vir?'
   else if (parseMoney(d.amount) === null) errors.amount = 'Use um valor como 49,90.'
-  if (parseDueDay(d.dueDay) === null) errors.dueDay = 'Um dia de 1 a 31.'
+  if (oneOff) {
+    if (!d.dueOn) errors.dueOn = 'Escolha o vencimento.'
+  } else if (parseDueDay(d.dueDay) === null) errors.dueDay = 'Um dia de 1 a 31.'
   return errors
 }
 
@@ -36,14 +54,23 @@ function isDuplicate(err: unknown) {
   return typeof err === 'object' && err !== null && (err as { code?: string }).code === '23505'
 }
 
-/** Criar ou editar uma conta fixa mensal (vira item na agenda). */
+/** Criar ou editar uma conta fixa mensal ou um gasto variável (viram item na agenda). */
 export function BillForm({
   bill,
+  oneOff,
+  dueOn = null,
+  paid = false,
   today,
   categories,
   onClose,
 }: {
   bill?: RecurringBill
+  /** Gasto variável: vence uma vez só. */
+  oneOff: boolean
+  /** Vencimento atual do gasto variável. */
+  dueOn?: ISODate | null
+  /** Gasto variável já pago não muda de vencimento. */
+  paid?: boolean
   today: ISODate
   categories: string[]
   onClose: () => void
@@ -52,7 +79,9 @@ export function BillForm({
   const [draft, setDraft] = useState<Draft>(() => ({
     name: bill?.name ?? '',
     amount: bill ? moneyInput(bill.amount) : '',
-    dueDay: bill ? String(bill.due_day) : '',
+    dueDay: bill?.due_day ? String(bill.due_day) : '',
+    dueOn: dueOn ?? '',
+    plannedOn: '',
     category: bill?.category ?? '',
     remindDays: '1',
   }))
@@ -61,9 +90,11 @@ export function BillForm({
   const [confirmingDelete, setConfirmingDelete] = useState(false)
   const create = useCreateBill()
   const update = useUpdateBill()
+  const createOneOff = useCreateOneOffBill()
+  const updateOneOff = useUpdateOneOffBill()
   const remove = useDeleteBill()
   const toast = useToast()
-  const saving = create.isPending || update.isPending
+  const saving = [create, update, createOneOff, updateOneOff].some((m) => m.isPending)
 
   const set = (key: keyof Draft) => (value: string) => {
     setDraft((d) => ({ ...d, [key]: value }))
@@ -81,21 +112,38 @@ export function BillForm({
 
   async function onSubmit(e: FormEvent) {
     e.preventDefault()
-    const found = validate(draft)
+    const found = validate(draft, oneOff)
     setErrors(found)
     const first = Object.keys(found)[0]
-    if (first || !dueDay || !nextDue) {
-      if (first) document.getElementById(`${id}-${first}`)?.focus()
+    if (first) {
+      document.getElementById(`${id}-${first}`)?.focus()
       return
     }
     setServerError(null)
-    const input = {
+    const common = {
       name: draft.name.trim(),
       amount: fromCents(parseMoney(draft.amount) ?? 0),
-      dueDay,
       category: draft.category.trim() || null,
     }
     try {
+      if (oneOff) {
+        const input = { ...common, dueOn: draft.dueOn }
+        if (bill) {
+          await updateOneOff.mutateAsync({ id: bill.id, input })
+          toast.show('Gasto atualizado.')
+        } else {
+          await createOneOff.mutateAsync({
+            ...input,
+            remindDays: Number(draft.remindDays),
+            plannedOn: draft.plannedOn || null,
+          })
+          toast.show('Gasto criado. Ele já aparece na agenda.')
+        }
+        onClose()
+        return
+      }
+      if (!dueDay || !nextDue) return
+      const input = { ...common, dueDay }
       if (bill) {
         await update.mutateAsync({
           id: bill.id,
@@ -125,7 +173,11 @@ export function BillForm({
     if (!bill) return
     try {
       await remove.mutateAsync(bill.id)
-      toast.show('Conta excluída. Os pagamentos já feitos continuam nos lançamentos.')
+      toast.show(
+        oneOff
+          ? 'Gasto excluído.'
+          : 'Conta excluída. Os pagamentos já feitos continuam nos lançamentos.',
+      )
       onClose()
     } catch {
       setConfirmingDelete(false)
@@ -134,8 +186,24 @@ export function BillForm({
   }
 
   return (
-    <Dialog title={bill ? 'Editar conta fixa' : 'Nova conta fixa'} onClose={onClose}>
+    <Dialog
+      title={
+        oneOff
+          ? bill
+            ? 'Editar gasto variável'
+            : 'Novo gasto variável'
+          : bill
+            ? 'Editar conta fixa'
+            : 'Nova conta fixa'
+      }
+      onClose={onClose}
+    >
       <form onSubmit={onSubmit} noValidate className="flex flex-col gap-4">
+        {oneOff && !bill && (
+          <p className="text-sm text-muted">
+            Para o que não aparece todo mês, como IPTU, matrícula ou um conserto.
+          </p>
+        )}
         <Field id={`${id}-name`} label="Nome" error={errors.name}>
           <input
             {...a11y('name')}
@@ -143,7 +211,9 @@ export function BillForm({
             value={draft.name}
             onChange={(e) => set('name')(e.target.value)}
             maxLength={200}
-            placeholder="Ex.: Mensalidade da faculdade, Celular"
+            placeholder={
+              oneOff ? 'Ex.: IPTU, conserto do celular' : 'Ex.: Mensalidade da faculdade, Celular'
+            }
             className={field}
           />
         </Field>
@@ -160,29 +230,56 @@ export function BillForm({
               className={field}
             />
           </Field>
-          <Field id={`${id}-dueDay`} label="Vence todo dia" error={errors.dueDay}>
+          {oneOff ? (
+            <Field id={`${id}-dueOn`} label="Vencimento" error={errors.dueOn}>
+              <input
+                {...a11y('dueOn')}
+                type="date"
+                value={draft.dueOn}
+                onChange={(e) => set('dueOn')(e.target.value)}
+                disabled={paid}
+                className={field}
+              />
+              {paid && <p className="text-sm text-muted">Desfaça o pagamento para mudar a data.</p>}
+            </Field>
+          ) : (
+            <Field id={`${id}-dueDay`} label="Vence todo dia" error={errors.dueDay}>
+              <input
+                {...a11y('dueDay')}
+                aria-describedby={
+                  errors.dueDay ? `${id}-dueDay-error` : nextDue ? `${id}-dueDay-hint` : undefined
+                }
+                inputMode="numeric"
+                value={draft.dueDay}
+                onChange={(e) => set('dueDay')(e.target.value)}
+                maxLength={2}
+                placeholder="Ex.: 10"
+                className={field}
+              />
+              {nextDue && !errors.dueDay && (
+                <p id={`${id}-dueDay-hint`} className="text-sm text-muted">
+                  {bill && dueDay === bill.due_day
+                    ? `Próximo vencimento: ${shortDate(nextDue)}.`
+                    : `Primeiro vencimento: ${shortDate(nextDue)}.`}
+                  {dueDay && dueDay >= 29 && ' Nos meses mais curtos, no último dia.'}
+                </p>
+              )}
+            </Field>
+          )}
+        </div>
+
+        {oneOff && !bill && (
+          <Field id={`${id}-plannedOn`} label="Data prevista para pagar" optional>
             <input
-              {...a11y('dueDay')}
-              aria-describedby={
-                errors.dueDay ? `${id}-dueDay-error` : nextDue ? `${id}-dueDay-hint` : undefined
-              }
-              inputMode="numeric"
-              value={draft.dueDay}
-              onChange={(e) => set('dueDay')(e.target.value)}
-              maxLength={2}
-              placeholder="Ex.: 10"
+              id={`${id}-plannedOn`}
+              type="date"
+              min={today}
+              value={draft.plannedOn}
+              onChange={(e) => set('plannedOn')(e.target.value)}
               className={field}
             />
-            {nextDue && !errors.dueDay && (
-              <p id={`${id}-dueDay-hint`} className="text-sm text-muted">
-                {bill && dueDay === bill.due_day
-                  ? `Próximo vencimento: ${shortDate(nextDue)}.`
-                  : `Primeiro vencimento: ${shortDate(nextDue)}.`}
-                {dueDay && dueDay >= 29 && ' Nos meses mais curtos, no último dia.'}
-              </p>
-            )}
           </Field>
-        </div>
+        )}
 
         <div className="grid gap-4 sm:grid-cols-2">
           <Field id={`${id}-category`} label="Categoria" optional>
@@ -232,8 +329,10 @@ export function BillForm({
             className="flex flex-col gap-3 rounded-xl border border-rose-dust/60 bg-rose-dust/10 p-3"
           >
             <p className="text-sm">
-              Excluir a conta e tirá-la da agenda? Os pagamentos já feitos continuam nos
-              lançamentos.
+              {oneOff
+                ? 'Excluir o gasto e tirá-lo da agenda?'
+                : 'Excluir a conta e tirá-la da agenda?'}{' '}
+              Os pagamentos já feitos continuam nos lançamentos.
             </p>
             <div className="flex justify-end gap-2">
               <button

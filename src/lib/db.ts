@@ -155,6 +155,9 @@ export type ShoppingItem = Table<'shopping_items'>['Row']
 export type NewShoppingItem = Table<'shopping_items'>['Insert']
 
 export type RecurringBill = Table<'recurring_bills'>['Row']
+/** Data prevista para pagar um vencimento. */
+export type BillPlan = Table<'bill_plans'>['Row']
+export type NewBillPlan = Table<'bill_plans'>['Insert']
 /** Conta com o item da agenda que dá os vencimentos. */
 export type RecurringBillWithItem = RecurringBill & {
   item: Pick<Item, 'id' | 'date' | 'rrule' | 'archived_at'> | null
