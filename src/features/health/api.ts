@@ -1,9 +1,16 @@
 import type { ISODate } from '../../lib/dates'
 import type {
+  Appointment,
+  AppointmentChanges,
   DietSettings,
+  Doctor,
+  DoctorChanges,
+  DoctorWithAppointments,
   Meal,
   MealChanges,
   MealCheck,
+  NewAppointment,
+  NewDoctor,
   NewMeal,
   NewWorkoutExercise,
   NewWorkoutSet,
@@ -145,5 +152,49 @@ export async function createWorkoutSet(values: NewWorkoutSet): Promise<WorkoutSe
 
 export async function deleteWorkoutSet(id: string): Promise<void> {
   const { error } = await supabase.from('workout_sets').delete().eq('id', id)
+  if (error) throw error
+}
+
+// ------------------------------------------------------------------- médicos
+
+export async function fetchDoctors(): Promise<DoctorWithAppointments[]> {
+  const { data, error } = await supabase
+    .from('doctors')
+    .select('*, appointments(*)')
+    .order('specialty')
+  if (error) throw error
+  return data
+}
+
+export async function createDoctor(values: NewDoctor): Promise<Doctor> {
+  const { data, error } = await supabase.from('doctors').insert(values).select().single()
+  if (error) throw error
+  return data
+}
+
+export async function updateDoctor(id: string, changes: DoctorChanges): Promise<void> {
+  const { error } = await supabase.from('doctors').update(changes).eq('id', id)
+  if (error) throw error
+}
+
+/** Exclui a especialidade, as consultas e os itens delas na agenda. */
+export async function deleteDoctor(id: string): Promise<void> {
+  const { error } = await supabase.from('doctors').delete().eq('id', id)
+  if (error) throw error
+}
+
+export async function createAppointment(values: NewAppointment): Promise<Appointment> {
+  const { data, error } = await supabase.from('appointments').insert(values).select().single()
+  if (error) throw error
+  return data
+}
+
+export async function updateAppointment(id: string, changes: AppointmentChanges): Promise<void> {
+  const { error } = await supabase.from('appointments').update(changes).eq('id', id)
+  if (error) throw error
+}
+
+export async function deleteAppointment(id: string): Promise<void> {
+  const { error } = await supabase.from('appointments').delete().eq('id', id)
   if (error) throw error
 }
