@@ -102,6 +102,13 @@ export type FinancialGoal = Table<'financial_goals'>['Row']
 export type NewFinancialGoal = Table<'financial_goals'>['Insert']
 export type FinancialGoalChanges = Table<'financial_goals'>['Update']
 
+export type Meal = Table<'meals'>['Row']
+export type NewMeal = Table<'meals'>['Insert']
+export type MealChanges = Table<'meals'>['Update']
+export type MealCheck = Table<'meal_checks'>['Row']
+export type DietSettings = Table<'diet_settings'>['Row']
+export type WaterDay = Table<'water_days'>['Row']
+
 export type RecurringBill = Table<'recurring_bills'>['Row']
 /** Conta com o item da agenda que dá os vencimentos. */
 export type RecurringBillWithItem = RecurringBill & {
