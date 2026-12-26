@@ -1,5 +1,6 @@
 import type {
   Budget,
+  CardPurchase,
   FinancialGoal,
   RecurringBillWithItem,
   SavingsPot,
@@ -19,11 +20,16 @@ import {
   formatBRL,
   goalMeta,
   goalProgress,
+  installmentAmount,
+  invoiceItems,
+  invoiceMonthFor,
+  invoiceTotal,
   monthBounds,
   monthLabel,
   monthsUntil,
   moneyInput,
   nextDueDate,
+  nextInvoiceDue,
   overdueBills,
   parseMoney,
   potBalances,
@@ -62,6 +68,7 @@ function bill(overrides: Partial<RecurringBillWithItem> = {}): RecurringBillWith
     amount: 49.9,
     category: 'Contas',
     due_day: 20,
+    card_id: null,
     item_id: 'i1',
     created_at: '2026-12-01T00:00:00Z',
     updated_at: '2026-12-01T00:00:00Z',
@@ -504,5 +511,84 @@ describe('gastos variáveis e previsões', () => {
     const paid = tx({ bill_id: 'b1', bill_due_on: '2026-10-20' })
     const open = overdueBills([old, oneOff('Multa', '2026-02-01')], [paid], HOJE)
     expect(open.map((b) => b.dueOn)).toEqual(['2026-02-01', '2026-09-20', '2026-11-20'])
+  })
+})
+
+describe('cartão de crédito', () => {
+  const buy = (o: Partial<CardPurchase> = {}): CardPurchase => ({
+    id: `c${++seq}`,
+    user_id: 'u',
+    card_id: 'k1',
+    description: 'Fone',
+    category: 'Compras',
+    amount: 100,
+    installments: 1,
+    purchased_on: '2026-12-10',
+    first_invoice: '2027-01-01',
+    last_invoice: '2027-01-01',
+    created_at: '',
+    updated_at: '',
+    ...o,
+  })
+  const invoiceBill = (o: Partial<RecurringBillWithItem> = {}) =>
+    bill({ id: 'f1', name: 'Fatura Roxo', amount: 0, card_id: 'k1', ...o })
+
+  it('acha a fatura pelo fechamento e pelo vencimento', () => {
+    // Fecha 3, vence 10: mesmo mês.
+    expect(invoiceMonthFor('2026-12-02', 3, 10)).toBe('2026-12')
+    expect(invoiceMonthFor('2026-12-03', 3, 10)).toBe('2027-01')
+    // Fecha 28, vence 5: vence no mês seguinte ao do fechamento.
+    expect(invoiceMonthFor('2026-12-27', 28, 5)).toBe('2027-01')
+    expect(invoiceMonthFor('2026-12-28', 28, 5)).toBe('2027-02')
+    // Fecha 31: em fevereiro, no último dia.
+    expect(invoiceMonthFor('2027-02-28', 31, 10)).toBe('2027-04')
+  })
+
+  it('divide as parcelas sem perder centavos', () => {
+    expect([1, 2, 3].map((n) => installmentAmount(100, 3, n))).toEqual([33.34, 33.33, 33.33])
+  })
+
+  it('soma na fatura só as parcelas do mês e do cartão', () => {
+    const list = [
+      buy({ installments: 3 }),
+      buy({ amount: 50.5, first_invoice: '2027-02-01' }),
+      buy({ card_id: 'k2', amount: 999 }),
+    ]
+    expect(invoiceTotal(list, 'k1', '2026-12')).toBe(0)
+    expect(invoiceTotal(list, 'k1', '2027-01')).toBe(33.34)
+    expect(invoiceTotal(list, 'k1', '2027-02')).toBe(83.83)
+    expect(invoiceItems(list, 'k1', '2027-03').map((i) => i.number)).toEqual([3])
+    expect(invoiceTotal(list, 'k1', '2027-04')).toBe(0)
+  })
+
+  it('a fatura aparece nas contas com o valor das compras; vazia, não', () => {
+    const purchases = [buy()]
+    const january = billsOfMonth([invoiceBill()], [], '2027-01', '2026-12-10', [], purchases)
+    expect(january.map((b) => b.amount)).toEqual([100])
+    expect(billsOfMonth([invoiceBill()], [], '2027-02', '2026-12-10', [], purchases)).toEqual([])
+  })
+
+  it('no orçamento conta a compra, não o pagamento da fatura', () => {
+    const [usage] = budgetUsage(
+      [budget({ category: 'Compras', monthly_limit: 500 })],
+      [
+        tx({ amount: 20, category: 'Compras' }),
+        tx({ amount: 300, category: 'Compras', bill_id: 'f1', bill_due_on: '2026-12-20' }),
+      ],
+      '2026-12',
+      [buy({ installments: 3 }), buy({ purchased_on: '2026-11-15', amount: 70, installments: 2 })],
+      new Set(['f1']),
+    )
+    // 20 + primeira parcela de 100 + segunda de 70.
+    expect(usage.spent).toBe(88.34)
+  })
+
+  it('ao mudar o vencimento, não cobra de novo a fatura já paga', () => {
+    const today = '2026-12-10'
+    const open = [buy({ first_invoice: '2026-12-01' })]
+    const paid = [tx({ bill_id: 'f1', bill_due_on: '2026-12-20' })]
+    expect(nextInvoiceDue(25, today, invoiceBill(), paid, open)).toBe('2027-01-25')
+    expect(nextInvoiceDue(5, today, invoiceBill(), [], open)).toBe('2026-12-05')
+    expect(nextInvoiceDue(5, today, invoiceBill(), [], [])).toBe('2027-01-05')
   })
 })

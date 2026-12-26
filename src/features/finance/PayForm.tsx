@@ -17,7 +17,7 @@ export function PayForm({
   onClose: () => void
 }) {
   const id = useId()
-  const [amount, setAmount] = useState(() => moneyInput(due.bill.amount))
+  const [amount, setAmount] = useState(() => moneyInput(due.amount))
   const [date, setDate] = useState<string>(today)
   const [errors, setErrors] = useState<{ amount?: string; date?: string }>({})
   const [serverError, setServerError] = useState<string | null>(null)

@@ -32,12 +32,15 @@ import {
   useBillPlans,
   useBills,
   useBudgets,
+  useCardPurchases,
+  useCards,
   useGoals,
   useMonthParam,
   useMonthTransactions,
   usePots,
   useReserveMovements,
 } from './hooks'
+import { CardsSection } from './CardsSection'
 import { GoalForm } from './GoalForm'
 import { ImportDialog } from './ImportDialog'
 import { MonthNav, SummaryCards, TransactionList } from './parts'
@@ -82,6 +85,8 @@ export function FinancePage() {
   const bills = useBills()
   const payments = useBillPayments()
   const plans = useBillPlans()
+  const cards = useCards()
+  const purchases = useCardPurchases(month, today)
   const budgets = useBudgets()
   const goals = useGoals()
   const pots = usePots()
@@ -92,14 +97,30 @@ export function FinancePage() {
   const list = useMemo(() => transactions.data ?? [], [transactions.data])
   const summary = summarizeMonth(list, month)
   const paid = payments.data ?? []
-  const monthBills = billsOfMonth(bills.data ?? [], paid, month, today, plans.data ?? [])
-  const overdue = month === monthOf(today) ? overdueBills(bills.data ?? [], paid, today) : []
+  const bought = purchases.data ?? []
+  const invoiceBillIds = new Set((bills.data ?? []).filter((b) => b.card_id).map((b) => b.id))
+  const monthBills = billsOfMonth(bills.data ?? [], paid, month, today, plans.data ?? [], bought)
+  const overdue =
+    month === monthOf(today)
+      ? overdueBills(bills.data ?? [], paid, today, plans.data ?? [], bought)
+      : []
   const monthTransactions = transactionsOfMonth(list, month)
-  const usage = budgetUsage(budgets.data ?? [], list, month)
+  const usage = budgetUsage(budgets.data ?? [], list, month, bought, invoiceBillIds)
   const progress = goalProgress(goals.data ?? [], movements.data ?? [], today)
   const potList = potBalances(pots.data ?? [], movements.data ?? [])
   const categories = financeCategories(list, bills.data ?? [], budgets.data ?? [])
-  const queries = [transactions, bills, payments, plans, budgets, goals, pots, movements]
+  const queries = [
+    transactions,
+    bills,
+    payments,
+    plans,
+    cards,
+    purchases,
+    budgets,
+    goals,
+    pots,
+    movements,
+  ]
   const loading = queries.some((q) => q.isPending)
   const failed = queries.some((q) => q.isError)
 
@@ -173,6 +194,8 @@ export function FinancePage() {
             onEdit={(bill) => setDialog({ kind: 'bill', bill })}
             onNew={() => setDialog({ kind: 'bill' })}
           />
+
+          <CardsSection cards={cards.data ?? []} purchases={bought} month={month} />
 
           <BudgetsSection
             usage={usage}
@@ -497,8 +520,8 @@ function GoalsSection({
                 className="border-b border-line-soft py-3 last:border-b-0"
               >
                 <div className="flex flex-wrap items-center gap-3">
-                  <div className="min-w-0 flex-1">
-                    <p className="truncate">{p.goal.name}</p>
+                  <div className="min-w-40 flex-1">
+                    <p className="break-words">{p.goal.name}</p>
                     {p.goal.target_date && (
                       <p className="text-sm text-muted">até {fullDate(p.goal.target_date)}</p>
                     )}

@@ -40,6 +40,7 @@ const bill = (overrides: Partial<RecurringBillWithItem> = {}): RecurringBillWith
   amount: 49.9,
   category: 'Contas',
   due_day: 28,
+  card_id: null,
   item_id: 'i1',
   created_at: '',
   updated_at: '',
@@ -63,6 +64,8 @@ beforeEach(() => {
   mocked.fetchBills.mockResolvedValue([])
   mocked.fetchBillPayments.mockResolvedValue([])
   mocked.fetchBillPlans.mockResolvedValue([])
+  mocked.fetchCards.mockResolvedValue([])
+  mocked.fetchCardPurchases.mockResolvedValue([])
   mocked.fetchBudgets.mockResolvedValue([])
   mocked.fetchGoals.mockResolvedValue([])
   mocked.fetchPots.mockResolvedValue([])

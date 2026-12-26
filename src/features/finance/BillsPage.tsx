@@ -19,6 +19,7 @@ import {
   useBillPlans,
   useBills,
   useBudgets,
+  useCardPurchases,
   useMonthParam,
   useMonthTransactions,
 } from './hooks'
@@ -33,22 +34,26 @@ export function BillsPage() {
   const bills = useBills()
   const payments = useBillPayments()
   const plans = useBillPlans()
+  const purchases = useCardPurchases(month, today)
   // Só para sugerir as categorias já usadas.
   const transactions = useMonthTransactions(month)
   const budgets = useBudgets()
   const [dialog, setDialog] = useState<{ bill?: RecurringBill; oneOff: boolean } | null>(null)
   const edit = (bill: RecurringBill) => setDialog({ bill, oneOff: bill.due_day === null })
 
-  const queries = [bills, payments, plans]
+  const queries = [bills, payments, plans, purchases]
   const loading = queries.some((q) => q.isPending)
   const failed = queries.some((q) => q.isError)
 
   const all = bills.data ?? []
   const paid = payments.data ?? []
-  const due = billsOfMonth(all, paid, month, today, plans.data ?? [])
-  const overdue = month === monthOf(today) ? overdueBills(all, paid, today, plans.data ?? []) : []
+  const due = billsOfMonth(all, paid, month, today, plans.data ?? [], purchases.data ?? [])
+  const overdue =
+    month === monthOf(today)
+      ? overdueBills(all, paid, today, plans.data ?? [], purchases.data ?? [])
+      : []
   const totals = billTotals(due)
-  const fixed = all.filter((b) => b.due_day !== null)
+  const fixed = all.filter((b) => b.due_day !== null && !b.card_id)
   const undated = all.filter(
     (b) => b.due_day === null && !b.item?.date && !paid.some((p) => p.bill_id === b.id),
   )
