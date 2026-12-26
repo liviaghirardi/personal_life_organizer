@@ -9,6 +9,7 @@ import { CoursePage } from '../features/studies/CoursePage'
 import { StudiesPage } from '../features/studies/StudiesPage'
 import { InboxPage } from '../features/inbox/InboxPage'
 import { OverviewPage } from '../features/overview/OverviewPage'
+import { ShoppingPage } from '../features/shopping/ShoppingPage'
 import { AppLayout } from './AppLayout'
 import { modules, settingsModule } from './modules'
 import { ModulePlaceholder, MorePage, NotFoundPage } from './pages'
@@ -36,6 +37,7 @@ export const routes: RouteObject[] = [
           { path: 'financeiro', element: <FinancePage /> },
           { path: 'saude', element: <HealthPage /> },
           { path: 'habitos', element: <HabitsPage /> },
+          { path: 'compras', element: <ShoppingPage /> },
           { path: 'caixa-de-entrada', element: <InboxPage /> },
           { path: 'mais', element: <MorePage /> },
           { path: '*', element: <NotFoundPage /> },

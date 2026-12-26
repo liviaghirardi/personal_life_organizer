@@ -23,3 +23,37 @@ export async function deleteShoppingItem(id: string): Promise<void> {
   const { error } = await supabase.from('shopping_items').delete().eq('id', id)
   if (error) throw error
 }
+
+/** Últimos itens comprados, do mais recente para o mais antigo. */
+export async function fetchRecentlyChecked(limit = 30): Promise<ShoppingItem[]> {
+  const { data, error } = await supabase
+    .from('shopping_items')
+    .select('*')
+    .not('checked_at', 'is', null)
+    .order('checked_at', { ascending: false })
+    .limit(limit)
+  if (error) throw error
+  return data
+}
+
+/** Marca como comprado (agora) ou volta para a lista. */
+export async function setShoppingChecked(id: string, checked: boolean): Promise<void> {
+  const { error } = await supabase
+    .from('shopping_items')
+    .update({ checked_at: checked ? new Date().toISOString() : null })
+    .eq('id', id)
+  if (error) throw error
+}
+
+/** Vários itens de uma vez (ingredientes de uma refeição). */
+export async function createShoppingItems(values: NewShoppingItem[]): Promise<number> {
+  const { error, count } = await supabase.from('shopping_items').insert(values, { count: 'exact' })
+  if (error) throw error
+  return count ?? values.length
+}
+
+/** Apaga todos os itens já comprados. */
+export async function clearCheckedShopping(): Promise<void> {
+  const { error } = await supabase.from('shopping_items').delete().not('checked_at', 'is', null)
+  if (error) throw error
+}
