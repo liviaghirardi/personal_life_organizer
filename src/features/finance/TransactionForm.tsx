@@ -1,22 +1,60 @@
 import { Trash2 } from 'lucide-react'
 import { type FormEvent, useId, useState } from 'react'
 import type { ISODate } from '../../lib/dates'
-import type { FinancialGoal, Transaction, TransactionKind } from '../../lib/db'
+import type { FinancialGoal, SavingsPot, Transaction, TransactionKind } from '../../lib/db'
 import { Dialog } from '../../ui/Dialog'
 import { useToast } from '../../ui/useToast'
 import { Field, field } from '../studies/Field'
-import { fromCents, moneyInput, parseMoney } from './finance'
+import {
+  entryType,
+  type EntryType,
+  type FinanceCategories,
+  fromCents,
+  GOAL_CATEGORY,
+  moneyInput,
+  NO_POT_NAME,
+  parseMoney,
+  RESERVE_CATEGORY,
+} from './finance'
 import { useCreateTransaction, useDeleteTransaction, useUpdateTransaction } from './hooks'
 
 type Draft = {
-  kind: TransactionKind
+  type: EntryType
+  /** Só para reserva: guardar é saída do dia a dia; retirar é entrada. */
+  move: TransactionKind
   amount: string
   description: string
   category: string
   occurred_on: ISODate
   notes: string
-  goal_id: string
+  /** Só para reserva: 'pot:<id>', 'goal:<id>' ou vazio. */
+  place: string
 }
+const TYPES: { value: EntryType; label: string }[] = [
+  { value: 'saida', label: 'Saída' },
+  { value: 'entrada', label: 'Entrada' },
+  { value: 'reserva', label: 'Reserva' },
+]
+const MOVES: { value: TransactionKind; label: string }[] = [
+  { value: 'saida', label: 'Guardar' },
+  { value: 'entrada', label: 'Retirar' },
+]
+const PLACEHOLDER: Record<EntryType, string> = {
+  saida: 'Ex.: Mercado, Uber',
+  entrada: 'Ex.: Salário, bolsa',
+  reserva: 'Ex.: Dinheiro da viagem',
+}
+const CREATED: Record<EntryType, string> = {
+  saida: 'Saída registrada.',
+  entrada: 'Entrada registrada.',
+  reserva: 'Reserva registrada.',
+}
+
+const placeOf = (t?: Transaction) =>
+  t?.pot_id ? `pot:${t.pot_id}` : t?.goal_id ? `goal:${t.goal_id}` : ''
+const idIn = (place: string, prefix: string) =>
+  place.startsWith(prefix) ? place.slice(prefix.length) : null
+
 type Errors = Partial<Record<'amount' | 'description' | 'occurred_on', string>>
 
 function validateTransaction(d: Draft): Errors {
@@ -28,30 +66,36 @@ function validateTransaction(d: Draft): Errors {
   return errors
 }
 
-/** Criar ou editar um lançamento. Pagamento de conta é sempre saída. */
+/** Criar ou editar uma entrada, saída ou reserva. Pagamento de conta é sempre saída. */
 export function TransactionForm({
   transaction,
+  initialType = 'saida',
   today,
   categories,
-  goals = [],
+  goals,
+  pots,
   onClose,
 }: {
   transaction?: Transaction
+  /** Tipo já escolhido ao criar. */
+  initialType?: EntryType
   today: ISODate
-  categories: string[]
-  /** Metas ativas: um lançamento pode ser aporte (saída) ou resgate (entrada) de uma. */
-  goals?: FinancialGoal[]
+  categories: FinanceCategories
+  goals: FinancialGoal[]
+  pots: SavingsPot[]
   onClose: () => void
 }) {
   const id = useId()
   const [draft, setDraft] = useState<Draft>(() => ({
-    kind: transaction?.kind ?? 'saida',
+    type: transaction ? entryType(transaction) : initialType,
+    move: transaction?.is_reserve ? transaction.kind : 'saida',
     amount: transaction ? moneyInput(transaction.amount) : '',
     description: transaction?.description ?? '',
-    category: transaction?.category ?? '',
+    // A categoria de uma reserva é automática; não vira categoria de gasto ou receita.
+    category: transaction?.is_reserve ? '' : (transaction?.category ?? ''),
     occurred_on: transaction?.occurred_on ?? today,
     notes: transaction?.notes ?? '',
-    goal_id: transaction?.goal_id ?? '',
+    place: placeOf(transaction),
   }))
   const [errors, setErrors] = useState<Errors>({})
   const [serverError, setServerError] = useState<string | null>(null)
@@ -62,7 +106,7 @@ export function TransactionForm({
   const toast = useToast()
   const saving = create.isPending || update.isPending
   const isBillPayment = Boolean(transaction?.bill_id)
-  const showGoal = !isBillPayment && (goals.length > 0 || Boolean(draft.goal_id))
+  const isReserve = draft.type === 'reserva'
 
   const set =
     <K extends keyof Draft>(key: K) =>
@@ -84,14 +128,21 @@ export function TransactionForm({
       return
     }
     setServerError(null)
+    const goalId = isReserve ? idIn(draft.place, 'goal:') : null
     const values = {
-      kind: isBillPayment ? ('saida' as const) : draft.kind,
+      kind: draft.type === 'reserva' ? draft.move : draft.type,
       amount: fromCents(parseMoney(draft.amount) ?? 0),
       description: draft.description.trim(),
-      category: draft.category.trim() || null,
+      category: isReserve
+        ? goalId
+          ? GOAL_CATEGORY
+          : RESERVE_CATEGORY
+        : draft.category.trim() || null,
       occurred_on: draft.occurred_on,
       notes: draft.notes.trim() || null,
-      goal_id: isBillPayment ? null : draft.goal_id || null,
+      is_reserve: isReserve,
+      goal_id: goalId,
+      pot_id: isReserve ? idIn(draft.place, 'pot:') : null,
     }
     try {
       if (transaction) {
@@ -99,7 +150,7 @@ export function TransactionForm({
         toast.show('Lançamento atualizado.')
       } else {
         await create.mutateAsync(values)
-        toast.show(values.kind === 'entrada' ? 'Entrada registrada.' : 'Saída registrada.')
+        toast.show(CREATED[draft.type])
       }
       onClose()
     } catch {
@@ -131,26 +182,23 @@ export function TransactionForm({
             Pagamento de conta fixa. Excluir deixa a conta pendente de novo.
           </p>
         ) : (
-          <fieldset>
-            <legend className="mb-1.5 text-sm text-muted">Tipo</legend>
-            <div className="flex gap-2">
-              {(['saida', 'entrada'] as TransactionKind[]).map((kind) => (
-                <label key={kind} className="cursor-pointer">
-                  <input
-                    type="radio"
-                    name={`${id}-kind`}
-                    value={kind}
-                    checked={draft.kind === kind}
-                    onChange={() => set('kind')(kind)}
-                    className="peer sr-only"
-                  />
-                  <span className="flex min-h-11 items-center rounded-xl border border-line px-4 text-sm peer-checked:border-plum peer-checked:bg-lilac-wash peer-checked:font-semibold peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-plum">
-                    {kind === 'saida' ? 'Saída' : 'Entrada'}
-                  </span>
-                </label>
-              ))}
-            </div>
-          </fieldset>
+          <Choice
+            legend="Tipo"
+            name={`${id}-type`}
+            options={TYPES}
+            value={draft.type}
+            onChange={set('type')}
+          />
+        )}
+
+        {isReserve && (
+          <Choice
+            legend="O que fazer"
+            name={`${id}-move`}
+            options={MOVES}
+            value={draft.move}
+            onChange={set('move')}
+          />
         )}
 
         <div className="grid gap-4 sm:grid-cols-2">
@@ -183,52 +231,64 @@ export function TransactionForm({
             value={draft.description}
             onChange={(e) => set('description')(e.target.value)}
             maxLength={200}
-            placeholder={draft.kind === 'entrada' ? 'Ex.: Salário, bolsa' : 'Ex.: Mercado, Uber'}
+            placeholder={PLACEHOLDER[draft.type]}
             className={field}
           />
         </Field>
 
-        <Field id={`${id}-category`} label="Categoria" optional>
-          <input
-            id={`${id}-category`}
-            list={`${id}-categories`}
-            value={draft.category}
-            onChange={(e) => set('category')(e.target.value)}
-            maxLength={60}
-            placeholder="Ex.: Alimentação"
-            className={field}
-          />
-          <datalist id={`${id}-categories`}>
-            {categories.map((c) => (
-              <option key={c} value={c} />
-            ))}
-          </datalist>
-        </Field>
-
-        {showGoal && (
-          <Field id={`${id}-goal`} label="Meta" optional>
+        {isReserve ? (
+          <Field id={`${id}-place`} label="Onde">
             <select
-              id={`${id}-goal`}
-              value={draft.goal_id}
-              onChange={(e) => set('goal_id')(e.target.value)}
-              aria-describedby={`${id}-goal-hint`}
+              id={`${id}-place`}
+              value={draft.place}
+              onChange={(e) => set('place')(e.target.value)}
+              aria-describedby={`${id}-place-hint`}
               className={field}
             >
-              <option value="">Nenhuma</option>
-              {goals.map((g) => (
-                <option key={g.id} value={g.id}>
-                  {g.name}
-                </option>
-              ))}
-              {draft.goal_id && !goals.some((g) => g.id === draft.goal_id) && (
-                <option value={draft.goal_id}>Meta arquivada</option>
+              <option value="">{NO_POT_NAME}</option>
+              {pots.length > 0 && (
+                <optgroup label="Cofrinhos">
+                  {pots.map((p) => (
+                    <option key={p.id} value={`pot:${p.id}`}>
+                      {p.name}
+                    </option>
+                  ))}
+                </optgroup>
               )}
+              {goals.length > 0 && (
+                <optgroup label="Metas">
+                  {goals.map((g) => (
+                    <option key={g.id} value={`goal:${g.id}`}>
+                      {g.name}
+                    </option>
+                  ))}
+                </optgroup>
+              )}
+              {draft.place.startsWith('goal:') &&
+                !goals.some((g) => `goal:${g.id}` === draft.place) && (
+                  <option value={draft.place}>Meta arquivada</option>
+                )}
             </select>
-            <p id={`${id}-goal-hint`} className="text-sm text-muted">
-              {draft.kind === 'saida'
-                ? 'Saída ligada a uma meta conta como aporte.'
-                : 'Entrada ligada a uma meta conta como resgate.'}
+            <p id={`${id}-place-hint`} className="text-sm text-muted">
+              Reserva não conta como entrada nem como saída.
             </p>
+          </Field>
+        ) : (
+          <Field id={`${id}-category`} label="Categoria" optional>
+            <input
+              id={`${id}-category`}
+              list={`${id}-categories`}
+              value={draft.category}
+              onChange={(e) => set('category')(e.target.value)}
+              maxLength={60}
+              placeholder={draft.type === 'entrada' ? 'Ex.: Salário' : 'Ex.: Alimentação'}
+              className={field}
+            />
+            <datalist id={`${id}-categories`}>
+              {(draft.type === 'entrada' ? categories.income : categories.expense).map((c) => (
+                <option key={c} value={c} />
+              ))}
+            </datalist>
           </Field>
         )}
 
@@ -306,5 +366,42 @@ export function TransactionForm({
         )}
       </form>
     </Dialog>
+  )
+}
+
+function Choice<T extends string>({
+  legend,
+  name,
+  options,
+  value,
+  onChange,
+}: {
+  legend: string
+  name: string
+  options: { value: T; label: string }[]
+  value: T
+  onChange: (value: T) => void
+}) {
+  return (
+    <fieldset>
+      <legend className="mb-1.5 text-sm text-muted">{legend}</legend>
+      <div className="flex flex-wrap gap-2">
+        {options.map((o) => (
+          <label key={o.value} className="cursor-pointer">
+            <input
+              type="radio"
+              name={name}
+              value={o.value}
+              checked={value === o.value}
+              onChange={() => onChange(o.value)}
+              className="peer sr-only"
+            />
+            <span className="flex min-h-11 items-center rounded-xl border border-line px-4 text-sm peer-checked:border-plum peer-checked:bg-lilac-wash peer-checked:font-semibold peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-plum">
+              {o.label}
+            </span>
+          </label>
+        ))}
+      </div>
+    </fieldset>
   )
 }

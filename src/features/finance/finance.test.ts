@@ -1,4 +1,10 @@
-import type { Budget, FinancialGoal, RecurringBillWithItem, Transaction } from '../../lib/db'
+import type {
+  Budget,
+  FinancialGoal,
+  RecurringBillWithItem,
+  SavingsPot,
+  Transaction,
+} from '../../lib/db'
 import {
   addMonths,
   billsOfMonth,
@@ -6,6 +12,7 @@ import {
   budgetMeta,
   budgetUsage,
   categorySuggestions,
+  categoryTotals,
   dueDateIn,
   formatBRL,
   goalMeta,
@@ -16,6 +23,7 @@ import {
   moneyInput,
   nextDueDate,
   parseMoney,
+  potBalances,
   summarizeMonth,
   transactionsOfMonth,
 } from './finance'
@@ -33,6 +41,8 @@ function tx(overrides: Partial<Transaction> = {}): Transaction {
     occurred_on: '2026-12-10',
     notes: null,
     goal_id: null,
+    is_reserve: false,
+    pot_id: null,
     bill_id: null,
     bill_due_on: null,
     created_at: `2026-12-01T00:00:${String(seq).padStart(2, '0')}Z`,
@@ -107,7 +117,23 @@ describe('resumo do mês', () => {
     expect(summarizeMonth(list, '2026-12')).toEqual({
       income: 1680,
       expense: 1067.6,
+      reserved: 0,
       balance: 612.4,
+    })
+  })
+
+  it('reserva não é entrada nem saída, mas sai do saldo', () => {
+    const list = [
+      tx({ kind: 'entrada', amount: 1000 }),
+      tx({ amount: 200 }),
+      tx({ amount: 300, is_reserve: true }),
+      tx({ kind: 'entrada', amount: 50, is_reserve: true }),
+    ]
+    expect(summarizeMonth(list, '2026-12')).toEqual({
+      income: 1000,
+      expense: 200,
+      reserved: 250,
+      balance: 550,
     })
   })
 
@@ -233,8 +259,9 @@ describe('orçamento por categoria', () => {
         tx({ amount: 120.1, category: 'Alimentação' }),
         // Mesma categoria escrita de outro jeito.
         tx({ amount: 80.2, category: '  alimentação ' }),
-        // Não contam: entrada, outra categoria, sem categoria, outro mês.
+        // Não contam: entrada, reserva, outra categoria, sem categoria, outro mês.
         tx({ kind: 'entrada', amount: 500, category: 'Alimentação' }),
+        tx({ amount: 60, category: 'Alimentação', is_reserve: true }),
         tx({ amount: 40, category: 'Lazer' }),
         tx({ amount: 40, category: null }),
         tx({ amount: 99, category: 'Alimentação', occurred_on: '2026-11-30' }),
@@ -317,11 +344,11 @@ describe('metas de investimento', () => {
     const [p] = goalProgress(
       [goal({ starting_amount: 100.1 })],
       [
-        { goal_id: 'g1', kind: 'saida', amount: 200.2 },
-        { goal_id: 'g1', kind: 'entrada', amount: 50 },
+        { goal_id: 'g1', pot_id: null, kind: 'saida', amount: 200.2 },
+        { goal_id: 'g1', pot_id: null, kind: 'entrada', amount: 50 },
         // De outra meta ou sem meta: não contam.
-        { goal_id: 'g2', kind: 'saida', amount: 999 },
-        { goal_id: null, kind: 'saida', amount: 999 },
+        { goal_id: 'g2', pot_id: null, kind: 'saida', amount: 999 },
+        { goal_id: null, pot_id: null, kind: 'saida', amount: 999 },
       ],
       TODAY,
     )
@@ -337,7 +364,7 @@ describe('metas de investimento', () => {
   it('meta batida não sugere aporte e a barra para em 100%', () => {
     const [p] = goalProgress(
       [goal({ starting_amount: 900 })],
-      [{ goal_id: 'g1', kind: 'saida', amount: 300 }],
+      [{ goal_id: 'g1', pot_id: null, kind: 'saida', amount: 300 }],
       TODAY,
     )
     expect(p.reached).toBe(true)
@@ -369,9 +396,69 @@ describe('metas de investimento', () => {
   })
 
   it('resgate maior que o guardado não deixa a barra negativa', () => {
-    const [p] = goalProgress([goal()], [{ goal_id: 'g1', kind: 'entrada', amount: 50 }], TODAY)
+    const [p] = goalProgress(
+      [goal()],
+      [{ goal_id: 'g1', pot_id: null, kind: 'entrada', amount: 50 }],
+      TODAY,
+    )
     expect(p.saved).toBe(-50)
     expect(p.ratio).toBe(0)
     expect(p.remaining).toBe(1050)
+  })
+})
+
+describe('cofrinhos', () => {
+  const pot = (id: string, name: string, starting_amount = 0, position = 0): SavingsPot => ({
+    id,
+    user_id: 'u',
+    name,
+    starting_amount,
+    position,
+    created_at: '',
+    updated_at: '',
+  })
+  const move = (pot_id: string | null, kind: 'saida' | 'entrada', amount: number) => ({
+    goal_id: null,
+    pot_id,
+    kind,
+    amount,
+  })
+
+  it('soma o valor inicial e o guardado, desconta o retirado', () => {
+    const balances = potBalances(
+      [pot('p2', 'Presentes', 0, 1), pot('p1', 'Viagem', 100.1)],
+      [
+        move('p1', 'saida', 200.2),
+        move('p1', 'entrada', 50),
+        // De uma meta: não é de cofrinho nenhum.
+        { goal_id: 'g1', pot_id: null, kind: 'saida', amount: 999 },
+      ],
+    )
+    expect(balances.map((b) => [b.pot?.name, b.saved])).toEqual([
+      ['Viagem', 250.3],
+      ['Presentes', 0],
+    ])
+  })
+
+  it('mostra o que ficou sem cofrinho só quando há valor', () => {
+    expect(potBalances([], [move(null, 'saida', 80)])).toEqual([{ pot: null, saved: 80 }])
+    expect(potBalances([], [move(null, 'saida', 80), move(null, 'entrada', 80)])).toEqual([])
+  })
+})
+
+describe('totais por categoria', () => {
+  it('junta a mesma categoria e deixa sem categoria por último', () => {
+    expect(
+      categoryTotals([
+        tx({ amount: 500, category: null }),
+        tx({ amount: 10.1, category: 'Lazer' }),
+        tx({ amount: 30, category: 'Pet' }),
+        tx({ amount: 10.2, category: ' lazer ' }),
+      ]),
+    ).toEqual([
+      { category: 'Pet', total: 30, count: 1 },
+      { category: 'Lazer', total: 20.3, count: 2 },
+      { category: null, total: 500, count: 1 },
+    ])
   })
 })

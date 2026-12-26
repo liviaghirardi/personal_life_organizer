@@ -1,7 +1,8 @@
-import type { RouteObject } from 'react-router'
+import { Outlet, type RouteObject } from 'react-router'
 import { AgendaPage } from '../features/agenda/AgendaPage'
 import { LoginPage } from '../features/auth/LoginPage'
 import { FinancePage } from '../features/finance/FinancePage'
+import { MovementsPage } from '../features/finance/MovementsPage'
 import { HabitsPage } from '../features/habits/HabitsPage'
 import { HealthPage } from '../features/health/HealthPage'
 import { ContestPage } from '../features/studies/ContestPage'
@@ -50,10 +51,14 @@ export const routes: RouteObject[] = [
             element: (
               <PinGate title="Financeiro">
                 <NeedsConnection title="Financeiro" queryKey={['finance']}>
-                  <FinancePage />
+                  <Outlet />
                 </NeedsConnection>
               </PinGate>
             ),
+            children: [
+              { index: true, element: <FinancePage /> },
+              { path: 'lancamentos', element: <MovementsPage /> },
+            ],
           },
           { path: 'saude', element: <HealthPage /> },
           { path: 'habitos', element: <HabitsPage /> },

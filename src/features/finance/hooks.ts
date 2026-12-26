@@ -1,4 +1,5 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
+import { useSearchParams } from 'react-router'
 import type {
   NewWishlistItem,
   WishlistItemChanges,
@@ -6,13 +7,15 @@ import type {
   FinancialGoalChanges,
   NewBudget,
   NewFinancialGoal,
+  NewSavingsPot,
   NewTransaction,
+  SavingsPotChanges,
   TransactionChanges,
 } from '../../lib/db'
 import type { ISODate } from '../../lib/dates'
 import { itemKeys } from '../items/hooks'
 import * as api from './api'
-import { type MonthKey, monthBounds } from './finance'
+import { type MonthKey, monthBounds, monthOf } from './finance'
 
 export const financeKeys = {
   all: ['finance'] as const,
@@ -20,7 +23,8 @@ export const financeKeys = {
   bills: ['finance', 'bills'] as const,
   budgets: ['finance', 'budgets'] as const,
   goals: ['finance', 'goals'] as const,
-  goalMovements: ['finance', 'goal-movements'] as const,
+  pots: ['finance', 'pots'] as const,
+  reserveMovements: ['finance', 'reserve-movements'] as const,
   wishlist: ['finance', 'wishlist'] as const,
 }
 
@@ -46,8 +50,15 @@ export function useGoals() {
   return useQuery({ queryKey: financeKeys.goals, queryFn: api.fetchGoals })
 }
 
-export function useGoalMovements() {
-  return useQuery({ queryKey: financeKeys.goalMovements, queryFn: api.fetchGoalMovements })
+export function usePots() {
+  return useQuery({ queryKey: financeKeys.pots, queryFn: api.fetchPots })
+}
+
+export function useReserveMovements() {
+  return useQuery({
+    queryKey: financeKeys.reserveMovements,
+    queryFn: api.fetchReserveMovements,
+  })
 }
 
 export function useWishlist() {
@@ -137,8 +148,8 @@ export function useDeleteBudget() {
 }
 
 /**
- * Excluir uma meta tira a ligação dos aportes, então os lançamentos também
- * recarregam; a agenda não muda.
+ * Excluir uma meta ou um cofrinho tira a ligação do que foi guardado, então os
+ * lançamentos também recarregam; a agenda não muda.
  */
 function useGoalMutation<T, R>(fn: (vars: T) => Promise<R>) {
   const qc = useQueryClient()
@@ -160,6 +171,20 @@ export function useUpdateGoal() {
 
 export function useDeleteGoal() {
   return useGoalMutation((id: string) => api.deleteGoal(id))
+}
+
+export function useCreatePot() {
+  return useGoalMutation((values: NewSavingsPot) => api.createPot(values))
+}
+
+export function useUpdatePot() {
+  return useGoalMutation(({ id, changes }: { id: string; changes: SavingsPotChanges }) =>
+    api.updatePot(id, changes),
+  )
+}
+
+export function useDeletePot() {
+  return useGoalMutation((id: string) => api.deletePot(id))
 }
 
 export function useCreateWishlistItem() {
@@ -185,4 +210,12 @@ export function usePurchaseWishlistItem() {
 
 export function useUndoWishlistPurchase() {
   return useFinanceMutation((id: string) => api.undoWishlistPurchase(id))
+}
+
+/** Mês mostrado, guardado no endereço (?mes=AAAA-MM) para ir e voltar entre as telas. */
+export function useMonthParam(today: ISODate): [MonthKey, (month: MonthKey) => void] {
+  const [params, setParams] = useSearchParams()
+  const asked = params.get('mes')
+  const month = asked && /^\d{4}-(0[1-9]|1[0-2])$/.test(asked) ? asked : monthOf(today)
+  return [month, (next) => setParams({ mes: next }, { replace: true })]
 }

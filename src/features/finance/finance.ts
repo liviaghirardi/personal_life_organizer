@@ -3,7 +3,14 @@
  * Somas em centavos inteiros, para 0,1 + 0,2 dar 0,30 mesmo.
  */
 import { type ISODate, makeISODate } from '../../lib/dates'
-import type { Budget, FinancialGoal, RecurringBillWithItem, Transaction } from '../../lib/db'
+import type {
+  Budget,
+  FinancialGoal,
+  RecurringBillWithItem,
+  SavingsPot,
+  Transaction,
+  TransactionKind,
+} from '../../lib/db'
 import { occurrencesBetween } from '../items/recurrence'
 
 // ------------------------------------------------------------------- dinheiro
@@ -97,21 +104,38 @@ export function shortDate(date: ISODate): string {
 
 // ------------------------------------------------------------------- resumo
 
-export type MonthSummary = { income: number; expense: number; balance: number }
+export type MonthSummary = {
+  income: number
+  expense: number
+  /** Guardado menos retirado das reservas; negativo quando saiu mais do que entrou nelas. */
+  reserved: number
+  /** O que sobra para o dia a dia: entradas − saídas − reservas. */
+  balance: number
+}
 
-/** Entradas, saídas e saldo dos lançamentos com data dentro do mês. */
+/** Como o lançamento aparece para a pessoa: reserva não é entrada nem saída. */
+export type EntryType = TransactionKind | 'reserva'
+
+export const entryType = (t: Pick<Transaction, 'kind' | 'is_reserve'>): EntryType =>
+  t.is_reserve ? 'reserva' : t.kind
+
+/** Entradas, saídas, reservas e saldo dos lançamentos com data dentro do mês. */
 export function summarizeMonth(transactions: Transaction[], month: MonthKey): MonthSummary {
   let income = 0
   let expense = 0
+  let reserved = 0
   for (const t of transactions) {
     if (monthOf(t.occurred_on) !== month) continue
-    if (t.kind === 'entrada') income += toCents(t.amount)
-    else expense += toCents(t.amount)
+    const cents = toCents(t.amount)
+    if (t.is_reserve) reserved += t.kind === 'saida' ? cents : -cents
+    else if (t.kind === 'entrada') income += cents
+    else expense += cents
   }
   return {
     income: fromCents(income),
     expense: fromCents(expense),
-    balance: fromCents(income - expense),
+    reserved: fromCents(reserved),
+    balance: fromCents(income - expense - reserved),
   }
 }
 
@@ -225,7 +249,7 @@ export function budgetLevel(spentCents: number, limitCents: number): BudgetLevel
 
 /**
  * Quanto já foi gasto em cada categoria com orçamento no mês: soma das saídas
- * com data no mês e a mesma categoria. Entradas não contam.
+ * com data no mês e a mesma categoria. Entradas e reservas não contam.
  */
 export function budgetUsage(
   budgets: Budget[],
@@ -234,7 +258,7 @@ export function budgetUsage(
 ): BudgetUsage[] {
   const spentByCategory = new Map<string, number>()
   for (const t of transactions) {
-    if (t.kind !== 'saida' || !t.category || monthOf(t.occurred_on) !== month) continue
+    if (entryType(t) !== 'saida' || !t.category || monthOf(t.occurred_on) !== month) continue
     const key = categoryKey(t.category)
     spentByCategory.set(key, (spentByCategory.get(key) ?? 0) + toCents(t.amount))
   }
@@ -262,8 +286,8 @@ export function budgetMeta({ remaining, level }: BudgetUsage): string {
 
 // ------------------------------------------------------------------- metas
 
-/** O que importa de um lançamento ligado a uma meta. */
-export type GoalMovement = Pick<Transaction, 'goal_id' | 'kind' | 'amount'>
+/** O que importa de um lançamento de reserva: de onde é e quanto. */
+export type ReserveMovement = Pick<Transaction, 'goal_id' | 'pot_id' | 'kind' | 'amount'>
 
 export type GoalProgress = {
   goal: FinancialGoal
@@ -295,7 +319,7 @@ export function monthsUntil(today: ISODate, target: ISODate): number {
  */
 export function goalProgress(
   goals: FinancialGoal[],
-  movements: GoalMovement[],
+  movements: ReserveMovement[],
   today: ISODate,
 ): GoalProgress[] {
   const net = new Map<string, number>()
@@ -343,6 +367,37 @@ export function goalMeta(p: GoalProgress): string {
   return `${left}. Guarde ${amount} por mês até ${monthLabel(monthOf(date))}.`
 }
 
+// ------------------------------------------------------------------- cofrinhos
+
+export type PotBalance = {
+  /** null: reservas sem cofrinho escolhido (ou de um cofrinho ou meta que foi excluído). */
+  pot: SavingsPot | null
+  saved: number
+}
+
+export const NO_POT_NAME = 'Sem cofrinho'
+
+/** Quanto há em cada cofrinho; "Sem cofrinho" só aparece quando tem movimento. */
+export function potBalances(pots: SavingsPot[], movements: ReserveMovement[]): PotBalance[] {
+  const net = new Map<string | null, number>()
+  for (const m of movements) {
+    if (m.goal_id) continue
+    const cents = toCents(m.amount) * (m.kind === 'saida' ? 1 : -1)
+    net.set(m.pot_id, (net.get(m.pot_id) ?? 0) + cents)
+  }
+  const balances: PotBalance[] = [...pots]
+    .sort((a, b) => a.position - b.position || a.name.localeCompare(b.name, 'pt-BR'))
+    .map((pot) => ({
+      pot,
+      saved: fromCents(toCents(pot.starting_amount) + (net.get(pot.id) ?? 0)),
+    }))
+  const loose = net.get(null) ?? 0
+  return loose === 0 ? balances : [...balances, { pot: null, saved: fromCents(loose) }]
+}
+
+export const sumMoney = (values: number[]) =>
+  fromCents(values.reduce((total, v) => total + toCents(v), 0))
+
 // ------------------------------------------------------------------- categorias
 
 export const DEFAULT_CATEGORIES = [
@@ -354,15 +409,32 @@ export const DEFAULT_CATEGORIES = [
   'Saúde',
   'Autocuidado',
   'Lazer',
-  'Salário',
-  'Investimento',
+  'Compras',
 ]
 
+export const INCOME_CATEGORIES = [
+  'Salário',
+  'Bolsa',
+  'Freelance',
+  'Reembolso',
+  'Presente',
+  'Rendimentos',
+]
+
+/** Categoria dos aportes e resgates das metas. */
+export const GOAL_CATEGORY = 'Investimento'
+
+/** Categoria das reservas de cofrinho nos lançamentos. */
+export const RESERVE_CATEGORY = 'Reservas'
+
 /** Sugestões: as já usadas primeiro, depois as padrão, sem repetir. */
-export function categorySuggestions(used: (string | null)[]): string[] {
+export function categorySuggestions(
+  used: (string | null)[],
+  defaults: string[] = DEFAULT_CATEGORIES,
+): string[] {
   const seen = new Set<string>()
   const result: string[] = []
-  for (const c of [...used, ...DEFAULT_CATEGORIES]) {
+  for (const c of [...used, ...defaults]) {
     const name = c?.trim()
     if (!name || seen.has(name.toLowerCase())) continue
     seen.add(name.toLowerCase())
@@ -370,3 +442,44 @@ export function categorySuggestions(used: (string | null)[]): string[] {
   }
   return result
 }
+
+export type CategoryTotal = { category: string | null; total: number; count: number }
+
+/** Total por categoria, da maior para a menor; sem categoria fica por último. */
+export function categoryTotals(transactions: Transaction[]): CategoryTotal[] {
+  const groups = new Map<string, { category: string | null; cents: number; count: number }>()
+  for (const t of transactions) {
+    const key = t.category ? categoryKey(t.category) : ''
+    const group = groups.get(key) ?? { category: t.category?.trim() || null, cents: 0, count: 0 }
+    group.cents += toCents(t.amount)
+    group.count++
+    groups.set(key, group)
+  }
+  return [...groups.values()]
+    .sort((a, b) => Number(!a.category) - Number(!b.category) || b.cents - a.cents)
+    .map(({ category, cents, count }) => ({ category, total: fromCents(cents), count }))
+}
+
+/** Sugestões de categoria para entradas e para gastos, as já usadas primeiro. */
+export type FinanceCategories = { income: string[]; expense: string[] }
+
+export function financeCategories(
+  transactions: Transaction[],
+  bills: { category: string | null }[],
+  budgets: { category: string }[],
+): FinanceCategories {
+  const used = (type: EntryType) =>
+    transactions.filter((t) => entryType(t) === type).map((t) => t.category)
+  return {
+    income: categorySuggestions(used('entrada'), INCOME_CATEGORIES),
+    expense: categorySuggestions([
+      ...used('saida'),
+      ...bills.map((b) => b.category),
+      ...budgets.map((b) => b.category),
+    ]),
+  }
+}
+
+/** Nome de cada cofrinho e meta, pelo id. */
+export const placeNames = (pots: SavingsPot[], goals: FinancialGoal[]) =>
+  new Map([...pots, ...goals].map((p) => [p.id, p.name]))

@@ -95,6 +95,11 @@ export type Transaction = Table<'transactions'>['Row']
 export type NewTransaction = Table<'transactions'>['Insert']
 export type TransactionChanges = Table<'transactions'>['Update']
 
+/** Cofrinho: dinheiro separado, sem valor-alvo nem data. */
+export type SavingsPot = Table<'savings_pots'>['Row']
+export type NewSavingsPot = Table<'savings_pots'>['Insert']
+export type SavingsPotChanges = Table<'savings_pots'>['Update']
+
 export type Budget = Table<'budgets'>['Row']
 export type NewBudget = Table<'budgets'>['Insert']
 export type BudgetChanges = Table<'budgets'>['Update']

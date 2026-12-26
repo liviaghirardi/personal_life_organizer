@@ -8,15 +8,18 @@ import type {
   FinancialGoalChanges,
   NewBudget,
   NewFinancialGoal,
+  NewSavingsPot,
   NewTransaction,
   RecurringBill,
   RecurringBillWithItem,
+  SavingsPot,
+  SavingsPotChanges,
   Transaction,
   TransactionChanges,
 } from '../../lib/db'
 import type { ISODate } from '../../lib/dates'
 import { supabase } from '../../lib/supabase'
-import type { GoalMovement } from './finance'
+import type { ReserveMovement } from './finance'
 
 /**
  * Lançamentos com data no período e pagamentos de contas que vencem nele
@@ -152,12 +155,12 @@ export async function fetchGoals(): Promise<FinancialGoal[]> {
   return data
 }
 
-/** Todos os aportes e resgates, de qualquer mês: o progresso soma a história toda. */
-export async function fetchGoalMovements(): Promise<GoalMovement[]> {
+/** Tudo que foi guardado e retirado, de qualquer mês: o saldo soma a história toda. */
+export async function fetchReserveMovements(): Promise<ReserveMovement[]> {
   const { data, error } = await supabase
     .from('transactions')
-    .select('goal_id, kind, amount')
-    .not('goal_id', 'is', null)
+    .select('goal_id, pot_id, kind, amount')
+    .eq('is_reserve', true)
   if (error) throw error
   return data
 }
@@ -176,6 +179,33 @@ export async function updateGoal(id: string, changes: FinancialGoalChanges): Pro
 /** Exclui a meta; os aportes ficam como lançamentos, sem a ligação. */
 export async function deleteGoal(id: string): Promise<void> {
   const { error } = await supabase.from('financial_goals').delete().eq('id', id)
+  if (error) throw error
+}
+
+export async function fetchPots(): Promise<SavingsPot[]> {
+  const { data, error } = await supabase
+    .from('savings_pots')
+    .select('*')
+    .order('position')
+    .order('name')
+  if (error) throw error
+  return data
+}
+
+export async function createPot(values: NewSavingsPot): Promise<SavingsPot> {
+  const { data, error } = await supabase.from('savings_pots').insert(values).select().single()
+  if (error) throw error
+  return data
+}
+
+export async function updatePot(id: string, changes: SavingsPotChanges): Promise<void> {
+  const { error } = await supabase.from('savings_pots').update(changes).eq('id', id)
+  if (error) throw error
+}
+
+/** Exclui o cofrinho; o que foi guardado continua como reserva, sem cofrinho. */
+export async function deletePot(id: string): Promise<void> {
+  const { error } = await supabase.from('savings_pots').delete().eq('id', id)
   if (error) throw error
 }
 
