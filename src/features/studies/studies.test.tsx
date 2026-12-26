@@ -1,6 +1,7 @@
 import { screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { renderApp } from '../../test/renderApp'
+import * as careerApi from '../career/api'
 import * as inboxApi from '../inbox/api'
 import * as itemsApi from '../items/api'
 import * as api from './api'
@@ -9,6 +10,7 @@ import type { ContestDetail, SubjectWithTopics, TopicReviewInfo, TopicWithReview
 vi.mock('./api')
 vi.mock('../items/api')
 vi.mock('../inbox/api')
+vi.mock('../career/api')
 const mocked = vi.mocked(api)
 
 const base = {
@@ -76,6 +78,7 @@ function contest(overrides: Partial<ContestDetail> = {}): ContestDetail {
 beforeEach(() => {
   vi.resetAllMocks()
   mocked.fetchDeadlines.mockResolvedValue([])
+  vi.mocked(careerApi).fetchFeedbacks.mockResolvedValue([])
   vi.useFakeTimers({ toFake: ['Date'] })
   vi.setSystemTime(new Date(2026, 11, 23, 10, 0))
   vi.mocked(inboxApi).fetchInbox.mockResolvedValue([])
@@ -128,7 +131,7 @@ describe('lista de concursos', () => {
     tab.focus()
     await user.keyboard('{ArrowLeft}')
     expect(screen.getByRole('tab', { name: 'Profissional' })).toHaveFocus()
-    expect(screen.getByRole('tabpanel')).toHaveTextContent('chega nas próximas etapas')
+    expect(await screen.findByRole('region', { name: 'Feedbacks' })).toBeInTheDocument()
   })
 
   it('cria um concurso e abre a página dele', async () => {
