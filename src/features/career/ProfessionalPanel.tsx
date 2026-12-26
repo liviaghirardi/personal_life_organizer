@@ -2,6 +2,7 @@ import { MessageSquareQuote, Pencil, Plus } from 'lucide-react'
 import { useState } from 'react'
 import { todayISO } from '../../lib/dates'
 import type { CareerFeedback } from '../../lib/db'
+import { CoursesSection } from './CoursesSection'
 import { FeedbackForm } from './FeedbackForm'
 import { authorSuggestions, groupByMonth, shortDate } from './feedbacks'
 import { useFeedbacks } from './hooks'
@@ -15,6 +16,7 @@ export function ProfessionalPanel() {
   return (
     <div className="flex flex-col gap-5">
       <SelfReviewsSection today={today} />
+      <CoursesSection today={today} />
       <FeedbacksSection today={today} />
     </div>
   )

@@ -13,6 +13,7 @@ import {
 import { type DragEvent, type FormEvent, useId, useRef, useState } from 'react'
 import { useAuth } from '../../lib/auth'
 import type { Material } from '../../lib/db'
+import { openInNewTab } from '../../lib/openInNewTab'
 import { useToast } from '../../ui/useToast'
 import { materialFileUrl } from './api'
 import { field } from './Field'
@@ -296,19 +297,11 @@ function MaterialRow({ material: m, courseId }: { material: Material; courseId: 
 
   async function openFile() {
     if (!m.storage_path) return
-    // A janela abre já no clique, para o navegador não bloquear; o endereço vem depois.
-    const win = window.open('', '_blank')
+    const path = m.storage_path
     setOpening(true)
     try {
-      const url = await materialFileUrl(m.storage_path)
-      if (win) {
-        win.opener = null
-        win.location.href = url
-      } else {
-        window.open(url, '_blank', 'noopener')
-      }
+      await openInNewTab(() => materialFileUrl(path))
     } catch {
-      win?.close()
       toast.show('Não deu para abrir o arquivo agora. Tente de novo.')
     } finally {
       setOpening(false)

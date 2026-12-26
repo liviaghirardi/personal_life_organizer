@@ -1,6 +1,7 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import type { ISODate } from '../../lib/dates'
 import type {
+  CareerCourse,
   CareerFeedbackChanges,
   NewCareerFeedback,
   NewSelfReview,
@@ -12,6 +13,7 @@ import * as api from './api'
 export const careerKeys = {
   all: ['career'] as const,
   feedbacks: ['career', 'feedbacks'] as const,
+  courses: ['career', 'courses'] as const,
   selfReviews: ['career', 'self-reviews'] as const,
   reviewReminder: ['career', 'review-reminder'] as const,
 }
@@ -86,4 +88,18 @@ export function useEnableReviewReminder() {
 
 export function useDisableReviewReminder() {
   return useReviewMutation((itemId: string) => api.disableReviewReminder(itemId))
+}
+
+// ------------------------------------------------------------------- cursos e certificados
+
+export function useCareerCourses() {
+  return useQuery({ queryKey: careerKeys.courses, queryFn: api.fetchCareerCourses })
+}
+
+export function useSaveCareerCourse() {
+  return useCareerMutation((input: api.SaveCourseInput) => api.saveCareerCourse(input))
+}
+
+export function useDeleteCareerCourse() {
+  return useCareerMutation((course: CareerCourse) => api.deleteCareerCourse(course))
 }
