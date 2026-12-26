@@ -3,7 +3,7 @@
  * Somas em centavos inteiros, para 0,1 + 0,2 dar 0,30 mesmo.
  */
 import { type ISODate, makeISODate } from '../../lib/dates'
-import type { Budget, RecurringBillWithItem, Transaction } from '../../lib/db'
+import type { Budget, FinancialGoal, RecurringBillWithItem, Transaction } from '../../lib/db'
 import { occurrencesBetween } from '../items/recurrence'
 
 // ------------------------------------------------------------------- dinheiro
@@ -258,6 +258,89 @@ export function budgetMeta({ remaining, level }: BudgetUsage): string {
   if (level === 'acima') return `Passou ${formatBRL(-remaining)} do limite`
   if (remaining === 0) return 'Chegou ao limite'
   return `Ainda cabem ${formatBRL(remaining)}`
+}
+
+// ------------------------------------------------------------------- metas
+
+/** O que importa de um lançamento ligado a uma meta. */
+export type GoalMovement = Pick<Transaction, 'goal_id' | 'kind' | 'amount'>
+
+export type GoalProgress = {
+  goal: FinancialGoal
+  /** Valor inicial + aportes − resgates. */
+  saved: number
+  /** Quanto falta; 0 quando chegou lá. */
+  remaining: number
+  /** Guardado ÷ valor da meta, entre 0 e 1. */
+  ratio: number
+  reached: boolean
+  /** Meses até a data, contando este; 0 se a data passou; null sem data. */
+  monthsLeft: number | null
+  /** Quanto guardar por mês para chegar na data; null sem data, com prazo vencido ou meta batida. */
+  suggestedMonthly: number | null
+}
+
+/** Meses de hoje até a data, contando o mês atual e o da data; 0 se já passou. */
+export function monthsUntil(today: ISODate, target: ISODate): number {
+  if (target < today) return 0
+  const [cy, cm] = today.split('-').map(Number)
+  const [ty, tm] = target.split('-').map(Number)
+  return ty * 12 + tm - (cy * 12 + cm) + 1
+}
+
+/**
+ * Progresso de cada meta: aportes são saídas ligadas a ela e resgates, entradas.
+ * O aporte sugerido divide o que falta pelos meses até a data, arredondando
+ * para cima no centavo (guardar um pouco a mais, nunca a menos).
+ */
+export function goalProgress(
+  goals: FinancialGoal[],
+  movements: GoalMovement[],
+  today: ISODate,
+): GoalProgress[] {
+  const net = new Map<string, number>()
+  for (const m of movements) {
+    if (!m.goal_id) continue
+    const cents = toCents(m.amount) * (m.kind === 'saida' ? 1 : -1)
+    net.set(m.goal_id, (net.get(m.goal_id) ?? 0) + cents)
+  }
+  return [...goals]
+    .sort((a, b) => a.position - b.position || a.name.localeCompare(b.name, 'pt-BR'))
+    .map((goal) => {
+      const target = toCents(goal.target_amount)
+      const saved = toCents(goal.starting_amount) + (net.get(goal.id) ?? 0)
+      const remaining = Math.max(target - saved, 0)
+      const reached = remaining === 0
+      const monthsLeft = goal.target_date ? monthsUntil(today, goal.target_date) : null
+      const suggested = !reached && monthsLeft ? Math.ceil(remaining / monthsLeft) : null
+      return {
+        goal,
+        saved: fromCents(saved),
+        remaining: fromCents(remaining),
+        ratio: Math.min(Math.max(saved / target, 0), 1),
+        reached,
+        monthsLeft,
+        suggestedMonthly: suggested === null ? null : fromCents(suggested),
+      }
+    })
+}
+
+/** "30/06/2027". */
+export function fullDate(date: ISODate): string {
+  const [y, m, d] = date.split('-')
+  return `${d}/${m}/${y}`
+}
+
+/** Frase embaixo da barra da meta. */
+export function goalMeta(p: GoalProgress): string {
+  if (p.reached) return 'Meta alcançada. Que conquista!'
+  const left = `Faltam ${formatBRL(p.remaining)}`
+  if (p.monthsLeft === null) return `${left}. Defina uma data para ver quanto guardar por mês.`
+  if (p.monthsLeft === 0) return `${left} e a data já passou. Que tal escolher uma nova?`
+  const date = p.goal.target_date as ISODate
+  const amount = formatBRL(p.suggestedMonthly ?? 0)
+  if (p.monthsLeft === 1) return `${left}. Guarde ${amount} até ${fullDate(date)}.`
+  return `${left}. Guarde ${amount} por mês até ${monthLabel(monthOf(date))}.`
 }
 
 // ------------------------------------------------------------------- categorias

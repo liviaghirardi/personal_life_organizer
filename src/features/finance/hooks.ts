@@ -1,5 +1,12 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
-import type { BudgetChanges, NewBudget, NewTransaction, TransactionChanges } from '../../lib/db'
+import type {
+  BudgetChanges,
+  FinancialGoalChanges,
+  NewBudget,
+  NewFinancialGoal,
+  NewTransaction,
+  TransactionChanges,
+} from '../../lib/db'
 import { itemKeys } from '../items/hooks'
 import * as api from './api'
 import { type MonthKey, monthBounds } from './finance'
@@ -9,6 +16,8 @@ export const financeKeys = {
   transactions: (month: MonthKey) => ['finance', 'transactions', month] as const,
   bills: ['finance', 'bills'] as const,
   budgets: ['finance', 'budgets'] as const,
+  goals: ['finance', 'goals'] as const,
+  goalMovements: ['finance', 'goal-movements'] as const,
 }
 
 export function useMonthTransactions(month: MonthKey) {
@@ -27,6 +36,14 @@ export function useBills() {
 
 export function useBudgets() {
   return useQuery({ queryKey: financeKeys.budgets, queryFn: api.fetchBudgets })
+}
+
+export function useGoals() {
+  return useQuery({ queryKey: financeKeys.goals, queryFn: api.fetchGoals })
+}
+
+export function useGoalMovements() {
+  return useQuery({ queryKey: financeKeys.goalMovements, queryFn: api.fetchGoalMovements })
 }
 
 /**
@@ -96,4 +113,30 @@ export function useUpdateBudget() {
 
 export function useDeleteBudget() {
   return useBudgetMutation((id: string) => api.deleteBudget(id))
+}
+
+/**
+ * Excluir uma meta tira a ligação dos aportes, então os lançamentos também
+ * recarregam; a agenda não muda.
+ */
+function useGoalMutation<T, R>(fn: (vars: T) => Promise<R>) {
+  const qc = useQueryClient()
+  return useMutation({
+    mutationFn: fn,
+    onSettled: () => qc.invalidateQueries({ queryKey: financeKeys.all }),
+  })
+}
+
+export function useCreateGoal() {
+  return useGoalMutation((values: NewFinancialGoal) => api.createGoal(values))
+}
+
+export function useUpdateGoal() {
+  return useGoalMutation(({ id, changes }: { id: string; changes: FinancialGoalChanges }) =>
+    api.updateGoal(id, changes),
+  )
+}
+
+export function useDeleteGoal() {
+  return useGoalMutation((id: string) => api.deleteGoal(id))
 }

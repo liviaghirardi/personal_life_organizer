@@ -1,6 +1,6 @@
 import { screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
-import type { Budget, RecurringBillWithItem, Transaction } from '../../lib/db'
+import type { Budget, FinancialGoal, RecurringBillWithItem, Transaction } from '../../lib/db'
 import { renderApp } from '../../test/renderApp'
 import * as inboxApi from '../inbox/api'
 import * as itemsApi from '../items/api'
@@ -64,6 +64,24 @@ function budget(overrides: Partial<Budget> = {}): Budget {
   }
 }
 
+function goal(overrides: Partial<FinancialGoal> = {}): FinancialGoal {
+  return {
+    id: 'g1',
+    user_id: 'u',
+    name: 'Reserva de emergência',
+    target_amount: 6000,
+    target_date: '2027-05-31',
+    starting_amount: 1000,
+    color: '#F0E4BD',
+    position: 0,
+    achieved_at: null,
+    archived_at: null,
+    created_at: '2026-12-01T00:00:00Z',
+    updated_at: '2026-12-01T00:00:00Z',
+    ...overrides,
+  }
+}
+
 beforeEach(() => {
   vi.resetAllMocks()
   vi.useFakeTimers({ toFake: ['Date'] })
@@ -71,6 +89,8 @@ beforeEach(() => {
   mocked.fetchTransactions.mockResolvedValue([])
   mocked.fetchBills.mockResolvedValue([])
   mocked.fetchBudgets.mockResolvedValue([])
+  mocked.fetchGoals.mockResolvedValue([])
+  mocked.fetchGoalMovements.mockResolvedValue([])
   vi.mocked(itemsApi).fetchItems.mockResolvedValue([])
   vi.mocked(itemsApi).fetchCompletions.mockResolvedValue([])
   vi.mocked(inboxApi).fetchInbox.mockResolvedValue([])
@@ -140,6 +160,7 @@ describe('Financeiro', () => {
         category: 'Salário',
         occurred_on: TODAY,
         notes: null,
+        goal_id: null,
       }),
     )
     expect(await screen.findByText('Entrada registrada.')).toBeInTheDocument()
@@ -390,5 +411,186 @@ describe('Financeiro', () => {
     renderApp('/financeiro')
     const section = await screen.findByRole('region', { name: 'Orçamento do mês' })
     expect(within(section).getByRole('button', { name: 'Criar orçamento' })).toBeInTheDocument()
+  })
+
+  it('mostra o progresso da meta a partir dos aportes e o aporte mensal sugerido', async () => {
+    mocked.fetchGoals.mockResolvedValue([
+      goal(),
+      goal({
+        id: 'g2',
+        name: 'Notebook',
+        target_amount: 500,
+        target_date: null,
+        starting_amount: 0,
+        position: 1,
+      }),
+    ])
+    mocked.fetchGoalMovements.mockResolvedValue([
+      { goal_id: 'g1', kind: 'saida', amount: 1500 },
+      { goal_id: 'g1', kind: 'entrada', amount: 500 },
+      { goal_id: 'g2', kind: 'saida', amount: 500 },
+    ])
+    renderApp('/financeiro')
+
+    const section = await screen.findByRole('region', { name: 'Metas de investimento' })
+    const reserve = await within(section).findByRole('listitem', { name: 'Reserva de emergência' })
+    expect(reserve).toHaveTextContent('até 31/05/2027')
+    expect(reserve).toHaveTextContent('R$ 2.000,00 de R$ 6.000,00')
+    // Faltam 4.000 em 6 meses (dezembro a maio).
+    expect(reserve).toHaveTextContent(
+      'Faltam R$ 4.000,00. Guarde R$ 666,67 por mês até maio de 2027. · 33%',
+    )
+
+    const laptop = within(section).getByRole('listitem', { name: 'Notebook' })
+    expect(laptop).toHaveTextContent('Meta alcançada. Que conquista! · 100%')
+    expect(within(laptop).getByText('Alcançada')).toBeInTheDocument()
+  })
+
+  it('cria uma meta, com validação', async () => {
+    const user = userEvent.setup()
+    mocked.createGoal.mockResolvedValue(goal())
+    renderApp('/financeiro')
+
+    const section = await screen.findByRole('region', { name: 'Metas de investimento' })
+    await user.click(within(section).getByRole('button', { name: 'Criar meta' }))
+    const dialog = screen.getByRole('dialog', { name: 'Nova meta' })
+    await user.click(within(dialog).getByRole('button', { name: 'Salvar' }))
+    expect(within(dialog).getByText('Dê um nome à meta.')).toBeInTheDocument()
+    expect(within(dialog).getByText('Quanto você quer juntar?')).toBeInTheDocument()
+    expect(mocked.createGoal).not.toHaveBeenCalled()
+
+    await user.type(within(dialog).getByLabelText('Nome'), 'Intercâmbio')
+    await user.type(within(dialog).getByLabelText('Valor da meta (R$)'), '12.000,00')
+    await user.type(within(dialog).getByLabelText(/Até quando/), '2026-12-01')
+    await user.click(within(dialog).getByRole('button', { name: 'Salvar' }))
+    expect(within(dialog).getByText('Escolha uma data a partir de hoje.')).toBeInTheDocument()
+
+    await user.clear(within(dialog).getByLabelText(/Até quando/))
+    await user.type(within(dialog).getByLabelText(/Até quando/), '2027-12-31')
+    await user.type(within(dialog).getByLabelText(/já tem guardado/), '1.500')
+    await user.click(within(dialog).getByRole('button', { name: 'Salvar' }))
+    await waitFor(() =>
+      expect(mocked.createGoal).toHaveBeenCalledWith({
+        name: 'Intercâmbio',
+        target_amount: 12000,
+        target_date: '2027-12-31',
+        starting_amount: 1500,
+        position: 0,
+      }),
+    )
+    expect(await screen.findByText('Meta criada. Cada aporte conta.')).toBeInTheDocument()
+  })
+
+  it('registra um aporte ligado à meta', async () => {
+    const user = userEvent.setup()
+    mocked.fetchGoals.mockResolvedValue([goal()])
+    mocked.createTransaction.mockResolvedValue(tx())
+    renderApp('/financeiro')
+
+    await user.click(
+      await screen.findByRole('button', { name: 'Registrar aporte em Reserva de emergência' }),
+    )
+    const dialog = screen.getByRole('dialog', { name: 'Movimentar Reserva de emergência' })
+    // Faltam 5.000 em 6 meses.
+    expect(dialog).toHaveTextContent('Sugestão para este mês: R$ 833,34.')
+    await user.type(within(dialog).getByLabelText('Valor (R$)'), '833,34')
+    await user.click(within(dialog).getByRole('button', { name: 'Registrar aporte' }))
+    await waitFor(() =>
+      expect(mocked.createTransaction).toHaveBeenCalledWith({
+        kind: 'saida',
+        amount: 833.34,
+        description: 'Aporte: Reserva de emergência',
+        category: 'Investimento',
+        occurred_on: TODAY,
+        goal_id: 'g1',
+      }),
+    )
+    expect(await screen.findByText('Aporte registrado. Mais perto da meta.')).toBeInTheDocument()
+    // O progresso recarrega depois do aporte.
+    await waitFor(() => expect(mocked.fetchGoalMovements).toHaveBeenCalledTimes(2))
+  })
+
+  it('registra um resgate como entrada', async () => {
+    const user = userEvent.setup()
+    mocked.fetchGoals.mockResolvedValue([goal()])
+    mocked.createTransaction.mockResolvedValue(tx())
+    renderApp('/financeiro')
+
+    await user.click(
+      await screen.findByRole('button', { name: 'Registrar aporte em Reserva de emergência' }),
+    )
+    const dialog = screen.getByRole('dialog', { name: 'Movimentar Reserva de emergência' })
+    await user.click(within(dialog).getByRole('radio', { name: 'Resgate' }))
+    await user.type(within(dialog).getByLabelText('Valor (R$)'), '200')
+    await user.click(within(dialog).getByRole('button', { name: 'Registrar resgate' }))
+    await waitFor(() =>
+      expect(mocked.createTransaction).toHaveBeenCalledWith(
+        expect.objectContaining({
+          kind: 'entrada',
+          amount: 200,
+          description: 'Resgate: Reserva de emergência',
+          goal_id: 'g1',
+        }),
+      ),
+    )
+  })
+
+  it('liga um lançamento a uma meta pelo formulário de lançamento', async () => {
+    const user = userEvent.setup()
+    mocked.fetchGoals.mockResolvedValue([goal()])
+    mocked.fetchTransactions.mockResolvedValue([
+      tx({ id: 't-x', description: 'Tesouro Selic', amount: 300 }),
+    ])
+    mocked.updateTransaction.mockResolvedValue()
+    renderApp('/financeiro')
+
+    await user.click(await screen.findByRole('button', { name: /^Tesouro Selic/ }))
+    const dialog = screen.getByRole('dialog', { name: 'Editar lançamento' })
+    await user.selectOptions(within(dialog).getByLabelText(/Meta/), 'Reserva de emergência')
+    expect(dialog).toHaveTextContent('Saída ligada a uma meta conta como aporte.')
+    await user.click(within(dialog).getByRole('button', { name: 'Salvar' }))
+    await waitFor(() =>
+      expect(mocked.updateTransaction).toHaveBeenCalledWith(
+        't-x',
+        expect.objectContaining({ goal_id: 'g1' }),
+      ),
+    )
+  })
+
+  it('edita e exclui uma meta', async () => {
+    const user = userEvent.setup()
+    mocked.fetchGoals.mockResolvedValue([goal()])
+    mocked.updateGoal.mockResolvedValue()
+    mocked.deleteGoal.mockResolvedValue()
+    renderApp('/financeiro')
+
+    await user.click(
+      await screen.findByRole('button', { name: 'Editar meta Reserva de emergência' }),
+    )
+    let dialog = screen.getByRole('dialog', { name: 'Editar meta' })
+    expect(within(dialog).getByLabelText(/já tem guardado/)).toHaveValue('1000,00')
+    const target = within(dialog).getByLabelText('Valor da meta (R$)')
+    await user.clear(target)
+    await user.type(target, '8000')
+    await user.click(within(dialog).getByRole('button', { name: 'Salvar' }))
+    await waitFor(() =>
+      expect(mocked.updateGoal).toHaveBeenCalledWith('g1', {
+        name: 'Reserva de emergência',
+        target_amount: 8000,
+        target_date: '2027-05-31',
+        starting_amount: 1000,
+      }),
+    )
+
+    await user.click(screen.getByRole('button', { name: 'Editar meta Reserva de emergência' }))
+    dialog = screen.getByRole('dialog', { name: 'Editar meta' })
+    await user.click(within(dialog).getByRole('button', { name: 'Excluir' }))
+    await user.click(
+      within(within(dialog).getByRole('group', { name: 'Confirmar exclusão' })).getByRole(
+        'button',
+        { name: 'Excluir' },
+      ),
+    )
+    await waitFor(() => expect(mocked.deleteGoal).toHaveBeenCalledWith('g1'))
   })
 })
