@@ -122,6 +122,49 @@ export type Database = {
         }
         Relationships: []
       }
+      career_courses: {
+        Row: {
+          certificate_name: string | null
+          certificate_path: string | null
+          completed_on: string | null
+          created_at: string
+          hours: number | null
+          id: string
+          institution: string | null
+          name: string
+          progress: number
+          updated_at: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          certificate_name?: string | null
+          certificate_path?: string | null
+          completed_on?: string | null
+          created_at?: string
+          hours?: number | null
+          id?: string
+          institution?: string | null
+          name: string
+          progress?: number
+          updated_at?: string
+          user_id?: string
+        }
+        Update: {
+          certificate_name?: string | null
+          certificate_path?: string | null
+          completed_on?: string | null
+          created_at?: string
+          hours?: number | null
+          id?: string
+          institution?: string | null
+          name?: string
+          progress?: number
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
       career_feedbacks: {
         Row: {
           author: string

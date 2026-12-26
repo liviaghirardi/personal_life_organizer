@@ -327,7 +327,7 @@ export async function deleteCourse(id: string): Promise<void> {
 // ------------------------------------------------------------------ materiais
 
 /** Apaga arquivos do bucket sem travar a exclusão: um arquivo que sobrar não aparece no app. */
-async function removeFiles(paths: string[]) {
+export async function removeFiles(paths: string[]) {
   if (paths.length === 0) return
   const { error } = await supabase.storage.from(MATERIALS_BUCKET).remove(paths)
   if (error) console.warn('Não deu para apagar arquivos do Storage', error)
