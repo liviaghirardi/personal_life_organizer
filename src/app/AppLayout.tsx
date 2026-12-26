@@ -16,6 +16,7 @@ import {
   modules,
   moreIcon as MoreIcon,
   settingsModule,
+  shoppingModule,
 } from './modules'
 
 const SIDEBAR_KEY = 'lune:sidebar-collapsed'
@@ -129,6 +130,7 @@ function Sidebar({ inboxCount }: { inboxCount: number }) {
             ariaLabel={inboxLabel(inboxCount)}
           />
           <SidebarLink module={habitsModule} collapsed={collapsed} />
+          <SidebarLink module={shoppingModule} collapsed={collapsed} />
         </div>
         <div className="mt-auto border-t border-line-soft pt-2">
           <SidebarLink module={settingsModule} collapsed={collapsed} />

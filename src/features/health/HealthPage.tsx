@@ -1,4 +1,4 @@
-import { Check, Droplet, Minus, Pencil, Plus } from 'lucide-react'
+import { Check, Droplet, Minus, Pencil, Plus, ShoppingBasket } from 'lucide-react'
 import { useState } from 'react'
 import { todayISO } from '../../lib/dates'
 import type { Meal } from '../../lib/db'
@@ -23,6 +23,7 @@ import {
   useWaterDays,
 } from './hooks'
 import { DoctorsSection } from './DoctorsSection'
+import { IngredientsForm } from '../shopping/IngredientsForm'
 import { MealForm } from './MealForm'
 import { SkincareSection } from './SkincareSection'
 import { WaterGoalForm } from './WaterGoalForm'
@@ -30,7 +31,7 @@ import { WorkoutSection } from './WorkoutSection'
 
 const card = 'rounded-card border border-line bg-white'
 
-type Dialog = { kind: 'meal'; meal?: Meal } | { kind: 'water' }
+type Dialog = { kind: 'meal'; meal?: Meal } | { kind: 'water' } | { kind: 'shopping'; meal: Meal }
 
 /** Saúde e autocuidado: dieta (refeições e água), treino, skincare e médicos. */
 export function HealthPage() {
@@ -86,6 +87,7 @@ export function HealthPage() {
             weekFrom={from}
             onNew={() => setDialog({ kind: 'meal' })}
             onEdit={(meal) => setDialog({ kind: 'meal', meal })}
+            onShop={(meal) => setDialog({ kind: 'shopping', meal })}
           />
           <WaterSection
             ml={todayWater}
@@ -106,6 +108,7 @@ export function HealthPage() {
       <DoctorsSection today={today} />
 
       {dialog?.kind === 'meal' && <MealForm meal={dialog.meal} onClose={close} />}
+      {dialog?.kind === 'shopping' && <IngredientsForm meal={dialog.meal} onClose={close} />}
       {dialog?.kind === 'water' && (
         <WaterGoalForm goalMl={goalMl} glassMl={glassMl} onClose={close} />
       )}
@@ -119,12 +122,14 @@ function MealsSection({
   weekFrom,
   onNew,
   onEdit,
+  onShop,
 }: {
   day: DayMeal[]
   today: string
   weekFrom: string
   onNew: () => void
   onEdit: (meal: Meal) => void
+  onShop: (meal: Meal) => void
 }) {
   const toggle = useToggleMeal(weekFrom)
   const toast = useToast()
@@ -209,6 +214,16 @@ function MealsSection({
                   )}
                 </span>
               </label>
+              {d.meal.notes && (
+                <button
+                  type="button"
+                  onClick={() => onShop(d.meal)}
+                  aria-label={`Pôr ingredientes de ${d.meal.name} na lista de compras`}
+                  className="flex size-11 items-center justify-center rounded-xl text-muted hover:bg-porcelain"
+                >
+                  <ShoppingBasket size={16} strokeWidth={1.6} aria-hidden="true" />
+                </button>
+              )}
               <button
                 type="button"
                 onClick={() => onEdit(d.meal)}

@@ -13,10 +13,10 @@ describe('layout do app', () => {
     expect(h1).toHaveTextContent('Que bom ter você por aqui, Lívia.')
   })
 
-  it('tem os 9 módulos, a caixa de entrada e configurações no menu lateral', () => {
+  it('tem os 9 módulos, caixa de entrada, hábitos, compras e configurações no menu lateral', () => {
     renderAt('/')
     const sidebar = screen.getByRole('navigation', { name: 'Módulos' })
-    expect(sidebar.querySelectorAll('a')).toHaveLength(12)
+    expect(sidebar.querySelectorAll('a')).toHaveLength(13)
   })
 
   it('mostra 5 abas na navegação inferior do celular', () => {

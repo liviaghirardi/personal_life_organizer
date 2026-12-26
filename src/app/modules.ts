@@ -10,6 +10,7 @@ import {
   type LucideIcon,
   NotebookPen,
   Settings,
+  ShoppingBasket,
   Star,
   Wallet,
   Lightbulb,
@@ -54,6 +55,13 @@ export const habitsModule: AppModule = {
   path: '/habitos',
   label: 'Hábitos',
   icon: Sprout,
+}
+
+/** Lista de compras com itens vindos do skincare e da dieta. */
+export const shoppingModule: AppModule = {
+  path: '/compras',
+  label: 'Lista de compras',
+  icon: ShoppingBasket,
 }
 
 /** Abas fixas da navegação inferior; o resto fica em "Mais". */
