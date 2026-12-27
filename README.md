@@ -32,6 +32,10 @@ O LUNÉ é um único app web responsivo: no computador ele tem o menu lateral, e
 
 Depois de instalado, ele abre em tela cheia e com ícone próprio. Quando o navegador permite, há também um botão em Configurações > LUNÉ como app.
 
+## Cópia dos dados
+
+Em Configurações > Cópia dos seus dados dá para baixar tudo em JSON ou um módulo em planilhas CSV (dentro de um .zip). Arquivos enviados (fotos, materiais e certificados) não entram, e ainda não há importação da cópia. Uma tabela ou coluna nova no banco precisa entrar em `src/features/settings/backup.ts`; o typecheck avisa se faltar.
+
 ### Sem internet
 
 - As telas já visitadas abrem com os últimos dados, guardados no aparelho.
