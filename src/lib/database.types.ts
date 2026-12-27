@@ -2583,7 +2583,6 @@ export type Database = {
         }
       }
       default_account_id: { Args: Record<PropertyKey, never>; Returns: string }
-      google_calendar_status: { Args: Record<PropertyKey, never>; Returns: Json }
       delete_push_subscription: {
         Args: { p_endpoint: string }
         Returns: undefined
@@ -2616,6 +2615,41 @@ export type Database = {
           isOneToOne: true
           isSetofReturn: false
         }
+      }
+      google_calendar_status: {
+        Args: Record<PropertyKey, never>
+        Returns: Json
+      }
+      google_claim: { Args: Record<PropertyKey, never>; Returns: Json }
+      google_connect: {
+        Args: {
+          p_refresh_token: string
+          p_time_zone: string
+          p_user_id: string
+        }
+        Returns: undefined
+      }
+      google_connection: { Args: { p_user_id: string }; Returns: Json }
+      google_disconnect: { Args: { p_user_id: string }; Returns: undefined }
+      google_finish: {
+        Args: { p_outcome: string; p_user_id: string; p_version: number }
+        Returns: undefined
+      }
+      google_save_event: {
+        Args: { p_hash: string; p_item_id: string; p_user_id: string }
+        Returns: undefined
+      }
+      google_set_calendar: {
+        Args: { p_calendar_id: string; p_user_id: string }
+        Returns: undefined
+      }
+      google_start: {
+        Args: { p_redirect_uri: string; p_state: string; p_user_id: string }
+        Returns: undefined
+      }
+      google_take_state: {
+        Args: { p_state: string; p_user_id: string }
+        Returns: string
       }
       is_bill_due_date: {
         Args: { p_date: string; p_due_day: number }
