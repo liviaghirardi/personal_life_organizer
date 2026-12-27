@@ -6,6 +6,8 @@ import { BillsPage } from '../features/finance/BillsPage'
 import { CardsPage } from '../features/finance/CardsPage'
 import { FinancePage } from '../features/finance/FinancePage'
 import { MovementsPage } from '../features/finance/MovementsPage'
+import { GoalPage } from '../features/goals/GoalPage'
+import { GoalsPage } from '../features/goals/GoalsPage'
 import { HabitsPage } from '../features/habits/HabitsPage'
 import { HealthPage } from '../features/health/HealthPage'
 import { BookPage } from '../features/library/BookPage'
@@ -23,7 +25,6 @@ import { ReviewPage } from '../features/review/ReviewPage'
 import { ShoppingPage } from '../features/shopping/ShoppingPage'
 import { NeedsConnection } from '../ui/NeedsConnection'
 import { AppLayout } from './AppLayout'
-import { modules } from './modules'
 import { ModulePlaceholder, MorePage, NotFoundPage } from './pages'
 import { RequireAuth } from './RequireAuth'
 
@@ -36,30 +37,14 @@ export const routes: RouteObject[] = [
         element: <AppLayout />,
         children: [
           { index: true, element: <OverviewPage /> },
-          ...modules
-            .filter(
-              (m) =>
-                ![
-                  '/',
-                  '/agenda',
-                  '/estudos',
-                  '/financeiro',
-                  '/saude',
-                  '/projetos',
-                  '/biblioteca',
-                ].includes(m.path),
-            )
-            .map((m) => ({
-              path: m.path.slice(1),
-              element:
-                m.path === '/diario' ? (
-                  <PinGate title={m.label}>
-                    <ModulePlaceholder title={m.label} />
-                  </PinGate>
-                ) : (
-                  <ModulePlaceholder title={m.label} />
-                ),
-            })),
+          {
+            path: 'diario',
+            element: (
+              <PinGate title="Diário pessoal">
+                <ModulePlaceholder title="Diário pessoal" />
+              </PinGate>
+            ),
+          },
           { path: 'agenda', element: <AgendaPage /> },
           { path: 'estudos', element: <StudiesPage /> },
           { path: 'estudos/concursos/:id', element: <ContestPage /> },
@@ -86,6 +71,8 @@ export const routes: RouteObject[] = [
           { path: 'projetos/:id', element: <ProjectPage /> },
           { path: 'biblioteca', element: <LibraryPage /> },
           { path: 'biblioteca/:id', element: <BookPage /> },
+          { path: 'metas', element: <GoalsPage /> },
+          { path: 'metas/:id', element: <GoalPage /> },
           { path: 'habitos', element: <HabitsPage /> },
           { path: 'revisao', element: <ReviewPage /> },
           { path: 'compras', element: <ShoppingPage /> },

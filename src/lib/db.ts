@@ -194,6 +194,8 @@ export type NewReadingLog = Table<'reading_logs'>['Insert']
 export type ReadingLogChanges = Table<'reading_logs'>['Update']
 
 // Metas e objetivos
+export type GoalPeriod = PublicSchema['Enums']['goal_period']
+export type GoalSource = PublicSchema['Enums']['goal_source']
 export type Goal = Table<'goals'>['Row']
 export type NewGoal = Table<'goals'>['Insert']
 export type GoalChanges = Table<'goals'>['Update']
