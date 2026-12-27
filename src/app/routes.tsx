@@ -2,6 +2,7 @@ import { Outlet, type RouteObject } from 'react-router'
 import { AchievementsPage } from '../features/achievements/AchievementsPage'
 import { AgendaPage } from '../features/agenda/AgendaPage'
 import { LoginPage } from '../features/auth/LoginPage'
+import { DiaryPage } from '../features/diary/DiaryPage'
 import { AccountsPage } from '../features/finance/AccountsPage'
 import { BillsPage } from '../features/finance/BillsPage'
 import { CardsPage } from '../features/finance/CardsPage'
@@ -26,7 +27,7 @@ import { ReviewPage } from '../features/review/ReviewPage'
 import { ShoppingPage } from '../features/shopping/ShoppingPage'
 import { NeedsConnection } from '../ui/NeedsConnection'
 import { AppLayout } from './AppLayout'
-import { ModulePlaceholder, MorePage, NotFoundPage } from './pages'
+import { MorePage, NotFoundPage } from './pages'
 import { RequireAuth } from './RequireAuth'
 
 export const routes: RouteObject[] = [
@@ -42,7 +43,9 @@ export const routes: RouteObject[] = [
             path: 'diario',
             element: (
               <PinGate title="Diário pessoal">
-                <ModulePlaceholder title="Diário pessoal" />
+                <NeedsConnection title="Diário pessoal" queryKey={['diary']}>
+                  <DiaryPage />
+                </NeedsConnection>
               </PinGate>
             ),
           },

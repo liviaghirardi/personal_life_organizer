@@ -1,7 +1,8 @@
 import { Search, X } from 'lucide-react'
-import { useEffect, useId, useState } from 'react'
+import { useId } from 'react'
 import { Link } from 'react-router'
 import type { NotebookTag } from '../../lib/db'
+import { useDebounced } from '../../lib/useDebounced'
 import { CourseCover } from './CourseBits'
 import { useNotebookSearch } from './hooks'
 import {
@@ -15,16 +16,6 @@ import {
 
 const card = 'rounded-card border border-line bg-surface'
 const TAGS = Object.keys(TAG_LABELS) as NotebookTag[]
-
-/** Espera a pessoa parar de digitar antes de buscar. */
-function useDebounced<T>(value: T, delay = 250): T {
-  const [debounced, setDebounced] = useState(value)
-  useEffect(() => {
-    const t = setTimeout(() => setDebounced(value), delay)
-    return () => clearTimeout(t)
-  }, [value, delay])
-  return debounced
-}
 
 /** Campo de busca e filtro por etiqueta do caderno. */
 export function NotebookSearchControls({

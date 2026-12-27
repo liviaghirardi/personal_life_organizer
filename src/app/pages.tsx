@@ -12,18 +12,6 @@ import {
   shoppingModule,
 } from './modules'
 
-/** Página provisória de cada módulo até a feature ser construída. */
-export function ModulePlaceholder({ title }: { title: string }) {
-  return (
-    <section>
-      <h1 className="font-display text-2xl font-semibold md:text-3xl">{title}</h1>
-      <div className="mt-6 rounded-card border border-line bg-surface p-6 text-muted">
-        Este cantinho ainda está sendo preparado. Logo, logo ele chega.
-      </div>
-    </section>
-  )
-}
-
 /** Lista dos módulos que não cabem na navegação inferior do celular. */
 export function MorePage() {
   const { signOut } = useAuth()
