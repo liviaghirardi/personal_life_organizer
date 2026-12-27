@@ -10,7 +10,7 @@
  * BYMONTHDAY=28,…,N;BYSETPOS=-1, que no RFC (e no Google Agenda) quer dizer
  * "dia N, ou o último dia nos meses mais curtos".
  */
-import type { ItemCompletion } from '../../lib/db'
+// Com a extensão: a Edge Function de notificações (Deno) também usa este arquivo.
 import {
   addDays,
   type ISODate,
@@ -18,7 +18,7 @@ import {
   parseISODate,
   startOfWeek,
   weekdayIndex,
-} from '../../lib/dates'
+} from '../../lib/dates.ts'
 
 export const WEEKDAYS = ['MO', 'TU', 'WE', 'TH', 'FR', 'SA', 'SU'] as const
 export type Weekday = (typeof WEEKDAYS)[number]
@@ -234,7 +234,7 @@ export function expandOccurrences<
   T extends { id: string; date: ISODate | null; rrule: string | null; start_time: string | null },
 >(
   items: T[],
-  completions: Pick<ItemCompletion, 'item_id' | 'occurrence_date'>[],
+  completions: { item_id: string; occurrence_date: ISODate }[],
   from: ISODate,
   to: ISODate,
 ): Occurrence<T>[] {

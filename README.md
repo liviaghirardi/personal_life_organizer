@@ -45,6 +45,23 @@ Em Configurações > Cópia dos seus dados dá para baixar tudo em JSON ou um m�
 
 O código fica em `src/lib/offline/`. Para uma ação nova funcionar sem internet, declare-a com `offlineAction` e use-a com `useOfflineAction`.
 
+## Notificações
+
+Em Configurações > Notificações cada aparelho é ligado por um botão; o convite também aparece ao escolher o lembrete de um item. O LUNÉ envia:
+
+- os **lembretes dos itens** e as capturas da caixa de entrada com hora marcada, no horário (itens sem horário lembram às 8h);
+- o **resumo do dia** às 6h, se estiver ligado e houver algo marcado.
+
+Os horários seguem o fuso do aparelho usado por último. No iPhone e no iPad, só funciona com o LUNÉ instalado na Tela de Início.
+
+A cada minuto o `pg_cron` chama a Edge Function `supabase/functions/send-notifications`, que calcula o que vence (`due.ts`) e envia por Web Push (`run.ts`). O recebimento fica em `public/push-sw.js`. Os aparelhos ficam em `private.push_subscriptions`, fora da API. Para publicar a função:
+
+```bash
+npx supabase functions deploy send-notifications --use-api
+```
+
+Ela usa dois segredos do projeto, `VAPID_PUBLIC_KEY` e `VAPID_PRIVATE_KEY`; a pública é a mesma de `src/features/notifications/push.ts`. Trocar o par exige trocar nos dois lugares, e cada aparelho se inscreve de novo ao abrir o app.
+
 ## Como rodar
 
 Requer Node.js 22 ou mais recente.
@@ -119,7 +136,7 @@ src/
   features/   um módulo por pasta (agenda, estudos, financeiro...)
   ui/         componentes reutilizáveis
   lib/        utilitários e clientes (Supabase etc.)
-supabase/     configuração do CLI e migrations
+supabase/     configuração do CLI, migrations e Edge Functions
 ```
 
 ## Status

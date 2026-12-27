@@ -38,6 +38,8 @@ export default defineConfig({
       },
       workbox: {
         navigateFallback: '/index.html',
+        // Recebe as notificações (public/push-sw.js).
+        importScripts: ['push-sw.js'],
         globPatterns: ['**/*.{js,css,html,svg,png,woff2}'],
         runtimeCaching: [
           {

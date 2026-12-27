@@ -4,6 +4,7 @@ import type { Profile, ProfileChanges } from '../../lib/db'
 import { type Theme, toTheme } from '../../lib/theme'
 import { Avatar } from '../../ui/Avatar'
 import { useToast } from '../../ui/useToast'
+import { NotificationsCard } from '../notifications/NotificationsCard'
 import { PinCard } from '../pin/PinCard'
 import { Field, field } from '../studies/Field'
 import { BackupCard } from './BackupCard'
@@ -32,7 +33,7 @@ export function SettingsPage() {
         <>
           <ProfileCard profile={profile.data} />
           <ThemeCard profile={profile.data} />
-          <NotificationsCard profile={profile.data} />
+          <Notifications profile={profile.data} />
         </>
       ) : profile.isError ? (
         <div className={card}>
@@ -220,52 +221,6 @@ function ThemeCard({ profile }: { profile: Profile }) {
   )
 }
 
-const NOTIFICATIONS = [
-  {
-    key: 'notify_reminders',
-    label: 'Lembretes dos itens',
-    detail: 'No horário que você escolher em cada um.',
-  },
-  {
-    key: 'notify_daily_summary',
-    label: 'Resumo do dia',
-    detail: 'De manhã cedo, com o que está marcado.',
-  },
-] as const
-
-function NotificationsCard({ profile }: { profile: Profile }) {
-  const id = useId()
-  const save = usePreference()
-  return (
-    <section className={card} aria-labelledby={`${id}-title`}>
-      <h2 id={`${id}-title`} className={cardTitle}>
-        Notificações
-      </h2>
-      <p className="mt-1 text-sm text-muted">
-        O LUNÉ ainda não envia notificações. Sua escolha já fica guardada para quando elas chegarem.
-      </p>
-      <ul className="mt-2">
-        {NOTIFICATIONS.map((n) => (
-          <li key={n.key} className="border-b border-line-soft last:border-b-0">
-            <label className="flex min-h-14 cursor-pointer items-center gap-3 py-2">
-              <input
-                type="checkbox"
-                checked={profile[n.key]}
-                onChange={(e) => save({ [n.key]: e.target.checked })}
-                aria-label={n.label}
-                aria-describedby={`${id}-${n.key}`}
-                className="size-5 accent-plum"
-              />
-              <span>
-                <span className="block text-sm font-medium">{n.label}</span>
-                <span id={`${id}-${n.key}`} className="block text-[12.5px] text-muted">
-                  {n.detail}
-                </span>
-              </span>
-            </label>
-          </li>
-        ))}
-      </ul>
-    </section>
-  )
+function Notifications({ profile }: { profile: Profile }) {
+  return <NotificationsCard profile={profile} onChange={usePreference()} />
 }
