@@ -31,6 +31,7 @@ import {
   nextDueDate,
   nextInvoiceDue,
   overdueBills,
+  parseBalance,
   parseMoney,
   potBalances,
   summarizeMonth,
@@ -50,6 +51,7 @@ function tx(overrides: Partial<Transaction> = {}): Transaction {
     occurred_on: '2026-12-10',
     notes: null,
     goal_id: null,
+    account_id: null,
     is_reserve: false,
     pot_id: null,
     bill_id: null,
@@ -96,6 +98,19 @@ describe('parseMoney', () => {
     expect(parseMoney('10,999')).toBeNull()
     expect(parseMoney('1,2,3')).toBeNull()
     expect(parseMoney('99999999999')).toBeNull()
+  })
+})
+
+describe('parseBalance', () => {
+  it('aceita zero e negativo', () => {
+    expect(parseBalance('1.250,00')).toBe(125000)
+    expect(parseBalance('0')).toBe(0)
+    expect(parseBalance('0,00')).toBe(0)
+    expect(parseBalance('-80,5')).toBe(-8050)
+    expect(parseBalance('R$ -10')).toBe(-1000)
+    expect(parseBalance('')).toBeNull()
+    expect(parseBalance('--5')).toBeNull()
+    expect(parseBalance('abc')).toBeNull()
   })
 })
 

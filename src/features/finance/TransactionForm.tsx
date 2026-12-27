@@ -5,6 +5,7 @@ import type { FinancialGoal, SavingsPot, Transaction, TransactionKind } from '..
 import { Dialog } from '../../ui/Dialog'
 import { useToast } from '../../ui/useToast'
 import { Field, field } from '../studies/Field'
+import { AccountField } from './AccountField'
 import {
   entryType,
   type EntryType,
@@ -16,7 +17,12 @@ import {
   parseMoney,
   RESERVE_CATEGORY,
 } from './finance'
-import { useCreateTransaction, useDeleteTransaction, useUpdateTransaction } from './hooks'
+import {
+  useAccountChoice,
+  useCreateTransaction,
+  useDeleteTransaction,
+  useUpdateTransaction,
+} from './hooks'
 
 type Draft = {
   type: EntryType
@@ -100,6 +106,7 @@ export function TransactionForm({
   const [errors, setErrors] = useState<Errors>({})
   const [serverError, setServerError] = useState<string | null>(null)
   const [confirmingDelete, setConfirmingDelete] = useState(false)
+  const account = useAccountChoice(transaction && (transaction.account_id ?? null))
   const create = useCreateTransaction()
   const update = useUpdateTransaction()
   const remove = useDeleteTransaction()
@@ -143,6 +150,7 @@ export function TransactionForm({
       is_reserve: isReserve,
       goal_id: goalId,
       pot_id: isReserve ? idIn(draft.place, 'pot:') : null,
+      ...account.values,
     }
     try {
       if (transaction) {
@@ -291,6 +299,8 @@ export function TransactionForm({
             </datalist>
           </Field>
         )}
+
+        <AccountField id={`${id}-account`} choice={account} date={draft.occurred_on} />
 
         <Field id={`${id}-notes`} label="Observações" optional>
           <textarea

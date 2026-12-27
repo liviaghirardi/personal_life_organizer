@@ -3,8 +3,9 @@ import type { ISODate } from '../../lib/dates'
 import { Dialog } from '../../ui/Dialog'
 import { useToast } from '../../ui/useToast'
 import { Field, field } from '../studies/Field'
+import { AccountField } from './AccountField'
 import { type DueBill, fromCents, moneyInput, parseMoney, shortDate } from './finance'
-import { useCreateTransaction } from './hooks'
+import { useAccountChoice, useCreateTransaction } from './hooks'
 
 /** Registrar o pagamento de um vencimento, com o valor e o dia de verdade. */
 export function PayForm({
@@ -21,6 +22,7 @@ export function PayForm({
   const [date, setDate] = useState<string>(today)
   const [errors, setErrors] = useState<{ amount?: string; date?: string }>({})
   const [serverError, setServerError] = useState<string | null>(null)
+  const account = useAccountChoice()
   const pay = useCreateTransaction()
   const toast = useToast()
 
@@ -52,6 +54,7 @@ export function PayForm({
         occurred_on: date,
         bill_id: due.bill.id,
         bill_due_on: due.dueOn,
+        ...account.values,
       })
       toast.show('Conta paga. Uma coisa a menos para lembrar.')
       onClose()
@@ -88,6 +91,7 @@ export function PayForm({
             />
           </Field>
         </div>
+        <AccountField id={`${id}-account`} label="Pago com" choice={account} date={date} />
         {serverError && (
           <p role="alert" className="text-sm text-plum">
             {serverError}

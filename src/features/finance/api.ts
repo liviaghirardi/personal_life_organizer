@@ -1,4 +1,9 @@
 import type {
+  AccountBalance,
+  AccountTransfer,
+  AccountTransferChanges,
+  BankAccount,
+  BankAccountChanges,
   BillPlan,
   CardPurchase,
   CardPurchaseChanges,
@@ -14,6 +19,8 @@ import type {
   NewBudget,
   NewFinancialGoal,
   NewSavingsPot,
+  NewAccountTransfer,
+  NewBankAccount,
   NewBillPlan,
   NewTransaction,
   RecurringBill,
@@ -391,5 +398,66 @@ export async function updateCardPurchase(id: string, changes: CardPurchaseChange
 
 export async function deleteCardPurchase(id: string): Promise<void> {
   const { error } = await supabase.from('card_purchases').delete().eq('id', id)
+  if (error) throw error
+}
+
+/** Contas bancárias, com a principal primeiro. */
+export async function fetchAccounts(): Promise<BankAccount[]> {
+  const { data, error } = await supabase
+    .from('bank_accounts')
+    .select('*')
+    .order('is_default', { ascending: false })
+    .order('name')
+  if (error) throw error
+  return data
+}
+
+/** Saldo de cada conta até o dia; lançamentos futuros ainda não contam. */
+export async function fetchAccountBalances(until: ISODate): Promise<AccountBalance[]> {
+  const { data, error } = await supabase.rpc('account_balances', { p_until: until })
+  if (error) throw error
+  return data
+}
+
+export async function createAccount(values: NewBankAccount): Promise<void> {
+  const { error } = await supabase.from('bank_accounts').insert(values)
+  if (error) throw error
+}
+
+export async function updateAccount(id: string, changes: BankAccountChanges): Promise<void> {
+  const { error } = await supabase.from('bank_accounts').update(changes).eq('id', id)
+  if (error) throw error
+}
+
+/** Exclui a conta; os lançamentos ficam sem conta. */
+export async function deleteAccount(id: string): Promise<void> {
+  const { error } = await supabase.from('bank_accounts').delete().eq('id', id)
+  if (error) throw error
+}
+
+export async function fetchTransfers(from: ISODate, to: ISODate): Promise<AccountTransfer[]> {
+  const { data, error } = await supabase
+    .from('account_transfers')
+    .select('*')
+    .gte('occurred_on', from)
+    .lte('occurred_on', to)
+    .order('occurred_on', { ascending: false })
+    .order('created_at', { ascending: false })
+  if (error) throw error
+  return data
+}
+
+export async function createTransfer(values: NewAccountTransfer): Promise<void> {
+  const { error } = await supabase.from('account_transfers').insert(values)
+  if (error) throw error
+}
+
+export async function updateTransfer(id: string, changes: AccountTransferChanges): Promise<void> {
+  const { error } = await supabase.from('account_transfers').update(changes).eq('id', id)
+  if (error) throw error
+}
+
+export async function deleteTransfer(id: string): Promise<void> {
+  const { error } = await supabase.from('account_transfers').delete().eq('id', id)
   if (error) throw error
 }

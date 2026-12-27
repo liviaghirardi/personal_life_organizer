@@ -24,6 +24,7 @@ const tx = (overrides: Partial<Transaction> = {}): Transaction => ({
   occurred_on: TODAY,
   notes: null,
   goal_id: null,
+  account_id: null,
   is_reserve: false,
   pot_id: null,
   bill_id: null,
@@ -64,6 +65,9 @@ beforeEach(() => {
   mocked.fetchBills.mockResolvedValue([])
   mocked.fetchBillPayments.mockResolvedValue([])
   mocked.fetchBillPlans.mockResolvedValue([])
+  mocked.fetchAccounts.mockResolvedValue([])
+  mocked.fetchAccountBalances.mockResolvedValue([])
+  mocked.fetchTransfers.mockResolvedValue([])
   mocked.fetchCards.mockResolvedValue([])
   mocked.fetchCardPurchases.mockResolvedValue([])
   mocked.fetchBudgets.mockResolvedValue([])

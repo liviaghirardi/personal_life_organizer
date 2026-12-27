@@ -1,8 +1,9 @@
 import { ArrowLeft, Plus } from 'lucide-react'
 import { useState } from 'react'
-import { Link } from 'react-router'
+import { Link, useSearchParams } from 'react-router'
 import { todayISO } from '../../lib/dates'
 import type { Transaction } from '../../lib/db'
+import { Field, field } from '../studies/Field'
 import {
   categoryKey,
   categoryTotals,
@@ -17,6 +18,7 @@ import {
   transactionsOfMonth,
 } from './finance'
 import {
+  useAccounts,
   useBills,
   useBudgets,
   useGoals,
@@ -54,15 +56,21 @@ export function MovementsPage() {
   const budgets = useBudgets()
   const goals = useGoals()
   const pots = usePots()
+  const accounts = useAccounts()
+  const [params] = useSearchParams()
+  /** '' = todas; 'sem' = lançamentos sem conta. */
+  const [account, setAccount] = useState(() => params.get('conta') ?? '')
   const [type, setType] = useState<EntryType | 'todos'>('todos')
   const [category, setCategory] = useState<string | null>(null)
   const [dialog, setDialog] = useState<{ transaction?: Transaction } | null>(null)
 
-  const queries = [transactions, bills, budgets, goals, pots]
+  const queries = [transactions, bills, budgets, goals, pots, accounts]
   const loading = queries.some((q) => q.isPending)
   const failed = queries.some((q) => q.isError)
 
-  const list = transactionsOfMonth(transactions.data ?? [], month)
+  const list = transactionsOfMonth(transactions.data ?? [], month).filter(
+    (t) => account === '' || (t.account_id ?? 'sem') === account,
+  )
   const shown = list.filter(
     (t) =>
       (type === 'todos' || entryType(t) === type) &&
@@ -135,6 +143,27 @@ export function MovementsPage() {
         <p className="text-muted">Carregando…</p>
       ) : (
         <>
+          {(accounts.data ?? []).length > 0 && (
+            <div className="max-w-xs">
+              <Field id="filtro-conta" label="Conta">
+                <select
+                  id="filtro-conta"
+                  value={account}
+                  onChange={(e) => setAccount(e.target.value)}
+                  className={field}
+                >
+                  <option value="">Todas</option>
+                  {(accounts.data ?? []).map((a) => (
+                    <option key={a.id} value={a.id}>
+                      {a.name}
+                    </option>
+                  ))}
+                  <option value="sem">Sem conta</option>
+                </select>
+              </Field>
+            </div>
+          )}
+
           <SummaryCards summary={summarizeMonth(list, month)} />
 
           <div role="group" aria-label="Mostrar" className="flex flex-wrap gap-2">
@@ -176,7 +205,9 @@ export function MovementsPage() {
             {shown.length === 0 ? (
               <p className="mt-3 text-sm text-muted">
                 {list.length === 0
-                  ? 'Nada registrado neste mês.'
+                  ? account === ''
+                    ? 'Nada registrado neste mês.'
+                    : 'Nada nesta conta neste mês.'
                   : 'Nenhum lançamento com esse filtro neste mês.'}
               </p>
             ) : (
