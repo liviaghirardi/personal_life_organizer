@@ -6,6 +6,7 @@ import { setPin, lock } from '../pin/pin'
 import { lookupsOf, moduleFiles, TABLE_NAMES, toCsv, toJson } from './backup'
 import * as backupApi from './backupApi'
 
+vi.mock('../google-calendar/api')
 vi.mock('./api')
 vi.mock('./backupApi')
 vi.mock('../items/api')

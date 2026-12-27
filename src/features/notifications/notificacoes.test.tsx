@@ -8,6 +8,7 @@ import * as settingsApi from '../settings/api'
 import * as api from './api'
 import { forgetPushDevice } from './push'
 
+vi.mock('../google-calendar/api')
 vi.mock('./api')
 vi.mock('../settings/api')
 vi.mock('../items/api')

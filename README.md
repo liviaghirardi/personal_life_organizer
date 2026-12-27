@@ -62,6 +62,22 @@ npx supabase functions deploy send-notifications --use-api
 
 Ela usa dois segredos do projeto, `VAPID_PUBLIC_KEY` e `VAPID_PRIVATE_KEY`; a pública é a mesma de `src/features/notifications/push.ts`. Trocar o par exige trocar nos dois lugares, e cada aparelho se inscreve de novo ao abrir o app.
 
+## Google Agenda
+
+Em Configurações > Google Agenda dá para enviar os eventos do LUNÉ (`kind = 'evento'`) para uma agenda própria, chamada LUNÉ, dentro do Google Agenda. É mão única: o que mudar no Google não volta. Desligar apaga essa agenda no Google.
+
+Um gatilho em `items` marca que algo mudou, e o `pg_cron` chama a Edge Function `supabase/functions/google-calendar`, que compara e envia só as diferenças. O acesso ao Google fica no Vault do Supabase.
+
+Configuração, uma vez só, no mesmo projeto do Google Cloud usado no login:
+
+1. **APIs e serviços > Biblioteca:** ativar a Google Calendar API.
+2. **Google Auth Platform > Acesso a dados:** adicionar o escopo `https://www.googleapis.com/auth/calendar.app.created`.
+3. **Google Auth Platform > Público-alvo:** publicar o app. Em modo de teste, o Google derruba o acesso a cada 7 dias.
+4. **Clientes > o cliente do login > URIs de redirecionamento autorizados:** adicionar `https://lune-jade-sigma.vercel.app/configuracoes/google-agenda` e `http://localhost:5173/configuracoes/google-agenda`. Os previews dos PRs não conectam.
+5. **Supabase > Edge Functions > Secrets:** criar `GOOGLE_CLIENT_ID` e `GOOGLE_CLIENT_SECRET`, com os dados desse cliente.
+
+A função é publicada com `npx supabase functions deploy google-calendar --use-api`.
+
 ## Como rodar
 
 Requer Node.js 22 ou mais recente.

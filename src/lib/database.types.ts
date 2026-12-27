@@ -2583,6 +2583,7 @@ export type Database = {
         }
       }
       default_account_id: { Args: Record<PropertyKey, never>; Returns: string }
+      google_calendar_status: { Args: Record<PropertyKey, never>; Returns: Json }
       delete_push_subscription: {
         Args: { p_endpoint: string }
         Returns: undefined

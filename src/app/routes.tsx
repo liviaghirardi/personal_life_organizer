@@ -10,6 +10,7 @@ import { FinancePage } from '../features/finance/FinancePage'
 import { MovementsPage } from '../features/finance/MovementsPage'
 import { GoalPage } from '../features/goals/GoalPage'
 import { GoalsPage } from '../features/goals/GoalsPage'
+import { GoogleReturnPage } from '../features/google-calendar/GoogleReturnPage'
 import { HabitsPage } from '../features/habits/HabitsPage'
 import { HealthPage } from '../features/health/HealthPage'
 import { BookPage } from '../features/library/BookPage'
@@ -83,6 +84,7 @@ export const routes: RouteObject[] = [
           { path: 'compras', element: <ShoppingPage /> },
           { path: 'caixa-de-entrada', element: <InboxPage /> },
           { path: 'configuracoes', element: <SettingsPage /> },
+          { path: 'configuracoes/google-agenda', element: <GoogleReturnPage /> },
           { path: 'mais', element: <MorePage /> },
           { path: '*', element: <NotFoundPage /> },
         ],
