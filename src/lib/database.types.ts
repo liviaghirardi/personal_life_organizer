@@ -2408,7 +2408,6 @@ export type Database = {
           balance: number
         }[]
       }
-      delete_push_subscription: { Args: { p_endpoint: string }; Returns: undefined }
       add_water: {
         Args: { p_day: string; p_delta_ml: number }
         Returns: {
@@ -2440,6 +2439,14 @@ export type Database = {
       card_invoice_total: {
         Args: { p_card_id: string; p_date: string }
         Returns: number
+      }
+      claim_notification: {
+        Args: {
+          p_scheduled_for: string
+          p_source_id: string
+          p_user_id: string
+        }
+        Returns: boolean
       }
       create_card_bill: {
         Args: {
@@ -2576,6 +2583,11 @@ export type Database = {
         }
       }
       default_account_id: { Args: Record<PropertyKey, never>; Returns: string }
+      delete_push_subscription: {
+        Args: { p_endpoint: string }
+        Returns: undefined
+      }
+      drop_push_subscription: { Args: { p_id: string }; Returns: undefined }
       enable_review_reminder: {
         Args: { p_first: string }
         Returns: {
@@ -2663,6 +2675,16 @@ export type Database = {
       purchase_wishlist_item: {
         Args: { p_amount?: number; p_id: string; p_on?: string }
         Returns: string
+      }
+      push_secret_matches: { Args: { p_secret: string }; Returns: boolean }
+      push_targets: { Args: Record<PropertyKey, never>; Returns: Json }
+      release_notification: {
+        Args: {
+          p_scheduled_for: string
+          p_source_id: string
+          p_user_id: string
+        }
+        Returns: undefined
       }
       review_is_done: { Args: { p_item_id: string }; Returns: boolean }
       save_push_subscription: {
