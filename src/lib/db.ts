@@ -179,6 +179,7 @@ export type RecurringBillWithItem = RecurringBill & {
 export type Project = Table<'projects'>['Row']
 export type NewProject = Table<'projects'>['Insert']
 export type ProjectChanges = Table<'projects'>['Update']
+export type ProjectStatus = PublicSchema['Enums']['project_status']
 export type ProjectTask = Table<'project_tasks'>['Row']
 export type NewProjectTask = Table<'project_tasks'>['Insert']
 export type ProjectTaskChanges = Table<'project_tasks'>['Update']
