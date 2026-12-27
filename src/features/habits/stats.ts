@@ -65,7 +65,7 @@ export function habitStreak(
   return streak
 }
 
-function isDaily(habit: Item) {
+export function isDaily(habit: Pick<Item, 'rrule'>) {
   const repeat = parseRRule(habit.rrule)
   return repeat?.freq === 'DAILY' && repeat.interval === 1
 }

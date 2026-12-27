@@ -1,6 +1,6 @@
 import { ChevronLeft, ChevronRight, Plus, Star } from 'lucide-react'
 import { useState } from 'react'
-import { useSearchParams } from 'react-router'
+import { Link, useSearchParams } from 'react-router'
 import { todayISO } from '../../lib/dates'
 import type { GoalPeriod } from '../../lib/db'
 import { addMonths, type MonthKey } from '../finance/finance'
@@ -48,6 +48,13 @@ export function GoalsPage() {
           </h1>
         </div>
         <div className="flex items-center gap-1">
+          <Link
+            to={`/metas/conquistas?mes=${month}`}
+            className="mr-2 flex min-h-11 items-center gap-2 rounded-xl border border-line bg-surface px-4 text-sm font-medium hover:border-soft-lilac"
+          >
+            <Star size={16} strokeWidth={1.6} aria-hidden="true" className="text-orchid" />
+            Conquistas
+          </Link>
           <button
             type="button"
             onClick={() => go(addMonths(month, -12))}
