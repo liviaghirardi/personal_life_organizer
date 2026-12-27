@@ -174,3 +174,32 @@ export type NewBillPlan = Table<'bill_plans'>['Insert']
 export type RecurringBillWithItem = RecurringBill & {
   item: Pick<Item, 'id' | 'date' | 'rrule' | 'archived_at'> | null
 }
+
+// Projetos pessoais
+export type Project = Table<'projects'>['Row']
+export type NewProject = Table<'projects'>['Insert']
+export type ProjectChanges = Table<'projects'>['Update']
+export type ProjectTask = Table<'project_tasks'>['Row']
+export type NewProjectTask = Table<'project_tasks'>['Insert']
+export type ProjectTaskChanges = Table<'project_tasks'>['Update']
+
+// Biblioteca
+export type Book = Table<'books'>['Row']
+export type NewBook = Table<'books'>['Insert']
+export type BookChanges = Table<'books'>['Update']
+export type ReadingLog = Table<'reading_logs'>['Row']
+export type NewReadingLog = Table<'reading_logs'>['Insert']
+export type ReadingLogChanges = Table<'reading_logs'>['Update']
+
+// Metas e objetivos
+export type Goal = Table<'goals'>['Row']
+export type NewGoal = Table<'goals'>['Insert']
+export type GoalChanges = Table<'goals'>['Update']
+export type GoalCheckin = Table<'goal_checkins'>['Row']
+export type NewGoalCheckin = Table<'goal_checkins'>['Insert']
+export type GoalCheckinChanges = Table<'goal_checkins'>['Update']
+
+// Diário pessoal
+export type JournalEntry = Table<'journal_entries'>['Row']
+export type NewJournalEntry = Table<'journal_entries'>['Insert']
+export type JournalEntryChanges = Table<'journal_entries'>['Update']

@@ -216,6 +216,55 @@ export type Database = {
           },
         ]
       }
+      books: {
+        Row: {
+          author: string | null
+          color: string
+          created_at: string
+          finished_on: string | null
+          id: string
+          notes: string | null
+          rating: number | null
+          started_on: string | null
+          status: Database["public"]["Enums"]["book_status"]
+          title: string
+          total_pages: number | null
+          updated_at: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          author?: string | null
+          color?: string
+          created_at?: string
+          finished_on?: string | null
+          id?: string
+          notes?: string | null
+          rating?: number | null
+          started_on?: string | null
+          status?: Database["public"]["Enums"]["book_status"]
+          title: string
+          total_pages?: number | null
+          updated_at?: string
+          user_id?: string
+        }
+        Update: {
+          author?: string | null
+          color?: string
+          created_at?: string
+          finished_on?: string | null
+          id?: string
+          notes?: string | null
+          rating?: number | null
+          started_on?: string | null
+          status?: Database["public"]["Enums"]["book_status"]
+          title?: string
+          total_pages?: number | null
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
       budgets: {
         Row: {
           category: string
@@ -857,6 +906,131 @@ export type Database = {
         }
         Relationships: []
       }
+      goal_checkins: {
+        Row: {
+          checked_on: string
+          created_at: string
+          goal_id: string
+          id: string
+          note: string | null
+          updated_at: string
+          user_id: string
+          value: number | null
+        }
+        ComputedFields: never
+        Insert: {
+          checked_on?: string
+          created_at?: string
+          goal_id: string
+          id?: string
+          note?: string | null
+          updated_at?: string
+          user_id?: string
+          value?: number | null
+        }
+        Update: {
+          checked_on?: string
+          created_at?: string
+          goal_id?: string
+          id?: string
+          note?: string | null
+          updated_at?: string
+          user_id?: string
+          value?: number | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "goal_checkins_goal_fk"
+            columns: ["goal_id", "user_id"]
+            isOneToOne: false
+            referencedRelation: "goals"
+            referencedColumns: ["id", "user_id"]
+          },
+        ]
+      }
+      goals: {
+        Row: {
+          achieved_on: string | null
+          area: Database["public"]["Enums"]["item_area"]
+          created_at: string
+          description: string | null
+          financial_goal_id: string | null
+          habit_item_id: string | null
+          id: string
+          parent_id: string | null
+          period: Database["public"]["Enums"]["goal_period"]
+          period_start: string
+          position: number
+          source: Database["public"]["Enums"]["goal_source"]
+          target_value: number | null
+          title: string
+          unit: string | null
+          updated_at: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          achieved_on?: string | null
+          area?: Database["public"]["Enums"]["item_area"]
+          created_at?: string
+          description?: string | null
+          financial_goal_id?: string | null
+          habit_item_id?: string | null
+          id?: string
+          parent_id?: string | null
+          period: Database["public"]["Enums"]["goal_period"]
+          period_start: string
+          position?: number
+          source?: Database["public"]["Enums"]["goal_source"]
+          target_value?: number | null
+          title: string
+          unit?: string | null
+          updated_at?: string
+          user_id?: string
+        }
+        Update: {
+          achieved_on?: string | null
+          area?: Database["public"]["Enums"]["item_area"]
+          created_at?: string
+          description?: string | null
+          financial_goal_id?: string | null
+          habit_item_id?: string | null
+          id?: string
+          parent_id?: string | null
+          period?: Database["public"]["Enums"]["goal_period"]
+          period_start?: string
+          position?: number
+          source?: Database["public"]["Enums"]["goal_source"]
+          target_value?: number | null
+          title?: string
+          unit?: string | null
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "goals_financial_fk"
+            columns: ["financial_goal_id", "user_id"]
+            isOneToOne: false
+            referencedRelation: "financial_goals"
+            referencedColumns: ["id", "user_id"]
+          },
+          {
+            foreignKeyName: "goals_habit_fk"
+            columns: ["habit_item_id", "user_id"]
+            isOneToOne: false
+            referencedRelation: "items"
+            referencedColumns: ["id", "user_id"]
+          },
+          {
+            foreignKeyName: "goals_parent_fk"
+            columns: ["parent_id", "user_id"]
+            isOneToOne: false
+            referencedRelation: "goals"
+            referencedColumns: ["id", "user_id"]
+          },
+        ]
+      }
       grades: {
         Row: {
           course_id: string
@@ -1021,6 +1195,49 @@ export type Database = {
           reminder_minutes?: number | null
           rrule?: string | null
           start_time?: string | null
+          title?: string
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
+      journal_entries: {
+        Row: {
+          content: NonNullable<Json>
+          content_text: string
+          created_at: string
+          entry_date: string
+          id: string
+          is_important: boolean
+          search: unknown
+          tags: string[]
+          title: string
+          updated_at: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          content?: NonNullable<Json>
+          content_text?: string
+          created_at?: string
+          entry_date?: string
+          id?: string
+          is_important?: boolean
+          search?: never
+          tags?: string[]
+          title?: string
+          updated_at?: string
+          user_id?: string
+        }
+        Update: {
+          content?: NonNullable<Json>
+          content_text?: string
+          created_at?: string
+          entry_date?: string
+          id?: string
+          is_important?: boolean
+          search?: never
+          tags?: string[]
           title?: string
           updated_at?: string
           user_id?: string
@@ -1315,6 +1532,101 @@ export type Database = {
         }
         Relationships: []
       }
+      project_tasks: {
+        Row: {
+          created_at: string
+          done_on: string | null
+          id: string
+          item_id: string | null
+          position: number
+          project_id: string
+          title: string
+          updated_at: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          done_on?: string | null
+          id?: string
+          item_id?: string | null
+          position?: number
+          project_id: string
+          title: string
+          updated_at?: string
+          user_id?: string
+        }
+        Update: {
+          created_at?: string
+          done_on?: string | null
+          id?: string
+          item_id?: string | null
+          position?: number
+          project_id?: string
+          title?: string
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "project_tasks_item_fk"
+            columns: ["item_id", "user_id"]
+            isOneToOne: false
+            referencedRelation: "items"
+            referencedColumns: ["id", "user_id"]
+          },
+          {
+            foreignKeyName: "project_tasks_project_fk"
+            columns: ["project_id", "user_id"]
+            isOneToOne: false
+            referencedRelation: "projects"
+            referencedColumns: ["id", "user_id"]
+          },
+        ]
+      }
+      projects: {
+        Row: {
+          completed_on: string | null
+          created_at: string
+          description: string | null
+          id: string
+          name: string
+          position: number
+          status: Database["public"]["Enums"]["project_status"]
+          tags: string[]
+          target_date: string | null
+          updated_at: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          completed_on?: string | null
+          created_at?: string
+          description?: string | null
+          id?: string
+          name: string
+          position?: number
+          status?: Database["public"]["Enums"]["project_status"]
+          tags?: string[]
+          target_date?: string | null
+          updated_at?: string
+          user_id?: string
+        }
+        Update: {
+          completed_on?: string | null
+          created_at?: string
+          description?: string | null
+          id?: string
+          name?: string
+          position?: number
+          status?: Database["public"]["Enums"]["project_status"]
+          tags?: string[]
+          target_date?: string | null
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
       question_logs: {
         Row: {
           correct: number
@@ -1364,6 +1676,51 @@ export type Database = {
             isOneToOne: false
             referencedRelation: "contest_topics"
             referencedColumns: ["id", "subject_id"]
+          },
+        ]
+      }
+      reading_logs: {
+        Row: {
+          book_id: string
+          created_at: string
+          id: string
+          note: string | null
+          page: number | null
+          percent: number | null
+          read_on: string
+          updated_at: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          book_id: string
+          created_at?: string
+          id?: string
+          note?: string | null
+          page?: number | null
+          percent?: number | null
+          read_on?: string
+          updated_at?: string
+          user_id?: string
+        }
+        Update: {
+          book_id?: string
+          created_at?: string
+          id?: string
+          note?: string | null
+          page?: number | null
+          percent?: number | null
+          read_on?: string
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "reading_logs_book_fk"
+            columns: ["book_id", "user_id"]
+            isOneToOne: false
+            referencedRelation: "books"
+            referencedColumns: ["id", "user_id"]
           },
         ]
       }
@@ -2387,8 +2744,11 @@ export type Database = {
       }
     }
     Enums: {
+      book_status: "quero_ler" | "lendo" | "lido"
       course_status: "cursando" | "concluida" | "trancada"
       deadline_kind: "prova" | "trabalho" | "outro"
+      goal_period: "ano" | "mes"
+      goal_source: "manual" | "habito" | "financeiro" | "leitura"
       item_area:
         | "geral"
         | "agenda"
@@ -2404,6 +2764,7 @@ export type Database = {
       notebook_tag: "aula" | "resumo" | "trabalho"
       practice_goal_unit: "minutos" | "licoes"
       practice_kind: "idioma" | "curso"
+      project_status: "ideia" | "em_andamento" | "pausado" | "concluido"
       shopping_source: "avulso" | "skincare" | "dieta"
       skincare_routine: "manha" | "noite"
       transaction_kind: "entrada" | "saida"
@@ -2538,8 +2899,11 @@ export const Constants = {
   },
   public: {
     Enums: {
+      book_status: ["quero_ler", "lendo", "lido"],
       course_status: ["cursando", "concluida", "trancada"],
       deadline_kind: ["prova", "trabalho", "outro"],
+      goal_period: ["ano", "mes"],
+      goal_source: ["manual", "habito", "financeiro", "leitura"],
       item_area: [
         "geral",
         "agenda",
@@ -2556,6 +2920,7 @@ export const Constants = {
       notebook_tag: ["aula", "resumo", "trabalho"],
       practice_goal_unit: ["minutos", "licoes"],
       practice_kind: ["idioma", "curso"],
+      project_status: ["ideia", "em_andamento", "pausado", "concluido"],
       shopping_source: ["avulso", "skincare", "dieta"],
       skincare_routine: ["manha", "noite"],
       transaction_kind: ["entrada", "saida"],

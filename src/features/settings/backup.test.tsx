@@ -71,6 +71,18 @@ describe('toCsv', () => {
     ).toContain('Inglês')
   })
 
+  it('check-ins usam a meta pessoal, não a financeira', () => {
+    const data = { goal_checkins: [{ goal_id: 'g', value: 3 }] }
+    expect(lookupsOf(data)).toEqual(['goals'])
+    expect(toCsv('goal_checkins', { ...data, goals: [{ id: 'g', title: 'Ler 12 livros' }] })).toBe(
+      '\uFEFFMeta;Alcançado até aqui\r\nLer 12 livros;3\r\n',
+    )
+  })
+
+  it('marcadores ficam numa célula só e não viram fórmula', () => {
+    expect(toCsv('projects', { projects: [{ tags: ['=1+1', 'dev'] }] })).toContain("'=1+1, dev")
+  })
+
   it('tabelas vazias e de outros módulos não viram planilha', () => {
     const files = moduleFiles('financeiro', {
       transactions: [row],
@@ -141,5 +153,5 @@ describe('cartão de cópia', () => {
 })
 
 it('todas as tabelas entram na cópia completa', () => {
-  expect(TABLE_NAMES).toHaveLength(47)
+  expect(TABLE_NAMES).toHaveLength(54)
 })

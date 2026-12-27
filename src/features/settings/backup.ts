@@ -13,6 +13,10 @@ export const MODULES = [
   { id: 'financeiro', label: 'Financeiro' },
   { id: 'saude', label: 'Saúde e autocuidado' },
   { id: 'compras', label: 'Lista de compras' },
+  { id: 'projetos', label: 'Projetos pessoais' },
+  { id: 'biblioteca', label: 'Biblioteca' },
+  { id: 'metas', label: 'Metas e objetivos' },
+  { id: 'diario', label: 'Diário pessoal' },
 ] as const
 export type ModuleId = (typeof MODULES)[number]['id']
 
@@ -96,6 +100,14 @@ export const TABLES: { [T in TableName]: TableInfo<T> } = {
   skincare_checks: { module: 'saude', file: 'skincare-feitos', key: ['step_id', 'day'] },
 
   shopping_items: { module: 'compras', file: 'lista-de-compras', key: ['id'] },
+
+  projects: { module: 'projetos', file: 'projetos', key: ['id'] },
+  project_tasks: { module: 'projetos', file: 'projetos-tarefas', key: ['id'] },
+  books: { module: 'biblioteca', file: 'livros', key: ['id'] },
+  reading_logs: { module: 'biblioteca', file: 'leituras', key: ['id'] },
+  goals: { module: 'metas', file: 'metas', key: ['id'] },
+  goal_checkins: { module: 'metas', file: 'metas-check-ins', key: ['id'] },
+  journal_entries: { module: 'diario', file: 'diario', key: ['id'], hide: ['content'] },
 }
 
 export const TABLE_NAMES = Object.keys(TABLES) as TableName[]
@@ -107,16 +119,21 @@ const REFS: Partial<Record<ColumnName, Ref>> = {
   from_account_id: { table: 'bank_accounts', label: 'name' },
   to_account_id: { table: 'bank_accounts', label: 'name' },
   bill_id: { table: 'recurring_bills', label: 'name' },
+  book_id: { table: 'books', label: 'title' },
   card_id: { table: 'credit_cards', label: 'name' },
   contest_id: { table: 'contests', label: 'name' },
   course_id: { table: 'courses', label: 'name' },
   doctor_id: { table: 'doctors', label: 'specialty' },
   exercise_id: { table: 'workout_exercises', label: 'name' },
+  financial_goal_id: { table: 'financial_goals', label: 'name' },
   goal_id: { table: 'financial_goals', label: 'name' },
+  habit_item_id: { table: 'items', label: 'title' },
   item_id: { table: 'items', label: 'title' },
   meal_id: { table: 'meals', label: 'name' },
+  parent_id: { table: 'goals', label: 'title' },
   pot_id: { table: 'savings_pots', label: 'name' },
   product_id: { table: 'skincare_products', label: 'name' },
+  project_id: { table: 'projects', label: 'name' },
   return_item_id: { table: 'items', label: 'title' },
   skincare_product_id: { table: 'skincare_products', label: 'name' },
   step_id: { table: 'skincare_steps', label: 'name' },
@@ -130,6 +147,7 @@ function refOf(table: TableName, column: string): Ref | undefined {
   if (table === 'practice_logs' && column === 'course_id') {
     return { table: 'practice_courses', label: 'name' }
   }
+  if (table === 'goal_checkins' && column === 'goal_id') return { table: 'goals', label: 'title' }
   return REFS[column as ColumnName]
 }
 
@@ -139,6 +157,7 @@ const HIDDEN = new Set(['id', 'user_id', 'position', 'color'])
 const COLUMNS: Record<ColumnName, string> = {
   account_id: 'Conta bancária',
   achieved_at: 'Alcançada em',
+  achieved_on: 'Alcançada em',
   amount: 'Valor',
   archived_at: 'Arquivado em',
   area: 'Área',
@@ -149,6 +168,7 @@ const COLUMNS: Record<ColumnName, string> = {
   bill_due_on: 'Vencimento pago',
   bill_id: 'Conta a pagar',
   board: 'Banca',
+  book_id: 'Livro',
   brand: 'Marca',
   card_id: 'Cartão',
   category: 'Categoria',
@@ -156,6 +176,7 @@ const COLUMNS: Record<ColumnName, string> = {
   certificate_path: 'Arquivo do certificado',
   changes: 'Mudanças',
   checked_at: 'Comprado em',
+  checked_on: 'Data',
   closing_day: 'Dia do fechamento',
   code: 'Código',
   color: 'Cor',
@@ -178,11 +199,13 @@ const COLUMNS: Record<ColumnName, string> = {
   due_day: 'Dia do vencimento',
   due_on: 'Vencimento',
   end_time: 'Fim',
+  entry_date: 'Data',
   exam_date: 'Data da prova',
   exercise_id: 'Exercício na ficha',
   exercise_name: 'Exercício',
   expires_on: 'Validade',
   extra_reminder_minutes: 'Outros lembretes (min antes)',
+  financial_goal_id: 'Meta financeira',
   finished_on: 'Terminou em',
   first_invoice: 'Primeira fatura',
   from_account_id: 'Sai de',
@@ -192,6 +215,7 @@ const COLUMNS: Record<ColumnName, string> = {
   goal_ml: 'Meta (ml)',
   goal_unit: 'Unidade da meta',
   graded_on: 'Data da nota',
+  habit_item_id: 'Hábito',
   hours: 'Horas',
   id: 'Id',
   installments: 'Parcelas',
@@ -199,6 +223,7 @@ const COLUMNS: Record<ColumnName, string> = {
   interval_days: 'Intervalo (dias)',
   interval_months: 'Intervalo (meses)',
   is_default: 'Principal',
+  is_important: 'Momento importante',
   is_priority: 'Prioridade',
   is_reserve: 'Reserva',
   item_id: 'Item na agenda',
@@ -226,10 +251,15 @@ const COLUMNS: Record<ColumnName, string> = {
   on_date: 'Data',
   opened_on: 'Aberto em',
   organization: 'Órgão',
+  page: 'Página',
   page_date: 'Data',
   pao_months: 'Dura aberto (meses)',
   params: 'Opções',
+  parent_id: 'Meta do ano',
   passing_grade: 'Média para passar',
+  percent: 'Porcentagem',
+  period: 'Período',
+  period_start: 'Início do período',
   planned_on: 'Pagar em',
   platform: 'Plataforma',
   position: 'Posição',
@@ -240,9 +270,12 @@ const COLUMNS: Record<ColumnName, string> = {
   priority: 'Prioridade',
   product_id: 'Produto',
   progress: 'Progresso (%)',
+  project_id: 'Projeto',
   purchased_at: 'Comprado em',
   purchased_on: 'Data da compra',
   quantity: 'Quantidade',
+  rating: 'Nota',
+  read_on: 'Data',
   received_on: 'Recebido em',
   remind_at: 'Lembrar em',
   reminder_minutes: 'Lembrete (min antes)',
@@ -262,6 +295,7 @@ const COLUMNS: Record<ColumnName, string> = {
   source: 'Origem',
   specialty: 'Especialidade',
   start_time: 'Início',
+  started_on: 'Começou em',
   starting_amount: 'Valor inicial',
   starting_on: 'Valor inicial em',
   status: 'Situação',
@@ -272,10 +306,12 @@ const COLUMNS: Record<ColumnName, string> = {
   study_minutes: 'Minutos de estudo por dia (de segunda a domingo)',
   subject_id: 'Matéria',
   tag: 'Marcador',
+  tags: 'Marcadores',
   target_amount: 'Valor da meta',
   target_date: 'Prazo',
   target_reps: 'Repetições previstas',
   target_sets: 'Séries previstas',
+  target_value: 'Quanto quer alcançar',
   teacher: 'Professor(a)',
   term: 'Período',
   theme: 'Tema',
@@ -284,11 +320,14 @@ const COLUMNS: Record<ColumnName, string> = {
   to_improve: 'A melhorar',
   topic_id: 'Tópico',
   topic_minutes: 'Minutos por tópico',
+  total_pages: 'Páginas',
   transaction_id: 'Lançamento',
   undone_at: 'Desfeito em',
+  unit: 'Unidade',
   updated_at: 'Alterado em',
   url: 'Link',
   user_id: 'Usuário',
+  value: 'Alcançado até aqui',
   water_goal_ml: 'Meta de água (ml)',
   week_start: 'Semana de',
   weekday: 'Dia da semana (0 = segunda)',
@@ -323,7 +362,7 @@ function cell(value: unknown): string {
   if (typeof value === 'boolean') return value ? 'Sim' : 'Não'
   // Vírgula nos decimais, como o Excel e o Planilhas em português esperam.
   if (typeof value === 'number') return String(value).replace('.', ',')
-  if (Array.isArray(value)) return quote(value.map(String).join(', '))
+  if (Array.isArray(value)) return cell(value.map(String).join(', '))
   const text = typeof value === 'string' ? value : JSON.stringify(value)
   if (TIMESTAMP.test(text)) {
     const d = new Date(text)
