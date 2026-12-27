@@ -2197,7 +2197,7 @@ export type Database = {
           isSetofReturn: false
         }
       }
-      default_account_id: { Args: never; Returns: string }
+      default_account_id: { Args: Record<PropertyKey, never>; Returns: string }
       enable_review_reminder: {
         Args: { p_first: string }
         Returns: {
