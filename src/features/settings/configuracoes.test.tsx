@@ -7,6 +7,7 @@ import * as itemsApi from '../items/api'
 import * as practiceApi from '../practice/api'
 import * as api from './api'
 
+vi.mock('../google-calendar/api')
 vi.mock('./api')
 vi.mock('../items/api')
 vi.mock('../inbox/api')

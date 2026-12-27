@@ -454,6 +454,10 @@
     "send-notifications": {
       "verify_jwt": false,
     },
+    // Atende o app e o pg_cron: a própria função confere o login ou o segredo.
+    "google-calendar": {
+      "verify_jwt": false,
+    },
   },
 
   "edge_runtime": {

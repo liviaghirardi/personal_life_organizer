@@ -7,6 +7,7 @@ import * as inboxApi from '../inbox/api'
 import * as settingsApi from '../settings/api'
 import { hasPin, lock, setPin } from './pin'
 
+vi.mock('../google-calendar/api')
 vi.mock('../finance/api')
 vi.mock('../health/api')
 vi.mock('../inbox/api')

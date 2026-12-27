@@ -31,7 +31,8 @@
   "include": [
     "src",
     "supabase/functions/send-notifications/run.ts",
-    "supabase/functions/send-notifications/*.test.ts"
+    "supabase/functions/google-calendar/google.ts",
+    "supabase/functions/*/*.test.ts"
   ],
   // Lê um arquivo do disco: usa os tipos do Node (tsconfig.node.json).
   "exclude": ["src/features/notifications/push-sw.test.ts"]
