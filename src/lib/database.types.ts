@@ -2526,6 +2526,26 @@ export type Database = {
           isSetofReturn: false
         }
       }
+      create_project_task: {
+        Args: { p_date?: string; p_project_id: string; p_title: string }
+        Returns: {
+          created_at: string
+          done_on: string | null
+          id: string
+          item_id: string | null
+          position: number
+          project_id: string
+          title: string
+          updated_at: string
+          user_id: string
+        }
+        SetofOptions: {
+          from: "*"
+          to: "project_tasks"
+          isOneToOne: true
+          isSetofReturn: false
+        }
+      }
       create_recurring_bill: {
         Args: {
           p_amount: number
@@ -2588,6 +2608,15 @@ export type Database = {
         Returns: boolean
       }
       month_last_day: { Args: { p_date: string }; Returns: string }
+      move_project: {
+        Args: {
+          p_before?: string
+          p_id: string
+          p_status: Database["public"]["Enums"]["project_status"]
+          p_today: string
+        }
+        Returns: undefined
+      }
       next_free_day: {
         Args: { p_day: string; p_days_off: string[]; p_minutes: number[] }
         Returns: string
@@ -2710,6 +2739,26 @@ export type Database = {
         SetofOptions: {
           from: "*"
           to: "recurring_bills"
+          isOneToOne: true
+          isSetofReturn: false
+        }
+      }
+      update_project_task: {
+        Args: { p_date?: string; p_id: string; p_title: string }
+        Returns: {
+          created_at: string
+          done_on: string | null
+          id: string
+          item_id: string | null
+          position: number
+          project_id: string
+          title: string
+          updated_at: string
+          user_id: string
+        }
+        SetofOptions: {
+          from: "*"
+          to: "project_tasks"
           isOneToOne: true
           isSetofReturn: false
         }

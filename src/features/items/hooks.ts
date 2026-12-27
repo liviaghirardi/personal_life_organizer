@@ -9,6 +9,8 @@ export const itemKeys = {
   all: ['items'] as const,
   lists: ['items', 'list'] as const,
   list: (filter: ItemsFilter = {}) => ['items', 'list', filter] as const,
+  /** Projetos: as tarefas com data são itens da agenda. */
+  projects: ['items', 'projects'] as const,
   completionsAll: ['item_completions'] as const,
   completions: (range: DateRange) => ['item_completions', range] as const,
 }
@@ -180,6 +182,7 @@ const toggleCompletion = offlineAction('items.toggle', {
   onError: (_err, _vars, snapshot, { client }) => restore(client, snapshot),
   onSettled: (_data, _err, _vars, _ctx, { client }) => {
     void client.invalidateQueries({ queryKey: itemKeys.completionsAll })
+    void client.invalidateQueries({ queryKey: itemKeys.projects })
     void client.invalidateQueries({ queryKey: financeKey })
   },
 })
