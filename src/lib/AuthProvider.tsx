@@ -1,5 +1,6 @@
 import type { Session } from '@supabase/supabase-js'
 import { type ReactNode, useEffect, useState } from 'react'
+import { forgetPushDevice } from '../features/notifications/push'
 import { AuthContext, type AuthState } from './auth'
 import { readStoredSession } from './storedSession'
 import { supabase } from './supabase'
@@ -47,6 +48,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       if (error) throw error
     },
     async signOut() {
+      await forgetPushDevice()
       const { error } = await supabase.auth.signOut()
       if (error) throw error
     },

@@ -4,6 +4,7 @@ import { Link, NavLink, Outlet, useLocation } from 'react-router'
 import { useInbox } from '../features/inbox/hooks'
 import { QuickCapture } from '../features/inbox/QuickCapture'
 import { ItemEditorProvider } from '../features/items/ItemEditorProvider'
+import { PushSync } from '../features/notifications/PushSync'
 import { useAutoLock } from '../features/pin/hooks'
 import { useMe } from '../features/settings/hooks'
 import { ThemeSync } from '../features/settings/ThemeSync'
@@ -31,6 +32,7 @@ export function AppLayout() {
   return (
     <ToastProvider>
       <ThemeSync />
+      <PushSync />
       <ItemEditorProvider>
         <Shell />
       </ItemEditorProvider>

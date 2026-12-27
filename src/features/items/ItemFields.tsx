@@ -1,6 +1,7 @@
 import type { ReactNode } from 'react'
 import { todayISO } from '../../lib/dates'
 import type { ItemKind } from '../../lib/db'
+import { ReminderPushHint } from '../notifications/ReminderPushHint'
 import { AREA_LABELS, AREAS } from './areas'
 import {
   fieldId,
@@ -57,9 +58,10 @@ export function ItemFields({ id, draft, errors, onChange, full = false }: ItemFi
         {errors[key]}
       </p>
     ) : null
-  // Um hábito novo já vem repetindo todo dia, a partir de hoje.
+  // Um hábito novo já vem repetindo todo dia, a partir de hoje; um lembrete, avisando na hora.
   function chooseKind(k: ItemKind) {
     onChange('kind', k)
+    if (k === 'lembrete' && draft.reminderMinutes === null) onChange('reminderMinutes', 0)
     if (k !== 'habito') return
     if (!draft.rrule) onChange('rrule', 'FREQ=DAILY')
     if (!draft.date) onChange('date', todayISO())
@@ -198,6 +200,7 @@ export function ItemFields({ id, draft, errors, onChange, full = false }: ItemFi
             ))}
           </select>
           {err('reminder')}
+          {draft.reminderMinutes !== null && <ReminderPushHint />}
         </Field>
       )}
 

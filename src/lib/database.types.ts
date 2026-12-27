@@ -2408,6 +2408,7 @@ export type Database = {
           balance: number
         }[]
       }
+      delete_push_subscription: { Args: { p_endpoint: string }; Returns: undefined }
       add_water: {
         Args: { p_day: string; p_delta_ml: number }
         Returns: {
@@ -2664,6 +2665,15 @@ export type Database = {
         Returns: string
       }
       review_is_done: { Args: { p_item_id: string }; Returns: boolean }
+      save_push_subscription: {
+        Args: {
+          p_auth: string
+          p_endpoint: string
+          p_p256dh: string
+          p_time_zone: string
+        }
+        Returns: undefined
+      }
       search_notebook: {
         Args: {
           p_limit?: number
