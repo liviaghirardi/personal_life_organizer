@@ -1,5 +1,6 @@
 import { useQueryClient } from '@tanstack/react-query'
 import { useEffect, useRef } from 'react'
+import { forgetAllUnsaved } from '../features/diary/unsaved'
 import { useAuth } from './auth'
 
 /** Limpa o cache quando a conta muda (logout ou outra pessoa entrando no mesmo aparelho). */
@@ -11,7 +12,10 @@ export function ClearCacheOnUserChange() {
   useEffect(() => {
     if (loading) return
     const current = user?.id ?? null
-    if (previous.current !== undefined && previous.current !== current) qc.clear()
+    if (previous.current !== undefined && previous.current !== current) {
+      qc.clear()
+      forgetAllUnsaved()
+    }
     previous.current = current
   }, [user?.id, loading, qc])
 
