@@ -185,6 +185,7 @@ export type NewProjectTask = Table<'project_tasks'>['Insert']
 export type ProjectTaskChanges = Table<'project_tasks'>['Update']
 
 // Biblioteca
+export type BookStatus = PublicSchema['Enums']['book_status']
 export type Book = Table<'books'>['Row']
 export type NewBook = Table<'books'>['Insert']
 export type BookChanges = Table<'books'>['Update']
