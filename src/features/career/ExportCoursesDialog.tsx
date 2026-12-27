@@ -1,5 +1,6 @@
 import { Copy, Download } from 'lucide-react'
 import { useId, useState } from 'react'
+import { downloadFile } from '../../lib/download'
 import type { CareerCourse } from '../../lib/db'
 import { Dialog } from '../../ui/Dialog'
 import { useToast } from '../../ui/useToast'
@@ -38,13 +39,7 @@ export function ExportCoursesDialog({
   function download() {
     const md = format === 'markdown'
     const type = md ? 'text/markdown;charset=utf-8' : 'text/plain;charset=utf-8'
-    const url = URL.createObjectURL(new Blob([text], { type }))
-    const link = document.createElement('a')
-    link.href = url
-    link.download = md ? 'cursos.md' : 'cursos.txt'
-    link.click()
-    // Espera o navegador começar a baixar antes de soltar o arquivo.
-    setTimeout(() => URL.revokeObjectURL(url), 10_000)
+    downloadFile(md ? 'cursos.md' : 'cursos.txt', text, type)
   }
 
   return (
