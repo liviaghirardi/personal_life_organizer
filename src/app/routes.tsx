@@ -1,4 +1,5 @@
 import { Outlet, type RouteObject } from 'react-router'
+import { AchievementsPage } from '../features/achievements/AchievementsPage'
 import { AgendaPage } from '../features/agenda/AgendaPage'
 import { LoginPage } from '../features/auth/LoginPage'
 import { AccountsPage } from '../features/finance/AccountsPage'
@@ -72,6 +73,7 @@ export const routes: RouteObject[] = [
           { path: 'biblioteca', element: <LibraryPage /> },
           { path: 'biblioteca/:id', element: <BookPage /> },
           { path: 'metas', element: <GoalsPage /> },
+          { path: 'metas/conquistas', element: <AchievementsPage /> },
           { path: 'metas/:id', element: <GoalPage /> },
           { path: 'habitos', element: <HabitsPage /> },
           { path: 'revisao', element: <ReviewPage /> },

@@ -163,7 +163,7 @@ export function FinishForm({ book, onClose }: { book: BookWithLogs; onClose: () 
         id: book.id,
         changes: { status: 'lido', finished_on: finished, rating },
       })
-      toast.show('Mais um livro lido!')
+      toast.show('Livro lido. Mais uma estrela no seu mural!')
       onClose()
     } catch {
       setFailed(true)

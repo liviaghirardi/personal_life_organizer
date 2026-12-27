@@ -13,6 +13,7 @@ import { Link } from 'react-router'
 import { todayISO, weekdayIndex } from '../../lib/dates'
 import type { Item } from '../../lib/db'
 import { useToast } from '../../ui/useToast'
+import { addMonths, monthLabel } from '../finance/finance'
 import { useInbox } from '../inbox/hooks'
 import { AREA_LABELS, AREA_PATHS } from '../items/areas'
 import { useCompletions, useItems, useToggleCompletion, useUpdateItem } from '../items/hooks'
@@ -136,6 +137,7 @@ function Dashboard({
       </div>
 
       {weekdayIndex(today) === 6 && <SundayReviewLink />}
+      {Number(today.slice(8)) <= SUMMARY_DAYS && <MonthSummaryLink today={today} />}
 
       <Leftovers items={items} today={today} />
 
@@ -178,6 +180,26 @@ function Dashboard({
 // ------------------------------------------------------------------- blocos
 
 /** No domingo, um convite para fechar a semana. */
+/** Nos primeiros dias do mês, o convite para ver o resumo do anterior. */
+const SUMMARY_DAYS = 5
+
+function MonthSummaryLink({ today }: { today: string }) {
+  const month = addMonths(today.slice(0, 7), -1)
+  return (
+    <Link
+      to={`/metas/conquistas?mes=${month}`}
+      className="flex min-h-14 items-center gap-3 rounded-card border border-line bg-surface px-5 py-3 hover:border-soft-lilac"
+    >
+      <Star size={20} strokeWidth={1.6} aria-hidden="true" className="text-orchid" />
+      <span className="flex-1">
+        <span className="font-medium">Resumo de {monthLabel(month).split(' ')[0]}</span>
+        <span className="block text-sm text-muted">Veja as estrelas que você acendeu.</span>
+      </span>
+      <ChevronRight size={18} strokeWidth={1.6} aria-hidden="true" className="text-muted" />
+    </Link>
+  )
+}
+
 function SundayReviewLink() {
   return (
     <Link

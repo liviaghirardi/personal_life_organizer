@@ -62,7 +62,8 @@ export function GoalCheckbox({ goal }: { goal: GoalWithCheckins }) {
           update.mutate(
             { id: goal.id, changes: { achieved_on: e.target.checked ? todayISO() : null } },
             {
-              onSuccess: () => goal.achieved_on ?? toast.show('Meta alcançada. Que conquista!'),
+              onSuccess: () =>
+                goal.achieved_on ?? toast.show('Meta alcançada. Mais uma estrela no seu mural!'),
               onError: () => toast.show('Não deu para salvar agora. Tente de novo.'),
             },
           )
