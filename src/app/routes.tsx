@@ -8,6 +8,8 @@ import { FinancePage } from '../features/finance/FinancePage'
 import { MovementsPage } from '../features/finance/MovementsPage'
 import { HabitsPage } from '../features/habits/HabitsPage'
 import { HealthPage } from '../features/health/HealthPage'
+import { BookPage } from '../features/library/BookPage'
+import { LibraryPage } from '../features/library/LibraryPage'
 import { ContestPage } from '../features/studies/ContestPage'
 import { CoursePage } from '../features/studies/CoursePage'
 import { StudiesPage } from '../features/studies/StudiesPage'
@@ -37,9 +39,15 @@ export const routes: RouteObject[] = [
           ...modules
             .filter(
               (m) =>
-                !['/', '/agenda', '/estudos', '/financeiro', '/saude', '/projetos'].includes(
-                  m.path,
-                ),
+                ![
+                  '/',
+                  '/agenda',
+                  '/estudos',
+                  '/financeiro',
+                  '/saude',
+                  '/projetos',
+                  '/biblioteca',
+                ].includes(m.path),
             )
             .map((m) => ({
               path: m.path.slice(1),
@@ -76,6 +84,8 @@ export const routes: RouteObject[] = [
           { path: 'saude', element: <HealthPage /> },
           { path: 'projetos', element: <ProjectsPage /> },
           { path: 'projetos/:id', element: <ProjectPage /> },
+          { path: 'biblioteca', element: <LibraryPage /> },
+          { path: 'biblioteca/:id', element: <BookPage /> },
           { path: 'habitos', element: <HabitsPage /> },
           { path: 'revisao', element: <ReviewPage /> },
           { path: 'compras', element: <ShoppingPage /> },
