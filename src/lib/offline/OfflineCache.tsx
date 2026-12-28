@@ -1,7 +1,13 @@
-import { onlineManager, type QueryClient, useQueryClient } from '@tanstack/react-query'
+import {
+  type MutationCacheNotifyEvent,
+  onlineManager,
+  type QueryClient,
+  useQueryClient,
+} from '@tanstack/react-query'
 import { type ReactNode, useEffect, useState } from 'react'
 import { SplashScreen } from '../../ui/SplashScreen'
 import { useAuth } from '../auth'
+import { isOfflineAction } from './actions'
 import { applyCopy, forgetOthers, readCopy, saveCopy } from './storage'
 
 const SAVE_DELAY_MS = 500
@@ -60,10 +66,23 @@ function keepSaving(userId: string, qc: QueryClient) {
     if (!['added', 'updated', 'removed'].includes(event.type)) return
     timer ??= setTimeout(save, SAVE_DELAY_MS)
   }
+  // Uma ação que terminou sai da cópia já: se o app fosse recarregado antes, ela
+  // seria reenviada e poria o conteúdo antigo por cima do que veio depois.
+  const onMutation = (event: MutationCacheNotifyEvent) => {
+    const settled =
+      event.type === 'updated' &&
+      (event.action.type === 'success' || event.action.type === 'error') &&
+      isOfflineAction(event.mutation)
+    if (settled) save()
+    else schedule(event)
+  }
   const onHide = () => {
     if (document.hidden && timer) save()
   }
-  const stops = [qc.getQueryCache().subscribe(schedule), qc.getMutationCache().subscribe(schedule)]
+  const stops = [
+    qc.getQueryCache().subscribe(schedule),
+    qc.getMutationCache().subscribe(onMutation),
+  ]
   document.addEventListener('visibilitychange', onHide)
   return () => {
     if (timer) clearTimeout(timer)
