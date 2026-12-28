@@ -30,3 +30,30 @@ jobs:
         run: npm test
       - name: Build
         run: npm run build
+
+  e2e:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - name: Install
+        run: npm ci
+      # O banco e o navegador não dependem um do outro: sobem ao mesmo tempo.
+      - name: Start local Supabase and install browser
+        run: |
+          npm run e2e:db > supabase-start.log 2>&1 &
+          db=$!
+          npx playwright install --with-deps chromium
+          wait $db || { cat supabase-start.log; exit 1; }
+      - name: End-to-end tests
+        run: npm run e2e
+      - uses: actions/upload-artifact@v4
+        if: failure()
+        with:
+          name: playwright-report
+          path: playwright-report
+          retention-days: 7

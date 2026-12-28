@@ -99,7 +99,24 @@ Para testar no celular na mesma rede Wi-Fi: `npm run dev -- --host` e abra o end
 | `npm run format`    | Formata com Prettier                                        |
 | `npm run typecheck` | Checagem de tipos (TypeScript estrito)                      |
 | `npm test`          | Testes com Vitest e Testing Library                         |
+| `npm run e2e:db`    | Liga o Supabase local dos testes ponta a ponta (Docker)     |
+| `npm run e2e`       | Testes ponta a ponta com Playwright                         |
 | `npm run icons`     | Gera os ícones do app a partir de `public/favicon.svg`      |
+
+### Testes ponta a ponta
+
+Os testes em `e2e/` abrem o app num navegador de verdade, em tamanho de computador e de celular, e passam por login, captura rápida, hábitos e caderno. Eles usam só o Supabase **local**, com as mesmas migrations, e nunca o banco de produção. Só a tela do Google é simulada. Cada teste cria a própria conta; `npx supabase db reset` limpa tudo.
+
+Com o Docker aberto:
+
+```bash
+npx playwright install chromium   # uma vez
+npm run e2e:db                    # liga o banco local (a primeira vez baixa as imagens)
+npm run e2e
+npx supabase stop                 # desliga o banco local
+```
+
+Depois de criar uma migration, `npx supabase db reset` recria o banco local com ela. No CI, os testes rodam em todo PR; se algum falhar, o relatório fica nos artefatos da execução.
 
 ### Deploy
 
@@ -152,6 +169,7 @@ src/
   features/   um módulo por pasta (agenda, estudos, financeiro...)
   ui/         componentes reutilizáveis
   lib/        utilitários e clientes (Supabase etc.)
+e2e/          testes ponta a ponta (Playwright)
 supabase/     configuração do CLI, migrations e Edge Functions
 ```
 

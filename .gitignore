@@ -27,6 +27,11 @@ dist-ssr
 dev-dist
 coverage
 
+# Testes ponta a ponta (Playwright)
+dist-e2e
+test-results
+playwright-report
+
 # Variáveis de ambiente (segredos nunca vão para o git)
 .env
 .env.*
