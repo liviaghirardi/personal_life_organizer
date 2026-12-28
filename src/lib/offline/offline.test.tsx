@@ -13,9 +13,11 @@ import { itemKeys, useCreateItem, useDeleteItem } from '../../features/items/hoo
 import * as studiesApi from '../../features/studies/api'
 import { notebookKeys, useSavePage } from '../../features/studies/hooks'
 import { renderApp } from '../../test/renderApp'
+import { AuthContext, type AuthState } from '../auth'
 import { createQueryClient } from '../queryClient'
 import { insertOnce } from './actions'
 import { isNetworkError } from './connection'
+import { OfflineCache } from './OfflineCache'
 import { applyCopy, forgetOthers, readCopy, saveCopy } from './storage'
 
 vi.mock('../../features/items/api')
@@ -167,6 +169,32 @@ describe('fila de ações sem internet', () => {
 })
 
 describe('cópia no aparelho', () => {
+  it('o que o banco confirmou sai da cópia na hora, para não ser reenviado ao recarregar', async () => {
+    const { qc, wrapper: Client } = client()
+    const auth = { loading: false, user: { id: 'user-1' } } as AuthState
+    const wrapper = ({ children }: { children: ReactNode }) => (
+      <AuthContext.Provider value={auth}>
+        <Client>
+          <OfflineCache>{children}</OfflineCache>
+        </Client>
+      </AuthContext.Provider>
+    )
+    let confirm: (saved: { updated_at: string }) => void = () => {}
+    studies.updatePage.mockReturnValue(new Promise((resolve) => (confirm = resolve)))
+    const { result } = renderHook(() => useSavePage('c1'), { wrapper })
+    await waitFor(() => expect(result.current).not.toBeNull())
+
+    act(() => void result.current.mutateAsync({ id: 'p1', changes: { content_text: 'antigo' } }))
+    const unsent = async () => (await readCopy('user-1'))?.mutations.length
+    // Se o app fechar no meio do envio, ele é refeito ao abrir.
+    await waitFor(async () => expect(await unsent()).toBe(1), { timeout: 2000 })
+    // Uma mudança qualquer já deixou a próxima cópia marcada para daqui a pouco.
+    act(() => void qc.setQueryData(['outra'], 1))
+
+    await act(async () => confirm({ updated_at: '2026-12-28T12:00:00Z' }))
+    await waitFor(async () => expect(await unsent()).toBe(0), { timeout: 200, interval: 20 })
+  })
+
   it('nunca guarda o que o PIN protege', async () => {
     const { qc } = client()
     qc.setQueryData(itemKeys.list(), [])
