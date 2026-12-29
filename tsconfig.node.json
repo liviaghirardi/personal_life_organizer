@@ -23,6 +23,7 @@
   "include": [
     "vite.config.ts",
     "playwright.config.ts",
+    "playwright.prints.config.ts",
     "e2e",
     "src/features/notifications/push-sw.test.ts"
   ]
