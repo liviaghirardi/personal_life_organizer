@@ -120,7 +120,7 @@ export function TransferForm({
     <Dialog title={transfer ? 'Editar transferência' : 'Nova transferência'} onClose={onClose}>
       <form onSubmit={onSubmit} noValidate className="flex flex-col gap-4">
         <p className="text-sm text-muted">Não conta como entrada nem como saída.</p>
-        <div className="grid gap-4 sm:grid-cols-2">
+        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
           <Field id={`${id}-from`} label="Sai de">
             <select {...input('from')}>{options(transfer?.from_account_id)}</select>
           </Field>

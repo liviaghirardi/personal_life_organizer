@@ -69,7 +69,7 @@ export function PotsSection({
                     <button
                       type="button"
                       onClick={() => onMove(pot)}
-                      aria-label={`Guardar ou retirar: ${name}`}
+                      aria-label={`Movimentar ${name}`}
                       className="flex min-h-11 items-center gap-1.5 rounded-xl border border-line px-3 text-sm hover:border-soft-lilac"
                     >
                       <ArrowDownUp size={16} strokeWidth={1.6} aria-hidden="true" />

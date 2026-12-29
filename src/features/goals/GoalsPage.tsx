@@ -90,7 +90,7 @@ export function GoalsPage() {
         <p className="text-muted">Carregando…</p>
       ) : (
         <>
-          <div className="grid gap-5 lg:grid-cols-2 lg:items-start">
+          <div className="grid grid-cols-1 gap-5 lg:grid-cols-2 lg:items-start">
             <GoalList
               id="ano"
               title={`Metas de ${year}`}

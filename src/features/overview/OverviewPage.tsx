@@ -130,7 +130,7 @@ function Dashboard({
         />
       </div>
 
-      <div className="grid gap-4 lg:grid-cols-[1fr_1.15fr_1fr]">
+      <div className="grid grid-cols-1 gap-4 lg:grid-cols-[1fr_1.15fr_1fr]">
         <PrioritiesCard overview={overview} />
         <ScheduleCard overview={overview} />
         <WeekCard overview={overview} today={today} />
@@ -143,7 +143,7 @@ function Dashboard({
 
       <PracticeWeekCard today={today} />
 
-      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
         {habits.rows.length > 0 && <HabitsCard habits={habits} today={today} />}
         <div className={`grid gap-4 ${habits.rows.length ? '' : 'sm:col-span-2 sm:grid-cols-2'}`}>
           <SummaryCard
@@ -231,7 +231,7 @@ function StatTile({
 }) {
   const body = (
     <>
-      <span className="block text-xl font-medium text-plum">{value}</span>
+      <span className="block text-xl font-medium text-plum">{value}</span>{' '}
       <span className="text-[12px] text-muted">{label}</span>
     </>
   )

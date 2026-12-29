@@ -90,7 +90,7 @@ export function SelfReviewsSection({ today }: { today: ISODate }) {
                   <Pencil size={16} strokeWidth={1.6} aria-hidden="true" />
                 </button>
               </div>
-              <dl className="grid gap-3 md:grid-cols-3">
+              <dl className="grid grid-cols-1 gap-3 md:grid-cols-3">
                 {REVIEW_FIELDS.filter((f) => r[f.key]).map((f) => (
                   <div key={f.key} className="min-w-0">
                     <dt className="text-sm text-muted">{f.label}</dt>

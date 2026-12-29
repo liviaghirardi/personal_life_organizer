@@ -135,7 +135,7 @@ function ContestView({ contest, back }: { contest: ContestDetail; back: ReactNod
         </header>
       </div>
 
-      <div className="grid gap-4 md:grid-cols-[1fr_2fr]">
+      <div className="grid grid-cols-1 gap-4 md:grid-cols-[1fr_2fr]">
         <section className={`${card} p-5`} aria-labelledby="contagem">
           <h2 id="contagem" className="text-sm text-muted">
             Contagem regressiva
@@ -631,7 +631,7 @@ function ReviewsTable({ contest, today }: { contest: ContestDetail; today: strin
       {rows.length === 0 ? (
         <p className="mt-4 text-sm text-muted">Nenhum tópico estudado ainda.</p>
       ) : (
-        <div className="-mx-5 mt-3 overflow-x-auto px-5">
+        <div className="relative -mx-5 mt-3 overflow-x-auto px-5">
           <table className="w-full min-w-[320px] text-left text-sm">
             <thead>
               <tr className="text-xs text-muted">

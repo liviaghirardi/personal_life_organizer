@@ -13,6 +13,8 @@ export default defineConfig({
   retries: process.env.CI ? 1 : 0,
   workers: process.env.CI ? 2 : 4,
   reporter: process.env.CI ? [['github'], ['list'], ['html', { open: 'never' }]] : 'list',
+  // Com vários navegadores ao mesmo tempo, a primeira tela pode passar dos 5 s padrão.
+  expect: { timeout: 10_000 },
   use: {
     baseURL: `http://localhost:${PORT}`,
     locale: 'pt-BR',
@@ -24,7 +26,11 @@ export default defineConfig({
   },
   projects: [
     { name: 'computador', use: { ...devices['Desktop Chrome'] } },
-    { name: 'celular', use: { ...devices['Pixel 7'] } },
+    // 360 px é a largura dos celulares menores ainda comuns.
+    {
+      name: 'celular',
+      use: { ...devices['Pixel 7'], viewport: { width: 360, height: 740 } },
+    },
   ],
   webServer: {
     // Versão de produção numa pasta própria, para não misturar com o dist/ de verdade.

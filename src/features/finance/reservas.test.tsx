@@ -116,7 +116,7 @@ describe('Financeiro: cofrinhos', () => {
     expect(card('Reservas')).toHaveTextContent('R$ 50,00')
     expect(card('Saldo do mês')).toHaveTextContent('R$ 750,00')
 
-    await user.click(within(row).getByRole('button', { name: 'Guardar ou retirar: Viagem' }))
+    await user.click(within(row).getByRole('button', { name: 'Movimentar Viagem' }))
     const dialog = screen.getByRole('dialog', { name: 'Movimentar Viagem' })
     await user.type(within(dialog).getByLabelText('Valor (R$)'), '30')
     await user.click(within(dialog).getByRole('button', { name: 'Guardar dinheiro' }))
@@ -148,7 +148,7 @@ describe('Financeiro: cofrinhos', () => {
       }),
     ])
     renderApp('/financeiro')
-    await user.click(await screen.findByRole('button', { name: /^Caixinha, saída/ }))
+    await user.click(await screen.findByRole('button', { name: /^Caixinha.*saída/ }))
     let dialog = screen.getByRole('dialog')
     await user.click(within(dialog).getByRole('radio', { name: 'Reserva' }))
     await user.selectOptions(within(dialog).getByLabelText('Onde'), 'Viagem')
@@ -161,7 +161,7 @@ describe('Financeiro: cofrinhos', () => {
     )
     await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument())
 
-    await user.click(screen.getByRole('button', { name: /^Era gasto, reserva guardada/ }))
+    await user.click(screen.getByRole('button', { name: /^Era gasto.*reserva guardada/ }))
     dialog = screen.getByRole('dialog')
     expect(within(dialog).getByRole('radio', { name: 'Guardar' })).toBeChecked()
     await user.click(within(dialog).getByRole('radio', { name: 'Saída' }))

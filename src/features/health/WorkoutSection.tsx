@@ -65,7 +65,11 @@ export function WorkoutSection({ today }: { today: ISODate }) {
         )}
       </div>
 
-      <div role="group" aria-label="Dia da semana" className="mt-3 flex gap-1 overflow-x-auto">
+      <div
+        role="group"
+        aria-label="Dia da semana"
+        className="relative mt-3 flex gap-1 overflow-x-auto"
+      >
         {WEEKDAY_NAMES.map((name, i) => {
           const count = (exercises.data ?? []).filter((e) => e.weekday === i).length
           return (
@@ -74,9 +78,11 @@ export function WorkoutSection({ today }: { today: ISODate }) {
               type="button"
               onClick={() => setWeekday(i)}
               aria-pressed={weekday === i}
-              aria-label={`${name}${i === todayIndex ? ', hoje' : ''}${count ? `, ${count} ${count === 1 ? 'exercício' : 'exercícios'}` : ''}`}
               className="flex min-h-11 min-w-11 flex-col items-center justify-center rounded-xl px-2 text-sm hover:bg-porcelain aria-pressed:bg-plum aria-pressed:font-semibold aria-pressed:text-on-accent aria-pressed:hover:bg-plum"
             >
+              <span className="sr-only">
+                {`${name}${i === todayIndex ? ', hoje' : ''}${count ? `, ${count} ${count === 1 ? 'exercício' : 'exercícios'}` : ''}`}
+              </span>
               <span aria-hidden="true">{name.slice(0, 3).toLowerCase()}</span>
               <span
                 aria-hidden="true"

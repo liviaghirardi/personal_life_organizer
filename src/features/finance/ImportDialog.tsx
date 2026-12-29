@@ -182,11 +182,11 @@ export function ImportDialog({ onClose }: { onClose: () => void }) {
         {loaded && (
           <fieldset className="flex flex-col gap-3">
             <legend className="mb-1 font-display text-base font-semibold">Colunas</legend>
-            <div className="grid gap-3 sm:grid-cols-2">
+            <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
               {COLUMNS.map(({ key, label, optional }) => (
                 <div key={key} className="flex flex-col gap-1.5">
                   <label htmlFor={`${id}-${key}`} className="text-sm text-muted">
-                    {label} {optional && <span className="text-muted/80">(opcional)</span>}
+                    {label} {optional && <span className="text-muted">(opcional)</span>}
                   </label>
                   <select
                     id={`${id}-${key}`}
@@ -289,7 +289,7 @@ export function ImportDialog({ onClose }: { onClose: () => void }) {
                     </div>
                     {t && (
                       <p
-                        className={`text-sm font-medium ${t.kind === 'entrada' ? 'text-orchid' : 'text-plum'}`}
+                        className={`text-sm font-medium ${t.kind === 'entrada' ? 'text-orchid-ink' : 'text-plum'}`}
                       >
                         {t.kind === 'entrada' ? '+ ' : '− '}
                         {formatBRL(t.amount)}

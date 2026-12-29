@@ -111,7 +111,7 @@ export function DoctorForm({ doctor, onClose }: { doctor?: Doctor; onClose: () =
   return (
     <Dialog title={doctor ? 'Editar especialidade' : 'Nova especialidade'} onClose={onClose}>
       <form onSubmit={onSubmit} noValidate className="flex flex-col gap-4">
-        <div className="grid gap-4 sm:grid-cols-2">
+        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
           <Field id={`${id}-specialty`} label="Especialidade" error={errors.specialty}>
             <input
               {...a11y('specialty')}
@@ -143,7 +143,7 @@ export function DoctorForm({ doctor, onClose }: { doctor?: Doctor; onClose: () =
             className={field}
           />
         </Field>
-        <div className="grid gap-4 sm:grid-cols-2">
+        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
           <Field id={`${id}-interval-choice`} label="Retorno">
             <select
               id={`${id}-interval-choice`}

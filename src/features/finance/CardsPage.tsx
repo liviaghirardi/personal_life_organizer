@@ -182,11 +182,13 @@ export function CardsPage() {
                         <button
                           type="button"
                           onClick={() => setDialog({ kind: 'purchase', purchase: p })}
-                          aria-label={`Editar compra ${p.description}, ${formatBRL(amount)}${part ? `, ${part}` : ''}`}
                           className="flex min-h-14 w-full items-center gap-3 py-2 text-left hover:bg-porcelain"
                         >
                           <span className="min-w-0 flex-1">
-                            <span className="block break-words">{p.description}</span>
+                            <span className="block break-words">
+                              <span className="sr-only">Editar compra </span>
+                              {p.description}
+                            </span>
                             <span className="block text-sm text-muted">
                               {[p.category ?? 'Sem categoria', shortDate(p.purchased_on), part]
                                 .filter(Boolean)

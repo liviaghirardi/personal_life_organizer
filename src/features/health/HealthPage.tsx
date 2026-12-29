@@ -82,7 +82,7 @@ export function HealthPage() {
       ) : loading ? (
         <p className="text-muted">Carregando…</p>
       ) : (
-        <div className="grid gap-6 lg:grid-cols-[3fr_2fr]">
+        <div className="grid grid-cols-1 gap-6 lg:grid-cols-[3fr_2fr]">
           <MealsSection
             day={day}
             today={today}
@@ -349,7 +349,7 @@ function WeekSection({ history }: { history: HistoryDay[] }) {
                   ? `${d.label}, ainda não chegou`
                   : `${d.label}: ${d.mealsDone} de ${d.mealsPlanned} refeições, ${formatWater(d.waterMl)} de água`
               }
-              className={`flex flex-col items-center gap-1.5 rounded-xl px-1 py-2 text-center ${d.future ? 'opacity-50' : 'bg-porcelain'}`}
+              className={`flex flex-col items-center gap-1.5 rounded-xl px-1 py-2 text-center ${d.future ? '' : 'bg-porcelain'}`}
             >
               <span className="text-xs font-medium text-muted uppercase">{d.label}</span>
               <span className="text-sm tabular-nums" aria-hidden="true">

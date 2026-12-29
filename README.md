@@ -105,7 +105,7 @@ Para testar no celular na mesma rede Wi-Fi: `npm run dev -- --host` e abra o end
 
 ### Testes ponta a ponta
 
-Os testes em `e2e/` abrem o app num navegador de verdade, em tamanho de computador e de celular, e passam por login, captura rápida, hábitos e caderno. Eles usam só o Supabase **local**, com as mesmas migrations, e nunca o banco de produção. Só a tela do Google é simulada. Cada teste cria a própria conta; `npx supabase db reset` limpa tudo.
+Os testes em `e2e/` abrem o app num navegador de verdade, em tamanho de computador e de celular (360 px), e passam por login, captura rápida, hábitos e caderno. Também conferem a acessibilidade de todas as telas, nos temas claro e escuro, se nada estoura a largura e se dá para usar só o teclado. Uma tela nova entra na lista no fim de `e2e/dados.ts`, e o nome dela, em `handle` em `src/app/routes.tsx`. Eles usam só o Supabase **local**, com as mesmas migrations, e nunca o banco de produção. Só a tela do Google é simulada. Cada teste cria a própria conta; `npx supabase db reset` limpa tudo.
 
 Com o Docker aberto:
 

@@ -54,7 +54,7 @@ export function MaterialsSection({ courseId }: { courseId: string }) {
         )}
       </div>
 
-      <div className="grid gap-4 md:grid-cols-2">
+      <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
         <FileDrop courseId={courseId} />
         <LinkForm courseId={courseId} />
       </div>
@@ -241,7 +241,7 @@ function LinkForm({ courseId }: { courseId: string }) {
         </p>
       )}
       <label htmlFor={`${id}-title`} className="text-sm text-muted">
-        Nome <span className="text-muted/80">(opcional)</span>
+        Nome <span className="text-muted">(opcional)</span>
       </label>
       <input
         id={`${id}-title`}

@@ -242,7 +242,7 @@ describe('Saúde: skincare', () => {
 
     const s = await section()
     await user.click(
-      await within(s).findByRole('button', { name: 'Pôr Protetor solar na lista de compras' }),
+      await within(s).findByRole('button', { name: 'Comprar Protetor solar: pôr na lista' }),
     )
     await waitFor(() =>
       expect(shopping.createShoppingItem).toHaveBeenCalledWith({
@@ -255,12 +255,12 @@ describe('Saúde: skincare', () => {
     )
     expect(await screen.findByText('Na lista de compras.')).toBeInTheDocument()
     const remove = await within(s).findByRole('button', {
-      name: 'Tirar Protetor solar da lista de compras',
+      name: 'Na lista de compras: tirar Protetor solar',
     })
     await user.click(remove)
     await waitFor(() => expect(shopping.deleteShoppingItem).toHaveBeenCalledWith('l1'))
     expect(
-      await within(s).findByRole('button', { name: 'Pôr Protetor solar na lista de compras' }),
+      await within(s).findByRole('button', { name: 'Comprar Protetor solar: pôr na lista' }),
     ).toBeInTheDocument()
   })
 

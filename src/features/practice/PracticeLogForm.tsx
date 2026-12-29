@@ -145,7 +145,7 @@ export function PracticeLogForm({
   return (
     <Dialog title="Registrar prática" onClose={onClose}>
       <form onSubmit={onSubmit} noValidate className="flex flex-col gap-4">
-        <div className="grid gap-4 sm:grid-cols-2">
+        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
           <Field id={`${id}-course_id`} label="Curso" error={errors.course_id}>
             <select
               {...a11y('course_id')}
@@ -172,7 +172,7 @@ export function PracticeLogForm({
           </Field>
         </div>
 
-        <div className="grid gap-4 sm:grid-cols-2">
+        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
           {(unit === 'minutos'
             ? (['minutes', 'lessons'] as const)
             : (['lessons', 'minutes'] as const)

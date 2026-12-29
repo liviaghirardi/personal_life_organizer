@@ -99,7 +99,7 @@ export function PracticePanel() {
             Registrar prática
           </button>
         </div>
-        <div className="grid gap-4 lg:grid-cols-[1fr_20rem]">
+        <div className="grid grid-cols-1 gap-4 lg:grid-cols-[1fr_20rem]">
           <ul className="grid content-start gap-4 md:grid-cols-2" aria-label="Cursos e idiomas">
             {list.map((c) => (
               <li key={c.id}>

@@ -69,7 +69,7 @@ export function PayForm({
         <p className="text-sm text-muted">
           Vencimento em {shortDate(due.dueOn)}. O pagamento entra nas saídas do dia escolhido.
         </p>
-        <div className="grid gap-4 sm:grid-cols-2">
+        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
           <Field id={`${id}-amount`} label="Valor pago (R$)" error={errors.amount}>
             <input
               {...a11y('amount')}

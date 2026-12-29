@@ -184,7 +184,7 @@ describe('Cartões de crédito', () => {
     withCard()
     mocked.updateCardPurchase.mockResolvedValue()
     renderApp('/financeiro/cartoes')
-    await user.click(await screen.findByRole('button', { name: /^Editar compra Fone/ }))
+    await user.click(await screen.findByRole('button', { name: /^Editar compra ?Fone/ }))
     const dialog = screen.getByRole('dialog', { name: 'Editar compra' })
     await user.type(within(dialog).getByLabelText('Descrição'), ' novo')
     await user.click(within(dialog).getByRole('button', { name: 'Salvar' }))

@@ -68,7 +68,7 @@ export function WaterGoalForm({
         <p className="text-sm text-muted">
           A meta nova vale a partir de hoje; os dias anteriores ficam com a meta que tinham.
         </p>
-        <div className="grid gap-4 sm:grid-cols-2">
+        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
           <Field id={`${id}-goal`} label="Meta por dia (litros)" error={errors.goal}>
             <input
               {...a11y('goal')}

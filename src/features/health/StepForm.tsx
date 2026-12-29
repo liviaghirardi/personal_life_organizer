@@ -81,7 +81,7 @@ export function StepForm({
   return (
     <Dialog title={step ? 'Editar passo' : 'Novo passo'} onClose={onClose}>
       <form onSubmit={onSubmit} noValidate className="flex flex-col gap-4">
-        <div className="grid gap-4 sm:grid-cols-[1fr_9rem]">
+        <div className="grid grid-cols-1 gap-4 sm:grid-cols-[1fr_9rem]">
           <Field id={`${id}-name`} label="Passo" error={error ?? undefined}>
             <input
               id={`${id}-name`}

@@ -121,7 +121,7 @@ export function CardForm({
         <Field id={`${id}-name`} label="Nome" error={errors.name}>
           <input {...input('name')} data-autofocus maxLength={100} placeholder="Ex.: Cartão roxo" />
         </Field>
-        <div className="grid gap-4 sm:grid-cols-2">
+        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
           <Field id={`${id}-closing`} label="Fatura fecha no dia" error={errors.closing}>
             <input {...input('closing')} inputMode="numeric" maxLength={2} placeholder="Ex.: 3" />
           </Field>

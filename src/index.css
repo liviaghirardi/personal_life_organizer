@@ -6,6 +6,8 @@
   --color-lavender-mist: #e9ddf0;
   --color-soft-lilac: #c5a9d7;
   --color-orchid: #9871ae;
+  /* orchid em texto: o tom normal só tem contraste para ícones. */
+  --color-orchid-ink: #7f5896;
   --color-plum: #674b78;
   --color-deep-aubergine: #382c40;
   --color-rose-dust: #e7c7ce;
@@ -20,6 +22,8 @@
   /* Superfícies: cartões e campos, texto sobre botões cheios e fundo das janelas. */
   --color-surface: #ffffff;
   --color-on-accent: #ffffff;
+  /* Texto sobre a capa das disciplinas: a cor da capa não muda no tema escuro. */
+  --color-on-cover: #382c40;
   --color-scrim: rgb(56 44 64 / 0.3);
 
   /* Tons de cada família: fundo (wash), borda (line), destaque (strong) e texto (ink). */
@@ -42,7 +46,6 @@
   --color-mist-wash: #f7f5f8;
   --color-mist-line: #e6e0ea;
   --color-mist-strong: #c9c0cf;
-  --color-faint: #9a8fa3;
   --color-today-wash: #fcfafd;
   --color-success: #4f7a5a;
   --color-danger: #b4475e;
@@ -70,6 +73,7 @@
     --color-lavender-mist: #3d3047;
     --color-soft-lilac: #7d6390;
     --color-orchid: #b490c9;
+    --color-orchid-ink: #b490c9;
     --color-plum: #d0b8e0;
     --color-deep-aubergine: #f1eaf4;
     --color-rose-dust: #6b4650;
@@ -98,7 +102,6 @@
     --color-mist-wash: #2d2532;
     --color-mist-line: #4a3f51;
     --color-mist-strong: #8b7f93;
-    --color-faint: #9f93a8;
     --color-today-wash: #2b2231;
     --color-success: #8fc29b;
     --color-danger: #ea93a5;

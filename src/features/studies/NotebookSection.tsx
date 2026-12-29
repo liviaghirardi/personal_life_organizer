@@ -104,7 +104,7 @@ export function NotebookSection({
   }
 
   return (
-    <div className="grid gap-4 md:grid-cols-[16rem_minmax(0,1fr)] md:items-start">
+    <div className="grid grid-cols-1 gap-4 md:grid-cols-[16rem_minmax(0,1fr)] md:items-start">
       <PageList
         courseId={courseId}
         pages={list}
@@ -208,7 +208,7 @@ function PageList({
                   >
                     <span className={`w-full truncate text-sm ${current ? 'font-semibold' : ''}`}>
                       {title}
-                    </span>
+                    </span>{' '}
                     <span className="text-xs text-muted">{pageMeta(p.page_date, p.tag)}</span>
                   </button>
                   <span className="flex opacity-100 md:opacity-0 md:group-focus-within:opacity-100 md:group-hover:opacity-100">
@@ -324,57 +324,59 @@ function PageEditor({ page, courseId }: { page: NotebookPage; courseId: string }
           placeholder={UNTITLED}
           className="w-full bg-transparent font-display text-2xl font-semibold placeholder:text-muted/60 focus:outline-none md:text-3xl"
         />
-        <dl className="flex flex-wrap items-center gap-x-6 gap-y-2 text-sm">
-          <div className="flex items-center gap-2">
-            <dt>
-              <label htmlFor={`${id}-date`} className="text-muted">
-                Data
-              </label>
-            </dt>
-            <dd>
-              <input
-                id={`${id}-date`}
-                type="date"
-                value={pageDate}
-                onChange={(e) => {
-                  if (!e.target.value) return
-                  setPageDate(e.target.value)
-                  queue({ page_date: e.target.value })
-                }}
-                className="min-h-9 rounded-lg border border-transparent bg-transparent px-1.5 hover:border-line"
-              />
-            </dd>
-          </div>
-          <div className="flex items-center gap-2">
-            <dt>
-              <label htmlFor={`${id}-tag`} className="text-muted">
-                Etiqueta
-              </label>
-            </dt>
-            <dd>
-              <select
-                id={`${id}-tag`}
-                value={tag ?? ''}
-                onChange={(e) => {
-                  const value = (e.target.value || null) as NotebookTag | null
-                  setTag(value)
-                  queue({ tag: value })
-                }}
-                className="min-h-9 rounded-lg border border-transparent bg-transparent px-1.5 hover:border-line"
-              >
-                <option value="">Sem etiqueta</option>
-                {(Object.keys(TAG_LABELS) as NotebookTag[]).map((t) => (
-                  <option key={t} value={t}>
-                    {TAG_LABELS[t]}
-                  </option>
-                ))}
-              </select>
-            </dd>
-          </div>
+        <div className="flex flex-wrap items-center gap-x-6 gap-y-2 text-sm">
+          <dl className="flex flex-wrap items-center gap-x-6 gap-y-2">
+            <div className="flex items-center gap-2">
+              <dt>
+                <label htmlFor={`${id}-date`} className="text-muted">
+                  Data
+                </label>
+              </dt>
+              <dd>
+                <input
+                  id={`${id}-date`}
+                  type="date"
+                  value={pageDate}
+                  onChange={(e) => {
+                    if (!e.target.value) return
+                    setPageDate(e.target.value)
+                    queue({ page_date: e.target.value })
+                  }}
+                  className="min-h-9 rounded-lg border border-transparent bg-transparent px-1.5 hover:border-line"
+                />
+              </dd>
+            </div>
+            <div className="flex items-center gap-2">
+              <dt>
+                <label htmlFor={`${id}-tag`} className="text-muted">
+                  Etiqueta
+                </label>
+              </dt>
+              <dd>
+                <select
+                  id={`${id}-tag`}
+                  value={tag ?? ''}
+                  onChange={(e) => {
+                    const value = (e.target.value || null) as NotebookTag | null
+                    setTag(value)
+                    queue({ tag: value })
+                  }}
+                  className="min-h-9 rounded-lg border border-transparent bg-transparent px-1.5 hover:border-line"
+                >
+                  <option value="">Sem etiqueta</option>
+                  {(Object.keys(TAG_LABELS) as NotebookTag[]).map((t) => (
+                    <option key={t} value={t}>
+                      {TAG_LABELS[t]}
+                    </option>
+                  ))}
+                </select>
+              </dd>
+            </div>
+          </dl>
           <p className="ml-auto text-xs text-muted" role="status" aria-live="polite">
             {STATUS_TEXT[autosave.status]}
           </p>
-        </dl>
+        </div>
       </div>
       <hr className="border-line-soft" />
       <Suspense fallback={<p className="text-muted">Abrindo o editor…</p>}>

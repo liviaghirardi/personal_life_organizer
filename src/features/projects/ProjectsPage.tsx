@@ -111,7 +111,7 @@ function Board({
   }
 
   return (
-    <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-4 xl:items-start">
+    <div className="grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-4 xl:items-start">
       {STATUSES.map((s) => {
         const cards = columnOf(projects, s.id)
         const target = dragged && drop?.status === s.id

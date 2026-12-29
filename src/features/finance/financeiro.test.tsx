@@ -138,7 +138,7 @@ describe('Financeiro', () => {
 
     const list = screen.getByRole('region', { name: 'Últimos lançamentos' })
     expect(
-      within(list).getByRole('button', { name: /Salário, entrada de R\$ 1\.680,00 em 05\/12/ }),
+      within(list).getByRole('button', { name: /Salário.*05\/12.*entrada de\s*R\$ 1\.680,00/ }),
     ).toBeInTheDocument()
     expect(within(list).queryByText('Antecipado')).not.toBeInTheDocument()
   })
@@ -188,7 +188,7 @@ describe('Financeiro', () => {
     ])
     renderApp('/financeiro')
 
-    await user.click(await screen.findByRole('button', { name: /Mercado, saída de R\$ 49,90/ }))
+    await user.click(await screen.findByRole('button', { name: /Mercado.*saída de\s*R\$ 49,90/ }))
     const dialog = screen.getByRole('dialog', { name: 'Editar lançamento' })
     expect(within(dialog).getByLabelText('Valor (R$)')).toHaveValue('49,90')
     await user.click(within(dialog).getByRole('button', { name: 'Excluir' }))

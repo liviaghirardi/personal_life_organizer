@@ -109,7 +109,7 @@ export function ContestForm({ contest, onClose }: { contest?: Contest; onClose: 
             className={field}
           />
         </Field>
-        <div className="grid gap-4 sm:grid-cols-2">
+        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
           <Field id={`${id}-organization`} label="Órgão" optional>
             <input
               id={`${id}-organization`}

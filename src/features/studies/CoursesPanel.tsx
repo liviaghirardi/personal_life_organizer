@@ -12,7 +12,6 @@ import {
   lastEditLabel,
   pagesLabel,
   situation,
-  SITUATION_LABELS,
   STATUS_LABELS,
 } from './courses'
 import { UpcomingDeadlines } from './DeadlinesSection'
@@ -66,7 +65,7 @@ export function CoursesPanel() {
           </button>
         </div>
       ) : (
-        <div className="grid gap-4 lg:grid-cols-[minmax(0,2fr)_minmax(0,1fr)] lg:items-start">
+        <div className="grid grid-cols-1 gap-4 lg:grid-cols-[minmax(0,2fr)_minmax(0,1fr)] lg:items-start">
           <NotebookGallery courses={courses.data} onCreate={open} />
           <div className="flex flex-col gap-4">
             <UpcomingDeadlines />
@@ -108,20 +107,15 @@ function NotebookGallery({
             const count = c.pages[0]?.count ?? 0
             const edited = lastEditLabel(c.last_page[0]?.updated_at ?? null, now)
             const status = c.status !== 'cursando' ? STATUS_LABELS[c.status] : null
-            const label = [c.name, pagesLabel(count), edited, status]
-              .filter(Boolean)
-              .map((part, i) => (i === 0 ? part : part?.toLowerCase()))
-              .join(', ')
             return (
               <li key={c.id}>
                 <Link
                   to={`/estudos/disciplinas/${c.id}`}
-                  aria-label={label}
                   className={`${card} flex h-full flex-col overflow-hidden hover:border-soft-lilac`}
                 >
                   <span
                     aria-hidden="true"
-                    className="flex h-20 items-end px-3 pb-2 font-display text-2xl font-semibold text-deep-aubergine"
+                    className="flex h-20 items-end px-3 pb-2 font-display text-2xl font-semibold text-on-cover"
                     style={{ backgroundColor: c.color }}
                   >
                     {c.code || c.name.slice(0, 2).toUpperCase()}
@@ -164,26 +158,23 @@ function Averages({ courses }: { courses: CourseSummary[] }) {
           const passing = Number(c.passing_grade)
           const { average, final } = courseAverage(c.grades)
           const s = situation(c.grades, passing)
-          const label = [
-            c.name,
-            average === null
-              ? 'sem notas'
-              : `${formatScore(average)} de média ${final ? 'final' : 'até agora'}, ${SITUATION_LABELS[s].toLowerCase()}`,
-            isBelow(s) ? `média abaixo de ${formatScore(passing)}` : null,
-          ]
-            .filter(Boolean)
-            .join(', ')
           return (
             <li key={c.id}>
               <Link
                 to={`/estudos/disciplinas/${c.id}`}
-                aria-label={label}
                 className="-mx-2 flex flex-col gap-1 rounded-lg px-2 py-2.5 hover:bg-porcelain"
               >
                 <span className="flex items-center gap-3">
                   <span className="min-w-0 flex-1 truncate font-medium">{c.name}</span>
                   <span className="font-display text-lg font-semibold text-plum tabular-nums">
-                    {average === null ? '—' : formatScore(average)}
+                    {average === null ? (
+                      <span aria-hidden="true">—</span>
+                    ) : (
+                      <>
+                        {formatScore(average)}
+                        <span className="sr-only"> de média {final ? 'final' : 'até agora'}</span>
+                      </>
+                    )}
                   </span>
                   <SituationBadge situation={s} />
                 </span>

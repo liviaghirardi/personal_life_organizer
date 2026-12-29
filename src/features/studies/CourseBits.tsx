@@ -32,7 +32,7 @@ export function CourseCover({
   return (
     <span
       aria-hidden="true"
-      className={`flex shrink-0 items-center justify-center rounded-xl font-display font-semibold text-deep-aubergine ${
+      className={`flex shrink-0 items-center justify-center rounded-xl font-display font-semibold text-on-cover ${
         size === 'lg' ? 'size-14 text-lg' : 'size-11 text-sm'
       }`}
       style={{ backgroundColor: course.color }}

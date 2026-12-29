@@ -184,7 +184,7 @@ function CourseView({ course, back }: { course: CourseWithGrades; back: ReactNod
           <MaterialsSection courseId={course.id} />
         ) : (
           <>
-            <div className="grid gap-4 md:grid-cols-[1fr_2fr] md:items-start">
+            <div className="grid grid-cols-1 gap-4 md:grid-cols-[1fr_2fr] md:items-start">
               <AverageCard course={course} />
               <GradesSection course={course} />
             </div>

@@ -140,7 +140,7 @@ export function GoalForm({
             className={field}
           />
         </Field>
-        <div className="grid gap-4 sm:grid-cols-2">
+        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
           <Field id={`${id}-target`} label="Valor da meta (R$)" error={errors.target}>
             <input
               {...a11y('target')}
