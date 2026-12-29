@@ -2,6 +2,7 @@ import type { Session } from '@supabase/supabase-js'
 import { type ReactNode, useEffect, useState } from 'react'
 import { forgetPushDevice } from '../features/notifications/push'
 import { AuthContext, type AuthState } from './auth'
+import { signInProblem } from './signInProblem'
 import { readStoredSession } from './storedSession'
 import { supabase } from './supabase'
 
@@ -11,12 +12,18 @@ const REFRESH_WAIT_MS = 3000
 export function AuthProvider({ children }: { children: ReactNode }) {
   const [session, setSession] = useState<Session | null>(null)
   const [loading, setLoading] = useState(true)
+  const [signInError, setSignInError] = useState<string | null>(null)
 
   useEffect(() => {
     const settle = (next: Session | null) => {
       setSession(next)
       setLoading(false)
     }
+    // Só aqui o Supabase conta que a volta do Google falhou; getSession responde
+    // apenas "sem sessão".
+    void supabase.auth.initialize().then(({ error }) => {
+      if (error) setSignInError(signInProblem(error))
+    })
     // Sem internet, o acesso vencido não se renova e o Supabase responde "sem
     // sessão". Enquanto ela estiver guardada, a pessoa continua dentro.
     supabase.auth.getSession().then(({ data }) => settle(data.session ?? readStoredSession()))
@@ -40,6 +47,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     loading,
     session,
     user: session?.user ?? null,
+    signInError,
     async signInWithGoogle(returnTo = '/') {
       const { error } = await supabase.auth.signInWithOAuth({
         provider: 'google',

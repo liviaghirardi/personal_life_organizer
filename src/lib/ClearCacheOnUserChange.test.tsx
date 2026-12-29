@@ -10,6 +10,7 @@ function ui(qc: ReturnType<typeof createQueryClient>, session: AuthState['sessio
     loading: false,
     session,
     user: session?.user ?? null,
+    signInError: null,
     signInWithGoogle: vi.fn(),
     signOut: vi.fn(),
   }

@@ -13,13 +13,19 @@ vi.mock('./supabase', () => ({ supabase: { auth: {} } }))
 const stored = { access_token: 'vencido', refresh_token: 'r', user: { id: 'user-1' } }
 
 function Who() {
-  const { loading, user } = useAuth()
-  return <p>{loading ? 'abrindo' : (user?.id ?? 'ninguém')}</p>
+  const { loading, user, signInError } = useAuth()
+  return (
+    <>
+      <p>{loading ? 'abrindo' : (user?.id ?? 'ninguém')}</p>
+      <p>{signInError}</p>
+    </>
+  )
 }
 
 beforeEach(() => {
   localStorage.clear()
   Object.assign(supabase.auth, {
+    initialize: vi.fn().mockResolvedValue({ error: null }),
     getSession: vi.fn().mockResolvedValue({ data: { session: null } }),
     onAuthStateChange: vi.fn((cb: Listener) => {
       emit = cb
@@ -51,4 +57,15 @@ describe('sessão sem internet', () => {
     )
     expect(await screen.findByText('ninguém')).toBeInTheDocument()
   })
+})
+
+it('guarda o motivo quando a volta do Google falha', async () => {
+  const error = { message: '', details: { error: 'access_denied', code: 'unspecified_code' } }
+  Object.assign(supabase.auth, { initialize: vi.fn().mockResolvedValue({ error }) })
+  render(
+    <AuthProvider>
+      <Who />
+    </AuthProvider>,
+  )
+  expect(await screen.findByText('access_denied')).toBeInTheDocument()
 })
