@@ -130,7 +130,7 @@ export function ProductForm({
   return (
     <Dialog title={product ? 'Editar produto' : 'Novo produto'} onClose={onClose}>
       <form onSubmit={onSubmit} noValidate className="flex flex-col gap-4">
-        <div className="grid gap-4 sm:grid-cols-2">
+        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
           <Field id={`${id}-name`} label="Produto" error={errors.name}>
             <input
               {...a11y('name')}
@@ -152,7 +152,7 @@ export function ProductForm({
             />
           </Field>
         </div>
-        <div className="grid gap-4 sm:grid-cols-3">
+        <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
           <Field id={`${id}-openedOn`} label="Aberto em" optional error={errors.openedOn}>
             <input
               {...a11y('openedOn')}

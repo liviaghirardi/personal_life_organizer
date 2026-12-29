@@ -125,7 +125,6 @@ function TransactionRow({
     <button
       type="button"
       onClick={onOpen}
-      aria-label={`${t.description}, ${spoken} de ${formatBRL(t.amount)} em ${shortDate(t.occurred_on)}, ${detail}`}
       className="flex min-h-14 w-full items-center gap-3 py-2 text-left hover:bg-porcelain"
     >
       <span className="min-w-0 flex-1">
@@ -140,9 +139,10 @@ function TransactionRow({
         </span>
       )}
       <span
-        className={`font-medium whitespace-nowrap ${type === 'entrada' ? 'text-orchid' : type === 'saida' ? 'text-plum' : ''}`}
+        className={`font-medium whitespace-nowrap ${type === 'entrada' ? 'text-orchid-ink' : type === 'saida' ? 'text-plum' : ''}`}
       >
-        {type === 'entrada' ? '+ ' : type === 'saida' ? '− ' : ''}
+        <span className="sr-only">{spoken} de </span>
+        <span aria-hidden="true">{type === 'entrada' ? '+ ' : type === 'saida' ? '− ' : ''}</span>
         {formatBRL(t.amount)}
       </span>
     </button>

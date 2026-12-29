@@ -46,7 +46,7 @@ export function RatingField({
   return (
     <fieldset>
       <legend className="mb-1.5 text-sm text-muted">
-        Nota <span className="text-muted/80">(opcional)</span>
+        Nota <span className="text-muted">(opcional)</span>
       </legend>
       <div className="flex flex-wrap items-center gap-1">
         {[1, 2, 3, 4, 5].map((n) => (

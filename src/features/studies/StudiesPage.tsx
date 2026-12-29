@@ -64,7 +64,7 @@ export function StudiesPage() {
           role="tablist"
           aria-label="Tipos de estudo"
           onKeyDown={onKeyDown}
-          className="-mx-1 flex gap-1 overflow-x-auto rounded-xl bg-lilac-wash p-[3px]"
+          className="relative -mx-1 flex gap-1 overflow-x-auto rounded-xl bg-lilac-wash p-[3px]"
         >
           {TABS.map((t) => (
             <button
@@ -148,7 +148,7 @@ function ContestList() {
       ) : (
         <div className="flex flex-col gap-4">
           <div className="flex justify-end">{newButton}</div>
-          <ul className="grid gap-4 md:grid-cols-2">
+          <ul className="grid grid-cols-1 gap-4 md:grid-cols-2">
             {contests.data.map((c) => (
               <li key={c.id}>
                 <ContestCard contest={c} today={today} />

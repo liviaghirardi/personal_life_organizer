@@ -68,7 +68,7 @@ export function PurchaseForm({
           <span>Lançar a saída no Financeiro, em Compras</span>
         </label>
         {register && (
-          <div className="grid gap-4 sm:grid-cols-2">
+          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
             <Field id={`${id}-amount`} label="Quanto pagou (R$)" error={errors.amount}>
               <input
                 id={`${id}-amount`}

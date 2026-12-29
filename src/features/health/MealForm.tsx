@@ -86,7 +86,7 @@ export function MealForm({ meal, onClose }: { meal?: Meal; onClose: () => void }
         <p className="text-sm text-muted">
           O plano vale para todos os dias. Marque cada refeição quando fizer.
         </p>
-        <div className="grid gap-4 sm:grid-cols-[1fr_9rem]">
+        <div className="grid grid-cols-1 gap-4 sm:grid-cols-[1fr_9rem]">
           <Field id={`${id}-name`} label="Nome" error={errors.name}>
             <input
               {...a11y('name')}

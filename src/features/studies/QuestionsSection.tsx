@@ -289,7 +289,7 @@ function BatchForm({
       onSubmit={onSubmit}
       noValidate
       aria-label="Registrar várias questões"
-      className="mt-2 grid gap-3 sm:grid-cols-2"
+      className="mt-2 grid grid-cols-1 gap-3 sm:grid-cols-2"
     >
       <div className="flex flex-col gap-1.5 sm:col-span-2">
         <label htmlFor={`${id}-materia`} className="text-sm text-muted">
@@ -353,7 +353,7 @@ function BatchForm({
       </div>
       <div className="flex flex-col gap-1.5">
         <label htmlFor={`${id}-origem`} className="text-sm text-muted">
-          De onde <span className="text-muted/80">(opcional)</span>
+          De onde <span className="text-muted">(opcional)</span>
         </label>
         <input
           id={`${id}-origem`}

@@ -136,7 +136,7 @@ export function ContributionForm({
           {isDeposit && suggested !== null && ` Sugestão para este mês: ${formatBRL(suggested)}.`}
         </p>
 
-        <div className="grid gap-4 sm:grid-cols-2">
+        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
           <Field id={`${id}-amount`} label="Valor (R$)" error={errors.amount}>
             <input
               {...a11y('amount')}

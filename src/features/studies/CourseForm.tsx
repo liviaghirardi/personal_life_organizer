@@ -129,7 +129,7 @@ export function CourseForm({
   return (
     <Dialog title={course ? 'Editar disciplina' : 'Nova disciplina'} onClose={onClose}>
       <form onSubmit={onSubmit} noValidate className="flex flex-col gap-4">
-        <div className="grid gap-4 sm:grid-cols-[1fr_7rem]">
+        <div className="grid grid-cols-1 gap-4 sm:grid-cols-[1fr_7rem]">
           <Field id={`${id}-name`} label="Nome" error={errors.name}>
             <input
               {...a11y('name')}
@@ -173,7 +173,12 @@ export function CourseForm({
                   style={{ backgroundColor: c.value }}
                 >
                   {draft.color.toUpperCase() === c.value && (
-                    <Check size={16} strokeWidth={2.2} aria-hidden="true" className="text-plum" />
+                    <Check
+                      size={16}
+                      strokeWidth={2.2}
+                      aria-hidden="true"
+                      className="text-on-cover"
+                    />
                   )}
                 </span>
                 <span className="sr-only">{c.label}</span>
@@ -182,7 +187,7 @@ export function CourseForm({
           </div>
         </fieldset>
 
-        <div className="grid gap-4 sm:grid-cols-2">
+        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
           <Field id={`${id}-teacher`} label="Professor(a)" optional>
             <input
               id={`${id}-teacher`}

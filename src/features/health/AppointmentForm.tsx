@@ -92,7 +92,7 @@ export function AppointmentForm({
           Pode ser uma consulta que já aconteceu ou uma que está marcada. As duas vão para a agenda,
           e o retorno é contado a partir da mais recente.
         </p>
-        <div className="grid gap-4 sm:grid-cols-2">
+        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
           <Field id={`${id}-date`} label="Dia" error={errors.date}>
             <input
               {...a11y('date')}

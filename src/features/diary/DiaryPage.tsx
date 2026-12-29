@@ -59,7 +59,7 @@ export function DiaryPage() {
         </button>
       </header>
 
-      <div className="grid gap-5 md:grid-cols-[minmax(0,20rem)_minmax(0,1fr)] md:items-start">
+      <div className="grid grid-cols-1 gap-5 md:grid-cols-[minmax(0,20rem)_minmax(0,1fr)] md:items-start">
         {/* No celular, o registro aberto ocupa a tela; a lista volta ao fechar. */}
         <div className={`min-w-0 flex-col gap-3 md:flex ${selectedId ? 'hidden' : 'flex'}`}>
           <div role="group" aria-label="Ver como" className="flex gap-1.5">

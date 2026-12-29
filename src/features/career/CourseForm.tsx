@@ -122,7 +122,7 @@ export function CourseForm({
 
         <div role="group" aria-labelledby={`${id}-cert`} className="flex flex-col gap-1.5">
           <p id={`${id}-cert`} className="text-sm text-muted">
-            Certificado <span className="text-muted/80">(opcional, PDF ou imagem até 50 MB)</span>
+            Certificado <span className="text-muted">(opcional, PDF ou imagem até 50 MB)</span>
           </p>
           {certificate && (
             <p className="flex min-w-0 items-center gap-2 text-sm">

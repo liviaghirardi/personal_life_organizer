@@ -144,7 +144,7 @@ export function GoalForm({
         </Field>
 
         {period === 'mes' && (
-          <div className="grid gap-4 sm:grid-cols-2">
+          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
             <Field id={`${id}-month`} label="Mês">
               <select
                 id={`${id}-month`}
@@ -241,7 +241,7 @@ export function GoalForm({
           ))}
 
         {source !== 'financeiro' && (
-          <div className="grid gap-4 sm:grid-cols-2">
+          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
             <Field
               id={`${id}-target`}
               label={

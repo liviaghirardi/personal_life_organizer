@@ -216,7 +216,7 @@ function AddTask({ projectId }: { projectId: string }) {
     <form
       onSubmit={onSubmit}
       noValidate
-      className="mt-3 grid gap-3 sm:grid-cols-[1fr_auto_auto] sm:items-start"
+      className="mt-3 grid grid-cols-1 gap-3 sm:grid-cols-[1fr_auto_auto] sm:items-start"
     >
       <Field id={`${id}-title`} label="Nova tarefa" error={error}>
         <input

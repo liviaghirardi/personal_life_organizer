@@ -81,7 +81,7 @@ export function SkincareSection({ today }: { today: ISODate }) {
         <p className="mt-3 text-muted">Carregando…</p>
       ) : (
         <div className="mt-3 flex flex-col gap-5">
-          <div className="grid gap-4 md:grid-cols-2">
+          <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
             {(['manha', 'noite'] as Routine[]).map((routine) => (
               <RoutineList
                 key={routine}
@@ -297,7 +297,7 @@ function ProductsList({
                       type="button"
                       onClick={() => void offShopping(s)}
                       disabled={remove.isPending}
-                      aria-label={`Tirar ${s.product.name} da lista de compras`}
+                      aria-label={`Na lista de compras: tirar ${s.product.name}`}
                       className="flex min-h-11 items-center gap-1.5 rounded-xl px-3 text-sm text-success hover:bg-porcelain disabled:opacity-60"
                     >
                       <Check size={16} strokeWidth={2} aria-hidden="true" />
@@ -308,7 +308,7 @@ function ProductsList({
                       type="button"
                       onClick={() => void toShopping(s)}
                       disabled={add.isPending}
-                      aria-label={`Pôr ${s.product.name} na lista de compras`}
+                      aria-label={`Comprar ${s.product.name}: pôr na lista`}
                       className="flex min-h-11 items-center gap-1.5 rounded-xl border border-line px-3 text-sm hover:border-soft-lilac disabled:opacity-60"
                     >
                       <ShoppingBasket size={16} strokeWidth={1.6} aria-hidden="true" />

@@ -195,7 +195,7 @@ function ThemeCard({ profile }: { profile: Profile }) {
       <h2 aria-hidden="true" className={cardTitle}>
         Tema
       </h2>
-      <div className="mt-3 grid gap-2 sm:grid-cols-3">
+      <div className="mt-3 grid grid-cols-1 gap-2 sm:grid-cols-3">
         {THEME_OPTIONS.map((t) => (
           <label
             key={t.id}

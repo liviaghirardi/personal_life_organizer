@@ -1,6 +1,7 @@
 import { randomUUID } from 'node:crypto'
 import { test as base, expect, type Page } from '@playwright/test'
-import { createClient, type Session } from '@supabase/supabase-js'
+import { createClient, type Session, type SupabaseClient } from '@supabase/supabase-js'
+import type { Database } from '../src/lib/database.types.ts'
 import { localSupabase } from './supabase.ts'
 
 const { url, publishableKey, secretKey } = localSupabase()
@@ -9,6 +10,8 @@ const auth = { persistSession: false, autoRefreshToken: false }
 type Fixtures = {
   /** Sessão de uma conta nova, só deste teste. Ela fica no banco local, que é descartável. */
   session: Session
+  /** O banco visto por essa conta, para preparar dados. */
+  db: SupabaseClient<Database>
   /** Página com a tela do Google simulada (o resto do login é de verdade). */
   page: Page
   /** Entra pelo botão da tela de login e espera a Visão geral. */
@@ -34,6 +37,12 @@ export const test = base.extend<Fixtures>({
     if (error) throw error
 
     await provide(data.session)
+  },
+
+  db: async ({ session }, provide) => {
+    const db = createClient<Database>(url, publishableKey, { auth })
+    await db.auth.setSession(session)
+    await provide(db)
   },
 
   page: async ({ page, session }, provide) => {

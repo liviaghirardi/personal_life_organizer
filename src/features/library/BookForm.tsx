@@ -100,7 +100,7 @@ export function BookForm({
             className={field}
           />
         </Field>
-        <div className="grid gap-4 sm:grid-cols-2">
+        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
           <Field id={`${id}-author`} label="Autoria" optional>
             <input
               id={`${id}-author`}
@@ -136,7 +136,7 @@ export function BookForm({
           </select>
         </Field>
         {status !== 'quero_ler' && (
-          <div className="grid gap-4 sm:grid-cols-2">
+          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
             <Field id={`${id}-started`} label="Comecei em" optional>
               <input
                 id={`${id}-started`}

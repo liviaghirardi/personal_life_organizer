@@ -155,7 +155,7 @@ export function AgendaPage() {
           Carregando a agenda…
         </p>
       ) : (
-        <div className="grid gap-5 lg:grid-cols-[minmax(0,1fr)_290px]">
+        <div className="grid grid-cols-1 gap-5 lg:grid-cols-[minmax(0,1fr)_290px]">
           <WeekGrid week={week} today={now.today} nowMinutes={now.minutes} />
           <aside className="flex flex-col gap-4" aria-label="Resumo da semana">
             <MiniMonth monday={monday} today={now.today} onPick={goTo} />
@@ -198,7 +198,7 @@ function WeekGrid({
 
   return (
     <div className={`${card} overflow-hidden`}>
-      <div ref={scrollRef} className="overflow-x-auto">
+      <div ref={scrollRef} className="relative overflow-x-auto">
         <div className={`grid min-w-[720px] ${LABEL_COL} px-3 pt-3.5 pb-4 md:px-4`}>
           {/* Coluna das horas */}
           <div className="sticky left-0 z-10 bg-surface" aria-hidden="true">
@@ -325,7 +325,7 @@ function AllDayChip({ occurrence: o }: { occurrence: Occurrence<Item> }) {
       title={o.item.title}
       className={`block h-[26px] w-full truncate rounded-lg border px-2 text-left text-xs font-medium ${
         AREA_STYLE[o.item.area]
-      } ${o.done ? 'text-muted line-through opacity-70' : ''}`}
+      } ${o.done ? 'text-muted line-through' : ''}`}
     >
       {o.item.title}
     </button>
@@ -345,26 +345,23 @@ function TimedBlock({ occurrence: o, first }: { occurrence: TimedOccurrence; fir
   }
   const start = shortTime(o.item.start_time!)
   const time = o.item.end_time ? `${start}–${shortTime(o.item.end_time)}` : start
-  const spoken = o.item.end_time
-    ? `${o.item.start_time!.slice(0, 5)} a ${o.item.end_time.slice(0, 5)}`
-    : o.item.start_time!.slice(0, 5)
 
   return (
     <li className="absolute" style={style}>
       <button
         type="button"
         onClick={() => openEditor({ item: o.item })}
-        aria-label={itemLabel(o, spoken)}
+        aria-label={itemLabel(o, time)}
         title={`${o.item.title} · ${time}`}
         className={`flex size-full flex-col overflow-hidden rounded-[10px] border px-2 py-1 text-left hover:brightness-[0.98] ${
           AREA_STYLE[o.item.area]
-        } ${o.done ? 'opacity-70' : ''}`}
+        }`}
       >
         <span
           className={`text-xs leading-tight font-semibold ${o.done ? 'text-muted line-through' : ''}`}
         >
           {o.item.title}
-        </span>
+        </span>{' '}
         {blockHeight >= 34 && (
           <span className="mt-0.5 flex items-center gap-1 text-[11.5px] leading-tight text-ink-soft">
             {time}
@@ -426,7 +423,7 @@ function MiniMonth({
                           : inWeek
                             ? 'bg-lilac-wash'
                             : 'hover:bg-porcelain'
-                      } ${c.inMonth || isToday ? '' : 'text-faint'}`}
+                      } ${c.inMonth || isToday ? '' : 'text-muted'}`}
                     >
                       {Number(c.date.slice(8))}
                     </button>

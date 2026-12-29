@@ -47,7 +47,7 @@ function Field({
 /** Campos de um item, reaproveitados pela caixa de entrada, pelo editor e pelos módulos. */
 export function ItemFields({ id, draft, errors, onChange, full = false }: ItemFieldsProps) {
   const field = 'border-line min-h-11 w-full rounded-xl border bg-surface px-3'
-  const optional = <span className="text-muted/80">(opcional)</span>
+  const optional = <span className="text-muted">(opcional)</span>
   const kinds: ItemKind[] = FORM_KINDS.includes(draft.kind)
     ? FORM_KINDS
     : [...FORM_KINDS, draft.kind]
@@ -110,7 +110,7 @@ export function ItemFields({ id, draft, errors, onChange, full = false }: ItemFi
         {err('title')}
       </Field>
 
-      <div className="grid gap-4 sm:grid-cols-2">
+      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
         <Field htmlFor={`${id}-area`} text="Área">
           <select
             id={`${id}-area`}

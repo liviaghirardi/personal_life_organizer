@@ -68,9 +68,9 @@ describe('agenda semanal', () => {
     ).toBeInTheDocument()
     const today = await screen.findByRole('region', { name: /quarta, 23 de dezembro \(hoje\)/ })
     expect(
-      within(today).getByRole('button', { name: 'Faculdade, 19:00 a 21:45, Estudos, repete' }),
+      within(today).getByRole('button', { name: 'Faculdade, 19h–21h45, Estudos, repete' }),
     ).toBeInTheDocument()
-    expect(within(day(/^quinta/)).getByRole('button', { name: /Dentista, 08:30/ })).toBeVisible()
+    expect(within(day(/^quinta/)).getByRole('button', { name: /Dentista, 8h30/ })).toBeVisible()
     expect(within(day(/^sexta/)).getByRole('list', { name: 'Dia todo' })).toHaveTextContent(
       'Mensalidade',
     )

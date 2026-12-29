@@ -115,12 +115,12 @@ export function ReviewPage() {
               </p>
             </section>
           )}
-          <div className="grid gap-4 lg:grid-cols-2">
+          <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
             <NumbersCard review={review} />
             <AreasCard review={review} />
           </div>
           <PendingCard review={review} monday={monday} today={today} />
-          <div className="grid gap-4 lg:grid-cols-2">
+          <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
             <ReviewForm key={monday} monday={monday} review={saved.data.current} />
             <NextWeekCard items={items.data} monday={targetWeek(monday, today)} today={today} />
           </div>
@@ -410,12 +410,18 @@ function NextWeekCard({
             <button
               type="button"
               onClick={() => openEditor({ defaults: { date: d.date } })}
-              aria-label={`Adicionar em ${dayLabel(d.date, i)} (${d.count} ${d.count === 1 ? 'item' : 'itens'})`}
               className="flex min-h-16 w-full flex-col items-center justify-center rounded-xl border border-line hover:border-soft-lilac"
             >
-              <span className="text-[10.5px] text-muted">{DAY_SHORT[i]}</span>
+              <span className="sr-only">
+                {`Adicionar em ${dayLabel(d.date, i)} (${d.count} ${d.count === 1 ? 'item' : 'itens'})`}
+              </span>
+              <span aria-hidden="true" className="text-[10.5px] text-muted">
+                {DAY_SHORT[i]}
+              </span>
               {d.count > 0 ? (
-                <span className="text-lg font-medium text-plum">{d.count}</span>
+                <span aria-hidden="true" className="text-lg font-medium text-plum">
+                  {d.count}
+                </span>
               ) : (
                 <Plus size={16} strokeWidth={1.6} aria-hidden="true" className="my-1.5" />
               )}

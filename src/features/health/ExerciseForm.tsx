@@ -113,7 +113,7 @@ export function ExerciseForm({
   return (
     <Dialog title={exercise ? 'Editar exercício' : 'Novo exercício'} onClose={onClose}>
       <form onSubmit={onSubmit} noValidate className="flex flex-col gap-4">
-        <div className="grid gap-4 sm:grid-cols-[1fr_10rem]">
+        <div className="grid grid-cols-1 gap-4 sm:grid-cols-[1fr_10rem]">
           <Field id={`${id}-name`} label="Exercício" error={errors.name}>
             <input
               {...a11y('name')}
@@ -140,7 +140,7 @@ export function ExerciseForm({
             </select>
           </Field>
         </div>
-        <div className="grid gap-4 sm:grid-cols-2">
+        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
           <Field id={`${id}-sets`} label="Séries" optional error={errors.sets}>
             <input
               {...a11y('sets')}

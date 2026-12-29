@@ -89,7 +89,7 @@ export function AdjustScheduleDialog({
       <form onSubmit={onPreview} noValidate className="flex flex-col gap-5">
         <fieldset>
           <legend className="text-sm font-medium">Como reajustar?</legend>
-          <div className="mt-2 grid gap-2 sm:grid-cols-3">
+          <div className="mt-2 grid grid-cols-1 gap-2 sm:grid-cols-3">
             {MODES.map((mode) => (
               <label
                 key={mode}

@@ -20,7 +20,7 @@ export function Field({
   return (
     <div className="flex flex-col gap-1.5">
       <label htmlFor={id} className="text-sm text-muted">
-        {label} {optional && <span className="text-muted/80">(opcional)</span>}
+        {label} {optional && <span className="text-muted">(opcional)</span>}
       </label>
       {children}
       {error && (

@@ -58,7 +58,7 @@ export function LibraryPage() {
         <p className="text-muted">Carregando…</p>
       ) : (
         <>
-          <div className="grid gap-5 lg:grid-cols-[1.6fr_1fr] lg:items-start">
+          <div className="grid grid-cols-1 gap-5 lg:grid-cols-[1.6fr_1fr] lg:items-start">
             <section aria-labelledby="lendo-titulo" className="flex flex-col gap-3">
               <h2 id="lendo-titulo" className="font-display text-base font-semibold">
                 Lendo agora

@@ -39,9 +39,10 @@ export const routes: RouteObject[] = [
       {
         element: <AppLayout />,
         children: [
-          { index: true, element: <OverviewPage /> },
+          { index: true, handle: { title: 'Visão geral' }, element: <OverviewPage /> },
           {
             path: 'diario',
+            handle: { title: 'Diário pessoal' },
             element: (
               <PinGate title="Diário pessoal">
                 <NeedsConnection title="Diário pessoal" queryKey={['diary']}>
@@ -50,12 +51,21 @@ export const routes: RouteObject[] = [
               </PinGate>
             ),
           },
-          { path: 'agenda', element: <AgendaPage /> },
-          { path: 'estudos', element: <StudiesPage /> },
-          { path: 'estudos/concursos/:id', element: <ContestPage /> },
-          { path: 'estudos/disciplinas/:id', element: <CoursePage /> },
+          { path: 'agenda', handle: { title: 'Agenda e rotina' }, element: <AgendaPage /> },
+          { path: 'estudos', handle: { title: 'Estudos e carreira' }, element: <StudiesPage /> },
+          {
+            path: 'estudos/concursos/:id',
+            handle: { title: 'Concurso' },
+            element: <ContestPage />,
+          },
+          {
+            path: 'estudos/disciplinas/:id',
+            handle: { title: 'Disciplina' },
+            element: <CoursePage />,
+          },
           {
             path: 'financeiro',
+            handle: { title: 'Financeiro' },
             element: (
               <PinGate title="Financeiro">
                 <NeedsConnection title="Financeiro" queryKey={['finance']}>
@@ -65,28 +75,40 @@ export const routes: RouteObject[] = [
             ),
             children: [
               { index: true, element: <FinancePage /> },
-              { path: 'bancos', element: <AccountsPage /> },
-              { path: 'cartoes', element: <CardsPage /> },
-              { path: 'contas', element: <BillsPage /> },
-              { path: 'lancamentos', element: <MovementsPage /> },
+              { path: 'bancos', handle: { title: 'Bancos' }, element: <AccountsPage /> },
+              { path: 'cartoes', handle: { title: 'Cartões' }, element: <CardsPage /> },
+              { path: 'contas', handle: { title: 'Contas' }, element: <BillsPage /> },
+              { path: 'lancamentos', handle: { title: 'Lançamentos' }, element: <MovementsPage /> },
             ],
           },
-          { path: 'saude', element: <HealthPage /> },
-          { path: 'projetos', element: <ProjectsPage /> },
-          { path: 'projetos/:id', element: <ProjectPage /> },
-          { path: 'biblioteca', element: <LibraryPage /> },
-          { path: 'biblioteca/:id', element: <BookPage /> },
-          { path: 'metas', element: <GoalsPage /> },
-          { path: 'metas/conquistas', element: <AchievementsPage /> },
-          { path: 'metas/:id', element: <GoalPage /> },
-          { path: 'habitos', element: <HabitsPage /> },
-          { path: 'revisao', element: <ReviewPage /> },
-          { path: 'compras', element: <ShoppingPage /> },
-          { path: 'caixa-de-entrada', element: <InboxPage /> },
-          { path: 'configuracoes', element: <SettingsPage /> },
-          { path: 'configuracoes/google-agenda', element: <GoogleReturnPage /> },
-          { path: 'mais', element: <MorePage /> },
-          { path: '*', element: <NotFoundPage /> },
+          { path: 'saude', handle: { title: 'Saúde e autocuidado' }, element: <HealthPage /> },
+          { path: 'projetos', handle: { title: 'Projetos pessoais' }, element: <ProjectsPage /> },
+          { path: 'projetos/:id', handle: { title: 'Projeto' }, element: <ProjectPage /> },
+          { path: 'biblioteca', handle: { title: 'Biblioteca' }, element: <LibraryPage /> },
+          { path: 'biblioteca/:id', handle: { title: 'Livro' }, element: <BookPage /> },
+          { path: 'metas', handle: { title: 'Metas e objetivos' }, element: <GoalsPage /> },
+          {
+            path: 'metas/conquistas',
+            handle: { title: 'Conquistas' },
+            element: <AchievementsPage />,
+          },
+          { path: 'metas/:id', handle: { title: 'Detalhes da meta' }, element: <GoalPage /> },
+          { path: 'habitos', handle: { title: 'Hábitos' }, element: <HabitsPage /> },
+          { path: 'revisao', handle: { title: 'Revisão semanal' }, element: <ReviewPage /> },
+          { path: 'compras', handle: { title: 'Lista de compras' }, element: <ShoppingPage /> },
+          {
+            path: 'caixa-de-entrada',
+            handle: { title: 'Caixa de entrada' },
+            element: <InboxPage />,
+          },
+          { path: 'configuracoes', handle: { title: 'Configurações' }, element: <SettingsPage /> },
+          {
+            path: 'configuracoes/google-agenda',
+            handle: { title: 'Google Agenda' },
+            element: <GoogleReturnPage />,
+          },
+          { path: 'mais', handle: { title: 'Mais' }, element: <MorePage /> },
+          { path: '*', handle: { title: 'Página não encontrada' }, element: <NotFoundPage /> },
         ],
       },
     ],

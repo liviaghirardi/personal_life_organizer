@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { Navigate, useSearchParams } from 'react-router'
 import { SplashScreen } from '../../ui/SplashScreen'
 import { useAuth } from '../../lib/auth'
@@ -11,6 +11,10 @@ export function LoginPage() {
   const returnTo = safeReturnPath(params.get('voltar'))
   const [pending, setPending] = useState(false)
   const [error, setError] = useState<string | null>(null)
+
+  useEffect(() => {
+    document.title = 'Entrar · LUNÉ'
+  }, [])
 
   if (loading) return <SplashScreen />
   if (session) return <Navigate to={returnTo} replace />

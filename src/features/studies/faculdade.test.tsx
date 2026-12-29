@@ -86,7 +86,7 @@ describe('aba Faculdade', () => {
     const gallery = await screen.findByRole('region', { name: 'Caderno' })
     const ff = within(gallery).getByRole('link', { name: /Frameworks Front-end/ })
     expect(ff).toHaveAttribute('href', '/estudos/disciplinas/d1')
-    expect(ff).toHaveAccessibleName('Frameworks Front-end, 3 páginas, editado ontem')
+    expect(ff).toHaveAccessibleName(/^Frameworks Front-end.*3 páginas.*Editado ontem$/)
     expect(ff).toHaveTextContent('FF')
     expect(ff).toHaveTextContent('3 páginas')
     expect(ff).toHaveTextContent('Editado ontem')
@@ -99,7 +99,7 @@ describe('aba Faculdade', () => {
     expect(ml).not.toHaveTextContent('Editado')
 
     const ai = within(gallery).getByRole('link', { name: /Automação Industrial/ })
-    expect(ai).toHaveAccessibleName('Automação Industrial, nenhuma página, trancada')
+    expect(ai).toHaveAccessibleName(/^Automação Industrial.*Nenhuma página.*Trancada$/)
     expect(ai).toHaveTextContent('Nenhuma página')
     expect(ai).toHaveTextContent('Trancada')
     expect(within(gallery).getByRole('button', { name: 'Nova disciplina' })).toBeInTheDocument()
@@ -123,18 +123,18 @@ describe('aba Faculdade', () => {
     const ff = within(averages).getByRole('link', { name: /Frameworks Front-end/ })
     expect(ff).toHaveAttribute('href', '/estudos/disciplinas/d1')
     // (8×2 + 5) ÷ 3 = 7
-    expect(ff).toHaveAccessibleName('Frameworks Front-end, 7,0 de média final, aprovada')
+    expect(ff).toHaveAccessibleName(/^Frameworks Front-end.*7,0\s*de média final.*Aprovada$/)
     expect(ff).toHaveTextContent('Aprovada')
 
     const ml = within(averages).getByRole('link', { name: /Machine Learning/ })
     expect(ml).toHaveAccessibleName(
-      'Machine Learning, 4,0 de média até agora, abaixo da média, média abaixo de 6,0',
+      /^Machine Learning.*4,0\s*de média até agora.*Abaixo da média.*Média abaixo de 6,0$/,
     )
     expect(ml).toHaveTextContent('Abaixo da média')
     expect(ml).toHaveTextContent('Média abaixo de 6,0')
 
     const ai = within(averages).getByRole('link', { name: /Automação Industrial/ })
-    expect(ai).toHaveAccessibleName('Automação Industrial, sem notas')
+    expect(ai).toHaveAccessibleName(/^Automação Industrial.*Sem notas$/)
     expect(ai).toHaveTextContent('—')
     expect(ai).toHaveTextContent('Sem notas')
     expect(ai).not.toHaveTextContent('Média abaixo')

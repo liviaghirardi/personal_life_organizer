@@ -238,7 +238,7 @@ describe('Conta nos lançamentos', () => {
     withAccounts()
     mocked.fetchPots.mockResolvedValue([pot()])
     renderApp('/financeiro')
-    await user.click(await screen.findByRole('button', { name: 'Guardar ou retirar: Viagem' }))
+    await user.click(await screen.findByRole('button', { name: 'Movimentar Viagem' }))
     const dialog = screen.getByRole('dialog')
     expect(within(dialog).getByLabelText('Sai da conta')).toHaveDisplayValue('Banco')
     await user.type(within(dialog).getByLabelText('Valor (R$)'), '30')

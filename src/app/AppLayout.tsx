@@ -1,5 +1,5 @@
 import { Inbox, LogOut, PanelLeftClose, PanelLeftOpen } from 'lucide-react'
-import { useState } from 'react'
+import { useRef, useState } from 'react'
 import { Link, NavLink, Outlet, useLocation } from 'react-router'
 import { useInbox } from '../features/inbox/hooks'
 import { QuickCapture } from '../features/inbox/QuickCapture'
@@ -25,6 +25,7 @@ import {
   settingsModule,
   shoppingModule,
 } from './modules'
+import { useFocusOnNavigation, usePageTitle } from './navigation'
 
 const SIDEBAR_KEY = 'lune:sidebar-collapsed'
 
@@ -64,11 +65,30 @@ function inboxLabel(count: number) {
 
 function Shell() {
   const inboxCount = useInboxCount()
+  const mainRef = useRef<HTMLElement>(null)
+  const title = usePageTitle()
   useAutoLock()
+  useFocusOnNavigation(mainRef)
   return (
     <div className="flex h-full">
+      <a
+        href="#conteudo"
+        onClick={(e) => {
+          e.preventDefault()
+          mainRef.current?.focus()
+        }}
+        className="sr-only z-50 rounded-xl bg-plum px-4 py-3 font-medium text-on-accent focus:not-sr-only focus:fixed focus:top-3 focus:left-3"
+      >
+        Pular para o conteúdo
+      </a>
       <Sidebar inboxCount={inboxCount} />
-      <main className="flex-1 overflow-y-auto pt-safe pb-[calc(76px+env(safe-area-inset-bottom)+72px)] md:pb-24">
+      <main
+        ref={mainRef}
+        id="conteudo"
+        tabIndex={-1}
+        aria-label={title}
+        className="min-w-0 flex-1 overflow-y-auto pt-safe pb-[calc(76px+env(safe-area-inset-bottom)+72px)] outline-none md:pb-24"
+      >
         <ConnectionBanner />
         <header className="flex items-center justify-between px-5 pt-5 md:hidden">
           <Logo />
@@ -222,7 +242,7 @@ function SidebarLink({
       }
     >
       <Icon size={20} strokeWidth={1.6} aria-hidden="true" className="shrink-0" />
-      <span className={collapsed ? 'sr-only' : 'flex-1'}>{label}</span>
+      <span className={collapsed ? 'sr-only' : 'flex-1'}>{label}</span>{' '}
       <InboxBadge count={badge} className={collapsed ? 'absolute top-0.5 right-1' : ''} />
     </NavLink>
   )
