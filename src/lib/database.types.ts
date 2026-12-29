@@ -1031,6 +1031,76 @@ export type Database = {
           },
         ]
       }
+      google_calendar_events: {
+        Row: {
+          calendar_id: string
+          end_time: string | null
+          ends_on: string
+          event_id: string
+          link: string | null
+          start_time: string | null
+          starts_on: string
+          title: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          calendar_id: string
+          end_time?: string | null
+          ends_on: string
+          event_id: string
+          link?: string | null
+          start_time?: string | null
+          starts_on: string
+          title: string
+          user_id: string
+        }
+        Update: {
+          calendar_id?: string
+          end_time?: string | null
+          ends_on?: string
+          event_id?: string
+          link?: string | null
+          start_time?: string | null
+          starts_on?: string
+          title?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "google_calendar_events_user_id_calendar_id_fkey"
+            columns: ["user_id", "calendar_id"]
+            isOneToOne: false
+            referencedRelation: "google_calendars"
+            referencedColumns: ["user_id", "calendar_id"]
+          },
+        ]
+      }
+      google_calendars: {
+        Row: {
+          calendar_id: string
+          color: string | null
+          name: string
+          user_id: string
+          visible: boolean
+        }
+        ComputedFields: never
+        Insert: {
+          calendar_id: string
+          color?: string | null
+          name: string
+          user_id: string
+          visible?: boolean
+        }
+        Update: {
+          calendar_id?: string
+          color?: string | null
+          name?: string
+          user_id?: string
+          visible?: boolean
+        }
+        Relationships: []
+      }
       grades: {
         Row: {
           course_id: string
@@ -2621,8 +2691,10 @@ export type Database = {
         Returns: Json
       }
       google_claim: { Args: Record<PropertyKey, never>; Returns: Json }
+      google_claim_reads: { Args: Record<PropertyKey, never>; Returns: Json }
       google_connect: {
         Args: {
+          p_can_read?: boolean
           p_refresh_token: string
           p_time_zone: string
           p_user_id: string
@@ -2635,12 +2707,28 @@ export type Database = {
         Args: { p_outcome: string; p_user_id: string; p_version: number }
         Returns: undefined
       }
+      google_finish_read: {
+        Args: { p_outcome: string; p_user_id: string }
+        Returns: undefined
+      }
+      google_replace_events: {
+        Args: { p_calendar_id: string; p_events: Json; p_user_id: string }
+        Returns: undefined
+      }
+      google_save_calendars: {
+        Args: { p_calendars: Json; p_user_id: string }
+        Returns: Json
+      }
       google_save_event: {
         Args: { p_hash: string; p_item_id: string; p_user_id: string }
         Returns: undefined
       }
       google_set_calendar: {
         Args: { p_calendar_id: string; p_user_id: string }
+        Returns: undefined
+      }
+      google_show_calendar: {
+        Args: { p_calendar_id: string; p_visible: boolean }
         Returns: undefined
       }
       google_start: {

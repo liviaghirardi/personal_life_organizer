@@ -100,6 +100,10 @@ export type SavingsPot = Table<'savings_pots'>['Row']
 export type NewSavingsPot = Table<'savings_pots'>['Insert']
 export type SavingsPotChanges = Table<'savings_pots'>['Update']
 
+export type GoogleCalendar = Table<'google_calendars'>['Row']
+/** Compromisso lido do Google: só consulta. */
+export type GoogleCalendarEvent = Table<'google_calendar_events'>['Row']
+
 export type Budget = Table<'budgets'>['Row']
 export type NewBudget = Table<'budgets'>['Insert']
 export type BudgetChanges = Table<'budgets'>['Update']

@@ -21,7 +21,7 @@ export function GoogleReturnPage() {
       if (!code || !state) return 'Tudo bem, nada foi conectado.'
       try {
         await mutateAsync({ code, state })
-        return 'Google Agenda conectado. Seus eventos chegam lá em poucos minutos.'
+        return 'Google Agenda conectado. Em poucos minutos tudo aparece dos dois lados.'
       } catch (error) {
         return errorText(error)
       }

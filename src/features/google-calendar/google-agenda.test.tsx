@@ -11,6 +11,9 @@ vi.mock('./api', async (original) => {
   return {
     GoogleError,
     fetchStatus: vi.fn(),
+    fetchCalendars: vi.fn(),
+    fetchEvents: vi.fn(),
+    showCalendar: vi.fn(),
     startConnection: vi.fn(),
     finishConnection: vi.fn(),
     disconnect: vi.fn(),
@@ -22,7 +25,14 @@ vi.mock('../items/api')
 vi.mock('../inbox/api')
 const mocked = vi.mocked(api)
 
-const off = { connected: false, needs_reconnect: false, pending: false, synced_at: null }
+const off = {
+  connected: false,
+  needs_reconnect: false,
+  pending: false,
+  synced_at: null,
+  can_read: false,
+  read_at: null,
+}
 const on = { ...off, connected: true, synced_at: '2027-01-18T12:00:00Z' }
 
 beforeEach(() => {
@@ -31,6 +41,8 @@ beforeEach(() => {
   vi.mocked(inboxApi).fetchInbox.mockResolvedValue([])
   vi.mocked(itemsApi).fetchItems.mockResolvedValue([])
   mocked.fetchStatus.mockResolvedValue(off)
+  mocked.fetchCalendars.mockResolvedValue([])
+  mocked.fetchEvents.mockResolvedValue([])
 })
 
 const card = () => screen.findByRole('region', { name: 'Google Agenda' })
@@ -101,5 +113,94 @@ describe('Google Agenda', () => {
     expect(
       await within(await card()).findByRole('button', { name: 'Conectar de novo' }),
     ).toBeInTheDocument()
+  })
+
+  it('quem já envia vê como permitir a leitura', async () => {
+    const user = userEvent.setup()
+    mocked.fetchStatus.mockResolvedValue(on)
+    mocked.startConnection.mockResolvedValue('https://accounts.google.com/x')
+    renderApp('/configuracoes')
+    const region = within(await card())
+    expect(await region.findByText(/falta permitir a leitura/)).toBeInTheDocument()
+    expect(region.getByRole('button', { name: 'Desligar' })).toBeInTheDocument()
+    await user.click(region.getByRole('button', { name: 'Permitir a leitura' }))
+    await waitFor(() => expect(mocked.goTo).toHaveBeenCalled())
+  })
+
+  it('escolhe quais agendas do Google aparecem', async () => {
+    const user = userEvent.setup()
+    mocked.fetchStatus.mockResolvedValue({ ...on, can_read: true, read_at: on.synced_at })
+    mocked.fetchCalendars.mockResolvedValue([calendar])
+    mocked.showCalendar.mockResolvedValue()
+    renderApp('/configuracoes')
+    const box = await within(await card()).findByRole('checkbox', { name: 'Família' })
+    expect(box).toBeChecked()
+    mocked.fetchCalendars.mockResolvedValue([{ ...calendar, visible: false }])
+    await user.click(box)
+    expect(mocked.showCalendar).toHaveBeenCalledExactlyOnceWith('c1', false)
+    await waitFor(() => expect(box).not.toBeChecked())
+    expect(screen.queryByRole('button', { name: 'Permitir a leitura' })).not.toBeInTheDocument()
+  })
+})
+
+const calendar = {
+  user_id: 'u',
+  calendar_id: 'c1',
+  name: 'Família',
+  color: '#aa3366',
+  visible: true,
+}
+
+describe('compromissos do Google nas telas', () => {
+  beforeEach(() => {
+    vi.useFakeTimers({ toFake: ['Date'] })
+    // Quarta-feira, 23/12/2026, 10h.
+    vi.setSystemTime(new Date(2026, 11, 23, 10, 0))
+    vi.mocked(itemsApi).fetchCompletions.mockResolvedValue([])
+    mocked.fetchCalendars.mockResolvedValue([calendar])
+    const base = { user_id: 'u', calendar_id: 'c1', starts_on: '2026-12-23', ends_on: '2026-12-23' }
+    mocked.fetchEvents.mockResolvedValue([
+      {
+        ...base,
+        event_id: 'e1',
+        title: 'Almoço em família',
+        start_time: '12:00:00',
+        end_time: '14:00:00',
+        link: 'https://www.google.com/calendar/event?eid=1',
+      },
+      { ...base, event_id: 'e2', title: 'Recesso', start_time: null, end_time: null, link: null },
+    ])
+  })
+  afterEach(() => vi.useRealTimers())
+
+  it('na agenda, ficam no dia e abrem no Google', async () => {
+    renderApp('/agenda')
+    const link = await screen.findByRole('link', { name: /Almoço em família/ })
+    expect(link).toHaveAccessibleName(
+      'Almoço em família, 12h–14h, Google, agenda Família (abre em outra aba)',
+    )
+    expect(link).toHaveAttribute('href', 'https://www.google.com/calendar/event?eid=1')
+    const day = within(screen.getByRole('region', { name: /quarta, 23 de dezembro/ }))
+    expect(day.getByText('Almoço em família')).toBeInTheDocument()
+    expect(day.getByText('Recesso')).toBeInTheDocument()
+  })
+
+  it('no "Hoje", entram por horário e não viram algo a concluir', async () => {
+    renderApp('/')
+    const today = within(await screen.findByRole('region', { name: 'Hoje' }))
+    await today.findByText('Recesso')
+    const rows = today.getAllByRole('listitem')
+    expect(rows[0]).toHaveTextContent('Dia todoRecessoGoogle · Família')
+    expect(rows[1]).toHaveTextContent('12:00Almoço em família')
+    expect(rows[1]).toHaveTextContent('Google · Família · até 14:00')
+    expect(today.queryByRole('checkbox')).not.toBeInTheDocument()
+    expect(screen.getByText(/É 1 compromisso/)).toBeInTheDocument()
+  })
+
+  it('se o Google falhar, a agenda continua funcionando', async () => {
+    mocked.fetchEvents.mockRejectedValue(new Error('x'))
+    renderApp('/agenda')
+    expect(await screen.findByText(/compromissos do Google não carregaram/)).toBeInTheDocument()
+    expect(screen.getByRole('region', { name: /quarta, 23 de dezembro/ })).toBeInTheDocument()
   })
 })

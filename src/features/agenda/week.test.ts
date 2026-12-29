@@ -85,7 +85,7 @@ describe('buildWeek', () => {
 
     const week = buildWeek([daily, early, allDay, undated, archived, nextWeek], [], '2026-12-14')
 
-    expect(week.days.map((d) => d.timed.map((o) => o.item.title))).toEqual([
+    expect(week.days.map((d) => d.timed.map((o) => 'item' in o && o.item.title))).toEqual([
       ['Faculdade'],
       ['Ônibus', 'Faculdade'],
       [],

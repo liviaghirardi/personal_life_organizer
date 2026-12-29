@@ -146,14 +146,16 @@ Ela usa dois segredos do projeto, `VAPID_PUBLIC_KEY` e `VAPID_PRIVATE_KEY`; a p�
 
 ## Google Agenda
 
-Em Configurações > Google Agenda dá para enviar os eventos do LUNÉ (`kind = 'evento'`) para uma agenda própria, chamada LUNÉ, dentro do Google Agenda. É mão única: o que mudar no Google não volta. Desligar apaga essa agenda no Google.
+Em Configurações > Google Agenda dá para enviar os eventos do LUNÉ (`kind = 'evento'`) para uma agenda própria, chamada LUNÉ, dentro do Google Agenda. As outras agendas do Google aparecem no LUNÉ só para consulta: o que mudar lá aparece aqui, e nada é alterado lá. Desligar apaga a agenda LUNÉ no Google e as cópias daqui.
 
 Um gatilho em `items` marca que algo mudou, e o `pg_cron` chama a Edge Function `supabase/functions/google-calendar`, que compara e envia só as diferenças. O acesso ao Google fica no Vault do Supabase.
+
+A leitura (`read.ts`) roda a cada 10 minutos: guarda em `google_calendars` e `google_calendar_events` os últimos 30 dias e os próximos 12 meses das agendas visíveis. São cópias, trocadas inteiras a cada leitura, e só a função escreve nelas. Quem conectou sem a permissão de leitura continua só enviando.
 
 Configuração, uma vez só, no mesmo projeto do Google Cloud usado no login:
 
 1. **APIs e serviços > Biblioteca:** ativar a Google Calendar API.
-2. **Google Auth Platform > Acesso a dados:** adicionar o escopo `https://www.googleapis.com/auth/calendar.app.created`.
+2. **Google Auth Platform > Acesso a dados:** adicionar os escopos `https://www.googleapis.com/auth/calendar.app.created` e `https://www.googleapis.com/auth/calendar.readonly`. O aviso de que o app precisa de verificação não impede o uso pessoal.
 3. **Google Auth Platform > Público-alvo:** publicar o app. Em modo de teste, o Google derruba o acesso a cada 7 dias.
 4. **Clientes > o cliente do login > URIs de redirecionamento autorizados:** adicionar `https://lune-jade-sigma.vercel.app/configuracoes/google-agenda` e `http://localhost:5173/configuracoes/google-agenda`. Os previews dos PRs não conectam.
 5. **Supabase > Edge Functions > Secrets:** criar `GOOGLE_CLIENT_ID` e `GOOGLE_CLIENT_SECRET`, com os dados desse cliente.

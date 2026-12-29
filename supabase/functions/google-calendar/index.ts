@@ -3,6 +3,7 @@
 import { createClient } from '@supabase/supabase-js'
 import type { EventItem } from './event.ts'
 import { type Client, consentUrl, exchangeCode, openCalendar, revoke } from './google.ts'
+import { readCalendars, type ReadConnection, type ReadStore } from './read.ts'
 import {
   AccessLost,
   type Connection,
@@ -74,10 +75,40 @@ const store: SyncStore = {
     call('google_save_event', { p_user_id: userId, p_item_id: itemId, p_hash: hash }),
 }
 
+const readStore: ReadStore = {
+  saveCalendars: (userId, calendars) =>
+    call('google_save_calendars', { p_user_id: userId, p_calendars: calendars }),
+  replaceEvents: (userId, calendarId, events) =>
+    call('google_replace_events', {
+      p_user_id: userId,
+      p_calendar_id: calendarId,
+      p_events: events,
+    }),
+}
+
+async function readAll(client: Client) {
+  const connections = await call<ReadConnection[]>('google_claim_reads')
+  const today = new Date().toISOString().slice(0, 10)
+  return Promise.all(
+    connections.map(async (connection) => {
+      let outcome: 'done' | 'retry' | 'reconnect' = 'retry'
+      try {
+        const google = await openCalendar(client, connection.refresh_token)
+        outcome = await readCalendars(connection, readStore, google, today)
+      } catch (error) {
+        if (error instanceof AccessLost) outcome = 'reconnect'
+        else console.error('Falha ao ler o Google Agenda:', error)
+      }
+      await call('google_finish_read', { p_user_id: connection.user_id, p_outcome: outcome })
+      return outcome
+    }),
+  )
+}
+
 async function syncAll(client: Client) {
   const connections = await call<Connection[]>('google_claim')
   const today = new Date().toISOString().slice(0, 10)
-  const outcomes = await Promise.all(
+  return Promise.all(
     connections.map(async (connection): Promise<Outcome> => {
       let outcome: Outcome = 'retry'
       try {
@@ -95,7 +126,16 @@ async function syncAll(client: Client) {
       return outcome
     }),
   )
-  return { outcomes }
+}
+
+/** Envio e leitura não dependem um do outro: a falha de um não segura o outro. */
+async function runAll(client: Client) {
+  const [sent, read] = await Promise.allSettled([syncAll(client), readAll(client)])
+  for (const result of [sent, read])
+    if (result.status === 'rejected') console.error('Falha no Google Agenda:', result.reason)
+  if (sent.status === 'rejected' || read.status === 'rejected')
+    return reply({ error: 'falha' }, 500)
+  return reply({ outcomes: sent.value, reads: read.value })
 }
 
 type Body = {
@@ -122,18 +162,19 @@ async function connectFinish(client: Client, userId: string, { code, state, time
     p_state: state,
   })
   if (!redirectUri) return reply({ error: 'expirado' }, 400)
-  let refreshToken: string | null
+  let access: Awaited<ReturnType<typeof exchangeCode>>
   try {
-    refreshToken = await exchangeCode(client, code, redirectUri)
+    access = await exchangeCode(client, code, redirectUri)
   } catch (error) {
     if (error instanceof AccessLost) return reply({ error: 'expirado' }, 400)
     throw error
   }
-  if (!refreshToken) return reply({ error: 'permissao' }, 400)
+  if (!access) return reply({ error: 'permissao' }, 400)
   await call('google_connect', {
     p_user_id: userId,
-    p_refresh_token: refreshToken,
+    p_refresh_token: access.refreshToken,
     p_time_zone: timeZone,
+    p_can_read: access.canRead,
   })
   return reply({ ok: true })
 }
@@ -168,7 +209,7 @@ Deno.serve(async (request) => {
     if (secret) {
       if (!(await call<boolean>('push_secret_matches', { p_secret: secret })))
         return reply({ error: 'acesso' }, 401)
-      return client ? reply(await syncAll(client)) : reply({ error: 'configuracao' }, 503)
+      return client ? await runAll(client) : reply({ error: 'configuracao' }, 503)
     }
 
     const jwt = request.headers.get('authorization')?.replace(/^Bearer\s+/i, '')

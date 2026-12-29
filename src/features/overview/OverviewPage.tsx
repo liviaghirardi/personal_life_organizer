@@ -15,6 +15,9 @@ import type { Item } from '../../lib/db'
 import { RenderLater } from '../../ui/RenderLater'
 import { useToast } from '../../ui/useToast'
 import { addMonths, monthLabel } from '../finance/finance'
+import { entryKey, type GoogleEntry } from '../google-calendar/events'
+import { CalendarDot } from '../google-calendar/GoogleCalendarList'
+import { useGoogleEntries } from '../google-calendar/hooks'
 import { useInbox } from '../inbox/hooks'
 import { AREA_LABELS, AREA_PATHS } from '../items/areas'
 import { useCompletions, useItems, useToggleCompletion, useUpdateItem } from '../items/hooks'
@@ -43,11 +46,14 @@ export function OverviewPage() {
   const range = useMemo(() => weekRange(today), [today])
   const items = useItems()
   const completions = useCompletions(range)
+  const google = useGoogleEntries(today, today)
 
   const overview = useMemo(
     () =>
-      items.data && completions.data ? buildOverview(items.data, completions.data, today) : null,
-    [items.data, completions.data, today],
+      items.data && completions.data
+        ? buildOverview(items.data, completions.data, today, google.entries)
+        : null,
+    [items.data, completions.data, today, google.entries],
   )
 
   const habits = useMemo(
@@ -294,7 +300,12 @@ function PrioritiesCard({ overview }: { overview: Overview }) {
 }
 
 function ScheduleCard({ overview }: { overview: Overview }) {
-  const { schedule } = overview
+  const { schedule, google } = overview
+  // Dia inteiro primeiro, depois por horário, misturando os dois.
+  const rows = [
+    ...schedule.map((o) => ({ time: o.item.start_time ?? '', key: o.item.id, item: o })),
+    ...google.map((e) => ({ time: e.start_time ?? '', key: entryKey(e), entry: e })),
+  ].sort((a, b) => a.time.localeCompare(b.time))
   const priorityCount = overview.priorities.length
   return (
     <section className={card} aria-labelledby="hoje">
@@ -307,17 +318,21 @@ function ScheduleCard({ overview }: { overview: Overview }) {
       >
         <span id="hoje">Hoje</span>
       </CardTitle>
-      {schedule.length === 0 ? (
+      {rows.length === 0 ? (
         <p className="text-sm text-muted">Nada marcado para hoje. Um dia mais leve também é bom.</p>
       ) : (
         <ol>
-          {schedule.map((o) => (
-            <ScheduleRow
-              key={o.item.id}
-              occurrence={o}
-              canPrioritize={o.item.is_priority || priorityCount < MAX_PRIORITIES}
-            />
-          ))}
+          {rows.map((row) =>
+            'entry' in row ? (
+              <GoogleRow key={row.key} entry={row.entry} />
+            ) : (
+              <ScheduleRow
+                key={row.key}
+                occurrence={row.item}
+                canPrioritize={row.item.item.is_priority || priorityCount < MAX_PRIORITIES}
+              />
+            ),
+          )}
         </ol>
       )}
     </section>
@@ -326,6 +341,39 @@ function ScheduleCard({ overview }: { overview: Overview }) {
 
 function hhmm(time: string | null) {
   return time ? time.slice(0, 5) : null
+}
+
+/** Compromisso do Google: só consulta, e abre lá. */
+function GoogleRow({ entry: { event, calendar, start_time } }: { entry: GoogleEntry }) {
+  const end = start_time ? hhmm(event.end_time) : null
+  return (
+    <li className="flex items-start gap-3 py-2">
+      <span className="w-16 shrink-0 pt-0.5 text-[13px] whitespace-nowrap text-muted tabular-nums">
+        {hhmm(start_time) ?? 'Dia todo'}
+      </span>
+      <span className="flex h-6 w-6 shrink-0 items-center justify-center">
+        <CalendarDot color={calendar?.color} />
+      </span>
+      <div className="min-w-0 flex-1">
+        {event.link ? (
+          <a
+            href={event.link}
+            target="_blank"
+            rel="noreferrer"
+            className="block min-h-6 leading-snug break-words underline-offset-4 hover:underline"
+          >
+            {event.title}
+            <span className="sr-only"> (abre o Google em outra aba)</span>
+          </a>
+        ) : (
+          <p className="leading-snug break-words">{event.title}</p>
+        )}
+        <p className="mt-0.5 text-[12.5px] break-words text-muted">
+          {['Google', calendar?.name, end && `até ${end}`].filter(Boolean).join(' · ')}
+        </p>
+      </div>
+    </li>
+  )
 }
 
 function ScheduleRow({

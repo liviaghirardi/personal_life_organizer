@@ -1,5 +1,6 @@
 import { addDays, type ISODate, makeISODate, parseISODate, startOfWeek } from '../../lib/dates'
 import type { Item, ItemCompletion } from '../../lib/db'
+import type { GoogleEntry } from '../google-calendar/events'
 import { expandOccurrences, type Occurrence } from '../items/recurrence'
 
 const MONTHS = [
@@ -71,18 +72,21 @@ export function shortTime(time: string): string {
   return `${Number(h)}h${m === '00' ? '' : m}`
 }
 
-export type TimedOccurrence = Occurrence<Item> & {
+type Timed<T> = T & {
   start: number
   end: number
   /** Coluna dentro do dia quando há itens ao mesmo tempo. */
   lane: number
   lanes: number
 }
+export type TimedOccurrence = Timed<Occurrence<Item>>
+export type TimedGoogle = Timed<GoogleEntry>
 
 export type AgendaDay = {
   date: ISODate
   allDay: Occurrence<Item>[]
-  timed: TimedOccurrence[]
+  timed: (TimedOccurrence | TimedGoogle)[]
+  googleAllDay: GoogleEntry[]
 }
 
 export type AgendaWeek = {
@@ -96,17 +100,18 @@ export type AgendaWeek = {
 }
 
 /** Divide itens que se sobrepõem em colunas lado a lado. */
-export function layoutTimed(list: Occurrence<Item>[]): TimedOccurrence[] {
+export function layoutTimed<T extends Occurrence<Item> | GoogleEntry>(list: T[]): Timed<T>[] {
   const events = list
     .map((o) => {
-      const start = toMinutes(o.item.start_time!)
-      const rawEnd = o.item.end_time ? toMinutes(o.item.end_time) : start + DEFAULT_MINUTES
+      const { start_time, end_time } = 'item' in o ? o.item : o
+      const start = toMinutes(start_time!)
+      const rawEnd = end_time ? toMinutes(end_time) : start + DEFAULT_MINUTES
       const end = Math.min(Math.max(rawEnd, start + 15), 24 * 60)
       return { ...o, start, end, lane: 0, lanes: 1 }
     })
     .sort((a, b) => a.start - b.start || b.end - a.end)
 
-  let group: TimedOccurrence[] = []
+  let group: Timed<T>[] = []
   let groupEnd = -1
   const close = () => {
     const lanes = Math.max(...group.map((e) => e.lane)) + 1
@@ -131,6 +136,7 @@ export function buildWeek(
   items: Item[],
   completions: Pick<ItemCompletion, 'item_id' | 'occurrence_date'>[],
   monday: ISODate,
+  google: GoogleEntry[] = [],
 ): AgendaWeek {
   const sunday = addDays(monday, 6)
   const active = items.filter((i) => !i.archived_at)
@@ -139,10 +145,15 @@ export function buildWeek(
   const days = Array.from({ length: 7 }, (_, i): AgendaDay => {
     const date = addDays(monday, i)
     const list = occ.filter((o) => o.date === date)
+    const outside = google.filter((e) => e.date === date)
     return {
       date,
       allDay: list.filter((o) => !o.item.start_time),
-      timed: layoutTimed(list.filter((o) => o.item.start_time)),
+      timed: layoutTimed([
+        ...list.filter((o) => o.item.start_time),
+        ...outside.filter((e) => e.start_time),
+      ]),
+      googleAllDay: outside.filter((e) => !e.start_time),
     }
   })
 
