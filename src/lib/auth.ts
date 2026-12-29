@@ -6,6 +6,8 @@ export type AuthState = {
   loading: boolean
   session: Session | null
   user: User | null
+  /** Motivo, quando o login voltou do Google sem dar certo. */
+  signInError: string | null
   signInWithGoogle: (returnTo?: string) => Promise<void>
   signOut: () => Promise<void>
 }

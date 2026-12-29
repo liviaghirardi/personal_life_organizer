@@ -26,6 +26,11 @@ describe('login com Google', () => {
     expect(await screen.findByRole('alert')).toHaveTextContent('Não deu para entrar agora')
   })
 
+  it('conta o motivo quando o Google devolve sem entrar', () => {
+    renderApp('/', { session: null, signInError: 'access_denied' })
+    expect(screen.getByRole('alert')).toHaveTextContent('Motivo: access_denied')
+  })
+
   it('quem já está logada sai do login direto para o app', () => {
     const { router } = renderApp('/entrar')
     expect(router.state.location.pathname).toBe('/')
