@@ -26,6 +26,11 @@ describe('login com Google', () => {
     expect(await screen.findByRole('alert')).toHaveTextContent('Não deu para entrar agora')
   })
 
+  it('conta o motivo quando o Google devolve sem entrar', () => {
+    renderApp('/', { session: null, signInError: 'access_denied' })
+    expect(screen.getByRole('alert')).toHaveTextContent('Motivo: access_denied')
+  })
+
   it('quem já está logada sai do login direto para o app', () => {
     const { router } = renderApp('/entrar')
     expect(router.state.location.pathname).toBe('/')
@@ -40,6 +45,12 @@ describe('login com Google', () => {
     const { auth } = renderApp('/')
     await userEvent.click(screen.getByRole('button', { name: 'Sair' }))
     expect(auth.signOut).toHaveBeenCalled()
+  })
+
+  it('não leva o erro de uma tentativa para a próxima', () => {
+    const problem = 'error=server_error&error_code=unexpected_failure&error_description=x+y'
+    expect(safeReturnPath(`/?${problem}`)).toBe('/')
+    expect(safeReturnPath(`/estudos?aba=cursos&${problem}`)).toBe('/estudos?aba=cursos')
   })
 
   it('só aceita voltar para caminhos internos', () => {

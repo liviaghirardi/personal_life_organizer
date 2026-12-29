@@ -35,6 +35,7 @@ export function renderApp(path: string, auth: Partial<AuthState> = {}) {
     loading: false,
     session,
     user: session?.user ?? null,
+    signInError: null,
     signInWithGoogle: vi.fn().mockResolvedValue(undefined),
     signOut: vi.fn().mockResolvedValue(undefined),
     ...auth,

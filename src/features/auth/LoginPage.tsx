@@ -6,7 +6,7 @@ import { Logo } from '../../ui/Logo'
 import { safeReturnPath } from './returnPath'
 
 export function LoginPage() {
-  const { loading, session, signInWithGoogle } = useAuth()
+  const { loading, session, signInError, signInWithGoogle } = useAuth()
   const [params] = useSearchParams()
   const returnTo = safeReturnPath(params.get('voltar'))
   const [pending, setPending] = useState(false)
@@ -53,6 +53,12 @@ export function LoginPage() {
           {error && (
             <p role="alert" className="mt-4 text-sm text-plum">
               {error}
+            </p>
+          )}
+          {signInError && !error && !pending && (
+            <p role="alert" className="mt-4 text-sm text-plum">
+              O Google respondeu, mas o login não terminou. Tente de novo.
+              <span className="mt-1 block text-xs">Motivo: {signInError}</span>
             </p>
           )}
         </div>
