@@ -35,5 +35,5 @@
     "supabase/functions/*/*.test.ts"
   ],
   // Lê um arquivo do disco: usa os tipos do Node (tsconfig.node.json).
-  "exclude": ["src/features/notifications/push-sw.test.ts"]
+  "exclude": ["src/features/notifications/push-sw.test.ts", "src/connector"]
 }

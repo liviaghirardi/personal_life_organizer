@@ -31,6 +31,12 @@ const CORS = {
 }
 const reply = (body: unknown, status = 200) => Response.json(body, { status, headers: CORS })
 
+/** Tokens de conectores têm client_id. A assinatura já foi conferida pelo getUser. */
+function isConnectorToken(jwt: string): boolean {
+  const payload = jwt.split('.')[1].replaceAll('-', '+').replaceAll('_', '/')
+  return Boolean(JSON.parse(atob(payload)).client_id)
+}
+
 function googleClient(): Client | null {
   const id = Deno.env.get('GOOGLE_CLIENT_ID')
   const secret = Deno.env.get('GOOGLE_CLIENT_SECRET')
@@ -168,6 +174,8 @@ Deno.serve(async (request) => {
     const jwt = request.headers.get('authorization')?.replace(/^Bearer\s+/i, '')
     const user = jwt ? (await db.auth.getUser(jwt)).data.user : null
     if (!user) return reply({ error: 'acesso' }, 401)
+    // Só o app: um conector (o Claude) não liga nem desliga o Google Agenda.
+    if (isConnectorToken(jwt!)) return reply({ error: 'acesso' }, 403)
     if (!client) return reply({ error: 'configuracao' }, 503)
     const body = (await request.json().catch(() => ({}))) as Body
     if (body.action === 'start') return await connectStart(client, user.id, body)

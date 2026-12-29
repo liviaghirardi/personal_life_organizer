@@ -16,6 +16,11 @@ export const routes: RouteObject[] = [
     errorElement: <ScreenError />,
     children: [
       {
+        // Fora do layout: é uma pergunta de outro aplicativo, não uma tela do LUNÉ.
+        path: '/oauth/consent',
+        ...lazyPage(() => import('../features/connector/ConsentPage'), 'ConsentPage'),
+      },
+      {
         element: <AppLayout />,
         children: [
           {

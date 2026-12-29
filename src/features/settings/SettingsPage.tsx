@@ -4,6 +4,7 @@ import type { Profile, ProfileChanges } from '../../lib/db'
 import { type Theme, toTheme } from '../../lib/theme'
 import { Avatar } from '../../ui/Avatar'
 import { useToast } from '../../ui/useToast'
+import { ConnectedAppsCard } from '../connector/ConnectedAppsCard'
 import { GoogleCalendarCard } from '../google-calendar/GoogleCalendarCard'
 import { NotificationsCard } from '../notifications/NotificationsCard'
 import { PinCard } from '../pin/PinCard'
@@ -53,6 +54,7 @@ export function SettingsPage() {
         </p>
       )}
       <GoogleCalendarCard />
+      <ConnectedAppsCard />
       <PinCard />
       <BackupCard />
       <InstallCard />

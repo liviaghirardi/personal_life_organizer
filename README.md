@@ -94,6 +94,8 @@ flowchart LR
   ui <-->|arquivos| storage
   functions -->|Web Push| sw
   functions -->|eventos| google["Google Agenda"]
+  claude["App do Claude"] --> mcp["Servidor MCP<br/>na Vercel"]
+  mcp -->|token da pessoa| db
 ```
 
 Algumas decisões:
@@ -110,6 +112,7 @@ src/
   features/   um módulo por pasta (agenda, estudos, financeiro...)
   ui/         componentes reutilizáveis
   lib/        utilitários, Supabase e modo offline
+  connector/  servidor MCP para o Claude
 e2e/          testes ponta a ponta e gerador dos prints
 supabase/     migrations, testes de RLS e Edge Functions
 ```
@@ -134,6 +137,10 @@ O banco, o login com Google, as notificações, os testes e o deploy estão no [
 - **iPhone (Safari):** toque em Compartilhar > Adicionar à Tela de Início.
 - **Computador (Chrome/Edge):** clique no ícone de instalar na barra de endereço.
 
+## Usar pelo Claude
+
+O LUNÉ também funciona por conversa, como conector do Claude: "o que eu tenho hoje?", "anota: pagar o boleto da faculdade", "perdi três dias de estudo, reajusta o cronograma". O acesso é pedido na tela, vale só para a agenda, a caixa de entrada e os concursos, e pode ser desligado em Configurações. O passo a passo está no [guia de desenvolvimento](docs/desenvolvimento.md#conector-do-claude).
+
 ## Do protótipo à v1.0
 
-O LUNÉ começou num [protótipo de telas](design/prototipo-lune/README.md) e foi construído em fases, com uma issue e um pull request por entrega. O histórico está nas [issues](https://github.com/liviaghirardi/personal_life_organizer/issues?q=is%3Aissue) e nos [pull requests](https://github.com/liviaghirardi/personal_life_organizer/pulls?q=is%3Apr). O próximo passo é um [conector para o Claude](https://github.com/liviaghirardi/personal_life_organizer/issues/83), para consultar e organizar o LUNÉ por conversa.
+O LUNÉ começou num [protótipo de telas](design/prototipo-lune/README.md) e foi construído em fases, com uma issue e um pull request por entrega. O histórico está nas [issues](https://github.com/liviaghirardi/personal_life_organizer/issues?q=is%3Aissue) e nos [pull requests](https://github.com/liviaghirardi/personal_life_organizer/pulls?q=is%3Apr).

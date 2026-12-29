@@ -1,5 +1,5 @@
-import { addDays, daysBetween, type ISODate, parseISODate, weekdayIndex } from '../../lib/dates'
-import type { Item, ItemCompletion } from '../../lib/db'
+import { addDays, daysBetween, type ISODate, parseISODate, weekdayIndex } from '../../lib/dates.ts'
+import type { Item, ItemCompletion } from '../../lib/db.ts'
 
 const WEEKDAYS = ['segunda', 'terça', 'quarta', 'quinta', 'sexta', 'sábado', 'domingo']
 
