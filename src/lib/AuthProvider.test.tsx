@@ -69,3 +69,17 @@ it('guarda o motivo quando a volta do Google falha', async () => {
   )
   expect(await screen.findByText('access_denied')).toBeInTheDocument()
 })
+
+it('com a sessão guardada, um erro no endereço não é do login', async () => {
+  // Por exemplo, a volta do Google Agenda quando a pessoa não autoriza.
+  localStorage.setItem(SESSION_KEY, JSON.stringify(stored))
+  const error = { message: '', details: { error: 'access_denied', code: 'unspecified_code' } }
+  Object.assign(supabase.auth, { initialize: vi.fn().mockResolvedValue({ error }) })
+  render(
+    <AuthProvider>
+      <Who />
+    </AuthProvider>,
+  )
+  expect(await screen.findByText('user-1')).toBeInTheDocument()
+  expect(screen.queryByText('access_denied')).not.toBeInTheDocument()
+})

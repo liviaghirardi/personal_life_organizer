@@ -20,9 +20,10 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       setLoading(false)
     }
     // Só aqui o Supabase conta que a volta do Google falhou; getSession responde
-    // apenas "sem sessão".
+    // apenas "sem sessão". Com a sessão guardada, o erro no endereço é de outra
+    // coisa, como a volta do Google Agenda.
     void supabase.auth.initialize().then(({ error }) => {
-      if (error) setSignInError(signInProblem(error))
+      if (error && !readStoredSession()) setSignInError(signInProblem(error))
     })
     // Sem internet, o acesso vencido não se renova e o Supabase responde "sem
     // sessão". Enquanto ela estiver guardada, a pessoa continua dentro.

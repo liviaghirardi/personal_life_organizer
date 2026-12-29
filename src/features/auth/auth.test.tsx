@@ -47,6 +47,12 @@ describe('login com Google', () => {
     expect(auth.signOut).toHaveBeenCalled()
   })
 
+  it('não leva o erro de uma tentativa para a próxima', () => {
+    const problem = 'error=server_error&error_code=unexpected_failure&error_description=x+y'
+    expect(safeReturnPath(`/?${problem}`)).toBe('/')
+    expect(safeReturnPath(`/estudos?aba=cursos&${problem}`)).toBe('/estudos?aba=cursos')
+  })
+
   it('só aceita voltar para caminhos internos', () => {
     expect(safeReturnPath('/agenda?dia=2')).toBe('/agenda?dia=2')
     expect(safeReturnPath('https://golpe.com')).toBe('/')
