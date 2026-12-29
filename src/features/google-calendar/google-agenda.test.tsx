@@ -138,6 +138,14 @@ describe('Google Agenda', () => {
     mocked.fetchCalendars.mockResolvedValue([{ ...calendar, visible: false }])
     await user.click(box)
     expect(mocked.showCalendar).toHaveBeenCalledExactlyOnceWith('c1', false)
+    // Na hora, sem esperar o banco.
+    expect(box).not.toBeChecked()
+    await waitFor(() => expect(mocked.fetchCalendars).toHaveBeenCalledTimes(2))
+    expect(box).not.toBeChecked()
+
+    mocked.showCalendar.mockRejectedValue(new Error('x'))
+    await user.click(box)
+    expect(await screen.findByText(/Não deu para salvar agora/)).toBeInTheDocument()
     await waitFor(() => expect(box).not.toBeChecked())
     expect(screen.queryByRole('button', { name: 'Permitir a leitura' })).not.toBeInTheDocument()
   })

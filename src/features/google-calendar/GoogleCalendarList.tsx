@@ -1,3 +1,4 @@
+import { useState } from 'react'
 import { useToast } from '../../ui/useToast'
 import type { GoogleStatus } from './api'
 import { useGoogleCalendars, useShowCalendar } from './hooks'
@@ -7,6 +8,24 @@ export function GoogleCalendarList({ status }: { status: GoogleStatus }) {
   const calendars = useGoogleCalendars()
   const show = useShowCalendar()
   const toast = useToast()
+  // O que a pessoa acabou de marcar vale na tela até o banco confirmar.
+  const [chosen, setChosen] = useState<ReadonlyMap<string, boolean>>(new Map())
+
+  async function onToggle(id: string, visible: boolean) {
+    setChosen((all) => new Map(all).set(id, visible))
+    try {
+      await show.mutateAsync({ id, visible })
+    } catch {
+      toast.show('Não deu para salvar agora. Tente de novo.')
+    }
+    setChosen((all) => {
+      // Um toque mais novo na mesma agenda continua valendo.
+      if (all.get(id) !== visible) return all
+      const rest = new Map(all)
+      rest.delete(id)
+      return rest
+    })
+  }
 
   if (calendars.isError)
     return (
@@ -37,13 +56,8 @@ export function GoogleCalendarList({ status }: { status: GoogleStatus }) {
             <label className="flex min-h-11 items-center gap-3 text-sm">
               <input
                 type="checkbox"
-                checked={c.visible}
-                onChange={(e) =>
-                  show.mutate(
-                    { id: c.calendar_id, visible: e.target.checked },
-                    { onError: () => toast.show('Não deu para salvar agora. Tente de novo.') },
-                  )
-                }
+                checked={chosen.get(c.calendar_id) ?? c.visible}
+                onChange={(e) => void onToggle(c.calendar_id, e.target.checked)}
                 className="size-4 shrink-0 accent-plum"
               />
               <CalendarDot color={c.color} />

@@ -1,7 +1,7 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { useMemo } from 'react'
 import type { ISODate } from '../../lib/dates'
-import type { GoogleCalendar, GoogleCalendarEvent } from '../../lib/db'
+import type { GoogleCalendarEvent } from '../../lib/db'
 import { offlineSeed } from '../../lib/offline/seed'
 import * as api from './api'
 import { googleEntries } from './events'
@@ -65,11 +65,8 @@ export function useShowCalendar() {
   return useMutation({
     mutationFn: ({ id, visible }: { id: string; visible: boolean }) =>
       api.showCalendar(id, visible),
-    onMutate: ({ id, visible }) => {
-      qc.setQueryData<GoogleCalendar[]>(calendarsKey, (list) =>
-        list?.map((c) => (c.calendar_id === id ? { ...c, visible } : c)),
-      )
-    },
+    // Uma por vez, na ordem dos toques.
+    scope: { id: 'google-calendar-visible' },
     onSettled: () => qc.invalidateQueries({ queryKey: allKey }),
   })
 }
