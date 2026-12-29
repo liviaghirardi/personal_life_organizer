@@ -12,6 +12,7 @@ import { type ReactNode, useMemo, useState } from 'react'
 import { Link } from 'react-router'
 import { todayISO, weekdayIndex } from '../../lib/dates'
 import type { Item } from '../../lib/db'
+import { RenderLater } from '../../ui/RenderLater'
 import { useToast } from '../../ui/useToast'
 import { addMonths, monthLabel } from '../finance/finance'
 import { useInbox } from '../inbox/hooks'
@@ -136,43 +137,45 @@ function Dashboard({
         <WeekCard overview={overview} today={today} />
       </div>
 
-      {weekdayIndex(today) === 6 && <SundayReviewLink />}
-      {Number(today.slice(8)) <= SUMMARY_DAYS && <MonthSummaryLink today={today} />}
+      <RenderLater>
+        {weekdayIndex(today) === 6 && <SundayReviewLink />}
+        {Number(today.slice(8)) <= SUMMARY_DAYS && <MonthSummaryLink today={today} />}
 
-      <Leftovers items={items} today={today} />
+        <Leftovers items={items} today={today} />
 
-      <PracticeWeekCard today={today} />
+        <PracticeWeekCard today={today} />
 
-      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
-        {habits.rows.length > 0 && <HabitsCard habits={habits} today={today} />}
-        <div className={`grid gap-4 ${habits.rows.length ? '' : 'sm:col-span-2 sm:grid-cols-2'}`}>
-          <SummaryCard
-            to="/caixa-de-entrada"
-            icon={<Inbox size={20} strokeWidth={1.6} aria-hidden="true" />}
-            title="Caixa de entrada"
-            value={inboxCount}
-            detail={
-              inboxCount === 0
-                ? 'Nada esperando por você.'
-                : inboxCount === 1
-                  ? '1 captura para organizar'
-                  : `${inboxCount} capturas para organizar`
-            }
-          />
-          <SummaryCard
-            to="/agenda"
-            icon={<ListTodo size={20} strokeWidth={1.6} aria-hidden="true" />}
-            title="Tarefas sem dia"
-            value={overview.undated}
-            detail={
-              overview.undated === 0
-                ? 'Todas com dia marcado.'
-                : 'Quando der, escolha um dia para elas.'
-            }
-          />
+        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
+          {habits.rows.length > 0 && <HabitsCard habits={habits} today={today} />}
+          <div className={`grid gap-4 ${habits.rows.length ? '' : 'sm:col-span-2 sm:grid-cols-2'}`}>
+            <SummaryCard
+              to="/caixa-de-entrada"
+              icon={<Inbox size={20} strokeWidth={1.6} aria-hidden="true" />}
+              title="Caixa de entrada"
+              value={inboxCount}
+              detail={
+                inboxCount === 0
+                  ? 'Nada esperando por você.'
+                  : inboxCount === 1
+                    ? '1 captura para organizar'
+                    : `${inboxCount} capturas para organizar`
+              }
+            />
+            <SummaryCard
+              to="/agenda"
+              icon={<ListTodo size={20} strokeWidth={1.6} aria-hidden="true" />}
+              title="Tarefas sem dia"
+              value={overview.undated}
+              detail={
+                overview.undated === 0
+                  ? 'Todas com dia marcado.'
+                  : 'Quando der, escolha um dia para elas.'
+              }
+            />
+          </div>
+          <AreasCard overview={overview} />
         </div>
-        <AreasCard overview={overview} />
-      </div>
+      </RenderLater>
     </>
   )
 }

@@ -1,4 +1,5 @@
 /// <reference types="vitest/config" />
+import { fileURLToPath } from 'node:url'
 import tailwindcss from '@tailwindcss/vite'
 import react from '@vitejs/plugin-react'
 import { defineConfig } from 'vite'
@@ -41,20 +42,32 @@ export default defineConfig({
         // Recebe as notificações (public/push-sw.js).
         importScripts: ['push-sw.js'],
         globPatterns: ['**/*.{js,css,html,svg,png,woff2}'],
-        runtimeCaching: [
-          {
-            urlPattern: /^https:\/\/fonts\.(googleapis|gstatic)\.com\/.*/i,
-            handler: 'CacheFirst',
-            options: {
-              cacheName: 'google-fonts',
-              expiration: { maxEntries: 20, maxAgeSeconds: 60 * 60 * 24 * 365 },
-              cacheableResponse: { statuses: [0, 200] },
-            },
-          },
-        ],
+        // Letras raras: baixadas só se aparecerem.
+        globIgnores: ['**/*latin-ext*'],
       },
     }),
   ],
+  resolve: {
+    alias: {
+      // O app não usa tempo real: fica fora do pacote.
+      '@supabase/realtime-js': fileURLToPath(new URL('./src/lib/noRealtime.ts', import.meta.url)),
+    },
+  },
+  build: {
+    rolldownOptions: {
+      output: {
+        codeSplitting: {
+          groups: [
+            // Muda pouco: continua no cache do aparelho de uma versão para a outra.
+            {
+              name: 'bibliotecas',
+              test: /node_modules[\\/](react|react-dom|scheduler|react-router|@tanstack|@supabase)[\\/]/,
+            },
+          ],
+        },
+      },
+    },
+  },
   test: {
     environment: 'jsdom',
     globals: true,

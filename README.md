@@ -118,6 +118,14 @@ npx supabase stop                 # desliga o banco local
 
 Depois de criar uma migration, `npx supabase db reset` recria o banco local com ela. No CI, os testes rodam em todo PR; se algum falhar, o relatório fica nos artefatos da execução.
 
+### Desempenho
+
+- **Cada tela é baixada só quando é aberta.** Uma tela nova entra em `src/app/routes.tsx` com `lazyPage`; só o login, a Visão geral e o menu Mais vêm no pacote inicial. Depois da primeira visita, o service worker guarda todas para uso sem internet.
+- **As fontes são do próprio app** (`src/fonts.css`), sem Google Fonts.
+- **O tempo real do Supabase fica fora do pacote**, porque o app não usa. Para usar, tire o alias de `vite.config.ts`.
+
+A meta é nota acima de 85 em desempenho no Lighthouse, no modo celular. Meça no site publicado ou no `npm run preview`, numa janela anônima; o `npm run dev` não serve para isso.
+
 ### Deploy
 
 A Vercel publica automaticamente: cada merge na `main` vai para produção, e cada PR ganha um link de preview. As variáveis `VITE_SUPABASE_URL` e `VITE_SUPABASE_PUBLISHABLE_KEY` ficam configuradas no projeto da Vercel.
