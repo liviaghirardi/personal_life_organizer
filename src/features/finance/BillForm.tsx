@@ -5,10 +5,22 @@ import type { RecurringBill } from '../../lib/db'
 import { Dialog } from '../../ui/Dialog'
 import { useToast } from '../../ui/useToast'
 import { Field, field } from '../studies/Field'
-import { fromCents, moneyInput, nextDueDate, parseMoney, shortDate } from './finance'
+import { AccountField } from './AccountField'
 import {
+  dueDateIn,
+  fromCents,
+  moneyInput,
+  monthLabel,
+  monthOf,
+  nextDueDate,
+  parseMoney,
+  shortDate,
+} from './finance'
+import {
+  useAccountChoice,
   useCreateBill,
   useCreateOneOffBill,
+  useCreateTransaction,
   useDeleteBill,
   useUpdateBill,
   useUpdateOneOffBill,
@@ -24,8 +36,15 @@ type Draft = {
   plannedOn: string
   category: string
   remindDays: string
+  /** Conta fixa cadastrada depois de paga. */
+  alreadyPaid: boolean
+  /** Vazio: o mesmo valor da conta. */
+  paidAmount: string
+  paidOn: string
 }
-type Errors = Partial<Record<'name' | 'amount' | 'dueDay' | 'dueOn', string>>
+type Errors = Partial<
+  Record<'name' | 'amount' | 'dueDay' | 'dueOn' | 'paidAmount' | 'paidOn', string>
+>
 
 const REMIND_OPTIONS = [
   { value: '0', label: 'No dia' },
@@ -47,6 +66,11 @@ function validate(d: Draft, oneOff: boolean): Errors {
   if (oneOff) {
     if (!d.dueOn) errors.dueOn = 'Escolha o vencimento.'
   } else if (parseDueDay(d.dueDay) === null) errors.dueDay = 'Um dia de 1 a 31.'
+  if (d.alreadyPaid) {
+    if (d.paidAmount.trim() && parseMoney(d.paidAmount) === null)
+      errors.paidAmount = 'Use um valor como 49,90.'
+    if (!d.paidOn) errors.paidOn = 'Escolha o dia.'
+  }
   return errors
 }
 
@@ -84,6 +108,9 @@ export function BillForm({
     plannedOn: '',
     category: bill?.category ?? '',
     remindDays: '1',
+    alreadyPaid: false,
+    paidAmount: '',
+    paidOn: today,
   }))
   const [errors, setErrors] = useState<Errors>({})
   const [serverError, setServerError] = useState<string | null>(null)
@@ -92,9 +119,11 @@ export function BillForm({
   const update = useUpdateBill()
   const createOneOff = useCreateOneOffBill()
   const updateOneOff = useUpdateOneOffBill()
+  const pay = useCreateTransaction()
+  const account = useAccountChoice()
   const remove = useDeleteBill()
   const toast = useToast()
-  const saving = [create, update, createOneOff, updateOneOff].some((m) => m.isPending)
+  const saving = [create, update, createOneOff, updateOneOff, pay].some((m) => m.isPending)
 
   const set = (key: keyof Draft) => (value: string) => {
     setDraft((d) => ({ ...d, [key]: value }))
@@ -108,7 +137,31 @@ export function BillForm({
   })
 
   const dueDay = parseDueDay(draft.dueDay)
-  const nextDue = dueDay ? nextDueDate(dueDay, today) : null
+  // Já paga, a conta começa neste mês, mesmo que o dia tenha passado.
+  const nextDue = !dueDay
+    ? null
+    : draft.alreadyPaid
+      ? dueDateIn(monthOf(today), dueDay)
+      : nextDueDate(dueDay, today)
+
+  /** A conta já existe: se o pagamento falhar, avisa em vez de criar outra. */
+  async function registerPayment(created: RecurringBill, dueOn: ISODate): Promise<string> {
+    try {
+      await pay.mutateAsync({
+        kind: 'saida',
+        amount: fromCents(parseMoney(draft.paidAmount || draft.amount) ?? 0),
+        description: created.name,
+        category: created.category,
+        occurred_on: draft.paidOn,
+        bill_id: created.id,
+        bill_due_on: dueOn,
+        ...account.values,
+      })
+      return `Conta criada, com ${monthLabel(monthOf(dueOn)).split(' ')[0]} já pago.`
+    } catch {
+      return 'Conta criada, mas o pagamento não foi salvo. Toque em Pagar na lista.'
+    }
+  }
 
   async function onSubmit(e: FormEvent) {
     e.preventDefault()
@@ -151,12 +204,16 @@ export function BillForm({
         })
         toast.show('Conta atualizada.')
       } else {
-        await create.mutateAsync({
+        const created = await create.mutateAsync({
           ...input,
           firstDue: nextDue,
           remindDays: Number(draft.remindDays),
         })
-        toast.show('Conta criada. Ela já aparece na agenda todo mês.')
+        toast.show(
+          draft.alreadyPaid
+            ? await registerPayment(created, nextDue)
+            : 'Conta criada. Ela já aparece na agenda todo mês.',
+        )
       }
       onClose()
     } catch (err) {
@@ -315,6 +372,57 @@ export function BillForm({
             </Field>
           )}
         </div>
+
+        {!oneOff && !bill && (
+          <fieldset className="flex flex-col gap-3">
+            <legend className="sr-only">Pagamento deste mês</legend>
+            <label className="flex min-h-11 items-center gap-2 text-sm">
+              <input
+                type="checkbox"
+                checked={draft.alreadyPaid}
+                onChange={(e) => {
+                  const { checked } = e.target
+                  setDraft((d) => ({ ...d, alreadyPaid: checked }))
+                }}
+                className="size-4 accent-plum"
+              />
+              Já paguei a de {monthLabel(monthOf(today)).split(' ')[0]}
+            </label>
+            {draft.alreadyPaid && (
+              <>
+                <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+                  <Field id={`${id}-paidAmount`} label="Valor pago (R$)" error={errors.paidAmount}>
+                    <input
+                      {...a11y('paidAmount')}
+                      inputMode="decimal"
+                      value={draft.paidAmount}
+                      onChange={(e) => set('paidAmount')(e.target.value)}
+                      maxLength={16}
+                      placeholder={draft.amount || '0,00'}
+                      className={field}
+                    />
+                  </Field>
+                  <Field id={`${id}-paidOn`} label="Pago em" error={errors.paidOn}>
+                    <input
+                      {...a11y('paidOn')}
+                      type="date"
+                      value={draft.paidOn}
+                      onChange={(e) => set('paidOn')(e.target.value)}
+                      className={field}
+                    />
+                  </Field>
+                </div>
+                <AccountField
+                  id={`${id}-account`}
+                  label="Pago com"
+                  choice={account}
+                  date={draft.paidOn}
+                />
+                <p className="text-sm text-muted">O pagamento entra nas saídas do dia escolhido.</p>
+              </>
+            )}
+          </fieldset>
+        )}
 
         {serverError && (
           <p role="alert" className="text-sm text-plum">
