@@ -159,3 +159,32 @@ Configuração, uma vez só, no mesmo projeto do Google Cloud usado no login:
 5. **Supabase > Edge Functions > Secrets:** criar `GOOGLE_CLIENT_ID` e `GOOGLE_CLIENT_SECRET`, com os dados desse cliente.
 
 A função é publicada com `npx supabase functions deploy google-calendar --use-api`.
+
+## Conector do Claude
+
+O LUNÉ tem um servidor MCP em `https://lune-jade-sigma.vercel.app/api/mcp`. Com ele, o app do Claude vê a agenda, anota, cria, edita e conclui itens e reajusta o cronograma dos concursos.
+
+### Configurar o Supabase (uma vez)
+
+1. **Authentication > URL Configuration:** a Site URL precisa ser `https://lune-jade-sigma.vercel.app`, porque a pergunta "Permitir?" abre nela.
+2. **Authentication > OAuth Server:** ligar o servidor OAuth 2.1, com o caminho de autorização `/oauth/consent`. Deixar **desligado** o registro dinâmico de clientes: assim, só o Claude se conecta.
+3. **Authentication > OAuth Apps:** criar um aplicativo chamado `Claude`, do tipo público, com o endereço de retorno `https://claude.ai/api/mcp/auth_callback`. Copiar o Client ID.
+
+### Conectar no Claude
+
+1. Em Configurações > Conectores, adicionar um conector personalizado com o endereço `https://lune-jade-sigma.vercel.app/api/mcp`.
+2. Nas configurações avançadas, escolher usar o próprio cliente OAuth e colar o Client ID.
+3. Conectar, entrar com o Google e tocar em Permitir.
+
+Para tirar o acesso: LUNÉ > Configurações > Aplicativos conectados.
+
+### Como funciona
+
+- O login é o OAuth do Supabase, e o servidor usa o token da pessoa com a chave publicável. Não há chave de serviço, e o RLS vale como no app. O token é conferido no Supabase a cada pedido, então desconectar vale na hora.
+- O token de um conector tem `client_id`; o do app, não. Políticas restritivas deixam o conector só com a agenda, a caixa de entrada e os concursos, e `check_connector_request` limita as funções. **Uma tabela nova precisa da política "Conectores: sem acesso"**, ou entrar na lista de `supabase/tests/connector_access.sql`.
+- Contas a pagar aparecem na agenda, mas só mudam no LUNÉ: concluir uma delas lança o pagamento no Financeiro.
+- As anotações dos itens de Financeiro, Saúde e Diário não são enviadas.
+- `reajustar_cronograma` primeiro devolve a prévia e um código. Só aplica com esse código, e se nada tiver mudado desde a prévia. O servidor não tem como saber se a pessoa disse sim: quem pergunta é o Claude.
+- O "hoje" do conector é o de Brasília.
+
+O código fica em `src/connector/` (servidor e ferramentas) e `src/features/connector/` (telas). Os imports de `src/connector/` levam `.ts` no fim, porque rodam no Node da Vercel. Os testes são `e2e/conector.e2e.ts`, com o login completo no Supabase local, e `supabase/tests/connector_access.sql`.

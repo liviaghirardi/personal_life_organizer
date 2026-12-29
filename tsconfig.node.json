@@ -21,6 +21,8 @@
     "noFallthroughCasesInSwitch": true
   },
   "include": [
+    "api",
+    "src/connector",
     "vite.config.ts",
     "playwright.config.ts",
     "playwright.prints.config.ts",

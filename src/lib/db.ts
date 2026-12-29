@@ -1,4 +1,4 @@
-import type { Database } from './database.types'
+import type { Database } from './database.types.ts'
 
 type PublicSchema = Database['public']
 type Table<T extends keyof PublicSchema['Tables']> = PublicSchema['Tables'][T]
