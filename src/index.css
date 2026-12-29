@@ -1,4 +1,5 @@
 @import 'tailwindcss';
+@import './fonts.css';
 
 /* Identidade LUNÉ: os nomes seguem a paleta do protótipo (design/prototipo-lune). */
 @theme {
@@ -51,9 +52,9 @@
   --color-danger: #b4475e;
   --color-warning: #9a7010;
 
-  --font-logo: 'Cormorant Garamond', Georgia, serif;
-  --font-display: 'DM Sans', system-ui, sans-serif;
-  --font-sans: Inter, system-ui, sans-serif;
+  --font-logo: 'Cormorant Garamond', 'Cormorant Reserva', Georgia, serif;
+  --font-display: 'DM Sans', 'DM Sans Reserva', system-ui, sans-serif;
+  --font-sans: Inter, 'Inter Reserva', system-ui, sans-serif;
 
   --radius-card: 18px;
   --radius-tile: 14px;
