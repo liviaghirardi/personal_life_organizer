@@ -1,11 +1,14 @@
-import { CalendarClock, Settings2, Undo2 } from 'lucide-react'
+import { CalendarClock, Download, Settings2, Undo2 } from 'lucide-react'
 import { useState } from 'react'
+import { CSV_TYPE } from '../../lib/csv'
 import type { ISODate } from '../../lib/dates'
+import { downloadFile } from '../../lib/download'
 import { useToast } from '../../ui/useToast'
 import type { AdjustMode, ContestDetail } from './api'
 import { AdjustScheduleDialog } from './AdjustScheduleDialog'
 import { useLastAdjustment, useUndoAdjustment } from './hooks'
 import { dayText, durationText, MODE_LABELS, planSummary, scheduleCoverage } from './schedule'
+import { scheduleCsv, scheduleFileName, scheduleRows } from './scheduleExport'
 import { StudyPlanDialog } from './StudyPlanDialog'
 
 const card = 'rounded-card border border-line bg-surface'
@@ -27,6 +30,16 @@ export function ScheduleSection({ contest, today }: { contest: ContestDetail; to
       onSuccess: () => toast.show('Reajuste desfeito. As datas voltaram.'),
       onError: () => toast.show('Não deu para desfazer agora. Tente de novo.'),
     })
+  }
+
+  function onExport() {
+    const rows = scheduleRows(contest, today)
+    if (rows.length === 0) {
+      toast.show('Ainda não há tópicos para exportar. Adicione os do edital.')
+      return
+    }
+    downloadFile(scheduleFileName(contest.name, today), scheduleCsv(rows), CSV_TYPE)
+    toast.show('Cronograma exportado. Abra no Excel ou no Google Planilhas.')
   }
 
   return (
@@ -67,6 +80,14 @@ export function ScheduleSection({ contest, today }: { contest: ContestDetail; to
         >
           <CalendarClock size={16} strokeWidth={1.6} aria-hidden="true" />
           Reajustar cronograma
+        </button>
+        <button
+          type="button"
+          onClick={onExport}
+          className="flex min-h-11 items-center gap-2 rounded-xl border border-line bg-surface px-4 text-sm font-medium hover:bg-lavender-mist"
+        >
+          <Download size={16} strokeWidth={1.6} aria-hidden="true" />
+          Exportar cronograma
         </button>
       </div>
 
