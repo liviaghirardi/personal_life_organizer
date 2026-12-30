@@ -5,10 +5,10 @@ import type { CreditCard } from '../../lib/db'
 import { Dialog } from '../../ui/Dialog'
 import { useToast } from '../../ui/useToast'
 import { Field, field } from '../studies/Field'
-import { nextDueDate, parseMonthDay } from './finance'
+import { fromCents, moneyInput, nextDueDate, parseMoney, parseMonthDay } from './finance'
 import { useCreateCard, useDeleteCard, useUpdateCard } from './hooks'
 
-type Draft = { name: string; closing: string; due: string }
+type Draft = { name: string; closing: string; due: string; limit: string }
 type Errors = Partial<Record<keyof Draft, string>>
 
 const isDuplicate = (err: unknown) =>
@@ -35,6 +35,7 @@ export function CardForm({
     name: card?.name ?? '',
     closing: card ? String(card.closing_day) : '',
     due: dueDay ? String(dueDay) : '',
+    limit: card?.credit_limit ? moneyInput(card.credit_limit) : '',
   })
   const [errors, setErrors] = useState<Errors>({})
   const [serverError, setServerError] = useState<string | null>(null)
@@ -66,6 +67,9 @@ export function CardForm({
     if (!draft.name.trim()) found.name = 'Dê um nome ao cartão.'
     if (closingDay === null) found.closing = 'Um dia de 1 a 31.'
     if (newDue === null) found.due = 'Um dia de 1 a 31.'
+    const limit = draft.limit.trim() ? parseMoney(draft.limit) : null
+    if (draft.limit.trim() && limit === null)
+      found.limit = 'Um valor como 2.500,00, ou deixe vazio.'
     setErrors(found)
     const first = Object.keys(found)[0]
     if (first || closingDay === null || newDue === null) {
@@ -78,6 +82,7 @@ export function CardForm({
       closingDay,
       dueDay: newDue,
       nextDue: card && nextDue ? nextDue(newDue) : nextDueDate(newDue, today),
+      limit: limit === null ? null : fromCents(limit),
     }
     try {
       if (card) {
@@ -129,6 +134,9 @@ export function CardForm({
             <input {...input('due')} inputMode="numeric" maxLength={2} placeholder="Ex.: 10" />
           </Field>
         </div>
+        <Field id={`${id}-limit`} label="Limite (R$), se quiser acompanhar" error={errors.limit}>
+          <input {...input('limit')} inputMode="decimal" placeholder="Ex.: 2.500,00" />
+        </Field>
         <p className="text-sm text-muted">
           Não precisa do número do cartão. O fechamento serve para saber em qual fatura cada compra
           entra.

@@ -13,11 +13,13 @@ import {
 export function MonthNav({
   month,
   current,
+  backLabel = 'Voltar para este mês',
   onChange,
 }: {
   month: MonthKey
   /** O mês de hoje, para o atalho de voltar. */
   current: MonthKey
+  backLabel?: string
   onChange: (month: MonthKey) => void
 }) {
   return (
@@ -47,7 +49,7 @@ export function MonthNav({
           onClick={() => onChange(current)}
           className="min-h-11 rounded-xl px-3 text-sm text-plum hover:bg-surface"
         >
-          Voltar para este mês
+          {backLabel}
         </button>
       )}
     </nav>

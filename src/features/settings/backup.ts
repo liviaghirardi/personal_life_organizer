@@ -188,6 +188,7 @@ const COLUMNS: Record<ColumnName, string> = {
   checked_at: 'Comprado em',
   checked_on: 'Data',
   closing_day: 'Dia do fechamento',
+  credit_limit: 'Limite',
   code: 'Código',
   color: 'Cor',
   completed_at: 'Concluído em',

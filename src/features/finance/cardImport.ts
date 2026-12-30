@@ -60,7 +60,7 @@ function parseInstallment(text: string): { number: number; count: number } | nul
 }
 
 /** Tira do nome o que é só do banco: "- Parcela 1/3" e "- NuPay". */
-const cleanName = (text: string) =>
+export const cleanName = (text: string) =>
   text
     .replace(/\s*-?\s*parcela\s+\d{1,2}\s*(\/|de)\s*\d{1,2}/i, '')
     .replace(/\s+-\s*nupay\s*$/i, '')

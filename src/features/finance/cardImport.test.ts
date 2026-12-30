@@ -15,6 +15,7 @@ const card: ImportCard = {
   user_id: 'u',
   name: 'Roxo',
   closing_day: 9,
+  credit_limit: null,
   dueDay: 18,
   created_at: '',
   updated_at: '',

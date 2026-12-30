@@ -769,6 +769,7 @@ export type Database = {
         Row: {
           closing_day: number
           created_at: string
+          credit_limit: number | null
           id: string
           name: string
           updated_at: string
@@ -778,6 +779,7 @@ export type Database = {
         Insert: {
           closing_day: number
           created_at?: string
+          credit_limit?: number | null
           id?: string
           name: string
           updated_at?: string
@@ -786,6 +788,7 @@ export type Database = {
         Update: {
           closing_day?: number
           created_at?: string
+          credit_limit?: number | null
           id?: string
           name?: string
           updated_at?: string
@@ -2559,6 +2562,7 @@ export type Database = {
       create_credit_card: {
         Args: {
           p_closing_day: number
+          p_credit_limit?: number
           p_due_day: number
           p_first_due: string
           p_name: string
@@ -2567,6 +2571,7 @@ export type Database = {
         Returns: {
           closing_day: number
           created_at: string
+          credit_limit: number | null
           id: string
           name: string
           updated_at: string
@@ -2858,6 +2863,7 @@ export type Database = {
       update_credit_card: {
         Args: {
           p_closing_day: number
+          p_credit_limit?: number
           p_due_day: number
           p_id: string
           p_name: string
@@ -2866,6 +2872,7 @@ export type Database = {
         Returns: {
           closing_day: number
           created_at: string
+          credit_limit: number | null
           id: string
           name: string
           updated_at: string
