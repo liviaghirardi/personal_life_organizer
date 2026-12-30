@@ -1,15 +1,22 @@
-import { ArrowLeft, Pencil, Plus } from 'lucide-react'
-import { useState } from 'react'
+import { ArrowLeft, CreditCard, Pencil, Plus } from 'lucide-react'
+import { type ReactNode, useState } from 'react'
 import { Link } from 'react-router'
 import { todayISO } from '../../lib/dates'
 import type { RecurringBill, RecurringBillWithItem } from '../../lib/db'
 import { BillForm } from './BillForm'
 import { BillList } from './BillList'
 import {
+  billInstallment,
+  billIsActive,
   billsOfMonth,
   billTotals,
+  type CardInstallment,
+  cardInstallments,
   financeCategories,
   formatBRL,
+  installmentText,
+  type MonthKey,
+  monthName,
   monthOf,
   overdueBills,
   sumMoney,
@@ -53,7 +60,10 @@ export function BillsPage() {
       ? overdueBills(all, paid, today, plans.data ?? [], purchases.data ?? [])
       : []
   const totals = billTotals(due)
-  const fixed = all.filter((b) => b.due_day !== null && !b.card_id)
+  // O cadastro acompanha o mês da tela, sem voltar ao que já terminou.
+  const from = month > monthOf(today) ? month : monthOf(today)
+  const fixed = all.filter((b) => b.due_day !== null && !b.card_id && billIsActive(b, from))
+  const onCard = cardInstallments(purchases.data ?? [], from)
   const undated = all.filter(
     (b) => b.due_day === null && !b.item?.date && !paid.some((p) => p.bill_id === b.id),
   )
@@ -151,17 +161,26 @@ export function BillsPage() {
           </section>
 
           {undated.length > 0 && (
-            <Register id="sem-data" title="Gastos sem data" bills={undated} onEdit={edit} />
+            <Register
+              id="sem-data"
+              title="Gastos sem data"
+              month={from}
+              bills={undated}
+              onEdit={edit}
+            />
           )}
 
           <Register
             id="fixas"
             title="Contas fixas"
+            month={from}
             bills={fixed}
             onEdit={edit}
             total={`${formatBRL(sumMoney(fixed.map((b) => b.amount)))} por mês`}
             empty="Cadastre as contas que se repetem todo mês, como mensalidade, celular ou aluguel."
-          />
+          >
+            {onCard.length > 0 && <OnCard items={onCard} bills={all} month={from} />}
+          </Register>
         </>
       )}
 
@@ -180,21 +199,80 @@ export function BillsPage() {
   )
 }
 
-/** Cadastro de contas, sem olhar o mês. */
+/** Compras parceladas no cartão: já estão nas faturas, então não somam com as contas. */
+function OnCard({
+  items,
+  bills,
+  month,
+}: {
+  items: CardInstallment[]
+  bills: RecurringBillWithItem[]
+  month: MonthKey
+}) {
+  const thisMonth = sumMoney(items.filter((i) => i.number >= 1).map((i) => i.amount))
+  const invoice = new Map(bills.map((b) => [b.card_id, b.name]))
+  return (
+    <div className="mt-4 border-t border-line pt-4">
+      <h3 id="parcelas-cartao-titulo" className="text-sm font-semibold">
+        Parcelas no cartão
+      </h3>
+      <p className="text-sm text-muted">
+        {thisMonth > 0
+          ? `${formatBRL(thisMonth)} em ${monthName(month)}, já dentro das faturas.`
+          : 'São pagas dentro das faturas.'}
+      </p>
+      <ul className="mt-2" aria-labelledby="parcelas-cartao-titulo">
+        {items.map((i) => {
+          const first = monthOf(i.purchase.first_invoice)
+          return (
+            <li
+              key={i.purchase.id}
+              aria-label={i.purchase.description}
+              className="flex items-center gap-3 border-b border-line-soft py-2 last:border-b-0"
+            >
+              <div className="min-w-0 flex-1">
+                <p className="break-words">{i.purchase.description}</p>
+                <p className="text-sm text-muted">
+                  {[installmentText(i), invoice.get(i.purchase.card_id)]
+                    .filter(Boolean)
+                    .join(' · ')}
+                </p>
+              </div>
+              <p className="font-medium whitespace-nowrap">{formatBRL(i.amount)}</p>
+              <Link
+                to={`/financeiro/cartoes?mes=${first > month ? first : month}`}
+                aria-label={`Ver na fatura: ${i.purchase.description}`}
+                className="flex size-11 items-center justify-center rounded-xl text-muted hover:bg-porcelain"
+              >
+                <CreditCard size={16} strokeWidth={1.6} aria-hidden="true" />
+              </Link>
+            </li>
+          )
+        })}
+      </ul>
+    </div>
+  )
+}
+
+/** Cadastro de contas, com a parcela do mês nas que têm fim. */
 function Register({
   id,
   title,
+  month,
   bills,
   total,
   empty,
   onEdit,
+  children,
 }: {
   id: string
   title: string
+  month: MonthKey
   bills: RecurringBillWithItem[]
   total?: string
   empty?: string
   onEdit: (bill: RecurringBill) => void
+  children?: ReactNode
 }) {
   return (
     <section aria-labelledby={`${id}-titulo`} className={card}>
@@ -220,6 +298,7 @@ function Register({
                   {[
                     b.due_day === null ? 'Sem vencimento' : `Todo dia ${b.due_day}`,
                     b.category ?? 'Sem categoria',
+                    stepText(b, month),
                     b.item?.archived_at ? 'arquivada na agenda' : null,
                   ]
                     .filter(Boolean)
@@ -239,6 +318,14 @@ function Register({
           ))}
         </ul>
       )}
+      {children}
     </section>
   )
+}
+
+/** Antes do primeiro vencimento na agenda, vale a parcela dele. */
+function stepText(bill: RecurringBillWithItem, month: MonthKey): string | null {
+  const start = bill.item?.date ? monthOf(bill.item.date) : month
+  const step = billInstallment(bill, start > month ? start : month)
+  return step && installmentText(step)
 }

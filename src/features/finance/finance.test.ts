@@ -8,12 +8,15 @@ import type {
 } from '../../lib/db'
 import {
   addMonths,
+  billInstallment,
+  billIsActive,
   billMeta,
   billsOfMonth,
   billTotals,
   budgetLevel,
   budgetMeta,
   budgetUsage,
+  cardInstallments,
   categorySuggestions,
   categoryTotals,
   dueDateIn,
@@ -21,6 +24,7 @@ import {
   goalMeta,
   goalProgress,
   installmentAmount,
+  installmentText,
   invoiceItems,
   invoiceMonthFor,
   invoiceTotal,
@@ -71,6 +75,8 @@ function bill(overrides: Partial<RecurringBillWithItem> = {}): RecurringBillWith
     category: 'Contas',
     due_day: 20,
     card_id: null,
+    installments: null,
+    last_installment: null,
     item_id: 'i1',
     created_at: '2026-12-01T00:00:00Z',
     updated_at: '2026-12-01T00:00:00Z',
@@ -615,5 +621,76 @@ describe('cartão de crédito', () => {
     expect(nextInvoiceDue(25, today, invoiceBill(), paid, open)).toBe('2027-01-25')
     expect(nextInvoiceDue(5, today, invoiceBill(), [], open)).toBe('2026-12-05')
     expect(nextInvoiceDue(5, today, invoiceBill(), [], [])).toBe('2027-01-05')
+  })
+})
+
+describe('parcelas', () => {
+  const carne = (overrides: Partial<RecurringBillWithItem> = {}) =>
+    bill({
+      installments: 10,
+      last_installment: '2027-07-01',
+      item: { id: 'i', date: '2026-12-20', rrule: null, archived_at: null },
+      ...overrides,
+    })
+
+  it('conta a parcela pelo mês da última', () => {
+    expect(billInstallment(carne(), '2026-12')).toEqual({ number: 3, total: 10, last: '2027-07' })
+    expect(billInstallment(carne(), '2027-07')?.number).toBe(10)
+    expect(billInstallment(carne(), '2027-08')).toBeNull()
+    expect(billInstallment(carne(), '2026-09')).toBeNull()
+    expect(billInstallment(bill(), '2026-12')).toBeNull()
+  })
+
+  it('sai da lista depois da última', () => {
+    expect(billIsActive(carne(), '2027-07')).toBe(true)
+    expect(billIsActive(carne(), '2027-08')).toBe(false)
+    expect(billIsActive(bill(), '2040-01')).toBe(true)
+  })
+
+  it('no cartão, lista só compras parceladas em andamento ou por começar', () => {
+    const buy = (id: string, over: Partial<CardPurchase>): CardPurchase => ({
+      id,
+      user_id: 'u',
+      card_id: 'k1',
+      description: id,
+      category: null,
+      amount: 100,
+      installments: 1,
+      kind: 'compra',
+      purchased_on: '2026-11-01',
+      first_invoice: '2027-01-01',
+      last_invoice: null as never,
+      created_at: '',
+      updated_at: '',
+      ...over,
+    })
+    const items = cardInstallments(
+      [
+        buy('longa', { amount: 100, installments: 3, first_invoice: '2027-01-01' }),
+        buy('por começar', { amount: 100, installments: 3, first_invoice: '2027-02-01' }),
+        buy('acabando', { amount: 100, installments: 3, first_invoice: '2026-11-01' }),
+        buy('acabou', { amount: 100, installments: 2, first_invoice: '2026-11-01' }),
+        buy('à vista', { amount: 100, installments: 1, first_invoice: '2027-01-01' }),
+        buy('estorno', { amount: -100, installments: 3, first_invoice: '2027-01-01' }),
+      ],
+      '2027-01',
+    )
+    expect(items.map((i) => [i.purchase.id, i.number, i.amount, installmentText(i)])).toEqual([
+      ['acabando', 3, 33.33, 'Última parcela (3 de 3), em janeiro de 2027'],
+      ['longa', 1, 33.34, 'Parcela 1 de 3 · até março de 2027'],
+      ['por começar', 0, 33.34, '3 parcelas, de fevereiro de 2027 a abril de 2027'],
+    ])
+  })
+
+  it('parcela em aberto continua sendo lembrada, mesmo antiga', () => {
+    const rrule = 'FREQ=MONTHLY;BYMONTHDAY=20;UNTIL=20260820'
+    const item = { id: 'i', date: '2026-07-20', rrule, archived_at: null }
+    const open = (b: RecurringBillWithItem) =>
+      overdueBills([b], [], '2026-12-23').map((d) => billMeta(d))
+    expect(open(carne({ installments: 2, last_installment: '2026-08-01', item }))).toEqual([
+      'vence 20/07 · parcela 1 de 2',
+      'vence 20/08 · parcela 2 de 2',
+    ])
+    expect(open(bill({ item }))).toEqual([])
   })
 })

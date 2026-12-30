@@ -242,6 +242,7 @@ const COLUMNS: Record<ColumnName, string> = {
   is_reserve: 'Reserva',
   item_id: 'Item na agenda',
   kind: 'Tipo',
+  last_installment: 'Última parcela',
   last_invoice: 'Última fatura',
   learnings: 'Aprendizados',
   lessons: 'Aulas',

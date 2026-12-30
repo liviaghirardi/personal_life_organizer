@@ -42,6 +42,8 @@ const bill = (overrides: Partial<RecurringBillWithItem> = {}): RecurringBillWith
   category: 'Contas',
   due_day: 28,
   card_id: null,
+  installments: null,
+  last_installment: null,
   item_id: 'i1',
   created_at: '',
   updated_at: '',
@@ -222,7 +224,8 @@ describe('Cartões de crédito', () => {
   it('a fatura não aparece no cadastro de contas fixas', async () => {
     withCard()
     renderApp('/financeiro/contas')
-    expect(await region('Contas fixas')).not.toHaveTextContent('Fatura Roxo')
+    const fixed = within(await region('Contas fixas'))
+    expect(fixed.queryByRole('listitem', { name: 'Fatura Roxo' })).not.toBeInTheDocument()
     expect(stat('Falta pagar')).toHaveTextContent('R$ 100,00')
   })
 

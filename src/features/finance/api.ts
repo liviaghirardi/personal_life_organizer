@@ -90,6 +90,8 @@ export type BillInput = {
   amount: number
   dueDay: number
   category: string | null
+  /** Carnê ou boleto parcelado: total de parcelas e mês da última, no dia 1. */
+  installments: { total: number; last: ISODate } | null
 }
 
 /** Todos os pagamentos de contas, do vencimento mais recente para o mais antigo. */
@@ -173,6 +175,8 @@ export async function createBill(
     p_first_due: input.firstDue,
     p_category: input.category ?? undefined,
     p_remind_days: input.remindDays,
+    p_installments: input.installments?.total,
+    p_last_installment: input.installments?.last,
   })
   if (error) throw error
   return data
@@ -190,6 +194,8 @@ export async function updateBill(
     p_due_day: input.dueDay,
     p_category: input.category ?? undefined,
     p_next_due: input.nextDue,
+    p_installments: input.installments?.total,
+    p_last_installment: input.installments?.last,
   })
   if (error) throw error
   return data

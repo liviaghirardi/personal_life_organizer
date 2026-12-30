@@ -8,6 +8,7 @@ import type {
   Budget,
   CardPurchase,
   FinancialGoal,
+  RecurringBill,
   RecurringBillWithItem,
   SavingsPot,
   Transaction,
@@ -287,6 +288,59 @@ export function nextInvoiceDue(
   return nextDueDate(dueDay, today)
 }
 
+// ------------------------------------------------------------------- parcelas
+
+export const MAX_BILL_INSTALLMENTS = 480
+
+/** Em que parcela está, e quando acaba. Número menor que 1: ainda não começou. */
+export type InstallmentStep = { number: number; total: number; last: MonthKey }
+
+/** Parcela que vence no mês numa conta parcelada; null fora do parcelamento. */
+export function billInstallment(
+  bill: Pick<RecurringBill, 'installments' | 'last_installment'>,
+  month: MonthKey,
+): InstallmentStep | null {
+  if (!bill.installments || !bill.last_installment) return null
+  const last = monthOf(bill.last_installment)
+  const number = bill.installments - monthsBetween(month, last)
+  return number >= 1 && number <= bill.installments
+    ? { number, total: bill.installments, last }
+    : null
+}
+
+/** A conta ainda se repete no mês? A parcelada sai da lista depois da última. */
+export const billIsActive = (bill: Pick<RecurringBill, 'last_installment'>, month: MonthKey) =>
+  !bill.last_installment || monthOf(bill.last_installment) >= month
+
+export type CardInstallment = InstallmentStep & { purchase: CardPurchase; amount: number }
+
+/** Compras parceladas no cartão que ainda não acabaram no mês, das que acabam antes às últimas. */
+export function cardInstallments(purchases: CardPurchase[], month: MonthKey): CardInstallment[] {
+  return purchases
+    .filter((p) => p.installments > 1 && p.amount > 0)
+    .map((purchase) => {
+      const first = monthOf(purchase.first_invoice)
+      const total = purchase.installments
+      const number = monthsBetween(first, month) + 1
+      const amount = installmentAmount(purchase.amount, total, Math.max(number, 1))
+      return { purchase, number, total, last: addMonths(first, total - 1), amount }
+    })
+    .filter((i) => i.number <= i.total)
+    .sort(
+      (a, b) =>
+        a.last.localeCompare(b.last) ||
+        a.purchase.description.localeCompare(b.purchase.description, 'pt-BR'),
+    )
+}
+
+/** "Parcela 3 de 10 · até julho de 2027". */
+export function installmentText({ number, total, last }: InstallmentStep): string {
+  if (number < 1)
+    return `${total} parcelas, de ${monthLabel(addMonths(last, 1 - total))} a ${monthLabel(last)}`
+  if (number === total) return `Última parcela (${number} de ${total}), em ${monthLabel(last)}`
+  return `Parcela ${number} de ${total} · até ${monthLabel(last)}`
+}
+
 // ------------------------------------------------------------------- vencimentos
 
 export type BillStatus = 'paga' | 'atrasada' | 'hoje' | 'a-vencer'
@@ -366,8 +420,8 @@ export function billsOfMonth(
 export const OVERDUE_MONTHS = 3
 
 /**
- * O que ficou em aberto antes do mês de hoje: todos os gastos variáveis e os
- * vencimentos recentes das contas fixas.
+ * O que ficou em aberto antes do mês de hoje: todos os gastos variáveis e
+ * parcelas, e os vencimentos recentes das contas fixas.
  */
 export function overdueBills(
   bills: RecurringBillWithItem[],
@@ -380,7 +434,11 @@ export function overdueBills(
   const { to } = monthBounds(addMonths(month, -1))
   const recent = monthBounds(addMonths(month, -OVERDUE_MONTHS)).from
   return dueBetween(bills, transactions, plans, purchases, today, '0001-01-01', to).filter(
-    (b) => !b.payment && (b.bill.due_day === null || b.dueOn >= recent),
+    (b) =>
+      !b.payment &&
+      (b.bill.due_day === null ||
+        b.dueOn >= recent ||
+        billInstallment(b.bill, monthOf(b.dueOn)) !== null),
   )
 }
 
@@ -402,7 +460,9 @@ export function billMeta({ bill, dueOn, plannedOn, payment }: DueBill): string {
   const when = payment
     ? `paga em ${shortDate(payment.occurred_on)}`
     : `vence ${shortDate(dueOn)}${plannedOn ? ` · pagar em ${shortDate(plannedOn)}` : ''}`
-  return bill.due_day === null ? `${when} · gasto variável` : when
+  if (bill.due_day === null) return `${when} · gasto variável`
+  const step = billInstallment(bill, monthOf(dueOn))
+  return step ? `${when} · parcela ${step.number} de ${step.total}` : when
 }
 
 // ------------------------------------------------------------------- orçamento

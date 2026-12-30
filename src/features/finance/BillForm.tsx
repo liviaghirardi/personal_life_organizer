@@ -1,16 +1,23 @@
 import { Trash2 } from 'lucide-react'
 import { type FormEvent, useId, useState } from 'react'
 import type { ISODate } from '../../lib/dates'
-import type { RecurringBill } from '../../lib/db'
+import type { RecurringBill, Transaction } from '../../lib/db'
 import { Dialog } from '../../ui/Dialog'
 import { useToast } from '../../ui/useToast'
 import { Field, field } from '../studies/Field'
 import { AccountField } from './AccountField'
 import {
+  addMonths,
+  billInstallment,
   dueDateIn,
+  formatBRL,
   fromCents,
+  fullDate,
+  MAX_BILL_INSTALLMENTS,
   moneyInput,
   monthLabel,
+  monthName,
+  type MonthKey,
   monthOf,
   nextDueDate,
   parseMoney,
@@ -18,6 +25,7 @@ import {
 } from './finance'
 import {
   useAccountChoice,
+  useBillPayments,
   useCreateBill,
   useCreateOneOffBill,
   useCreateTransaction,
@@ -36,6 +44,11 @@ type Draft = {
   plannedOn: string
   category: string
   remindDays: string
+  /** Carnê ou boleto parcelado: a conta termina na última parcela. */
+  inInstallments: boolean
+  installments: string
+  /** Número da próxima parcela a vencer; null enquanto a pessoa não mexe. */
+  installment: string | null
   /** Conta fixa cadastrada depois de paga. */
   alreadyPaid: boolean
   /** Vazio: o mesmo valor da conta. */
@@ -43,7 +56,17 @@ type Draft = {
   paidOn: string
 }
 type Errors = Partial<
-  Record<'name' | 'amount' | 'dueDay' | 'dueOn' | 'paidAmount' | 'paidOn', string>
+  Record<
+    | 'name'
+    | 'amount'
+    | 'dueDay'
+    | 'dueOn'
+    | 'installments'
+    | 'installment'
+    | 'paidAmount'
+    | 'paidOn',
+    string
+  >
 >
 
 const REMIND_OPTIONS = [
@@ -58,7 +81,39 @@ function parseDueDay(text: string): number | null {
   return Number.isInteger(n) && n >= 1 && n <= 31 ? n : null
 }
 
-function validate(d: Draft, oneOff: boolean): Errors {
+/** Total e número da próxima parcela; null se algum não servir. */
+function parseInstallments(d: Pick<Draft, 'installments'> & { installment: string }): {
+  total: number | null
+  number: number | null
+} {
+  const total = Number(d.installments.trim())
+  const number = Number(d.installment.trim())
+  const totalOk = Number.isInteger(total) && total >= 2 && total <= MAX_BILL_INSTALLMENTS
+  const numberOk = Number.isInteger(number) && number >= 1 && (!totalOk || number <= total)
+  return { total: totalOk ? total : null, number: numberOk ? number : null }
+}
+
+/** Mês da próxima parcela a vencer (ou do próximo vencimento, na conta sem parcelas). */
+function nextMonthOf(
+  bill: RecurringBill,
+  startsOn: ISODate | null,
+  payments: Transaction[],
+  today: ISODate,
+): MonthKey {
+  const paid = payments.flatMap((p) =>
+    p.bill_id === bill.id && p.bill_due_on ? p.bill_due_on : [],
+  )
+  const afterPaid = paid.length > 0 ? addMonths(monthOf(paid.sort().at(-1)!), 1) : ''
+  const start = startsOn ? monthOf(startsOn) : monthOf(today)
+  if (bill.last_installment) {
+    const next = afterPaid > start ? afterPaid : start
+    const last = monthOf(bill.last_installment)
+    return next < last ? next : last
+  }
+  return [afterPaid, start, monthOf(today)].sort().at(-1)!
+}
+
+function validate(d: Draft & { installment: string }, oneOff: boolean): Errors {
   const errors: Errors = {}
   if (!d.name.trim()) errors.name = oneOff ? 'Dê um nome ao gasto.' : 'Dê um nome à conta.'
   if (!d.amount.trim()) errors.amount = oneOff ? 'Quanto deve ser?' : 'Quanto costuma vir?'
@@ -66,6 +121,11 @@ function validate(d: Draft, oneOff: boolean): Errors {
   if (oneOff) {
     if (!d.dueOn) errors.dueOn = 'Escolha o vencimento.'
   } else if (parseDueDay(d.dueDay) === null) errors.dueDay = 'Um dia de 1 a 31.'
+  if (!oneOff && d.inInstallments) {
+    const { total, number } = parseInstallments(d)
+    if (total === null) errors.installments = `De 2 a ${MAX_BILL_INSTALLMENTS}.`
+    if (number === null) errors.installment = 'Um número até o total.'
+  }
   if (d.alreadyPaid) {
     if (d.paidAmount.trim() && parseMoney(d.paidAmount) === null)
       errors.paidAmount = 'Use um valor como 49,90.'
@@ -91,7 +151,7 @@ export function BillForm({
   bill?: RecurringBill
   /** Gasto variável: vence uma vez só. */
   oneOff: boolean
-  /** Vencimento atual do gasto variável. */
+  /** Vencimento do gasto variável, ou o primeiro da conta fixa na agenda. */
   dueOn?: ISODate | null
   /** Gasto variável já pago não muda de vencimento. */
   paid?: boolean
@@ -100,6 +160,8 @@ export function BillForm({
   onClose: () => void
 }) {
   const id = useId()
+  const payments = useBillPayments()
+  const nextMonth = bill && !oneOff ? nextMonthOf(bill, dueOn, payments.data ?? [], today) : null
   const [draft, setDraft] = useState<Draft>(() => ({
     name: bill?.name ?? '',
     amount: bill ? moneyInput(bill.amount) : '',
@@ -108,10 +170,16 @@ export function BillForm({
     plannedOn: '',
     category: bill?.category ?? '',
     remindDays: '1',
+    inInstallments: Boolean(bill?.installments),
+    installments: bill?.installments ? String(bill.installments) : '',
+    installment: null,
     alreadyPaid: false,
     paidAmount: '',
     paidOn: today,
   }))
+  const installment =
+    draft.installment ??
+    String((bill && nextMonth && billInstallment(bill, nextMonth)?.number) || 1)
   const [errors, setErrors] = useState<Errors>({})
   const [serverError, setServerError] = useState<string | null>(null)
   const [confirmingDelete, setConfirmingDelete] = useState(false)
@@ -142,7 +210,32 @@ export function BillForm({
     ? null
     : draft.alreadyPaid
       ? dueDateIn(monthOf(today), dueDay)
-      : nextDueDate(dueDay, today)
+      : bill?.installments && nextMonth
+        ? // As parcelas seguem mês a mês: nenhuma é pulada ao mudar o dia.
+          dueDateIn(nextMonth, dueDay)
+        : nextDueDate(dueDay, today)
+
+  // Todas pagas: não há próximo vencimento para mudar de dia.
+  const finished = Boolean(
+    bill?.last_installment &&
+    payments.data?.some(
+      (p) =>
+        p.bill_id === bill.id &&
+        p.bill_due_on &&
+        monthOf(p.bill_due_on) >= monthOf(bill.last_installment!),
+    ),
+  )
+
+  // O vencimento a que o número da parcela se refere, e o da última.
+  const keepsDay = bill && dueDay === bill.due_day
+  const stepOn =
+    dueDay && nextDue ? (keepsDay && nextMonth ? dueDateIn(nextMonth, dueDay) : nextDue) : null
+  const steps = parseInstallments({ ...draft, installment })
+  const lastOn =
+    draft.inInstallments && dueDay && stepOn && steps.total && steps.number
+      ? dueDateIn(addMonths(monthOf(stepOn), steps.total - steps.number), dueDay)
+      : null
+  const installmentCents = parseMoney(draft.amount)
 
   /** A conta já existe: se o pagamento falhar, avisa em vez de criar outra. */
   async function registerPayment(created: RecurringBill, dueOn: ISODate): Promise<string> {
@@ -165,7 +258,7 @@ export function BillForm({
 
   async function onSubmit(e: FormEvent) {
     e.preventDefault()
-    const found = validate(draft, oneOff)
+    const found = validate({ ...draft, installment }, oneOff)
     setErrors(found)
     const first = Object.keys(found)[0]
     if (first) {
@@ -196,7 +289,12 @@ export function BillForm({
         return
       }
       if (!dueDay || !nextDue) return
-      const input = { ...common, dueDay }
+      const input = {
+        ...common,
+        dueDay,
+        installments:
+          lastOn && steps.total ? { total: steps.total, last: `${monthOf(lastOn)}-01` } : null,
+      }
       if (bill) {
         await update.mutateAsync({
           id: bill.id,
@@ -212,7 +310,9 @@ export function BillForm({
         toast.show(
           draft.alreadyPaid
             ? await registerPayment(created, nextDue)
-            : 'Conta criada. Ela já aparece na agenda todo mês.',
+            : input.installments
+              ? 'Conta criada. Ela fica na agenda até a última parcela.'
+              : 'Conta criada. Ela já aparece na agenda todo mês.',
         )
       }
       onClose()
@@ -276,7 +376,11 @@ export function BillForm({
         </Field>
 
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-          <Field id={`${id}-amount`} label="Valor (R$)" error={errors.amount}>
+          <Field
+            id={`${id}-amount`}
+            label={!oneOff && draft.inInstallments ? 'Valor da parcela (R$)' : 'Valor (R$)'}
+            error={errors.amount}
+          >
             <input
               {...a11y('amount')}
               inputMode="decimal"
@@ -304,16 +408,21 @@ export function BillForm({
               <input
                 {...a11y('dueDay')}
                 aria-describedby={
-                  errors.dueDay ? `${id}-dueDay-error` : nextDue ? `${id}-dueDay-hint` : undefined
+                  errors.dueDay
+                    ? `${id}-dueDay-error`
+                    : nextDue && !finished
+                      ? `${id}-dueDay-hint`
+                      : undefined
                 }
                 inputMode="numeric"
                 value={draft.dueDay}
                 onChange={(e) => set('dueDay')(e.target.value)}
+                disabled={finished}
                 maxLength={2}
                 placeholder="Ex.: 10"
                 className={field}
               />
-              {nextDue && !errors.dueDay && (
+              {nextDue && !errors.dueDay && !finished && (
                 <p id={`${id}-dueDay-hint`} className="text-sm text-muted">
                   {bill && dueDay === bill.due_day
                     ? `Próximo vencimento: ${shortDate(nextDue)}.`
@@ -372,6 +481,75 @@ export function BillForm({
             </Field>
           )}
         </div>
+
+        {!oneOff && (
+          <fieldset className="flex flex-col gap-3">
+            <legend className="sr-only">Parcelamento</legend>
+            <label className="flex min-h-11 items-center gap-2 text-sm">
+              <input
+                type="checkbox"
+                checked={draft.inInstallments}
+                onChange={(e) => {
+                  const { checked } = e.target
+                  setDraft((d) => ({ ...d, inInstallments: checked }))
+                }}
+                className="size-4 accent-plum"
+              />
+              É parcelada e tem fim (carnê, boleto, financiamento)
+            </label>
+            {draft.inInstallments && (
+              <>
+                <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+                  <Field
+                    id={`${id}-installments`}
+                    label="Total de parcelas"
+                    error={errors.installments}
+                  >
+                    <input
+                      {...a11y('installments')}
+                      inputMode="numeric"
+                      value={draft.installments}
+                      onChange={(e) => set('installments')(e.target.value)}
+                      maxLength={3}
+                      placeholder="Ex.: 10"
+                      className={field}
+                    />
+                  </Field>
+                  <Field
+                    id={`${id}-installment`}
+                    label={
+                      stepOn
+                        ? `Número da parcela de ${monthName(monthOf(stepOn))}`
+                        : 'Número da próxima parcela'
+                    }
+                    error={errors.installment}
+                  >
+                    <input
+                      {...a11y('installment')}
+                      inputMode="numeric"
+                      value={installment}
+                      onChange={(e) => set('installment')(e.target.value)}
+                      maxLength={3}
+                      className={field}
+                    />
+                  </Field>
+                </div>
+                {lastOn && (
+                  <p className="text-sm text-muted" aria-live="polite">
+                    A última vence em {fullDate(lastOn)}.
+                    {installmentCents &&
+                      ` Total do parcelamento: ${formatBRL(fromCents(installmentCents * steps.total!))}.`}
+                  </p>
+                )}
+                {!bill && (
+                  <p className="text-sm text-muted">
+                    Compra parcelada no cartão? Registre em Cartões: ela aparece aqui sozinha.
+                  </p>
+                )}
+              </>
+            )}
+          </fieldset>
+        )}
 
         {!oneOff && !bill && (
           <fieldset className="flex flex-col gap-3">
@@ -480,7 +658,7 @@ export function BillForm({
               </button>
               <button
                 type="submit"
-                disabled={saving}
+                disabled={saving || (Boolean(bill?.installments) && payments.isPending)}
                 className="min-h-11 rounded-xl bg-plum px-5 text-sm font-medium text-on-accent hover:bg-deep-aubergine disabled:opacity-60"
               >
                 {saving ? 'Salvando…' : 'Salvar'}
