@@ -304,6 +304,7 @@ export async function fillEverything(db: SupabaseClient<Database>): Promise<stri
     '/agenda',
     '/estudos',
     '/estudos?aba=concursos',
+    '/estudos/cronograma',
     '/estudos?aba=cursos',
     '/estudos?aba=profissional',
     `/estudos/disciplinas/${course}`,

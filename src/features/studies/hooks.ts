@@ -2,6 +2,7 @@ import {
   onlineManager,
   type QueryClient,
   useMutation,
+  useQueries,
   useQuery,
   useQueryClient,
 } from '@tanstack/react-query'
@@ -42,6 +43,16 @@ export function useContests() {
 
 export function useContest(id: string) {
   return useQuery({ queryKey: contestKeys.detail(id), queryFn: () => api.fetchContest(id) })
+}
+
+/** Vários concursos inteiros; divide o cache com a página de cada um. */
+export function useContestDetails(ids: string[]) {
+  return useQueries({
+    queries: ids.map((id) => ({
+      queryKey: contestKeys.detail(id),
+      queryFn: () => api.fetchContest(id),
+    })),
+  })
 }
 
 /** Mutação que, ao terminar, atualiza a lista e o concurso aberto. */
@@ -158,6 +169,20 @@ export function useToggleReview() {
 }
 
 // ------------------------------------------------------------------- cronograma
+
+type DayVars = { topicId: string; reviewItemId: string | null; date: string | null }
+
+/** Muda o dia de um estudo ou de uma revisão; null tira o estudo do cronograma. */
+export function useChangeStudyDay() {
+  const qc = useQueryClient()
+  return useMutation({
+    mutationFn: async ({ topicId, reviewItemId, date }: DayVars) => {
+      if (reviewItemId) await itemsApi.updateItem(reviewItemId, { date })
+      else await api.planTopic(topicId, date)
+    },
+    onSettled: () => invalidateStudyAndAgenda(qc),
+  })
+}
 
 export function useLastAdjustment(contestId: string) {
   return useQuery({

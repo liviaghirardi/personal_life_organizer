@@ -2855,6 +2855,10 @@ export type Database = {
           updated_at: string
         }[]
       }
+      plan_topic: {
+        Args: { p_date: string; p_topic_id: string }
+        Returns: undefined
+      }
       set_topic_studied: {
         Args: { p_studied_on: string; p_topic_id: string }
         Returns: undefined

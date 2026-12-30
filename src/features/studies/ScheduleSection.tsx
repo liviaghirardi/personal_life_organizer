@@ -1,5 +1,6 @@
-import { CalendarClock, Download, Settings2, Undo2 } from 'lucide-react'
+import { CalendarClock, CalendarDays, Download, Settings2, Undo2 } from 'lucide-react'
 import { useState } from 'react'
+import { Link } from 'react-router'
 import { CSV_TYPE } from '../../lib/csv'
 import type { ISODate } from '../../lib/dates'
 import { downloadFile } from '../../lib/download'
@@ -8,7 +9,8 @@ import type { AdjustMode, ContestDetail } from './api'
 import { AdjustScheduleDialog } from './AdjustScheduleDialog'
 import { useLastAdjustment, useUndoAdjustment } from './hooks'
 import { dayText, durationText, MODE_LABELS, planSummary, scheduleCoverage } from './schedule'
-import { scheduleCsv, scheduleFileName, scheduleRows } from './scheduleExport'
+import { scheduleCsv, scheduleFileName } from './scheduleExport'
+import { scheduleRows } from './scheduleRows'
 import { StudyPlanDialog } from './StudyPlanDialog'
 
 const card = 'rounded-card border border-line bg-surface'
@@ -81,6 +83,13 @@ export function ScheduleSection({ contest, today }: { contest: ContestDetail; to
           <CalendarClock size={16} strokeWidth={1.6} aria-hidden="true" />
           Reajustar cronograma
         </button>
+        <Link
+          to={`/estudos/cronograma?concurso=${contest.id}`}
+          className="flex min-h-11 items-center gap-2 rounded-xl border border-line bg-surface px-4 text-sm font-medium hover:bg-lavender-mist"
+        >
+          <CalendarDays size={16} strokeWidth={1.6} aria-hidden="true" />
+          Ver a semana
+        </Link>
         <button
           type="button"
           onClick={onExport}

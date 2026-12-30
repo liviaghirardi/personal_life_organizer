@@ -56,6 +56,11 @@ export const routes: RouteObject[] = [
             ...lazyPage(() => import('../features/studies/StudiesPage'), 'StudiesPage'),
           },
           {
+            path: 'estudos/cronograma',
+            handle: { title: 'Cronograma' },
+            ...lazyPage(() => import('../features/studies/SchedulePage'), 'SchedulePage'),
+          },
+          {
             path: 'estudos/concursos/:id',
             handle: { title: 'Concurso' },
             ...lazyPage(() => import('../features/studies/ContestPage'), 'ContestPage'),

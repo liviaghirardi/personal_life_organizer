@@ -153,6 +153,16 @@ export async function setTopicStudied(id: string, studiedOn: string | null): Pro
   if (error) throw error
 }
 
+/** Marca ou muda o dia de estudo do tópico na agenda; null tira do cronograma. */
+export async function planTopic(id: string, date: string | null): Promise<void> {
+  const { error } = await supabase.rpc('plan_topic', {
+    p_topic_id: id,
+    // A função aceita null, mas o tipo gerado não sabe disso.
+    p_date: date as string,
+  })
+  if (error) throw error
+}
+
 export async function deleteTopic(id: string): Promise<void> {
   const { error } = await supabase.from('contest_topics').delete().eq('id', id)
   if (error) throw error
