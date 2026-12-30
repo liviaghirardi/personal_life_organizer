@@ -1,3 +1,4 @@
+import { csvFile, csvText } from '../../lib/csv'
 import type { Database } from '../../lib/database.types'
 
 type Tables = Database['public']['Tables']
@@ -382,13 +383,10 @@ function cell(value: unknown): string {
     const d = new Date(text)
     return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())} ${pad(d.getHours())}:${pad(d.getMinutes())}`
   }
-  // Um texto começando assim (vindo de um extrato, por exemplo) rodaria como fórmula.
-  return quote(/^[=+\-@\t\r]/.test(text) ? `'${text}` : text)
+  return csvText(text)
 }
 
-const quote = (text: string) => (/[";\r\n]/.test(text) ? `"${text.replaceAll('"', '""')}"` : text)
-
-/** Uma tabela em CSV, com `;` e a marca que faz o Excel ler os acentos. */
+/** Uma tabela em CSV. */
 export function toCsv(table: TableName, data: TableData): string {
   const rows = data[table] ?? []
   const columns = Object.keys(rows[0] ?? {}).filter((c) => visible(table, c))
@@ -398,11 +396,10 @@ export function toCsv(table: TableName, data: TableData): string {
     const names = new Map((data[ref.table] ?? []).map((r) => [r.id, r[ref.label]]))
     return (row: Row) => cell(names.get(row[column]))
   })
-  const lines = [
-    columns.map((c) => COLUMNS[c as ColumnName] ?? c).join(';'),
-    ...rows.map((row) => readers.map((read) => read(row)).join(';')),
-  ]
-  return `\uFEFF${lines.join('\r\n')}\r\n`
+  return csvFile([
+    columns.map((c) => COLUMNS[c as ColumnName] ?? c),
+    ...rows.map((row) => readers.map((read) => read(row))),
+  ])
 }
 
 /** As planilhas do módulo; tabelas sem nada ficam de fora. */

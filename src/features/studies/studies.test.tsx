@@ -1,5 +1,6 @@
 import { screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
+import * as downloads from '../../lib/download'
 import { renderApp } from '../../test/renderApp'
 import * as careerApi from '../career/api'
 import * as inboxApi from '../inbox/api'
@@ -500,6 +501,38 @@ describe('cronograma', () => {
     expect(screen.getByRole('checkbox', { name: /Crase/ })).toHaveAccessibleName(
       'Crase planejado para 28/12',
     )
+  })
+
+  it('exporta o cronograma em planilha', async () => {
+    const user = userEvent.setup()
+    mocked.fetchContest.mockResolvedValue(withTopics())
+    const download = vi.spyOn(downloads, 'downloadFile').mockImplementation(() => {})
+    renderApp('/estudos/concursos/c1')
+    await user.click(await screen.findByRole('button', { name: 'Exportar cronograma' }))
+    expect(download).toHaveBeenCalledWith(
+      'cronograma-prefeitura-de-itu-2026-12-23.csv',
+      expect.stringContaining('28/12/2026;Segunda;Português;Crase;Estudo;60;A fazer'),
+      'text/csv;charset=utf-8',
+    )
+    expect(await screen.findByRole('status', { name: 'Avisos' })).toHaveTextContent(
+      'Cronograma exportado',
+    )
+    download.mockRestore()
+  })
+
+  it('sem tópicos, avisa que não há o que exportar', async () => {
+    const user = userEvent.setup()
+    mocked.fetchContest.mockResolvedValue(
+      contest({ contest_subjects: [subject('s1', 'Português', [])] }),
+    )
+    const download = vi.spyOn(downloads, 'downloadFile').mockImplementation(() => {})
+    renderApp('/estudos/concursos/c1')
+    await user.click(await screen.findByRole('button', { name: 'Exportar cronograma' }))
+    expect(await screen.findByRole('status', { name: 'Avisos' })).toHaveTextContent(
+      'Ainda não há tópicos para exportar',
+    )
+    expect(download).not.toHaveBeenCalled()
+    download.mockRestore()
   })
 
   it('salva as horas de cada dia e o tempo por tópico', async () => {
