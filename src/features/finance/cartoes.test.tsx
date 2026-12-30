@@ -61,6 +61,7 @@ const fone: CardPurchase = {
   id: 'c1',
   user_id: 'u',
   card_id: 'k1',
+  kind: 'compra',
   description: 'Fone',
   category: 'Compras',
   amount: 300,
@@ -168,6 +169,7 @@ describe('Cartões de crédito', () => {
     await waitFor(() =>
       expect(mocked.createCardPurchase).toHaveBeenCalledWith({
         card_id: 'k1',
+        kind: 'compra',
         amount: 250,
         installments: 5,
         purchased_on: TODAY,
@@ -215,5 +217,123 @@ describe('Cartões de crédito', () => {
     renderApp('/financeiro/contas')
     expect(await region('Contas fixas')).not.toHaveTextContent('Fatura Roxo')
     expect(stat('Falta pagar')).toHaveTextContent('R$ 100,00')
+  })
+
+  it('registra um cashback, que abate a fatura', async () => {
+    const user = userEvent.setup()
+    withCard()
+    mocked.createCardPurchase.mockResolvedValue()
+    renderApp('/financeiro/cartoes')
+    await user.click(await screen.findByRole('button', { name: 'Compra' }))
+    const dialog = screen.getByRole('dialog', { name: 'Nova compra no cartão' })
+    await user.selectOptions(within(dialog).getByLabelText('Tipo'), 'Cashback')
+    expect(within(dialog).queryByLabelText('Parcelas')).not.toBeInTheDocument()
+    await user.type(within(dialog).getByLabelText('Descrição'), 'Cashback do mês')
+    await user.type(within(dialog).getByLabelText('Valor (R$)'), '12,30')
+    await user.click(within(dialog).getByRole('button', { name: 'Salvar' }))
+    await waitFor(() =>
+      expect(mocked.createCardPurchase).toHaveBeenCalledWith(
+        expect.objectContaining({ kind: 'cashback', amount: -12.3, installments: 1 }),
+      ),
+    )
+  })
+
+  describe('importar fatura', () => {
+    const csv = (text: string) => new File([text], 'fatura.csv', { type: 'text/csv' })
+    // O cartão fecha no dia 3 e vence no 28: a fatura de dezembro.
+    const FILE = `date,title,amount
+2026-12-01,Uber - NuPay,"20,00"
+2026-11-28,Uber,"15,00"
+2026-11-20,Loja do fone - Parcela 1/3,"100,00"
+2026-11-19,Pagamento recebido,"-80,00"`
+
+    async function openImport(text = FILE) {
+      const user = userEvent.setup()
+      renderApp('/financeiro/cartoes')
+      await user.click(await screen.findByRole('button', { name: 'Importar fatura de Roxo' }))
+      const dialog = screen.getByRole('dialog', { name: 'Importar fatura: Roxo' })
+      await user.upload(within(dialog).getByLabelText('Escolher arquivo CSV'), csv(text))
+      return { user, dialog }
+    }
+
+    it('mostra a prévia, ignora o que já existe e salva tudo de uma vez', async () => {
+      withCard()
+      mocked.importCardPurchases.mockResolvedValue(2)
+      const { user, dialog } = await openImport()
+      expect(await within(dialog).findByText('Os dois batem.')).toBeInTheDocument()
+      expect(within(dialog).getByLabelText('Fatura que vence em')).toHaveValue('2026-12')
+      expect(dialog).toHaveTextContent('Você registrou como “Fone”.')
+      expect(within(dialog).getByRole('checkbox', { name: /Loja do fone/ })).not.toBeChecked()
+      expect(within(dialog).getByRole('checkbox', { name: /Pagamento/ })).not.toBeChecked()
+
+      // Uma categoria vale para o lugar todo.
+      const [first, second] = within(dialog).getAllByLabelText(/^Categoria de Uber/)
+      await user.clear(first)
+      await user.type(first, 'Trabalho')
+      expect(second).toHaveValue('Trabalho')
+      await user.click(within(dialog).getByRole('button', { name: 'Importar 2 itens' }))
+
+      const uber = {
+        kind: 'compra',
+        description: 'Uber',
+        category: 'Trabalho',
+        installments: 1,
+        first_invoice: '2026-12-01',
+      }
+      await waitFor(() =>
+        expect(mocked.importCardPurchases).toHaveBeenCalledWith(
+          'k1',
+          [
+            { ...uber, amount: 20, purchased_on: '2026-12-01' },
+            { ...uber, amount: 15, purchased_on: '2026-11-28' },
+          ],
+          [],
+        ),
+      )
+      expect(
+        await screen.findByText('2 itens importados na fatura de dezembro de 2026.'),
+      ).toBeInTheDocument()
+      expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
+    })
+
+    it('troca a parcela avulsa pela compra parcelada', async () => {
+      withCard()
+      const avulsa = {
+        ...fone,
+        id: 'c2',
+        description: 'Tênis 2/2',
+        amount: 50,
+        installments: 1,
+        first_invoice: '2027-01-01',
+        last_invoice: '2027-01-01',
+      }
+      mocked.fetchCardPurchases.mockResolvedValue([avulsa])
+      mocked.importCardPurchases.mockResolvedValue(1)
+      const { user, dialog } = await openImport(
+        'date,title,amount\n2026-11-25,Loja Verde - Parcela 1/2,"50,00"',
+      )
+      await user.selectOptions(
+        await within(dialog).findByLabelText('Fatura que vence em'),
+        'dezembro de 2026',
+      )
+      expect(await within(dialog).findByText(/Entra no lugar de “Tênis 2\/2”/)).toBeInTheDocument()
+      await user.click(within(dialog).getByRole('button', { name: 'Importar 1 item' }))
+      await waitFor(() =>
+        expect(mocked.importCardPurchases).toHaveBeenCalledWith(
+          'k1',
+          [expect.objectContaining({ description: 'Tênis', amount: 100, installments: 2 })],
+          ['c2'],
+        ),
+      )
+    })
+
+    it('se falhar, avisa e mantém a prévia', async () => {
+      withCard()
+      mocked.importCardPurchases.mockRejectedValue(new Error('rede'))
+      const { user, dialog } = await openImport()
+      await user.click(await within(dialog).findByRole('button', { name: 'Importar 2 itens' }))
+      expect(await within(dialog).findByRole('alert')).toHaveTextContent('Nada foi salvo')
+      expect(within(dialog).getByText('Os dois batem.')).toBeInTheDocument()
+    })
   })
 })

@@ -81,6 +81,46 @@ insert into checks select 'Alterar o cartão acompanha a fatura e o item',
 insert into checks select 'Mudar o fechamento não mexe nas compras',
   (select first_invoice = '2027-02-01' from public.card_purchases where description = 'Fone');
 
+-- ------------------------------------------------------- importar a fatura
+insert into ids select 'avulsa', id from public.card_purchases where description = 'Mercado';
+insert into checks select 'Importar troca a avulsa e guarda compras e créditos',
+  public.import_card_purchases((select id from ids where name = 'cartao'), '[
+    {"kind":"compra","description":"Bicicleta","category":"Lazer","amount":300,"installments":3,"purchased_on":"2027-06-01","first_invoice":"2027-07-01"},
+    {"kind":"estorno","description":"Estorno","category":null,"amount":-20.5,"installments":1,"purchased_on":"2027-06-02","first_invoice":"2027-07-01"}
+  ]', array[(select id from ids where name = 'avulsa')]) = 2;
+insert into checks select 'A avulsa trocada saiu',
+  not exists (select 1 from public.card_purchases where description = 'Mercado');
+insert into checks select 'O crédito abate a fatura',
+  (select public.card_invoice_total(id, '2027-07-10') = 79.5 from ids where name = 'cartao');
+do $$
+begin
+  perform public.import_card_purchases((select id from ids where name = 'cartao'), '[
+    {"kind":"compra","description":"Boa","amount":10,"installments":1,"purchased_on":"2027-06-01","first_invoice":"2027-07-01"},
+    {"kind":"compra","description":"Ruim","amount":-10,"installments":1,"purchased_on":"2027-06-01","first_invoice":"2027-07-01"}
+  ]', array(select id from public.card_purchases));
+  insert into checks values ('Compra negativa é recusada e nada muda', false);
+exception when check_violation then
+  insert into checks values ('Compra negativa é recusada e nada muda',
+    (select count(*) = 3 from public.card_purchases));
+end $$;
+do $$
+begin
+  insert into public.card_purchases (card_id, kind, description, amount, installments, first_invoice)
+  select id, 'cashback', 'Parcelado', -10, 2, '2027-07-01' from ids where name = 'cartao';
+  insert into checks values ('Crédito parcelado é recusado', false);
+exception when check_violation then
+  insert into checks values ('Crédito parcelado é recusado', true);
+end $$;
+do $$
+begin
+  insert into public.card_purchases (card_id, description, amount, installments, first_invoice)
+  select id, 'Fração', 0.02, 3, '2027-07-01' from ids where name = 'cartao';
+  insert into checks values ('Parcela menor que um centavo é recusada', false);
+exception when check_violation then
+  insert into checks values ('Parcela menor que um centavo é recusada', true);
+end $$;
+delete from public.card_purchases where description = 'Estorno';
+
 -- ---------------------------------------------------------------- usuária B
 reset role;
 set local role authenticated;
@@ -91,6 +131,14 @@ insert into checks select 'B não soma a fatura de A',
   (select public.card_invoice_total(id, '2027-02-10') = 0 from ids where name = 'cartao');
 delete from public.card_purchases;
 delete from public.credit_cards;
+do $$
+begin
+  perform public.import_card_purchases(id, '[{"kind":"compra","description":"No cartão de A","amount":10,"installments":1,"purchased_on":"2027-06-01","first_invoice":"2027-07-01"}]')
+     from ids where name = 'cartao';
+  insert into checks values ('B não importa no cartão de A', false);
+exception when foreign_key_violation then
+  insert into checks values ('B não importa no cartão de A', true);
+end $$;
 do $$
 begin
   insert into public.card_purchases (card_id, description, amount, first_invoice)
@@ -110,6 +158,13 @@ end $$;
 reset role;
 set local role anon;
 select set_config('request.jwt.claims', '{"role":"anon"}', true);
+do $$
+begin
+  perform public.import_card_purchases(gen_random_uuid(), '[]');
+  insert into checks values ('Anônimo não importa', false);
+exception when insufficient_privilege then
+  insert into checks values ('Anônimo não importa', true);
+end $$;
 do $$
 begin
   perform 1 from public.card_purchases;

@@ -306,6 +306,7 @@ export type Database = {
           first_invoice: string
           id: string
           installments: number
+          kind: string
           last_invoice: string
           purchased_on: string
           updated_at: string
@@ -321,6 +322,7 @@ export type Database = {
           first_invoice: string
           id?: string
           installments?: number
+          kind?: string
           last_invoice?: never
           purchased_on?: string
           updated_at?: string
@@ -335,6 +337,7 @@ export type Database = {
           first_invoice?: string
           id?: string
           installments?: number
+          kind?: string
           last_invoice?: never
           purchased_on?: string
           updated_at?: string
@@ -2738,6 +2741,10 @@ export type Database = {
       google_take_state: {
         Args: { p_state: string; p_user_id: string }
         Returns: string
+      }
+      import_card_purchases: {
+        Args: { p_card_id: string; p_purchases: Json; p_replace?: string[] }
+        Returns: number
       }
       is_bill_due_date: {
         Args: { p_date: string; p_due_day: number }
