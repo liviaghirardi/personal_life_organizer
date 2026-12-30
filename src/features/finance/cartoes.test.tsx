@@ -207,6 +207,66 @@ describe('Cartões de crédito', () => {
     )
   })
 
+  it('no Financeiro, tocar numa categoria ou num mês filtra a tela', async () => {
+    const user = userEvent.setup()
+    withCard()
+    mocked.fetchCardPurchases.mockResolvedValue([
+      {
+        ...fone,
+        id: 'm1',
+        description: 'Mercado',
+        category: 'Alimentação',
+        amount: 80,
+        installments: 1,
+        purchased_on: '2026-12-12',
+        first_invoice: '2027-01-01',
+      },
+      {
+        ...fone,
+        id: 'm2',
+        description: 'Padaria',
+        category: 'Alimentação',
+        amount: 25,
+        installments: 1,
+        purchased_on: '2026-11-12',
+        first_invoice: '2026-12-01',
+      },
+    ])
+    mocked.fetchTransactions.mockResolvedValue([
+      tx({ description: 'Uber', category: 'Transporte', amount: 20 }),
+      tx({ description: 'Fatura Roxo', amount: 300, bill_id: 'f1', bill_due_on: '2026-12-28' }),
+    ])
+    const { router } = renderApp('/financeiro')
+    const list = within(await region('Últimos gastos'))
+    expect(await region('Gastos de dezembro')).toHaveTextContent(
+      'R$ 100,00 R$ 80,00 no cartão e R$ 20,00 na conta',
+    )
+    expect(list.queryByText('Fatura Roxo')).not.toBeInTheDocument()
+
+    await user.click(
+      within(await region('Por categoria')).getByRole('button', { name: /^Alimentação/ }),
+    )
+    expect(list.getAllByRole('listitem')).toHaveLength(1)
+    expect(await region('Orçamento do mês')).toHaveTextContent('Sem orçamento para Alimentação.')
+    expect(await region('Contas do mês')).toHaveTextContent(
+      'Nenhuma conta de Alimentação vence neste mês.',
+    )
+
+    const history = within(await region('Mês a mês: Alimentação'))
+    await user.click(history.getByRole('button', { name: 'novembro de 2026: R$ 25,00' }))
+    expect(router.state.location.search).toBe('?mes=2026-11')
+    expect(await region('Gastos de novembro: Alimentação')).toHaveTextContent('Tudo no cartão')
+
+    await user.click(
+      within(await region('Últimos gastos')).getByRole('button', { name: /Padaria/ }),
+    )
+    const dialog = screen.getByRole('dialog')
+    expect(within(dialog).getByLabelText('Descrição')).toHaveValue('Padaria')
+    await user.click(within(dialog).getByRole('button', { name: 'Cancelar' }))
+    await user.click(screen.getByRole('button', { name: 'Tirar o filtro Alimentação' }))
+    expect(await region('Mês a mês')).toBeInTheDocument()
+  })
+
   it('no Financeiro, a compra não entra nas saídas e a fatura está nas contas', async () => {
     withCard()
     renderApp('/financeiro')

@@ -54,6 +54,14 @@ export function useMonthTransactions(month: MonthKey) {
   })
 }
 
+/** Lançamentos de vários meses, para comparar um com o outro. */
+export function useTransactionsBetween(from: MonthKey, to: MonthKey) {
+  return useQuery({
+    queryKey: financeKeys.transactions(`${from}/${to}`),
+    queryFn: () => api.fetchTransactions(monthBounds(from).from, monthBounds(to).to),
+  })
+}
+
 export function useBills() {
   return useQuery({ queryKey: financeKeys.bills, queryFn: api.fetchBills })
 }
@@ -274,7 +282,12 @@ export function useCards() {
  */
 export function useCardPurchases(month: MonthKey, today: ISODate) {
   const oldest = month < monthOf(today) ? month : monthOf(today)
-  const from = `${addMonths(oldest, -OVERDUE_MONTHS)}-01`
+  return useCardPurchasesFrom(addMonths(oldest, -OVERDUE_MONTHS))
+}
+
+/** Compras com alguma parcela em faturas deste mês em diante. */
+export function useCardPurchasesFrom(month: MonthKey) {
+  const from = `${month}-01`
   return useQuery({
     queryKey: financeKeys.cardPurchases(from),
     queryFn: () => api.fetchCardPurchases(from),

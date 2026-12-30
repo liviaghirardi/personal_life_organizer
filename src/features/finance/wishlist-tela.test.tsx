@@ -76,7 +76,7 @@ const section = () => screen.findByRole('region', { name: 'Wishlist' })
 
 describe('Financeiro: wishlist', () => {
   it('vazia, explica e convida a adicionar', async () => {
-    renderApp('/financeiro')
+    renderApp('/financeiro?ver=planos')
     const s = await section()
     expect(await within(s).findByText(/Anote o que quer comprar/)).toBeInTheDocument()
     expect(within(s).getByRole('button', { name: 'Adicionar item' })).toBeInTheDocument()
@@ -98,7 +98,7 @@ describe('Financeiro: wishlist', () => {
       }),
       wish(),
     ])
-    renderApp('/financeiro')
+    renderApp('/financeiro?ver=planos')
     const s = await section()
     const tenis = await within(s).findByRole('listitem', { name: 'Tênis de corrida' })
     expect(tenis).toHaveTextContent('R$ 100,00 de R$ 400,00')
@@ -122,7 +122,7 @@ describe('Financeiro: wishlist', () => {
     const user = userEvent.setup()
     mocked.fetchGoals.mockResolvedValue([goal()])
     mocked.createWishlistItem.mockResolvedValue(wish())
-    renderApp('/financeiro')
+    renderApp('/financeiro?ver=planos')
     await user.click(await within(await section()).findByRole('button', { name: 'Adicionar item' }))
     const dialog = await screen.findByRole('dialog', { name: 'Novo item na wishlist' })
 
@@ -159,7 +159,7 @@ describe('Financeiro: wishlist', () => {
     const user = userEvent.setup()
     mocked.fetchGoals.mockResolvedValue([goal()])
     mocked.fetchWishlist.mockResolvedValue([wish()])
-    renderApp('/financeiro')
+    renderApp('/financeiro?ver=planos')
     const s = await section()
     await user.click(await within(s).findByRole('button', { name: 'Editar Tênis de corrida' }))
     const dialog = await screen.findByRole('dialog', { name: 'Editar item' })
@@ -178,7 +178,7 @@ describe('Financeiro: wishlist', () => {
   it('exclui com confirmação', async () => {
     const user = userEvent.setup()
     mocked.fetchWishlist.mockResolvedValue([wish()])
-    renderApp('/financeiro')
+    renderApp('/financeiro?ver=planos')
     await user.click(
       await within(await section()).findByRole('button', { name: 'Editar Tênis de corrida' }),
     )
@@ -192,7 +192,7 @@ describe('Financeiro: wishlist', () => {
   it('comprei: lança a saída com valor e data', async () => {
     const user = userEvent.setup()
     mocked.fetchWishlist.mockResolvedValue([wish()])
-    renderApp('/financeiro')
+    renderApp('/financeiro?ver=planos')
     await user.click(
       await within(await section()).findByRole('button', { name: 'Comprei Tênis de corrida' }),
     )
@@ -215,7 +215,7 @@ describe('Financeiro: wishlist', () => {
   it('comprei sem lançar a saída', async () => {
     const user = userEvent.setup()
     mocked.fetchWishlist.mockResolvedValue([wish()])
-    renderApp('/financeiro')
+    renderApp('/financeiro?ver=planos')
     await user.click(
       await within(await section()).findByRole('button', { name: 'Comprei Tênis de corrida' }),
     )
@@ -231,7 +231,7 @@ describe('Financeiro: wishlist', () => {
     mocked.fetchWishlist.mockResolvedValue([
       wish({ purchased_at: '2026-12-20T10:00:00Z', transaction_id: 't1' }),
     ])
-    renderApp('/financeiro')
+    renderApp('/financeiro?ver=planos')
     const s = await section()
     const bought = await within(s).findByRole('group', { name: 'Comprados' })
     await user.click(
@@ -245,7 +245,7 @@ describe('Financeiro: wishlist', () => {
 
   it('link que não é http(s) não vira link', async () => {
     mocked.fetchWishlist.mockResolvedValue([wish({ url: 'javascript:alert(1)' })])
-    renderApp('/financeiro')
+    renderApp('/financeiro?ver=planos')
     const row = await within(await section()).findByRole('listitem', { name: 'Tênis de corrida' })
     expect(within(row).queryByRole('link')).not.toBeInTheDocument()
   })

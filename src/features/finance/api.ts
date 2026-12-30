@@ -40,16 +40,23 @@ import type { ReserveMovement } from './finance'
  * (uma conta de dezembro paga em novembro ainda aparece como paga em dezembro).
  */
 export async function fetchTransactions(from: ISODate, to: ISODate): Promise<Transaction[]> {
-  const { data, error } = await supabase
-    .from('transactions')
-    .select('*')
-    .or(
-      `and(occurred_on.gte.${from},occurred_on.lte.${to}),and(bill_due_on.gte.${from},bill_due_on.lte.${to})`,
-    )
-    .order('occurred_on', { ascending: false })
-    .order('created_at', { ascending: false })
-  if (error) throw error
-  return data
+  const all: Transaction[] = []
+  // O banco devolve no máximo 1000 por vez.
+  for (;;) {
+    const { data, error } = await supabase
+      .from('transactions')
+      .select('*')
+      .or(
+        `and(occurred_on.gte.${from},occurred_on.lte.${to}),and(bill_due_on.gte.${from},bill_due_on.lte.${to})`,
+      )
+      .order('occurred_on', { ascending: false })
+      .order('created_at', { ascending: false })
+      .order('id')
+      .range(all.length, all.length + PAGE - 1)
+    if (error) throw error
+    all.push(...data)
+    if (data.length < PAGE) return all
+  }
 }
 
 export async function createTransaction(values: NewTransaction): Promise<Transaction> {

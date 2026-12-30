@@ -312,6 +312,7 @@ export async function fillEverything(db: SupabaseClient<Database>): Promise<stri
     `/estudos/disciplinas/${course}?aba=materiais`,
     `/estudos/concursos/${contest}`,
     '/financeiro',
+    '/financeiro?ver=planos',
     '/financeiro/bancos',
     '/financeiro/cartoes',
     '/financeiro/contas',

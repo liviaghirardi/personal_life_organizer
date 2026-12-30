@@ -7,7 +7,7 @@ import { BillList } from './BillList'
 import { CardForm } from './CardForm'
 import { CardImportDialog } from './CardImportDialog'
 import type { ImportCard } from './cardImport'
-import { cardBox, InvoiceHistory, LimitMeter, SpendingBars } from './CardPanel'
+import { cardBox, LimitMeter, MonthHistory, SpendingBars } from './CardPanel'
 import {
   cashbackTotals,
   commitments,
@@ -292,10 +292,11 @@ export function CardsPage() {
             })}
           </div>
 
-          <InvoiceHistory
+          <MonthHistory
+            title={`Evolução das faturas${filter ? `: ${filter.label}` : ''}`}
             points={invoiceHistory(bought, ids, open, month, filter)}
             selected={month}
-            filterLabel={filter?.label}
+            legend={['Fatura escolhida', 'Faturas até a atual', 'Parcelas que ainda vêm']}
             onSelect={setMonth}
           />
 

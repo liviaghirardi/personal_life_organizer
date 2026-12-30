@@ -147,7 +147,7 @@ describe('Financeiro: cofrinhos', () => {
         category: 'Reservas',
       }),
     ])
-    renderApp('/financeiro')
+    renderApp('/financeiro/lancamentos')
     await user.click(await screen.findByRole('button', { name: /^Caixinha.*saída/ }))
     let dialog = screen.getByRole('dialog')
     await user.click(within(dialog).getByRole('radio', { name: 'Reserva' }))

@@ -35,16 +35,19 @@ export function LimitMeter({
   )
 }
 
-/** Uma coluna por fatura; tocar numa abre o mês dela. */
-export function InvoiceHistory({
+/** Uma coluna por mês; tocar numa abre o mês dela. */
+export function MonthHistory({
+  title,
   points,
   selected,
-  filterLabel,
+  legend,
   onSelect,
 }: {
+  title: string
   points: HistoryPoint[]
   selected: MonthKey
-  filterLabel?: string
+  /** Nome das cores: mês escolhido, meses até o atual e os que ainda vêm. */
+  legend: [string, string, string]
   onSelect: (month: MonthKey) => void
 }) {
   const id = useId()
@@ -56,7 +59,7 @@ export function InvoiceHistory({
   return (
     <section aria-labelledby={id} className={cardBox}>
       <h2 id={id} className="font-display text-base font-semibold break-words">
-        Evolução das faturas{filterLabel && `: ${filterLabel}`}
+        {title}
       </h2>
       <p className="mt-1 text-sm">
         <span className="font-medium">{formatBRL(shown.total)}</span>{' '}
@@ -113,9 +116,9 @@ export function InvoiceHistory({
       </div>
       {hasFuture && (
         <p className="mt-3 flex flex-wrap gap-x-4 gap-y-1 text-xs text-muted">
-          <Key color="bg-plum">Fatura escolhida</Key>
-          <Key color="bg-orchid">Faturas até a atual</Key>
-          <Key color="bg-soft-lilac">Parcelas que ainda vêm</Key>
+          <Key color="bg-plum">{legend[0]}</Key>
+          <Key color="bg-orchid">{legend[1]}</Key>
+          <Key color="bg-soft-lilac">{legend[2]}</Key>
         </p>
       )}
     </section>
@@ -137,11 +140,16 @@ const TOP = 6
 export function SpendingBars({
   title,
   rows,
+  noun = ['compra', 'compras'],
+  empty = 'Nenhuma compra nesta fatura.',
   selected,
   onSelect,
 }: {
   title: string
   rows: Spending[]
+  /** Singular e plural do que é contado. */
+  noun?: [string, string]
+  empty?: string
   selected: string | null
   onSelect: (row: Spending | null) => void
 }) {
@@ -156,7 +164,7 @@ export function SpendingBars({
         {title}
       </h2>
       {rows.length === 0 ? (
-        <p className="mt-2 text-sm text-muted">Nenhuma compra nesta fatura.</p>
+        <p className="mt-2 text-sm text-muted">{empty}</p>
       ) : (
         <ul className="mt-2">
           {shown.map((r) => {
@@ -173,7 +181,7 @@ export function SpendingBars({
                     <span className="min-w-0 break-words">
                       {r.label}{' '}
                       <span className="whitespace-nowrap text-muted">
-                        · {r.count} {r.count === 1 ? 'compra' : 'compras'}
+                        · {r.count} {r.count === 1 ? noun[0] : noun[1]}
                       </span>
                     </span>{' '}
                     <span className="font-medium whitespace-nowrap">{formatBRL(r.total)}</span>
