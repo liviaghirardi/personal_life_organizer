@@ -197,7 +197,7 @@ export function parseMonthDay(text: string): number | null {
   return Number.isInteger(n) && n >= 1 && n <= 31 ? n : null
 }
 
-const monthsBetween = (from: MonthKey, to: MonthKey) => {
+export const monthsBetween = (from: MonthKey, to: MonthKey) => {
   const [y1, m1] = from.split('-').map(Number)
   const [y2, m2] = to.split('-').map(Number)
   return (y2 - y1) * 12 + (m2 - m1)

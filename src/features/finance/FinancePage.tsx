@@ -1,19 +1,30 @@
 import { ArrowRight, FileUp, PiggyBank, Pencil, Plus, Receipt } from 'lucide-react'
 import { useMemo, useState } from 'react'
-import { Link } from 'react-router'
+import { Link, useSearchParams } from 'react-router'
 import { todayISO } from '../../lib/dates'
-import type { Budget, FinancialGoal, RecurringBill, SavingsPot, Transaction } from '../../lib/db'
+import type {
+  Budget,
+  CardPurchase,
+  FinancialGoal,
+  RecurringBill,
+  SavingsPot,
+  Transaction,
+} from '../../lib/db'
 import { AccountsSection } from './AccountsSection'
 import { BillForm } from './BillForm'
 import { BillList } from './BillList'
 import { BudgetForm } from './BudgetForm'
 import { ContributionForm, type ReserveTarget } from './ContributionForm'
+import { CardPurchaseForm } from './CardPurchaseForm'
+import type { Spending } from './cardStats'
 import {
+  addMonths,
   billsOfMonth,
   type BudgetLevel,
   budgetMeta,
   type BudgetUsage,
   budgetUsage,
+  categoryKey,
   financeCategories,
   formatBRL,
   fullDate,
@@ -23,10 +34,9 @@ import {
   type DueBill,
   overdueBills,
   monthOf,
-  placeNames,
+  OVERDUE_MONTHS,
   potBalances,
   summarizeMonth,
-  transactionsOfMonth,
 } from './finance'
 import {
   useAccountBalances,
@@ -35,20 +45,22 @@ import {
   useBillPlans,
   useBills,
   useBudgets,
-  useCardPurchases,
+  useCardPurchasesFrom,
   useCards,
   useGoals,
   useMonthParam,
-  useMonthTransactions,
   usePots,
   useReserveMovements,
+  useTransactionsBetween,
 } from './hooks'
 import { CardsSection } from './CardsSection'
 import { GoalForm } from './GoalForm'
 import { ImportDialog } from './ImportDialog'
-import { MonthNav, SummaryCards, TransactionList } from './parts'
+import { historyRange } from './monthSpending'
+import { MonthNav, SummaryCards } from './parts'
 import { PotForm } from './PotForm'
 import { PotsSection } from './PotsSection'
+import { SpendingSection } from './SpendingSection'
 import { WishlistSection } from './WishlistSection'
 import { TransactionForm } from './TransactionForm'
 
@@ -68,8 +80,10 @@ const BUDGET_PILL: Record<Exclude<BudgetLevel, 'ok'>, { label: string; style: st
   acima: { label: 'Acima do limite', style: 'bg-rose-dust text-deep-aubergine' },
 }
 
-/** Quantos lançamentos aparecem aqui; a lista inteira tem página própria. */
-const RECENT = 8
+const VIEWS = [
+  { label: 'Mês', plans: false },
+  { label: 'Contas e metas', plans: true },
+]
 
 type Dialog =
   | { kind: 'transaction'; transaction?: Transaction }
@@ -78,42 +92,60 @@ type Dialog =
   | { kind: 'goal'; goal?: FinancialGoal }
   | { kind: 'pot'; pot?: SavingsPot }
   | { kind: 'move'; target: ReserveTarget }
+  | { kind: 'purchase'; purchase: CardPurchase }
   | { kind: 'import' }
 
-/** Financeiro: resumo do mês, contas, orçamento, cofrinhos, metas e últimos lançamentos. */
+/**
+ * Financeiro. No mês: resumo, cartões, cofrinhos, gastos, contas e orçamento.
+ * Em "Contas e metas": o que não muda com o mês.
+ */
 export function FinancePage() {
   const [today] = useState(() => todayISO())
   const [month, setMonth] = useMonthParam(today)
-  const transactions = useMonthTransactions(month)
+  const [params] = useSearchParams()
+  const plansView = params.get('ver') === 'planos'
+  const viewUrl = (plans: boolean) => {
+    const query = [params.has('mes') && `mes=${month}`, plans && 'ver=planos'].filter(Boolean)
+    return `/financeiro${query.length > 0 ? `?${query.join('&')}` : ''}`
+  }
+  const current = monthOf(today)
+  const range = historyRange(month, current)
+  const oldest = addMonths(current, -OVERDUE_MONTHS)
+  const transactions = useTransactionsBetween(range.from, range.to)
   const bills = useBills()
   const payments = useBillPayments()
   const plans = useBillPlans()
   const accounts = useAccounts()
   const balances = useAccountBalances(today)
   const cards = useCards()
-  const purchases = useCardPurchases(month, today)
+  const purchases = useCardPurchasesFrom(range.from < oldest ? range.from : oldest)
   const budgets = useBudgets()
   const goals = useGoals()
   const pots = usePots()
   const movements = useReserveMovements()
+  const [filter, setFilter] = useState<Spending | null>(null)
   const [dialog, setDialog] = useState<Dialog | null>(null)
   const close = () => setDialog(null)
 
   const list = useMemo(() => transactions.data ?? [], [transactions.data])
   const summary = summarizeMonth(list, month)
   const paid = payments.data ?? []
+  const allBills = bills.data ?? []
   const bought = purchases.data ?? []
-  const invoiceBillIds = new Set((bills.data ?? []).filter((b) => b.card_id).map((b) => b.id))
-  const monthBills = billsOfMonth(bills.data ?? [], paid, month, today, plans.data ?? [], bought)
+  const invoiceBillIds = new Set(allBills.filter((b) => b.card_id).map((b) => b.id))
+  const monthBills = billsOfMonth(allBills, paid, month, today, plans.data ?? [], bought)
   const overdue =
-    month === monthOf(today)
-      ? overdueBills(bills.data ?? [], paid, today, plans.data ?? [], bought)
-      : []
-  const monthTransactions = transactionsOfMonth(list, month)
+    month === current ? overdueBills(allBills, paid, today, plans.data ?? [], bought) : []
+  const spending = { transactions: list, purchases: bought, invoiceBillIds }
+  const matches = (category: string | null) => !filter || categoryKey(category ?? '') === filter.key
   const usage = budgetUsage(budgets.data ?? [], list, month, bought, invoiceBillIds)
   const progress = goalProgress(goals.data ?? [], movements.data ?? [], today)
   const potList = potBalances(pots.data ?? [], movements.data ?? [])
-  const categories = financeCategories(list, bills.data ?? [], budgets.data ?? [])
+  const categories = financeCategories(
+    list,
+    [...allBills.filter((b) => !b.card_id), ...bought],
+    budgets.data ?? [],
+  )
   const queries = [
     transactions,
     bills,
@@ -171,7 +203,21 @@ export function FinancePage() {
         </div>
       </header>
 
-      <MonthNav month={month} current={monthOf(today)} onChange={setMonth} />
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <nav aria-label="Partes do Financeiro" className="flex gap-2">
+          {VIEWS.map((v) => (
+            <Link
+              key={v.label}
+              to={viewUrl(v.plans)}
+              aria-current={v.plans === plansView ? 'page' : undefined}
+              className="flex min-h-11 items-center rounded-xl border border-line bg-surface px-4 text-sm hover:border-soft-lilac aria-[current=page]:border-plum aria-[current=page]:bg-lilac-wash aria-[current=page]:font-semibold"
+            >
+              {v.label}
+            </Link>
+          ))}
+        </nav>
+        {!plansView && <MonthNav month={month} current={current} onChange={setMonth} />}
+      </div>
 
       {failed ? (
         <div className={`${card} p-5`}>
@@ -188,39 +234,12 @@ export function FinancePage() {
         </div>
       ) : loading ? (
         <p className="text-muted">Carregando…</p>
-      ) : (
+      ) : plansView ? (
         <>
-          <SummaryCards summary={summary} />
-
           <AccountsSection
             accounts={accounts.data ?? []}
             balances={balances.data ?? []}
             month={month}
-          />
-
-          <BillsSection
-            bills={monthBills}
-            overdue={overdue}
-            month={month}
-            hasAnyBill={(bills.data ?? []).length > 0}
-            today={today}
-            onEdit={(bill) => setDialog({ kind: 'bill', bill })}
-            onNew={() => setDialog({ kind: 'bill' })}
-          />
-
-          <CardsSection cards={cards.data ?? []} purchases={bought} month={month} />
-
-          <BudgetsSection
-            usage={usage}
-            onEdit={(budget) => setDialog({ kind: 'budget', budget })}
-            onNew={() => setDialog({ kind: 'budget' })}
-          />
-
-          <PotsSection
-            balances={potList}
-            onNew={() => setDialog({ kind: 'pot' })}
-            onEdit={(pot) => setDialog({ kind: 'pot', pot })}
-            onMove={(pot) => setDialog({ kind: 'move', target: { kind: 'pot', pot } })}
           />
 
           <GoalsSection
@@ -236,32 +255,62 @@ export function FinancePage() {
           />
 
           <WishlistSection goals={progress} today={today} />
+        </>
+      ) : (
+        <>
+          <SummaryCards summary={summary} />
 
-          <section aria-labelledby="lancamentos-titulo" className={`${card} p-5`}>
-            <div className="flex flex-wrap items-center justify-between gap-2">
-              <h2 id="lancamentos-titulo" className="font-display text-base font-semibold">
-                Últimos lançamentos
-              </h2>
-              <Link
-                to={`/financeiro/lancamentos?mes=${month}`}
-                className="flex min-h-11 items-center gap-1.5 rounded-xl px-3 text-sm text-plum hover:bg-porcelain"
-              >
-                Ver entradas e saídas
-                <ArrowRight size={16} strokeWidth={1.8} aria-hidden="true" />
-              </Link>
-            </div>
-            {monthTransactions.length === 0 ? (
-              <p className="mt-3 text-sm text-muted">
-                Nada registrado neste mês. Comece pelo que entrou ou pelo último gasto.
-              </p>
-            ) : (
-              <TransactionList
-                transactions={monthTransactions.slice(0, RECENT)}
-                places={placeNames(pots.data ?? [], goals.data ?? [])}
-                onOpen={(transaction) => setDialog({ kind: 'transaction', transaction })}
-              />
-            )}
-          </section>
+          <div className="grid items-start gap-6 lg:grid-cols-2">
+            <CardsSection
+              cards={cards.data ?? []}
+              bills={allBills}
+              payments={paid}
+              purchases={bought}
+              month={month}
+              today={today}
+            />
+            <PotsSection
+              balances={potList}
+              onNew={() => setDialog({ kind: 'pot' })}
+              onEdit={(pot) => setDialog({ kind: 'pot', pot })}
+              onMove={(pot) => setDialog({ kind: 'move', target: { kind: 'pot', pot } })}
+            />
+          </div>
+
+          <SpendingSection
+            data={spending}
+            cards={cards.data ?? []}
+            month={month}
+            current={current}
+            filter={filter}
+            onMonth={setMonth}
+            onFilter={setFilter}
+            onOpen={(entry) =>
+              setDialog(
+                entry.source === 'conta'
+                  ? { kind: 'transaction', transaction: entry.transaction }
+                  : { kind: 'purchase', purchase: entry.purchase },
+              )
+            }
+          />
+
+          <BillsSection
+            bills={monthBills.filter((b) => matches(b.bill.category))}
+            overdue={overdue.filter((b) => matches(b.bill.category))}
+            filterLabel={filter?.label}
+            month={month}
+            hasAnyBill={allBills.length > 0}
+            today={today}
+            onEdit={(bill) => setDialog({ kind: 'bill', bill })}
+            onNew={() => setDialog({ kind: 'bill' })}
+          />
+
+          <BudgetsSection
+            usage={usage.filter((u) => matches(u.budget.category))}
+            filterLabel={filter?.label}
+            onEdit={(budget) => setDialog({ kind: 'budget', budget })}
+            onNew={() => setDialog({ kind: 'budget' })}
+          />
         </>
       )}
 
@@ -272,6 +321,18 @@ export function FinancePage() {
           categories={categories}
           goals={goals.data ?? []}
           pots={pots.data ?? []}
+          onClose={close}
+        />
+      )}
+      {dialog?.kind === 'purchase' && (
+        <CardPurchaseForm
+          purchase={dialog.purchase}
+          cards={(cards.data ?? []).map((c) => ({
+            ...c,
+            dueDay: allBills.find((b) => b.card_id === c.id)?.due_day ?? null,
+          }))}
+          today={today}
+          categories={categories.expense}
           onClose={close}
         />
       )}
@@ -311,6 +372,7 @@ export function FinancePage() {
 function BillsSection({
   bills,
   overdue,
+  filterLabel,
   hasAnyBill,
   month,
   today,
@@ -319,6 +381,7 @@ function BillsSection({
 }: {
   bills: DueBill[]
   overdue: DueBill[]
+  filterLabel?: string
   hasAnyBill: boolean
   month: string
   today: string
@@ -335,7 +398,7 @@ function BillsSection({
         </h2>
         <Link
           to={`/financeiro/contas?mes=${month}`}
-          className="flex min-h-11 items-center gap-1.5 rounded-xl px-3 text-sm text-plum hover:bg-porcelain"
+          className="-ml-3 flex min-h-11 items-center gap-1.5 rounded-xl px-3 text-sm text-plum hover:bg-porcelain sm:ml-0"
         >
           Ver contas a pagar
           <ArrowRight size={16} strokeWidth={1.8} aria-hidden="true" />
@@ -358,8 +421,12 @@ function BillsSection({
         <BillList bills={bills} today={today} onEdit={onEdit} />
       ) : (
         <div className="mt-3 text-sm text-muted">
-          {hasAnyBill ? (
-            <p>Nenhuma conta vence neste mês.</p>
+          {hasAnyBill || filterLabel ? (
+            <p>
+              {filterLabel
+                ? `Nenhuma conta de ${filterLabel} vence neste mês.`
+                : 'Nenhuma conta vence neste mês.'}
+            </p>
           ) : (
             <>
               <p>
@@ -383,10 +450,12 @@ function BillsSection({
 
 function BudgetsSection({
   usage,
+  filterLabel,
   onEdit,
   onNew,
 }: {
   usage: BudgetUsage[]
+  filterLabel?: string
   onEdit: (budget: Budget) => void
   onNew: () => void
 }) {
@@ -411,8 +480,9 @@ function BudgetsSection({
       {usage.length === 0 ? (
         <div className="mt-3 text-sm text-muted">
           <p>
-            Defina quanto quer gastar por mês em cada categoria, como alimentação ou lazer. O LUNÉ
-            mostra quanto já foi e avisa quando estiver perto do limite.
+            {filterLabel
+              ? `Sem orçamento para ${filterLabel}.`
+              : 'Defina quanto quer gastar por mês em cada categoria, como alimentação ou lazer. O LUNÉ mostra quanto já foi e avisa quando estiver perto do limite.'}
           </p>
           <button
             type="button"

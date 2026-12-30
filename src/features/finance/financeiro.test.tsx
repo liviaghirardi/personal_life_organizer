@@ -133,14 +133,14 @@ describe('Financeiro', () => {
     expect(
       await screen.findByRole('heading', { name: 'Seu dinheiro, sem sustos' }),
     ).toBeInTheDocument()
-    expect(mocked.fetchTransactions).toHaveBeenCalledWith('2026-12-01', '2026-12-31')
+    expect(mocked.fetchTransactions).toHaveBeenCalledWith('2026-07-01', '2026-12-31')
     await waitFor(() => expect(card('Entradas')).toHaveTextContent('R$ 1.680,00'))
     expect(card('Saídas')).toHaveTextContent('R$ 1.067,60')
     expect(card('Saldo do mês')).toHaveTextContent('R$ 612,40')
 
-    const list = screen.getByRole('region', { name: 'Últimos lançamentos' })
+    const list = screen.getByRole('region', { name: 'Últimos gastos' })
     expect(
-      within(list).getByRole('button', { name: /Salário.*05\/12.*entrada de\s*R\$ 1\.680,00/ }),
+      within(list).getByRole('button', { name: /Mensalidade.*10\/12.*saída de\s*R\$ 1\.067,60/ }),
     ).toBeInTheDocument()
     expect(within(list).queryByText('Antecipado')).not.toBeInTheDocument()
   })
@@ -329,7 +329,7 @@ describe('Financeiro', () => {
     await user.click(await screen.findByRole('button', { name: 'Próximo mês' }))
     expect(screen.getByText('janeiro de 2027')).toBeInTheDocument()
     await waitFor(() =>
-      expect(mocked.fetchTransactions).toHaveBeenCalledWith('2027-01-01', '2027-01-31'),
+      expect(mocked.fetchTransactions).toHaveBeenCalledWith('2026-08-01', '2027-01-31'),
     )
     await user.click(screen.getByRole('button', { name: 'Voltar para este mês' }))
     expect(screen.getByText('dezembro de 2026')).toBeInTheDocument()
@@ -450,7 +450,7 @@ describe('Financeiro', () => {
       { goal_id: 'g1', pot_id: null, kind: 'entrada', amount: 500 },
       { goal_id: 'g2', pot_id: null, kind: 'saida', amount: 500 },
     ])
-    renderApp('/financeiro')
+    renderApp('/financeiro?ver=planos')
 
     const section = await screen.findByRole('region', { name: 'Metas de investimento' })
     const reserve = await within(section).findByRole('listitem', { name: 'Reserva de emergência' })
@@ -469,7 +469,7 @@ describe('Financeiro', () => {
   it('cria uma meta, com validação', async () => {
     const user = userEvent.setup()
     mocked.createGoal.mockResolvedValue(goal())
-    renderApp('/financeiro')
+    renderApp('/financeiro?ver=planos')
 
     const section = await screen.findByRole('region', { name: 'Metas de investimento' })
     await user.click(within(section).getByRole('button', { name: 'Criar meta' }))
@@ -505,7 +505,7 @@ describe('Financeiro', () => {
     const user = userEvent.setup()
     mocked.fetchGoals.mockResolvedValue([goal()])
     mocked.createTransaction.mockResolvedValue(tx())
-    renderApp('/financeiro')
+    renderApp('/financeiro?ver=planos')
 
     await user.click(
       await screen.findByRole('button', { name: 'Registrar aporte em Reserva de emergência' }),
@@ -536,7 +536,7 @@ describe('Financeiro', () => {
     const user = userEvent.setup()
     mocked.fetchGoals.mockResolvedValue([goal()])
     mocked.createTransaction.mockResolvedValue(tx())
-    renderApp('/financeiro')
+    renderApp('/financeiro?ver=planos')
 
     await user.click(
       await screen.findByRole('button', { name: 'Registrar aporte em Reserva de emergência' }),
@@ -585,7 +585,7 @@ describe('Financeiro', () => {
     mocked.fetchGoals.mockResolvedValue([goal()])
     mocked.updateGoal.mockResolvedValue()
     mocked.deleteGoal.mockResolvedValue()
-    renderApp('/financeiro')
+    renderApp('/financeiro?ver=planos')
 
     await user.click(
       await screen.findByRole('button', { name: 'Editar meta Reserva de emergência' }),

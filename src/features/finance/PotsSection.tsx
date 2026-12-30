@@ -51,8 +51,11 @@ export function PotsSection({
         </div>
       ) : (
         <>
-          <p className="text-sm text-muted">
-            {formatBRL(sumMoney(balances.map((b) => b.saved)))} guardados no total
+          <p>
+            <span className="font-display text-2xl font-semibold">
+              {formatBRL(sumMoney(balances.map((b) => b.saved)))}
+            </span>{' '}
+            <span className="text-sm text-muted">guardados no total</span>
           </p>
           <ul className="mt-2">
             {balances.map(({ pot, saved }) => {
