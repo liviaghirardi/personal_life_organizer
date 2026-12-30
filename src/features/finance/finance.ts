@@ -107,6 +107,9 @@ export function monthLabel(month: MonthKey): string {
   return `${MONTHS[m - 1]} de ${y}`
 }
 
+/** "dezembro". */
+export const monthName = (month: MonthKey) => MONTHS[Number(month.slice(5)) - 1]!
+
 /** "18/12". */
 export function shortDate(date: ISODate): string {
   const [, m, d] = date.split('-')
@@ -183,7 +186,7 @@ export type CardEntryKind = 'compra' | 'estorno' | 'cashback' | 'credito'
 export const CARD_ENTRY_LABELS: Record<CardEntryKind, string> = {
   compra: 'Compra',
   estorno: 'Estorno',
-  cashback: 'Cashback',
+  cashback: 'Cashback resgatado',
   credito: 'Outro crédito',
 }
 
@@ -211,6 +214,16 @@ export function invoiceMonthFor(
   const month = monthOf(date)
   const closes = date < dueDateIn(month, closingDay) ? month : addMonths(month, 1)
   return dueDay !== null && dueDay > closingDay ? closes : addMonths(closes, 1)
+}
+
+/** Dia em que fecha a fatura que vence no mês. */
+export function invoiceClosing(
+  month: MonthKey,
+  closingDay: number,
+  dueDay: number | null,
+): ISODate {
+  const sameMonth = dueDay !== null && dueDay > closingDay
+  return dueDateIn(sameMonth ? month : addMonths(month, -1), closingDay)
 }
 
 /**

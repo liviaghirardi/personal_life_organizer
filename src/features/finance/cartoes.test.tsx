@@ -53,6 +53,8 @@ const cartao: CreditCard = {
   user_id: 'u',
   name: 'Roxo',
   closing_day: 3,
+  credit_limit: null,
+  cashback_balance: 0,
   created_at: '',
   updated_at: '',
 }
@@ -120,6 +122,8 @@ describe('Cartões de crédito', () => {
     await user.type(within(dialog).getByLabelText('Nome'), 'Roxo')
     await user.type(within(dialog).getByLabelText('Fatura fecha no dia'), '3')
     await user.type(within(dialog).getByLabelText('Fatura vence no dia'), '10')
+    await user.type(within(dialog).getByLabelText(/^Limite/), '2.500')
+    await user.type(within(dialog).getByLabelText(/^Cashback acumulado/), '35,90')
     await user.click(within(dialog).getByRole('button', { name: 'Salvar' }))
     await waitFor(() =>
       expect(mocked.createCard).toHaveBeenCalledWith({
@@ -127,6 +131,8 @@ describe('Cartões de crédito', () => {
         closingDay: 3,
         dueDay: 10,
         nextDue: '2027-01-10',
+        limit: 2500,
+        cashback: 35.9,
       }),
     )
   })
@@ -134,10 +140,11 @@ describe('Cartões de crédito', () => {
   it('mostra a fatura e paga o valor das compras', async () => {
     const user = userEvent.setup()
     withCard()
-    renderApp('/financeiro/cartoes')
+    renderApp('/financeiro/cartoes?mes=2026-12')
     const box = await region('Roxo')
-    expect(box).toHaveTextContent('R$ 100,00 em compras nesta fatura')
-    expect(box).toHaveTextContent('parcela 1 de 3')
+    expect(box).toHaveTextContent('R$ 100,00 nesta fatura')
+    expect(box).toHaveTextContent('Fechou em 03/12 · vence 28/12')
+    expect(await region('Compras')).toHaveTextContent('parcela 1 de 3')
     await user.click(within(box).getByRole('button', { name: 'Pagar Fatura Roxo' }))
     const dialog = screen.getByRole('dialog', { name: 'Pagar Fatura Roxo' })
     expect(within(dialog).getByLabelText('Valor pago (R$)')).toHaveValue('100,00')
@@ -185,7 +192,7 @@ describe('Cartões de crédito', () => {
     const user = userEvent.setup()
     withCard()
     mocked.updateCardPurchase.mockResolvedValue()
-    renderApp('/financeiro/cartoes')
+    renderApp('/financeiro/cartoes?mes=2026-12')
     await user.click(await screen.findByRole('button', { name: /^Editar compra ?Fone/ }))
     const dialog = screen.getByRole('dialog', { name: 'Editar compra' })
     await user.type(within(dialog).getByLabelText('Descrição'), ' novo')
@@ -226,7 +233,7 @@ describe('Cartões de crédito', () => {
     renderApp('/financeiro/cartoes')
     await user.click(await screen.findByRole('button', { name: 'Compra' }))
     const dialog = screen.getByRole('dialog', { name: 'Nova compra no cartão' })
-    await user.selectOptions(within(dialog).getByLabelText('Tipo'), 'Cashback')
+    await user.selectOptions(within(dialog).getByLabelText('Tipo'), 'Cashback resgatado')
     expect(within(dialog).queryByLabelText('Parcelas')).not.toBeInTheDocument()
     await user.type(within(dialog).getByLabelText('Descrição'), 'Cashback do mês')
     await user.type(within(dialog).getByLabelText('Valor (R$)'), '12,30')
@@ -236,6 +243,98 @@ describe('Cartões de crédito', () => {
         expect.objectContaining({ kind: 'cashback', amount: -12.3, installments: 1 }),
       ),
     )
+  })
+
+  describe('painel', () => {
+    const azul: CreditCard = {
+      ...cartao,
+      id: 'k2',
+      name: 'Azul',
+      credit_limit: 1000,
+      cashback_balance: 35.9,
+    }
+    const buy = (o: Partial<CardPurchase>): CardPurchase => ({
+      ...fone,
+      id: `p${++seq}`,
+      installments: 1,
+      purchased_on: '2026-12-10',
+      first_invoice: '2027-01-01',
+      last_invoice: '2027-01-01',
+      ...o,
+    })
+    const openPanel = (path = '/financeiro/cartoes') => {
+      mocked.fetchCards.mockResolvedValue([azul, cartao])
+      mocked.fetchBills.mockResolvedValue([
+        fatura,
+        bill({ id: 'f2', name: 'Fatura Azul', amount: 0, due_day: 28, card_id: 'k2' }),
+      ])
+      mocked.fetchCardPurchases.mockResolvedValue([
+        fone,
+        buy({ description: 'Uber', category: 'Transporte', amount: 20 }),
+        buy({ description: 'UBER', category: 'Transporte', amount: 15.5, card_id: 'k2' }),
+        buy({ description: 'Padaria', category: 'Alimentação', amount: 30, card_id: 'k2' }),
+        buy({ kind: 'cashback', description: 'Cashback', category: null, amount: -5 }),
+      ])
+      renderApp(path)
+      return userEvent.setup()
+    }
+
+    it('abre na fatura em aberto, compara com a anterior e mostra o que vem', async () => {
+      openPanel()
+      await region('Roxo')
+      expect(stat('Faturas de janeiro')).toHaveTextContent(
+        'R$ 160,50R$ 60,50 a mais que a de dezembro',
+      )
+      expect(stat('Já assumido nas próximas')).toHaveTextContent(
+        'R$ 100,00Parcelas até fevereiro de 2027',
+      )
+      expect(stat('Cashback acumulado')).toHaveTextContent('R$ 35,90R$ 5,00 já abatidos em faturas')
+      expect(await region('Azul')).toHaveTextContent(
+        'R$ 45,50 do limite de R$ 1.000,00 · R$ 954,50 livres',
+      )
+      expect(screen.getByRole('meter', { name: 'Limite usado de Azul' })).toHaveAttribute(
+        'aria-valuenow',
+        '5',
+      )
+    })
+
+    it('tocar numa categoria filtra as compras e a evolução', async () => {
+      const user = openPanel()
+      const bars = await region('Por categoria')
+      await user.click(within(bars).getByRole('button', { name: /^Transporte · 2 compras/ }))
+      const list = await region('Compras')
+      expect(within(list).getAllByRole('listitem')).toHaveLength(2)
+      expect(list).toHaveTextContent('2 itens · R$ 35,50')
+      const history = await region('Evolução das faturas: Transporte')
+      expect(
+        within(history).getByRole('button', { name: 'janeiro de 2027: R$ 35,50' }),
+      ).toHaveAttribute('aria-current', 'true')
+
+      // Outro mês mantém o filtro.
+      await user.click(within(history).getByRole('button', { name: /^dezembro de 2026/ }))
+      expect(list).toHaveTextContent('Nada de Transporte na fatura de dezembro de 2026.')
+      await user.click(within(list).getByRole('button', { name: 'Tirar o filtro Transporte' }))
+      expect(list).toHaveTextContent('1 item · R$ 100,00')
+    })
+
+    it('junta o mesmo lugar escrito de jeitos diferentes', async () => {
+      openPanel()
+      const bars = await region('Por lugar')
+      expect(within(bars).getByRole('button', { name: /^Uber · 2 compras/i })).toHaveTextContent(
+        'R$ 35,50',
+      )
+    })
+
+    it('mostra só o cartão escolhido', async () => {
+      const user = openPanel()
+      await user.click(
+        within(await screen.findByRole('group', { name: 'Cartão' })).getByRole('button', {
+          name: 'Azul',
+        }),
+      )
+      expect(screen.queryByRole('region', { name: 'Roxo' })).not.toBeInTheDocument()
+      expect(stat('Fatura de janeiro')).toHaveTextContent('R$ 45,50')
+    })
   })
 
   describe('importar fatura', () => {

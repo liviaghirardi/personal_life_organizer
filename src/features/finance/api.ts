@@ -344,7 +344,15 @@ export async function fetchCards(): Promise<CreditCard[]> {
   return data
 }
 
-export type CardInput = { name: string; closingDay: number; dueDay: number; nextDue: ISODate }
+export type CardInput = {
+  name: string
+  closingDay: number
+  dueDay: number
+  nextDue: ISODate
+  limit: number | null
+  /** Cashback acumulado, ainda não resgatado. */
+  cashback: number
+}
 
 /** Cria o cartão, a fatura mensal e o item dela na agenda. */
 export async function createCard(input: CardInput): Promise<CreditCard> {
@@ -353,6 +361,8 @@ export async function createCard(input: CardInput): Promise<CreditCard> {
     p_closing_day: input.closingDay,
     p_due_day: input.dueDay,
     p_first_due: input.nextDue,
+    p_credit_limit: input.limit ?? undefined,
+    p_cashback_balance: input.cashback,
   })
   if (error) throw error
   return data
@@ -365,6 +375,8 @@ export async function updateCard(id: string, input: CardInput): Promise<CreditCa
     p_closing_day: input.closingDay,
     p_due_day: input.dueDay,
     p_next_due: input.nextDue,
+    p_credit_limit: input.limit ?? undefined,
+    p_cashback_balance: input.cashback,
   })
   if (error) throw error
   return data
@@ -376,15 +388,24 @@ export async function deleteCard(id: string): Promise<void> {
   if (error) throw error
 }
 
+const PAGE = 1000
+
 /** Compras com alguma parcela em fatura a partir do dia 1 informado. */
 export async function fetchCardPurchases(fromInvoice: ISODate): Promise<CardPurchase[]> {
-  const { data, error } = await supabase
-    .from('card_purchases')
-    .select('*')
-    .gte('last_invoice', fromInvoice)
-    .order('purchased_on', { ascending: false })
-  if (error) throw error
-  return data
+  const all: CardPurchase[] = []
+  // O banco devolve no máximo 1000 por vez.
+  for (;;) {
+    const { data, error } = await supabase
+      .from('card_purchases')
+      .select('*')
+      .gte('last_invoice', fromInvoice)
+      .order('purchased_on', { ascending: false })
+      .order('id')
+      .range(all.length, all.length + PAGE - 1)
+    if (error) throw error
+    all.push(...data)
+    if (data.length < PAGE) return all
+  }
 }
 
 export async function createCardPurchase(values: NewCardPurchase): Promise<void> {

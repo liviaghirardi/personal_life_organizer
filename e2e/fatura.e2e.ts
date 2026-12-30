@@ -40,8 +40,9 @@ test('importa a fatura do cartão, e de novo sem duplicar', async ({ page, signI
 
   const card = page.getByRole('region', { name: 'Cartão roxo' })
   await expect(card).toContainText('R$ 57,50')
-  await expect(card).toContainText('parcela 2 de 3')
-  await expect(card).toContainText('Cashback')
+  const bought = page.getByRole('region', { name: 'Compras' })
+  await expect(bought).toContainText('parcela 2 de 3')
+  await expect(bought).toContainText('Cashback')
   await info.attach('fatura', { body: await page.screenshot(), contentType: 'image/png' })
 
   dialog = await openImport()

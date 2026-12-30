@@ -767,8 +767,10 @@ export type Database = {
       }
       credit_cards: {
         Row: {
+          cashback_balance: number
           closing_day: number
           created_at: string
+          credit_limit: number | null
           id: string
           name: string
           updated_at: string
@@ -776,16 +778,20 @@ export type Database = {
         }
         ComputedFields: never
         Insert: {
+          cashback_balance?: number
           closing_day: number
           created_at?: string
+          credit_limit?: number | null
           id?: string
           name: string
           updated_at?: string
           user_id?: string
         }
         Update: {
+          cashback_balance?: number
           closing_day?: number
           created_at?: string
+          credit_limit?: number | null
           id?: string
           name?: string
           updated_at?: string
@@ -2558,15 +2564,19 @@ export type Database = {
       }
       create_credit_card: {
         Args: {
+          p_cashback_balance?: number
           p_closing_day: number
+          p_credit_limit?: number
           p_due_day: number
           p_first_due: string
           p_name: string
           p_remind_days?: number
         }
         Returns: {
+          cashback_balance: number
           closing_day: number
           created_at: string
+          credit_limit: number | null
           id: string
           name: string
           updated_at: string
@@ -2857,15 +2867,19 @@ export type Database = {
       undo_wishlist_purchase: { Args: { p_id: string }; Returns: undefined }
       update_credit_card: {
         Args: {
+          p_cashback_balance?: number
           p_closing_day: number
+          p_credit_limit?: number
           p_due_day: number
           p_id: string
           p_name: string
           p_next_due: string
         }
         Returns: {
+          cashback_balance: number
           closing_day: number
           created_at: string
+          credit_limit: number | null
           id: string
           name: string
           updated_at: string
