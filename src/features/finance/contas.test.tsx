@@ -115,6 +115,61 @@ describe('Contas a pagar', () => {
     expect(fixed).toHaveTextContent('R$ 49,90 por mês')
   })
 
+  describe('conta fixa que já foi paga', () => {
+    async function fill(user: ReturnType<typeof userEvent.setup>) {
+      renderApp('/financeiro/contas')
+      await user.click(await screen.findByRole('button', { name: 'Conta fixa' }))
+      const dialog = within(screen.getByRole('dialog', { name: 'Nova conta fixa' }))
+      await user.type(dialog.getByLabelText('Nome'), 'Internet')
+      await user.type(dialog.getByLabelText('Valor (R$)'), '99,90')
+      // Dia 10 já passou: sem o pagamento, começaria em janeiro.
+      await user.type(dialog.getByLabelText('Vence todo dia'), '10')
+      expect(dialog.getByText('Primeiro vencimento: 10/01.')).toBeInTheDocument()
+      await user.click(dialog.getByRole('checkbox', { name: 'Já paguei a de dezembro' }))
+      expect(dialog.getByText('Primeiro vencimento: 10/12.')).toBeInTheDocument()
+      return dialog
+    }
+    const created = bill({ id: 'novo', name: 'Internet', amount: 99.9, due_day: 10 })
+
+    it('começa neste mês, com o pagamento registrado', async () => {
+      const user = userEvent.setup()
+      mocked.createBill.mockResolvedValue(created)
+      const dialog = await fill(user)
+      await user.type(dialog.getByLabelText('Valor pago (R$)'), 'abc')
+      await user.click(dialog.getByRole('button', { name: 'Salvar' }))
+      expect(dialog.getByText('Use um valor como 49,90.')).toBeInTheDocument()
+      expect(mocked.createBill).not.toHaveBeenCalled()
+
+      // Vazio, vale o valor da conta.
+      await user.clear(dialog.getByLabelText('Valor pago (R$)'))
+      await user.clear(dialog.getByLabelText('Pago em'))
+      await user.type(dialog.getByLabelText('Pago em'), '2026-12-09')
+      await user.click(dialog.getByRole('button', { name: 'Salvar' }))
+      expect(await screen.findByText('Conta criada, com dezembro já pago.')).toBeInTheDocument()
+      expect(mocked.createBill.mock.calls[0][0]).toMatchObject({ firstDue: '2026-12-10' })
+      expect(mocked.createTransaction).toHaveBeenCalledExactlyOnceWith({
+        kind: 'saida',
+        amount: 99.9,
+        description: 'Internet',
+        category: 'Contas',
+        occurred_on: '2026-12-09',
+        bill_id: 'novo',
+        bill_due_on: '2026-12-10',
+      })
+    })
+
+    it('se só o pagamento falhar, avisa e não cria a conta de novo', async () => {
+      const user = userEvent.setup()
+      mocked.createBill.mockResolvedValue(created)
+      mocked.createTransaction.mockRejectedValue(new Error('x'))
+      const dialog = await fill(user)
+      await user.click(dialog.getByRole('button', { name: 'Salvar' }))
+      expect(await screen.findByText(/o pagamento não foi salvo/)).toBeInTheDocument()
+      expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
+      expect(mocked.createBill).toHaveBeenCalledOnce()
+    })
+  })
+
   it('cria um gasto variável com data prevista', async () => {
     const user = userEvent.setup()
     mocked.createOneOffBill.mockResolvedValue(iptu())
