@@ -1,6 +1,6 @@
 import AxeBuilder from '@axe-core/playwright'
 import { readFile } from 'node:fs/promises'
-import { fillEverything } from './dados.ts'
+import { day, fillEverything } from './dados.ts'
 import { expect, test } from './fixtures.ts'
 
 test('baixa o cronograma do concurso em planilha', async ({ page, signIn, db }, info) => {
@@ -40,7 +40,7 @@ for (const theme of ['claro', 'escuro'] as const) {
       if (error) throw error
       return data.map((r) => r.id)
     }
-    const today = new Date().toLocaleDateString('sv-SE')
+    const today = day(0)
     const [contest] = await add('contests', [
       { name: 'Prefeitura de Exemplo', exam_date: '2030-05-20' },
     ])
@@ -63,16 +63,16 @@ for (const theme of ['claro', 'escuro'] as const) {
 
     await page.goto('/estudos?aba=concursos')
     await page.getByRole('link', { name: 'Cronograma' }).click()
-    const day = page.getByRole('region', { name: /hoje$/ })
-    await expect(day.getByRole('checkbox')).toHaveCount(3)
+    const todayBox = page.getByRole('region', { name: /hoje$/ })
+    await expect(todayBox.getByRole('checkbox')).toHaveCount(3)
 
-    await day.getByRole('checkbox', { name: /^Interpretação/ }).check()
+    await todayBox.getByRole('checkbox', { name: /^Interpretação/ }).check()
     await expect(page.getByRole('progressbar')).toHaveAccessibleName(/^1 de \d feitos/)
 
     await page.getByText('Sem dia marcado (1)').click()
     await page.getByRole('button', { name: 'Marcar um dia: Planilhas eletrônicas, Estudo' }).click()
     await page.getByRole('dialog').getByRole('button', { name: 'Salvar' }).click()
-    await expect(day.getByRole('checkbox')).toHaveCount(4)
+    await expect(todayBox.getByRole('checkbox')).toHaveCount(4)
     await expect(page.getByRole('dialog')).toHaveCount(0)
 
     await page.waitForLoadState('networkidle')
@@ -84,8 +84,8 @@ for (const theme of ['claro', 'escuro'] as const) {
     await info.attach('pagina', { body: await page.screenshot(), contentType: 'image/png' })
     await page.setViewportSize(size)
 
-    await day.getByRole('button', { name: /^Mudar o dia: Planilhas/ }).click()
+    await todayBox.getByRole('button', { name: /^Mudar o dia: Planilhas/ }).click()
     await page.getByRole('dialog').getByRole('button', { name: 'Tirar do cronograma' }).click()
-    await expect(day.getByRole('checkbox')).toHaveCount(3)
+    await expect(todayBox.getByRole('checkbox')).toHaveCount(3)
   })
 }

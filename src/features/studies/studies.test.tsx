@@ -757,6 +757,18 @@ describe('página do cronograma', () => {
     expect(vi.mocked(itemsApi).completeOccurrence).toHaveBeenCalledWith('r7', '2026-12-28')
   })
 
+  it('a caixa responde na hora e volta se não der para salvar', async () => {
+    const user = open()
+    let fail: (error: Error) => void = () => {}
+    mocked.setTopicStudied.mockReturnValue(new Promise((_, reject) => (fail = reject)))
+    const box = await screen.findByRole('checkbox', { name: /^Crase/ })
+    await user.click(box)
+    expect(screen.getByRole('checkbox', { name: /^Crase/ })).toBeChecked()
+    fail(new Error('rede'))
+    expect(await screen.findByText(/Não deu para salvar agora/)).toBeInTheDocument()
+    await waitFor(() => expect(screen.getByRole('checkbox', { name: /^Crase/ })).not.toBeChecked())
+  })
+
   it('muda o dia do estudo, tira do cronograma e remarca a revisão', async () => {
     const user = open()
     mocked.planTopic.mockResolvedValue()

@@ -5,7 +5,7 @@ import { localSupabase } from './supabase.ts'
 type Tables = Database['public']['Tables']
 
 const iso = (date: Date) => date.toLocaleDateString('sv-SE', { timeZone: 'America/Sao_Paulo' })
-const day = (offset: number) => iso(new Date(Date.now() + offset * 86_400_000))
+export const day = (offset: number) => iso(new Date(Date.now() + offset * 86_400_000))
 
 /** Faz o papel da Edge Function: guarda agendas e compromissos do Google. */
 export async function fillGoogle(db: SupabaseClient<Database>) {

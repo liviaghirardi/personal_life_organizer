@@ -315,12 +315,21 @@ function Row({
   const studied = useSetTopicStudied()
   const review = useToggleReview()
   const toast = useToast()
-  const done = r.status === 'Feito'
+  // A caixa responde na hora; depois de salvar, vale o que está guardado.
+  const [chosen, setChosen] = useState<boolean | null>(null)
+  const done = chosen ?? r.status === 'Feito'
 
   function onToggle(checked: boolean) {
+    // Toque duplo na revisão: espera a primeira resposta.
+    if (r.reviewItemId && chosen !== null) return
+    setChosen(checked)
+    const onSettled = () => setChosen(null)
     const onError = () => toast.show('Não deu para salvar agora. Tente de novo.')
     if (r.reviewItemId) {
-      review.mutate({ itemId: r.reviewItemId, date: r.date!, done: checked }, { onError })
+      review.mutate(
+        { itemId: r.reviewItemId, date: r.date!, done: checked },
+        { onError, onSettled },
+      )
       return
     }
     studied.mutate(
@@ -333,6 +342,7 @@ function Row({
               : 'Desmarcado. As revisões pendentes saíram do cronograma.',
           ),
         onError,
+        onSettled,
       },
     )
   }
@@ -343,7 +353,6 @@ function Row({
         id={id}
         type="checkbox"
         checked={done}
-        disabled={review.isPending}
         onChange={(e) => onToggle(e.target.checked)}
         className="size-5 shrink-0 accent-orchid"
       />
