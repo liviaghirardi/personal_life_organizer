@@ -1811,7 +1811,9 @@ export type Database = {
           created_at: string
           due_day: number | null
           id: string
+          installments: number | null
           item_id: string
+          last_installment: string | null
           name: string
           updated_at: string
           user_id: string
@@ -1824,7 +1826,9 @@ export type Database = {
           created_at?: string
           due_day?: number | null
           id?: string
+          installments?: number | null
           item_id: string
+          last_installment?: string | null
           name: string
           updated_at?: string
           user_id?: string
@@ -1836,7 +1840,9 @@ export type Database = {
           created_at?: string
           due_day?: number | null
           id?: string
+          installments?: number | null
           item_id?: string
+          last_installment?: string | null
           name?: string
           updated_at?: string
           user_id?: string
@@ -2605,7 +2611,9 @@ export type Database = {
           created_at: string
           due_day: number | null
           id: string
+          installments: number | null
           item_id: string
+          last_installment: string | null
           name: string
           updated_at: string
           user_id: string
@@ -2643,6 +2651,8 @@ export type Database = {
           p_category?: string
           p_due_day: number
           p_first_due: string
+          p_installments?: number
+          p_last_installment?: string
           p_name: string
           p_remind_days?: number
         }
@@ -2653,7 +2663,9 @@ export type Database = {
           created_at: string
           due_day: number | null
           id: string
+          installments: number | null
           item_id: string
+          last_installment: string | null
           name: string
           updated_at: string
           user_id: string
@@ -2911,7 +2923,9 @@ export type Database = {
           created_at: string
           due_day: number | null
           id: string
+          installments: number | null
           item_id: string
+          last_installment: string | null
           name: string
           updated_at: string
           user_id: string
@@ -2949,6 +2963,8 @@ export type Database = {
           p_category?: string
           p_due_day: number
           p_id: string
+          p_installments?: number
+          p_last_installment?: string
           p_name: string
           p_next_due?: string
         }
@@ -2959,7 +2975,9 @@ export type Database = {
           created_at: string
           due_day: number | null
           id: string
+          installments: number | null
           item_id: string
+          last_installment: string | null
           name: string
           updated_at: string
           user_id: string
