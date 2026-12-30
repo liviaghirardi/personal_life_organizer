@@ -682,3 +682,130 @@ describe('cronograma', () => {
     )
   })
 })
+
+describe('página do cronograma', () => {
+  // Hoje é quarta, 23/12/2026; a semana começa na segunda, 21.
+  const planned = (id: string, title: string, date: string, subject_id = 's1') => ({
+    ...topic(id, title),
+    subject_id,
+    study_item_id: `i-${id}`,
+    study_item: { date, item_completions: [] },
+  })
+  const itu = contest({
+    contest_subjects: [
+      subject('s1', 'Português', [
+        planned('t1', 'Crase', '2026-12-23'),
+        planned('t2', 'Pontuação', '2026-12-15'),
+        topic('t3', 'Regência'),
+        topic('t4', 'Acentuação', '2026-12-21', 0, [
+          review(1, '2026-12-22', true),
+          review(7, '2026-12-28'),
+        ]),
+      ]),
+      subject('s2', 'Matemática', [planned('t5', 'Frações', '2026-12-24')], 1),
+    ],
+  })
+  const open = (path = '/estudos/cronograma') => {
+    mocked.fetchContests.mockResolvedValue([itu])
+    mocked.fetchContest.mockResolvedValue(itu)
+    renderApp(path)
+    return userEvent.setup()
+  }
+
+  it('mostra a semana, o que ficou para trás e o que não tem dia', async () => {
+    open()
+    const today = await screen.findByRole('region', { name: /^quarta, 23 de dezembro/ })
+    expect(today).toHaveTextContent('hoje')
+    expect(within(today).getByRole('checkbox', { name: /^Crase/ })).not.toBeChecked()
+    expect(
+      within(screen.getByRole('region', { name: /^terça, 22/ })).getByRole('checkbox', {
+        name: /^Acentuação.*Revisão de 1 dia/,
+      }),
+    ).toBeChecked()
+    expect(screen.getByRole('region', { name: /^sexta, 25/ })).toHaveTextContent('Livre')
+    expect(screen.getByRole('progressbar', { name: '2 de 4 feitos nesta semana' })).toHaveAttribute(
+      'aria-valuenow',
+      '50',
+    )
+    expect(screen.getByRole('region', { name: 'Ficou para trás (1)' })).toHaveTextContent(
+      'Pontuação',
+    )
+    expect(screen.getByText('Sem dia marcado (1)')).toBeInTheDocument()
+  })
+
+  it('muda de semana e filtra por matéria', async () => {
+    const user = open()
+    await user.selectOptions(await screen.findByLabelText('Matéria'), 'Matemática')
+    expect(screen.getByRole('checkbox', { name: /^Frações/ })).toBeInTheDocument()
+    expect(screen.queryByRole('checkbox', { name: /^Crase/ })).not.toBeInTheDocument()
+    await user.selectOptions(screen.getByLabelText('Matéria'), 'Todas')
+    await user.click(screen.getByRole('button', { name: 'Próxima semana' }))
+    expect(screen.getByRole('region', { name: /^segunda, 28/ })).toHaveTextContent(
+      'Revisão de 7 dias',
+    )
+    expect(screen.queryByRole('region', { name: /Ficou para trás/ })).not.toBeInTheDocument()
+  })
+
+  it('marca o estudo e a revisão como feitos', async () => {
+    const user = open()
+    mocked.setTopicStudied.mockResolvedValue()
+    vi.mocked(itemsApi).completeOccurrence.mockResolvedValue()
+    await user.click(await screen.findByRole('checkbox', { name: /^Crase/ }))
+    expect(mocked.setTopicStudied).toHaveBeenCalledWith('t1', '2026-12-23')
+    await user.click(screen.getByRole('button', { name: 'Próxima semana' }))
+    await user.click(screen.getByRole('checkbox', { name: /^Acentuação/ }))
+    expect(vi.mocked(itemsApi).completeOccurrence).toHaveBeenCalledWith('r7', '2026-12-28')
+  })
+
+  it('a caixa responde na hora e volta se não der para salvar', async () => {
+    const user = open()
+    let fail: (error: Error) => void = () => {}
+    mocked.setTopicStudied.mockReturnValue(new Promise((_, reject) => (fail = reject)))
+    const box = await screen.findByRole('checkbox', { name: /^Crase/ })
+    await user.click(box)
+    expect(screen.getByRole('checkbox', { name: /^Crase/ })).toBeChecked()
+    fail(new Error('rede'))
+    expect(await screen.findByText(/Não deu para salvar agora/)).toBeInTheDocument()
+    await waitFor(() => expect(screen.getByRole('checkbox', { name: /^Crase/ })).not.toBeChecked())
+  })
+
+  it('muda o dia do estudo, tira do cronograma e remarca a revisão', async () => {
+    const user = open()
+    mocked.planTopic.mockResolvedValue()
+    const change = async (name: string) => {
+      await user.click(await screen.findByRole('button', { name }))
+      return screen.getByRole('dialog')
+    }
+    let dialog = await change('Mudar o dia: Crase, Estudo')
+    await user.clear(within(dialog).getByLabelText('Dia'))
+    await user.click(within(dialog).getByRole('button', { name: 'Salvar' }))
+    expect(within(dialog).getByText('Escolha um dia.')).toBeInTheDocument()
+    await user.type(within(dialog).getByLabelText('Dia'), '2026-12-26')
+    await user.click(within(dialog).getByRole('button', { name: 'Salvar' }))
+    await waitFor(() => expect(mocked.planTopic).toHaveBeenCalledWith('t1', '2026-12-26'))
+    await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument())
+
+    dialog = await change('Mudar o dia: Frações, Estudo')
+    await user.click(within(dialog).getByRole('button', { name: 'Tirar do cronograma' }))
+    await waitFor(() => expect(mocked.planTopic).toHaveBeenCalledWith('t5', null))
+    await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument())
+
+    await user.click(screen.getByRole('button', { name: 'Próxima semana' }))
+    dialog = await change('Mudar o dia: Acentuação, Revisão de 7 dias')
+    expect(within(dialog).queryByRole('button', { name: /Tirar/ })).not.toBeInTheDocument()
+    await user.click(within(dialog).getByRole('button', { name: 'Salvar' }))
+    await waitFor(() =>
+      expect(vi.mocked(itemsApi).updateItem).toHaveBeenCalledWith('r7', { date: '2026-12-28' }),
+    )
+  })
+
+  it('sem concurso, mostra por onde começar', async () => {
+    mocked.fetchContests.mockResolvedValue([])
+    renderApp('/estudos/cronograma')
+    expect(await screen.findByText('Nada para mostrar ainda.')).toBeInTheDocument()
+    expect(screen.getByRole('link', { name: 'Ir para os concursos' })).toHaveAttribute(
+      'href',
+      '/estudos?aba=concursos',
+    )
+  })
+})

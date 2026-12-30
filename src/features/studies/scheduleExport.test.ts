@@ -1,5 +1,6 @@
 import type { ContestDetail, TopicWithReviews } from './api'
-import { scheduleCsv, scheduleFileName, scheduleRows } from './scheduleExport'
+import { scheduleCsv, scheduleFileName } from './scheduleExport'
+import { scheduleRows } from './scheduleRows'
 
 const TODAY = '2026-12-23'
 const topic = (title: string, over: Partial<TopicWithReviews> = {}) =>

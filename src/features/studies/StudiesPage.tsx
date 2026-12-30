@@ -1,4 +1,4 @@
-import { CalendarClock, Plus } from 'lucide-react'
+import { CalendarClock, CalendarDays, Plus } from 'lucide-react'
 import { type KeyboardEvent, useState } from 'react'
 import { Link, useSearchParams } from 'react-router'
 import { todayISO } from '../../lib/dates'
@@ -147,7 +147,16 @@ function ContestList() {
         </div>
       ) : (
         <div className="flex flex-col gap-4">
-          <div className="flex justify-end">{newButton}</div>
+          <div className="flex flex-wrap justify-end gap-2">
+            <Link
+              to="/estudos/cronograma"
+              className="flex min-h-11 items-center gap-2 rounded-xl border border-line bg-surface px-4 text-sm font-medium hover:bg-lavender-mist"
+            >
+              <CalendarDays size={16} strokeWidth={1.6} aria-hidden="true" />
+              Cronograma
+            </Link>
+            {newButton}
+          </div>
           <ul className="grid grid-cols-1 gap-4 md:grid-cols-2">
             {contests.data.map((c) => (
               <li key={c.id}>

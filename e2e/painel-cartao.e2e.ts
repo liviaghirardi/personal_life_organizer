@@ -1,12 +1,11 @@
 import AxeBuilder from '@axe-core/playwright'
+import { day } from './dados.ts'
 import { expect, test } from './fixtures.ts'
 
 /** Dia 1 do mês, tantos meses depois deste. */
 function month(offset: number) {
-  const now = new Date()
-  return new Date(Date.UTC(now.getFullYear(), now.getMonth() + offset, 1))
-    .toISOString()
-    .slice(0, 10)
+  const [year, month1] = day(0).split('-').map(Number)
+  return new Date(Date.UTC(year!, month1! - 1 + offset, 1)).toISOString().slice(0, 10)
 }
 
 for (const theme of ['claro', 'escuro'] as const) {
