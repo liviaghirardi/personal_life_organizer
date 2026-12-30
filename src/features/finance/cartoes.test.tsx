@@ -54,6 +54,7 @@ const cartao: CreditCard = {
   name: 'Roxo',
   closing_day: 3,
   credit_limit: null,
+  cashback_balance: 0,
   created_at: '',
   updated_at: '',
 }
@@ -122,6 +123,7 @@ describe('Cartões de crédito', () => {
     await user.type(within(dialog).getByLabelText('Fatura fecha no dia'), '3')
     await user.type(within(dialog).getByLabelText('Fatura vence no dia'), '10')
     await user.type(within(dialog).getByLabelText(/^Limite/), '2.500')
+    await user.type(within(dialog).getByLabelText(/^Cashback acumulado/), '35,90')
     await user.click(within(dialog).getByRole('button', { name: 'Salvar' }))
     await waitFor(() =>
       expect(mocked.createCard).toHaveBeenCalledWith({
@@ -130,6 +132,7 @@ describe('Cartões de crédito', () => {
         dueDay: 10,
         nextDue: '2027-01-10',
         limit: 2500,
+        cashback: 35.9,
       }),
     )
   })
@@ -230,7 +233,7 @@ describe('Cartões de crédito', () => {
     renderApp('/financeiro/cartoes')
     await user.click(await screen.findByRole('button', { name: 'Compra' }))
     const dialog = screen.getByRole('dialog', { name: 'Nova compra no cartão' })
-    await user.selectOptions(within(dialog).getByLabelText('Tipo'), 'Cashback')
+    await user.selectOptions(within(dialog).getByLabelText('Tipo'), 'Cashback resgatado')
     expect(within(dialog).queryByLabelText('Parcelas')).not.toBeInTheDocument()
     await user.type(within(dialog).getByLabelText('Descrição'), 'Cashback do mês')
     await user.type(within(dialog).getByLabelText('Valor (R$)'), '12,30')
@@ -243,7 +246,13 @@ describe('Cartões de crédito', () => {
   })
 
   describe('painel', () => {
-    const azul: CreditCard = { ...cartao, id: 'k2', name: 'Azul', credit_limit: 1000 }
+    const azul: CreditCard = {
+      ...cartao,
+      id: 'k2',
+      name: 'Azul',
+      credit_limit: 1000,
+      cashback_balance: 35.9,
+    }
     const buy = (o: Partial<CardPurchase>): CardPurchase => ({
       ...fone,
       id: `p${++seq}`,
@@ -279,7 +288,7 @@ describe('Cartões de crédito', () => {
       expect(stat('Já assumido nas próximas')).toHaveTextContent(
         'R$ 100,00Parcelas até fevereiro de 2027',
       )
-      expect(stat('Cashback na fatura')).toHaveTextContent('R$ 5,00R$ 5,00 no total')
+      expect(stat('Cashback acumulado')).toHaveTextContent('R$ 35,90R$ 5,00 já abatidos em faturas')
       expect(await region('Azul')).toHaveTextContent(
         'R$ 45,50 do limite de R$ 1.000,00 · R$ 954,50 livres',
       )

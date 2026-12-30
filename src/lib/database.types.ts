@@ -767,6 +767,7 @@ export type Database = {
       }
       credit_cards: {
         Row: {
+          cashback_balance: number
           closing_day: number
           created_at: string
           credit_limit: number | null
@@ -777,6 +778,7 @@ export type Database = {
         }
         ComputedFields: never
         Insert: {
+          cashback_balance?: number
           closing_day: number
           created_at?: string
           credit_limit?: number | null
@@ -786,6 +788,7 @@ export type Database = {
           user_id?: string
         }
         Update: {
+          cashback_balance?: number
           closing_day?: number
           created_at?: string
           credit_limit?: number | null
@@ -2561,6 +2564,7 @@ export type Database = {
       }
       create_credit_card: {
         Args: {
+          p_cashback_balance?: number
           p_closing_day: number
           p_credit_limit?: number
           p_due_day: number
@@ -2569,6 +2573,7 @@ export type Database = {
           p_remind_days?: number
         }
         Returns: {
+          cashback_balance: number
           closing_day: number
           created_at: string
           credit_limit: number | null
@@ -2862,6 +2867,7 @@ export type Database = {
       undo_wishlist_purchase: { Args: { p_id: string }; Returns: undefined }
       update_credit_card: {
         Args: {
+          p_cashback_balance?: number
           p_closing_day: number
           p_credit_limit?: number
           p_due_day: number
@@ -2870,6 +2876,7 @@ export type Database = {
           p_next_due: string
         }
         Returns: {
+          cashback_balance: number
           closing_day: number
           created_at: string
           credit_limit: number | null

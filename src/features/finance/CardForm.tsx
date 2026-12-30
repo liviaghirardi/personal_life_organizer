@@ -5,10 +5,17 @@ import type { CreditCard } from '../../lib/db'
 import { Dialog } from '../../ui/Dialog'
 import { useToast } from '../../ui/useToast'
 import { Field, field } from '../studies/Field'
-import { fromCents, moneyInput, nextDueDate, parseMoney, parseMonthDay } from './finance'
+import {
+  fromCents,
+  moneyInput,
+  nextDueDate,
+  parseBalance,
+  parseMoney,
+  parseMonthDay,
+} from './finance'
 import { useCreateCard, useDeleteCard, useUpdateCard } from './hooks'
 
-type Draft = { name: string; closing: string; due: string; limit: string }
+type Draft = { name: string; closing: string; due: string; limit: string; cashback: string }
 type Errors = Partial<Record<keyof Draft, string>>
 
 const isDuplicate = (err: unknown) =>
@@ -36,6 +43,7 @@ export function CardForm({
     closing: card ? String(card.closing_day) : '',
     due: dueDay ? String(dueDay) : '',
     limit: card?.credit_limit ? moneyInput(card.credit_limit) : '',
+    cashback: card?.cashback_balance ? moneyInput(card.cashback_balance) : '',
   })
   const [errors, setErrors] = useState<Errors>({})
   const [serverError, setServerError] = useState<string | null>(null)
@@ -70,9 +78,11 @@ export function CardForm({
     const limit = draft.limit.trim() ? parseMoney(draft.limit) : null
     if (draft.limit.trim() && limit === null)
       found.limit = 'Um valor como 2.500,00, ou deixe vazio.'
+    const cashback = draft.cashback.trim() ? parseBalance(draft.cashback) : 0
+    if (cashback === null || cashback < 0) found.cashback = 'Um valor como 35,90, ou deixe vazio.'
     setErrors(found)
     const first = Object.keys(found)[0]
-    if (first || closingDay === null || newDue === null) {
+    if (first || closingDay === null || newDue === null || cashback === null) {
       document.getElementById(`${id}-${first}`)?.focus()
       return
     }
@@ -83,6 +93,7 @@ export function CardForm({
       dueDay: newDue,
       nextDue: card && nextDue ? nextDue(newDue) : nextDueDate(newDue, today),
       limit: limit === null ? null : fromCents(limit),
+      cashback: fromCents(cashback),
     }
     try {
       if (card) {
@@ -134,9 +145,22 @@ export function CardForm({
             <input {...input('due')} inputMode="numeric" maxLength={2} placeholder="Ex.: 10" />
           </Field>
         </div>
-        <Field id={`${id}-limit`} label="Limite (R$), se quiser acompanhar" error={errors.limit}>
-          <input {...input('limit')} inputMode="decimal" placeholder="Ex.: 2.500,00" />
-        </Field>
+        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+          <Field id={`${id}-limit`} label="Limite (R$, opcional)" error={errors.limit}>
+            <input {...input('limit')} inputMode="decimal" placeholder="Ex.: 2.500,00" />
+          </Field>
+          <Field
+            id={`${id}-cashback`}
+            label="Cashback acumulado (R$, opcional)"
+            error={errors.cashback}
+          >
+            <input {...input('cashback')} inputMode="decimal" placeholder="Ex.: 35,90" />
+          </Field>
+        </div>
+        <p className="text-sm text-muted">
+          Copie o cashback do app do cartão quando quiser atualizar. Ele só entra na fatura ou na
+          conta quando você resgatar.
+        </p>
         <p className="text-sm text-muted">
           Não precisa do número do cartão. O fechamento serve para saber em qual fatura cada compra
           entra.

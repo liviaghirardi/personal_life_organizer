@@ -187,6 +187,7 @@ const COLUMNS: Record<ColumnName, string> = {
   changes: 'Mudanças',
   checked_at: 'Comprado em',
   checked_on: 'Data',
+  cashback_balance: 'Cashback acumulado',
   closing_day: 'Dia do fechamento',
   credit_limit: 'Limite',
   code: 'Código',

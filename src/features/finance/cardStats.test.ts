@@ -18,6 +18,7 @@ const card: ImportCard = {
   name: 'Roxo',
   closing_day: 9,
   credit_limit: 1000,
+  cashback_balance: 0,
   dueDay: 18,
   created_at: '',
   updated_at: '',

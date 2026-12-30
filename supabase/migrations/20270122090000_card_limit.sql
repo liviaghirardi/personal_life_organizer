@@ -1,12 +1,16 @@
--- Painel do cartão (#145): limite opcional, para mostrar quanto já foi usado.
+-- Painel do cartão (#145): limite e cashback acumulado, os dois opcionais.
 
 alter table public.credit_cards
-  add column credit_limit numeric(12, 2) check (credit_limit > 0);
+  add column credit_limit numeric(12, 2) check (credit_limit > 0),
+  add column cashback_balance numeric(12, 2) not null default 0 check (cashback_balance >= 0);
 
 comment on column public.credit_cards.credit_limit is
   'Limite total do cartão, se a pessoa quiser acompanhar.';
 
--- As funções ganham o limite no fim. Trocar os parâmetros pede criar de novo.
+comment on column public.credit_cards.cashback_balance is
+  'Cashback acumulado e ainda não resgatado. Não abate a fatura nem entra em nenhum saldo.';
+
+-- As funções ganham o limite e o cashback no fim. Trocar os parâmetros pede criar de novo.
 drop function public.create_credit_card(text, integer, integer, date, integer);
 drop function public.update_credit_card(uuid, text, integer, integer, date);
 
@@ -16,7 +20,8 @@ create function public.create_credit_card(
   p_due_day integer,
   p_first_due date,
   p_remind_days integer default 1,
-  p_credit_limit numeric default null
+  p_credit_limit numeric default null,
+  p_cashback_balance numeric default 0
 )
 returns public.credit_cards
 language plpgsql
@@ -26,8 +31,8 @@ as $$
 declare
   v_card public.credit_cards;
 begin
-  insert into public.credit_cards (name, closing_day, credit_limit)
-  values (btrim(p_name), p_closing_day, p_credit_limit)
+  insert into public.credit_cards (name, closing_day, credit_limit, cashback_balance)
+  values (btrim(p_name), p_closing_day, p_credit_limit, p_cashback_balance)
   returning * into v_card;
   perform public.create_card_bill(v_card.id, p_name, p_due_day, p_first_due, p_remind_days);
   return v_card;
@@ -42,7 +47,8 @@ create function public.update_credit_card(
   p_closing_day integer,
   p_due_day integer,
   p_next_due date,
-  p_credit_limit numeric default null
+  p_credit_limit numeric default null,
+  p_cashback_balance numeric default 0
 )
 returns public.credit_cards
 language plpgsql
@@ -54,7 +60,8 @@ declare
   v_bill public.recurring_bills;
 begin
   update public.credit_cards
-     set name = btrim(p_name), closing_day = p_closing_day, credit_limit = p_credit_limit
+     set name = btrim(p_name), closing_day = p_closing_day, credit_limit = p_credit_limit,
+         cashback_balance = p_cashback_balance
    where id = p_id
   returning * into v_card;
   if not found then

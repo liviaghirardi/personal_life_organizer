@@ -105,7 +105,7 @@ export function CardsPage() {
   const total = sumMoney(items.map((i) => i.amount))
   const previous = sumMoney(ids.map((id) => invoiceTotal(bought, id, addMonths(month, -1))))
   const ahead = commitments(bought, ids, open)
-  const cashback = cashbackTotals(bought, ids, month)
+  const cashback = cashbackTotals(shown, bought)
   const invoices = billsOfMonth(
     allBills.filter((b) => b.card_id),
     paid,
@@ -228,9 +228,15 @@ export function CardsPage() {
               }
             />
             <Stat
-              label="Cashback na fatura"
-              value={formatBRL(cashback.month)}
-              detail={`${formatBRL(cashback.all)} no total`}
+              label="Cashback acumulado"
+              value={formatBRL(cashback.balance)}
+              detail={
+                cashback.redeemed > 0
+                  ? `${formatBRL(cashback.redeemed)} já abatidos em faturas`
+                  : cashback.balance > 0
+                    ? 'Ainda não resgatado'
+                    : 'Informe em “Editar cartão”'
+              }
             />
           </dl>
 

@@ -186,7 +186,7 @@ export type CardEntryKind = 'compra' | 'estorno' | 'cashback' | 'credito'
 export const CARD_ENTRY_LABELS: Record<CardEntryKind, string> = {
   compra: 'Compra',
   estorno: 'Estorno',
-  cashback: 'Cashback',
+  cashback: 'Cashback resgatado',
   credito: 'Outro crédito',
 }
 

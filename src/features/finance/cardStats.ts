@@ -131,12 +131,16 @@ export function commitments(purchases: CardPurchase[], cardIds: string[], open: 
   return { total: sumMoney(totals), until: totals.length ? monthOf(last) : null }
 }
 
-/** Cashback que abateu a fatura do mês, e o de todas até ela. */
-export function cashbackTotals(purchases: CardPurchase[], cardIds: string[], month: MonthKey) {
-  const list = purchases.filter((p) => p.kind === 'cashback' && cardIds.includes(p.card_id))
+/** Cashback guardado nos cartões, e o que já foi resgatado abatendo faturas. */
+export function cashbackTotals(cards: CreditCard[], purchases: CardPurchase[]) {
+  const ids = cards.map((c) => c.id)
   return {
-    month: sumMoney(list.filter((p) => monthOf(p.first_invoice) === month).map((p) => -p.amount)),
-    all: sumMoney(list.map((p) => -p.amount)),
+    balance: sumMoney(cards.map((c) => c.cashback_balance)),
+    redeemed: sumMoney(
+      purchases
+        .filter((p) => p.kind === 'cashback' && ids.includes(p.card_id))
+        .map((p) => -p.amount),
+    ),
   }
 }
 

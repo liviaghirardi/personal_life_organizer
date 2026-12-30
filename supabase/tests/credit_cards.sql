@@ -81,9 +81,9 @@ insert into checks select 'Alterar o cartão acompanha a fatura e o item',
 insert into checks select 'Mudar o fechamento não mexe nas compras',
   (select first_invoice = '2027-02-01' from public.card_purchases where description = 'Fone');
 
-select public.update_credit_card(id, 'Roxo', 8, 15, '2027-04-15', 2500.5) from ids where name = 'cartao';
-insert into checks select 'Limite do cartão é guardado',
-  (select credit_limit = 2500.5 from public.credit_cards);
+select public.update_credit_card(id, 'Roxo', 8, 15, '2027-04-15', 2500.5, 35.9) from ids where name = 'cartao';
+insert into checks select 'Limite e cashback do cartão são guardados',
+  (select credit_limit = 2500.5 and cashback_balance = 35.9 from public.credit_cards);
 select public.update_credit_card(id, 'Roxo', 8, 15, '2027-04-15') from ids where name = 'cartao';
 insert into checks select 'Sem informar, o limite sai',
   (select credit_limit is null from public.credit_cards);
@@ -93,6 +93,13 @@ begin
   insert into checks values ('Limite zero é recusado', false);
 exception when check_violation then
   insert into checks values ('Limite zero é recusado', true);
+end $$;
+do $$
+begin
+  perform public.create_credit_card('Azul', 1, 10, '2027-02-10', 1, null, -1);
+  insert into checks values ('Cashback negativo é recusado', false);
+exception when check_violation then
+  insert into checks values ('Cashback negativo é recusado', true);
 end $$;
 
 -- ------------------------------------------------------- importar a fatura

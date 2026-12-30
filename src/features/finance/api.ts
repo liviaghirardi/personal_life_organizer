@@ -350,6 +350,8 @@ export type CardInput = {
   dueDay: number
   nextDue: ISODate
   limit: number | null
+  /** Cashback acumulado, ainda não resgatado. */
+  cashback: number
 }
 
 /** Cria o cartão, a fatura mensal e o item dela na agenda. */
@@ -360,6 +362,7 @@ export async function createCard(input: CardInput): Promise<CreditCard> {
     p_due_day: input.dueDay,
     p_first_due: input.nextDue,
     p_credit_limit: input.limit ?? undefined,
+    p_cashback_balance: input.cashback,
   })
   if (error) throw error
   return data
@@ -373,6 +376,7 @@ export async function updateCard(id: string, input: CardInput): Promise<CreditCa
     p_due_day: input.dueDay,
     p_next_due: input.nextDue,
     p_credit_limit: input.limit ?? undefined,
+    p_cashback_balance: input.cashback,
   })
   if (error) throw error
   return data
