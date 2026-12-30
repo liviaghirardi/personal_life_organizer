@@ -154,5 +154,5 @@ describe('cartão de cópia', () => {
 })
 
 it('todas as tabelas entram na cópia completa', () => {
-  expect(TABLE_NAMES).toHaveLength(54)
+  expect(TABLE_NAMES).toHaveLength(56)
 })

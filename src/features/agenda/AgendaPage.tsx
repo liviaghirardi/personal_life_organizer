@@ -1,8 +1,11 @@
-import { ChevronLeft, ChevronRight, Plus, Repeat2 } from 'lucide-react'
-import { type CSSProperties, useEffect, useMemo, useRef, useState } from 'react'
+import { ChevronLeft, ChevronRight, ExternalLink, Plus, Repeat2 } from 'lucide-react'
+import { type CSSProperties, type ReactNode, useEffect, useMemo, useRef, useState } from 'react'
 import { useSearchParams } from 'react-router'
 import { addDays, type ISODate, startOfWeek, todayISO, weekdayIndex } from '../../lib/dates'
 import type { Item, ItemArea } from '../../lib/db'
+import { entryKey, type GoogleEntry } from '../google-calendar/events'
+import { CalendarDot } from '../google-calendar/GoogleCalendarList'
+import { useGoogleEntries } from '../google-calendar/hooks'
 import { AREA_LABELS } from '../items/areas'
 import { useCompletions, useItems } from '../items/hooks'
 import { useItemEditor } from '../items/itemEditorContext'
@@ -15,6 +18,7 @@ import {
   monthGrid,
   monthTitle,
   shortTime,
+  type TimedGoogle,
   type TimedOccurrence,
   weekFromParam,
   weekTitle,
@@ -69,11 +73,15 @@ export function AgendaPage() {
   const range = useMemo(() => ({ from: monday, to: addDays(monday, 6) }), [monday])
   const items = useItems()
   const completions = useCompletions(range)
+  const google = useGoogleEntries(range.from, range.to)
   const openEditor = useItemEditor()
 
   const week = useMemo(
-    () => (items.data && completions.data ? buildWeek(items.data, completions.data, monday) : null),
-    [items.data, completions.data, monday],
+    () =>
+      items.data && completions.data
+        ? buildWeek(items.data, completions.data, monday, google.entries)
+        : null,
+    [items.data, completions.data, monday, google.entries],
   )
 
   const thisWeek = startOfWeek(now.today) === monday
@@ -156,7 +164,14 @@ export function AgendaPage() {
         </p>
       ) : (
         <div className="grid grid-cols-1 gap-5 lg:grid-cols-[minmax(0,1fr)_290px]">
-          <WeekGrid week={week} today={now.today} nowMinutes={now.minutes} />
+          <div className="min-w-0">
+            {google.isError && (
+              <p className="mb-3 text-sm text-muted">
+                Os compromissos do Google não carregaram agora. O resto da agenda está em dia.
+              </p>
+            )}
+            <WeekGrid week={week} today={now.today} nowMinutes={now.minutes} />
+          </div>
           <aside className="flex flex-col gap-4" aria-label="Resumo da semana">
             <MiniMonth monday={monday} today={now.today} onPick={goTo} />
             <RoutineCard routine={week.routine} />
@@ -183,7 +198,7 @@ function WeekGrid({
   const todayRef = useRef<HTMLElement>(null)
   const { first, last } = week.hours
   const height = (last - first) * HOUR_PX
-  const maxAllDay = Math.max(0, ...week.days.map((d) => d.allDay.length))
+  const maxAllDay = Math.max(0, ...week.days.map((d) => d.allDay.length + d.googleAllDay.length))
   const hasToday = week.days.some((d) => d.date === today)
 
   // No celular a grade rola de lado: começa mostrando o dia de hoje.
@@ -266,6 +281,17 @@ function WeekGrid({
                         <AllDayChip occurrence={o} />
                       </li>
                     ))}
+                    {day.googleAllDay.map((e) => (
+                      <li key={entryKey(e)}>
+                        <GoogleLink
+                          entry={e}
+                          className="flex h-[26px] items-center gap-1.5 rounded-lg px-2 text-xs font-medium"
+                        >
+                          <CalendarDot color={e.calendar?.color} />
+                          <span className="truncate">{e.event.title}</span>
+                        </GoogleLink>
+                      </li>
+                    ))}
                   </ul>
                 )}
 
@@ -277,9 +303,13 @@ function WeekGrid({
                     backgroundPositionY: ((first % 2) * HOUR_PX) % (HOUR_PX * 2),
                   }}
                 >
-                  {day.timed.map((o) => (
-                    <TimedBlock key={o.item.id} occurrence={o} first={first} />
-                  ))}
+                  {day.timed.map((o) =>
+                    'item' in o ? (
+                      <TimedBlock key={o.item.id} occurrence={o} first={first} />
+                    ) : (
+                      <GoogleBlock key={entryKey(o)} entry={o} first={first} />
+                    ),
+                  )}
                   {isToday && nowMinutes >= first * 60 && nowMinutes < last * 60 && (
                     <li
                       aria-hidden="true"
@@ -332,17 +362,87 @@ function AllDayChip({ occurrence: o }: { occurrence: Occurrence<Item> }) {
   )
 }
 
-function TimedBlock({ occurrence: o, first }: { occurrence: TimedOccurrence; first: number }) {
-  const openEditor = useItemEditor()
-  const top = ((o.start - first * 60) / 60) * HOUR_PX
+/** Compromisso do Google: abre lá, porque aqui é só consulta. */
+function GoogleLink({
+  entry: { event, calendar },
+  time,
+  className,
+  children,
+}: {
+  entry: GoogleEntry
+  time?: string
+  className: string
+  children: ReactNode
+}) {
+  const style = `border border-dashed border-line bg-surface ${className}`
+  const label = [event.title, time, `Google, agenda ${calendar?.name ?? ''}`.trim()]
+    .filter(Boolean)
+    .join(', ')
+  if (!event.link)
+    return (
+      <div title={label} className={style}>
+        {children}
+      </div>
+    )
+  return (
+    <a
+      href={event.link}
+      target="_blank"
+      rel="noreferrer"
+      aria-label={`${label} (abre em outra aba)`}
+      title={label}
+      className={`${style} hover:border-soft-lilac`}
+    >
+      {children}
+    </a>
+  )
+}
+
+function GoogleBlock({ entry: e, first }: { entry: TimedGoogle; first: number }) {
+  const { style, blockHeight } = blockBox(e, first)
+  // O horário de verdade, mesmo quando o fim é no dia seguinte.
+  const time = `${shortTime(e.event.start_time!)}–${shortTime(e.event.end_time!)}`
+  return (
+    <li className="absolute" style={style}>
+      <GoogleLink
+        entry={e}
+        time={time}
+        className="flex size-full flex-col overflow-hidden rounded-[10px] px-2 py-1"
+      >
+        <span className="text-xs leading-tight font-semibold">{e.event.title}</span>{' '}
+        {blockHeight >= 34 && (
+          <span className="mt-0.5 flex items-center gap-1 text-[11.5px] leading-tight text-ink-soft">
+            <CalendarDot color={e.calendar?.color} />
+            {time}
+          </span>
+        )}{' '}
+        {blockHeight >= 50 && (
+          <span className="mt-0.5 flex items-center gap-1 text-[11px] leading-tight text-muted">
+            Google
+            <ExternalLink size={10} strokeWidth={1.8} aria-hidden="true" />
+          </span>
+        )}
+      </GoogleLink>
+    </li>
+  )
+}
+
+/** Posição do bloco na grade. */
+function blockBox(o: TimedOccurrence | TimedGoogle, first: number) {
   const blockHeight = Math.max(((o.end - o.start) / 60) * HOUR_PX - 2, 22)
   const width = 100 / o.lanes
   const style: CSSProperties = {
-    top,
+    top: ((o.start - first * 60) / 60) * HOUR_PX,
     height: blockHeight,
     left: `calc(${o.lane * width}% + 3px)`,
     width: `calc(${width}% - 6px)`,
   }
+  return { style, blockHeight }
+}
+
+function TimedBlock({ occurrence: o, first }: { occurrence: TimedOccurrence; first: number }) {
+  const openEditor = useItemEditor()
+  const { style, blockHeight } = blockBox(o, first)
   const start = shortTime(o.item.start_time!)
   const time = o.item.end_time ? `${start}–${shortTime(o.item.end_time)}` : start
 

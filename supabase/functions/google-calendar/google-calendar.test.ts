@@ -1,5 +1,12 @@
 import { type EventItem, eventId, type GoogleEvent, toGoogleEvent } from './event.ts'
-import { consentUrl, exchangeCode, openCalendar, SCOPE } from './google.ts'
+import { consentUrl, exchangeCode, openCalendar, READ_SCOPE, SCOPE } from './google.ts'
+import {
+  type EventEntry,
+  readCalendars,
+  type SavedCalendar,
+  type SavedEvent,
+  toSavedEvent,
+} from './read.ts'
 import { AccessLost, type Connection, type Google, hashOf, syncConnection } from './sync.ts'
 
 const SP = 'America/Sao_Paulo'
@@ -147,10 +154,10 @@ describe('Google', () => {
     return openCalendar(client, 't')
   }
 
-  it('pede só o acesso à agenda criada pelo LUNÉ', () => {
+  it('pede para cuidar da própria agenda e só ler as outras', () => {
     const url = new URL(consentUrl(client, 'https://x/volta', 's1'))
     expect(Object.fromEntries(url.searchParams)).toMatchObject({
-      scope: SCOPE,
+      scope: `${SCOPE} ${READ_SCOPE}`,
       state: 's1',
       access_type: 'offline',
       prompt: 'consent',
@@ -164,7 +171,11 @@ describe('Google', () => {
     vi.stubGlobal('fetch', async () =>
       answer(200, { refresh_token: 'r', scope: `openid ${SCOPE}` }),
     )
-    expect(await exchangeCode(client, 'c', 'u')).toBe('r')
+    expect(await exchangeCode(client, 'c', 'u')).toEqual({ refreshToken: 'r', canRead: false })
+    vi.stubGlobal('fetch', async () =>
+      answer(200, { refresh_token: 'r', scope: `${READ_SCOPE} ${SCOPE}` }),
+    )
+    expect(await exchangeCode(client, 'c', 'u')).toEqual({ refreshToken: 'r', canRead: true })
   })
 
   it('distingue acesso retirado de falha passageira', async () => {
@@ -183,9 +194,117 @@ describe('Google', () => {
     ])
   })
 
+  it('lê todas as páginas de uma agenda', async () => {
+    const calendar = await google(
+      answer(200, { items: [{ id: 'a' }], nextPageToken: 'p2' }),
+      answer(200, { items: [{ id: 'b' }] }),
+    )
+    expect(await calendar.events('c#1', 'x', 'y')).toEqual([{ id: 'a' }, { id: 'b' }])
+    expect(requests).toEqual(['GET /calendars/c%231/events', 'GET /calendars/c%231/events'])
+  })
+
   it('excluir o que já não existe não é erro; um 403 é', async () => {
     const calendar = await google(answer(410), answer(403, { error: { message: 'cota' } }))
     await calendar.deleteEvent('c1', ID)
     await expect(calendar.deleteEvent('c1', ID)).rejects.toThrow('403 cota')
+  })
+})
+
+describe('leitura', () => {
+  const entry = (over: Partial<EventEntry> = {}): EventEntry => ({
+    id: 'e1',
+    summary: 'Reunião',
+    htmlLink: 'https://www.google.com/calendar/event?eid=1',
+    start: { dateTime: '2027-01-20T14:30:00-03:00' },
+    end: { dateTime: '2027-01-20T15:30:00-03:00' },
+    ...over,
+  })
+
+  it('horários vão para o fuso da pessoa', () => {
+    expect(toSavedEvent(entry(), SP)).toEqual({
+      event_id: 'e1',
+      title: 'Reunião',
+      starts_on: '2027-01-20',
+      start_time: '14:30:00',
+      ends_on: '2027-01-20',
+      end_time: '15:30:00',
+      link: 'https://www.google.com/calendar/event?eid=1',
+    })
+    const utc = entry({
+      start: { dateTime: '2027-01-21T01:00:00Z' },
+      end: { dateTime: '2027-01-21T04:00:00Z' },
+    })
+    expect(toSavedEvent(utc, SP)).toMatchObject({
+      starts_on: '2027-01-20',
+      start_time: '22:00:00',
+      ends_on: '2027-01-21',
+      end_time: '01:00:00',
+    })
+  })
+
+  it('dia inteiro guarda o último dia de verdade', () => {
+    const trip = entry({ start: { date: '2027-01-30' }, end: { date: '2027-02-02' } })
+    expect(toSavedEvent(trip, SP)).toMatchObject({
+      starts_on: '2027-01-30',
+      start_time: null,
+      ends_on: '2027-02-01',
+      end_time: null,
+    })
+  })
+
+  it('deixa de fora o que não é compromisso, e links estranhos', () => {
+    expect(toSavedEvent(entry({ status: 'cancelled' }), SP)).toBeNull()
+    expect(toSavedEvent(entry({ eventType: 'workingLocation' }), SP)).toBeNull()
+    const said = (responseStatus: string) => entry({ attendees: [{ self: true, responseStatus }] })
+    expect(toSavedEvent(said('declined'), SP)).toBeNull()
+    expect(toSavedEvent(said('accepted'), SP)).not.toBeNull()
+    expect(toSavedEvent(entry({ htmlLink: 'javascript:alert(1)' }), SP)?.link).toBeNull()
+    expect(toSavedEvent(entry({ summary: ' ' }), SP)?.title).toBe('Sem título')
+  })
+
+  function setup(broken?: string) {
+    const store = {
+      saveCalendars: vi.fn(async (_user: string, list: SavedCalendar[]) =>
+        list.map((c) => c.id).filter((id) => id !== 'oculta'),
+      ),
+      replaceEvents: vi.fn(async (_user: string, _calendar: string, _events: SavedEvent[]) => {}),
+    }
+    const events = vi.fn(async (id: string, _from: string, _to: string) => {
+      if (id === broken) throw new Error('503')
+      return [entry()]
+    })
+    const google = {
+      calendars: async () => [
+        { id: 'lune', summary: 'LUNÉ' },
+        { id: 'a', summary: 'eu@x', summaryOverride: 'Pessoal', backgroundColor: '#AA3366' },
+        { id: 'oculta', summary: 'Oculta', backgroundColor: 'red' },
+        { id: 'b', summary: 'Família' },
+      ],
+      events,
+    }
+    const connection = { user_id: 'u1', calendar_id: 'lune', time_zone: SP, refresh_token: 't' }
+    return { store, events, go: () => readCalendars(connection, store, google, '2027-01-10') }
+  }
+
+  it('lê as agendas visíveis, menos a LUNÉ', async () => {
+    const { store, events, go } = setup()
+    expect(await go()).toBe('done')
+    expect(store.saveCalendars).toHaveBeenCalledExactlyOnceWith('u1', [
+      { id: 'a', name: 'Pessoal', color: '#AA3366' },
+      { id: 'oculta', name: 'Oculta', color: null },
+      { id: 'b', name: 'Família', color: null },
+    ])
+    expect(events.mock.calls).toEqual([
+      ['a', '2026-12-11T00:00:00Z', '2028-01-10T00:00:00Z'],
+      ['b', '2026-12-11T00:00:00Z', '2028-01-10T00:00:00Z'],
+    ])
+    expect(store.replaceEvents).toHaveBeenCalledTimes(2)
+  })
+
+  it('uma agenda com falha não apaga o que havia nem segura as outras', async () => {
+    vi.spyOn(console, 'error').mockImplementation(() => {})
+    const { store, go } = setup('a')
+    expect(await go()).toBe('retry')
+    expect(store.replaceEvents.mock.calls.map((c) => c[1])).toEqual(['b'])
   })
 })

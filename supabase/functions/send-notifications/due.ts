@@ -44,6 +44,12 @@ export function localDate(at: Date, timeZone: string): ISODate {
   return `${p.year}-${p.month}-${p.day}`
 }
 
+/** O dia e a hora de um instante, no fuso da pessoa. */
+export function localDateTime(at: Date, timeZone: string): { date: ISODate; time: string } {
+  const p = parts(at, timeZone)
+  return { date: `${p.year}-${p.month}-${p.day}`, time: `${p.hour}:${p.minute}:${p.second}` }
+}
+
 /** Dia e hora locais → instante. */
 export function zonedTime(date: ISODate, time: string, timeZone: string): Date {
   const [h, m] = time.split(':').map(Number)

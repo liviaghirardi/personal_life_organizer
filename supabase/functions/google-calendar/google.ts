@@ -1,9 +1,12 @@
 /** Pedidos ao Google: acesso (OAuth) e Agenda. */
 import { eventId, type GoogleEvent } from './event.ts'
+import type { CalendarEntry, EventEntry, GoogleReader } from './read.ts'
 import { AccessLost, type Google } from './sync.ts'
 
-/** Cria uma agenda própria e só mexe nela; não vê as outras agendas da pessoa. */
+/** Cria uma agenda própria e só mexe nela. */
 export const SCOPE = 'https://www.googleapis.com/auth/calendar.app.created'
+/** Lê as outras agendas, sem poder mudar nada nelas. */
+export const READ_SCOPE = 'https://www.googleapis.com/auth/calendar.readonly'
 const API = 'https://www.googleapis.com/calendar/v3'
 const TOKEN = 'https://oauth2.googleapis.com/token'
 const TIMEOUT_MS = 15_000
@@ -15,7 +18,7 @@ export function consentUrl(client: Client, redirectUri: string, state: string): 
     client_id: client.id,
     redirect_uri: redirectUri,
     response_type: 'code',
-    scope: SCOPE,
+    scope: `${SCOPE} ${READ_SCOPE}`,
     // Sem isto o Google não devolve o acesso de longa duração.
     access_type: 'offline',
     prompt: 'consent',
@@ -42,19 +45,23 @@ async function token(client: Client, params: Record<string, string>): Promise<To
   throw new Error(`O Google recusou o acesso: ${response.status} ${reply.error ?? ''}`)
 }
 
-/** Troca o código da volta pelo acesso; null se a pessoa não marcou a permissão. */
+/**
+ * Troca o código da volta pelo acesso; null se a pessoa não marcou a permissão
+ * de enviar. Sem a de ler, conecta assim mesmo.
+ */
 export async function exchangeCode(
   client: Client,
   code: string,
   redirectUri: string,
-): Promise<string | null> {
+): Promise<{ refreshToken: string; canRead: boolean } | null> {
   const reply = await token(client, {
     grant_type: 'authorization_code',
     code,
     redirect_uri: redirectUri,
   })
-  const granted = reply.scope?.split(' ').includes(SCOPE)
-  return granted && reply.refresh_token ? reply.refresh_token : null
+  const granted = reply.scope?.split(' ') ?? []
+  if (!granted.includes(SCOPE) || !reply.refresh_token) return null
+  return { refreshToken: reply.refresh_token, canRead: granted.includes(READ_SCOPE) }
 }
 
 export async function revoke(refreshToken: string): Promise<void> {
@@ -69,7 +76,7 @@ export async function revoke(refreshToken: string): Promise<void> {
 export async function openCalendar(
   client: Client,
   refreshToken: string,
-): Promise<Google & { deleteCalendar(id: string): Promise<void> }> {
+): Promise<Google & GoogleReader & { deleteCalendar(id: string): Promise<void> }> {
   const { access_token } = await token(client, {
     grant_type: 'refresh_token',
     refresh_token: refreshToken,
@@ -90,9 +97,36 @@ export async function openCalendar(
     if (!response.ok) await response.body?.cancel()
     return response
   }
+  /** Todas as páginas de uma lista. */
+  async function list<T>(path: string, params: Record<string, string>): Promise<T[]> {
+    const items: T[] = []
+    let pageToken = ''
+    do {
+      const query = new URLSearchParams({ ...params, ...(pageToken && { pageToken }) })
+      const response = await api('GET', `${path}?${query}`)
+      const page = (await response.json()) as { items?: T[]; nextPageToken?: string }
+      items.push(...(page.items ?? []))
+      pageToken = page.nextPageToken ?? ''
+    } while (pageToken)
+    return items
+  }
   const events = (calendarId: string) => `/calendars/${encodeURIComponent(calendarId)}/events`
 
   return {
+    calendars: () =>
+      list<CalendarEntry>('/users/me/calendarList', {
+        maxResults: '250',
+        fields: 'nextPageToken,items(id,summary,summaryOverride,backgroundColor)',
+      }),
+    events: (calendarId, from, to) =>
+      list<EventEntry>(events(calendarId), {
+        singleEvents: 'true',
+        timeMin: from,
+        timeMax: to,
+        maxResults: '2500',
+        fields:
+          'nextPageToken,items(id,status,summary,htmlLink,eventType,start,end,attendees(self,responseStatus))',
+      }),
     async calendarExists(id) {
       const response = await api(
         'GET',

@@ -1,10 +1,61 @@
-import type { SupabaseClient } from '@supabase/supabase-js'
+import { createClient, type SupabaseClient } from '@supabase/supabase-js'
 import type { Database } from '../src/lib/database.types.ts'
+import { localSupabase } from './supabase.ts'
 
 type Tables = Database['public']['Tables']
 
 const iso = (date: Date) => date.toLocaleDateString('sv-SE', { timeZone: 'America/Sao_Paulo' })
 const day = (offset: number) => iso(new Date(Date.now() + offset * 86_400_000))
+
+/** Faz o papel da Edge Function: guarda agendas e compromissos do Google. */
+export async function fillGoogle(db: SupabaseClient<Database>) {
+  const { url, secretKey } = localSupabase()
+  const admin = createClient<Database>(url, secretKey, {
+    auth: { persistSession: false, autoRefreshToken: false },
+  })
+  const { data } = await db.auth.getUser()
+  const p_user_id = data.user!.id
+  const today = day(0)
+  const event = (event_id: string, title: string, start: string | null, end: string | null) => ({
+    event_id,
+    title,
+    starts_on: today,
+    start_time: start,
+    ends_on: today,
+    end_time: end,
+    link: `https://www.google.com/calendar/event?eid=${event_id}`,
+  })
+  for (const { error } of [
+    await admin.rpc('google_connect', {
+      p_user_id,
+      p_refresh_token: 'teste',
+      p_time_zone: 'America/Sao_Paulo',
+      p_can_read: true,
+    }),
+    await admin.rpc('google_save_calendars', {
+      p_user_id,
+      p_calendars: [
+        { id: 'familia', name: 'Família e compromissos de fim de semana', color: '#f83a22' },
+        { id: 'feriados', name: 'Feriados no Brasil', color: null },
+      ],
+    }),
+    await admin.rpc('google_replace_events', {
+      p_user_id,
+      p_calendar_id: 'familia',
+      p_events: [
+        event('1', 'Almoço de família na casa da vó', '12:00', '14:00'),
+        event('2', 'Reunião de condomínio extraordinária', '14:30', '15:00'),
+      ],
+    }),
+    await admin.rpc('google_replace_events', {
+      p_user_id,
+      p_calendar_id: 'feriados',
+      p_events: [event('3', 'Confraternização Universal', null, null)],
+    }),
+    await admin.rpc('google_finish_read', { p_user_id, p_outcome: 'done' }),
+  ])
+    if (error) throw new Error(`Google: ${error.message}`)
+}
 
 /**
  * Preenche todos os módulos com um pouco de tudo, com nomes compridos de
@@ -12,6 +63,7 @@ const day = (offset: number) => iso(new Date(Date.now() + offset * 86_400_000))
  * visitar, inclusive as de detalhe.
  */
 export async function fillEverything(db: SupabaseClient<Database>): Promise<string[]> {
+  await fillGoogle(db)
   const today = day(0)
   const month = `${today.slice(0, 7)}-01`
   const year = `${today.slice(0, 4)}-01-01`

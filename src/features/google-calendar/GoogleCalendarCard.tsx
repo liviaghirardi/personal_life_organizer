@@ -2,6 +2,7 @@ import { useId, useState } from 'react'
 import { Dialog } from '../../ui/Dialog'
 import { useToast } from '../../ui/useToast'
 import type { GoogleStatus } from './api'
+import { GoogleCalendarList } from './GoogleCalendarList'
 import { errorText, useDisconnect, useGoogleStatus, useStartConnection } from './hooks'
 
 const time = new Intl.DateTimeFormat('pt-BR', {
@@ -20,7 +21,7 @@ function statusText(status: GoogleStatus): string {
     : 'Conectado.'
 }
 
-/** Envia os eventos para uma agenda própria no Google. */
+/** Envia os eventos para uma agenda própria no Google e mostra aqui as outras agendas. */
 export function GoogleCalendarCard() {
   const id = useId()
   const toast = useToast()
@@ -56,8 +57,9 @@ export function GoogleCalendarCard() {
       </h2>
       <p className="mt-1 text-sm text-muted">
         Seus eventos aparecem numa agenda chamada LUNÉ, dentro do Google Agenda. Vão só o nome, o
-        dia, o horário e a repetição, inclusive das consultas. O LUNÉ não vê suas outras agendas, e
-        o que você mudar no Google não volta para cá.
+        dia, o horário e a repetição, inclusive das consultas. Suas outras agendas do Google
+        aparecem aqui só para consulta, atualizadas a cada 10 minutos: para mudar algo nelas, use o
+        Google.
       </p>
       {status.isError && !data ? (
         <button
@@ -72,9 +74,16 @@ export function GoogleCalendarCard() {
           <p className="mt-3 text-sm" role="status">
             {!data ? 'Conferindo a conexão…' : data.connected && statusText(data)}
           </p>
+          {data?.connected && !data.can_read && !data.needs_reconnect && (
+            <p className="mt-3 text-sm">
+              Para ver aqui suas outras agendas, falta permitir a leitura na tela do Google. O envio
+              continua funcionando.
+            </p>
+          )}
+          {data?.connected && data.can_read && <GoogleCalendarList status={data} />}
           {data && (
             <div className="mt-3 flex flex-wrap gap-2">
-              {(!data.connected || data.needs_reconnect) && (
+              {(!data.connected || data.needs_reconnect || !data.can_read) && (
                 <button
                   type="button"
                   onClick={() =>
@@ -87,7 +96,9 @@ export function GoogleCalendarCard() {
                     ? 'Abrindo o Google…'
                     : data.needs_reconnect
                       ? 'Conectar de novo'
-                      : 'Conectar o Google Agenda'}
+                      : data.connected
+                        ? 'Permitir a leitura'
+                        : 'Conectar o Google Agenda'}
                 </button>
               )}
               {data.connected && (
@@ -106,8 +117,8 @@ export function GoogleCalendarCard() {
       {confirming && (
         <Dialog title="Desligar o Google Agenda" onClose={() => setConfirming(false)}>
           <p>
-            A agenda LUNÉ sai do seu Google Agenda, com as cópias dos eventos. Aqui no LUNÉ tudo
-            continua igual.
+            A agenda LUNÉ sai do seu Google Agenda, com as cópias dos eventos. Aqui no LUNÉ tudo o
+            que é seu continua igual; as agendas do Google deixam de aparecer.
           </p>
           <div className="mt-5 flex justify-end gap-2">
             <button

@@ -1,5 +1,6 @@
 import { addDays, type ISODate, startOfWeek } from '../../lib/dates'
 import type { Item, ItemArea, ItemCompletion } from '../../lib/db'
+import type { GoogleEntry } from '../google-calendar/events'
 import { expandOccurrences, type Occurrence } from '../items/recurrence'
 
 export const MAX_PRIORITIES = 3
@@ -11,7 +12,9 @@ export type Overview = {
   priorities: Occurrence<Item>[]
   /** Tudo o que acontece hoje: dia inteiro primeiro, depois por horário. */
   schedule: Occurrence<Item>[]
-  /** Itens de hoje com horário marcado. */
+  /** Compromissos de hoje no Google, na mesma ordem. Não contam como feitos ou por fazer. */
+  google: GoogleEntry[]
+  /** O que hoje tem horário marcado, aqui e no Google. */
   appointments: number
   day: { done: number; total: number }
   week: { days: DayStat[]; done: number; total: number; percent: number | null }
@@ -31,6 +34,7 @@ export function buildOverview(
   items: Item[],
   completions: Pick<ItemCompletion, 'item_id' | 'occurrence_date'>[],
   today: ISODate,
+  google: GoogleEntry[] = [],
 ): Overview {
   const { from, to } = weekRange(today)
   const active = items.filter((i) => !i.archived_at)
@@ -51,7 +55,9 @@ export function buildOverview(
   return {
     priorities: schedule.filter((o) => o.item.is_priority).slice(0, MAX_PRIORITIES),
     schedule,
-    appointments: schedule.filter((o) => o.item.start_time).length,
+    google,
+    appointments:
+      schedule.filter((o) => o.item.start_time).length + google.filter((e) => e.start_time).length,
     day: { done: schedule.filter((o) => o.done).length, total: schedule.length },
     week: {
       days,
@@ -70,8 +76,10 @@ function plural(n: number, one: string, many: string) {
 
 /** Frase abaixo da saudação, no tom do LUNÉ: acolhedor, sem cobrança. */
 export function dayMessage(o: Pick<Overview, 'priorities' | 'appointments' | 'day'>): string {
-  if (o.day.total === 0) return 'Seu dia está livre. Se algo surgir, é só anotar no +.'
-  if (o.day.done === o.day.total) return 'Tudo feito por hoje. Aproveite o resto do dia.'
+  if (o.day.total === 0 && o.appointments === 0)
+    return 'Seu dia está livre. Se algo surgir, é só anotar no +.'
+  if (o.day.total > 0 && o.day.done === o.day.total)
+    return 'Tudo feito por hoje. Aproveite o resto do dia.'
 
   const parts: string[] = []
   if (o.priorities.length) parts.push(plural(o.priorities.length, 'prioridade', 'prioridades'))
