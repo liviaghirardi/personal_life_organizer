@@ -29,7 +29,7 @@ export function AccountsPage() {
   const failed = queries.some((q) => q.isError)
   const list = accounts.data ?? []
   const balanceOf = (id: string) => balances.data?.find((b) => b.account_id === id)?.balance ?? 0
-  const nameOf = (id: string | null) => list.find((a) => a.id === id)?.name ?? 'Conta excluída'
+  const nameOf = (id: string | null) => list.find((a) => a.id === id)?.name ?? 'Conta fora do LUNÉ'
 
   return (
     <section aria-labelledby="bancos-titulo" className="flex flex-col gap-6">

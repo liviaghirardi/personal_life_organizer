@@ -24,6 +24,7 @@ import type { ISODate } from '../../lib/dates'
 import { itemKeys } from '../items/hooks'
 import * as api from './api'
 import type { ImportedPurchase } from './cardImport'
+import type { StatementInput } from './statement'
 import { addMonths, type MonthKey, monthBounds, monthOf, OVERDUE_MONTHS } from './finance'
 
 export const financeKeys = {
@@ -118,15 +119,25 @@ export function useCreateTransaction() {
   return useFinanceMutation((values: NewTransaction) => api.createTransaction(values))
 }
 
-export function useImportTransactions() {
-  return useFinanceMutation((values: NewTransaction[]) => api.createTransactions(values))
+export function useImportStatement() {
+  return useFinanceMutation(
+    (input: { accountId: string | null; rows: StatementInput[]; replace: string[] }) =>
+      api.importStatement(input.accountId, input.rows, input.replace),
+  )
 }
 
 /** O que já está registrado no período do extrato, para achar duplicados. */
-export function useExistingTransactions(range: { from: ISODate; to: ISODate } | null) {
+export function useExistingMovements(range: { from: ISODate; to: ISODate } | null) {
   return useQuery({
     queryKey: ['finance', 'import-existing', range?.from, range?.to] as const,
-    queryFn: () => api.fetchTransactions(range!.from, range!.to),
+    queryFn: async () => {
+      const { from, to } = range!
+      const [transactions, transfers] = await Promise.all([
+        api.fetchTransactions(from, to),
+        api.fetchTransfers(from, to),
+      ])
+      return { transactions, transfers }
+    },
     enabled: range !== null,
   })
 }

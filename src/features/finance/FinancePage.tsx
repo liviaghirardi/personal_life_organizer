@@ -182,7 +182,7 @@ export function FinancePage() {
             className={actionButton}
           >
             <FileUp size={16} strokeWidth={1.8} aria-hidden="true" />
-            Importar CSV
+            Importar extrato
           </button>
           <button
             type="button"

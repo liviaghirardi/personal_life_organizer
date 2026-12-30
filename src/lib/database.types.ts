@@ -44,10 +44,12 @@ export type Database = {
           amount: number
           created_at: string
           from_account_id: string | null
+          from_external_id: string | null
           id: string
           notes: string | null
           occurred_on: string
           to_account_id: string | null
+          to_external_id: string | null
           updated_at: string
           user_id: string
         }
@@ -56,10 +58,12 @@ export type Database = {
           amount: number
           created_at?: string
           from_account_id?: string | null
+          from_external_id?: string | null
           id?: string
           notes?: string | null
           occurred_on?: string
           to_account_id?: string | null
+          to_external_id?: string | null
           updated_at?: string
           user_id?: string
         }
@@ -67,10 +71,12 @@ export type Database = {
           amount?: number
           created_at?: string
           from_account_id?: string | null
+          from_external_id?: string | null
           id?: string
           notes?: string | null
           occurred_on?: string
           to_account_id?: string | null
+          to_external_id?: string | null
           updated_at?: string
           user_id?: string
         }
@@ -2171,6 +2177,7 @@ export type Database = {
           category: string | null
           created_at: string
           description: string
+          external_id: string | null
           goal_id: string | null
           id: string
           is_reserve: boolean
@@ -2190,6 +2197,7 @@ export type Database = {
           category?: string | null
           created_at?: string
           description: string
+          external_id?: string | null
           goal_id?: string | null
           id?: string
           is_reserve?: boolean
@@ -2208,6 +2216,7 @@ export type Database = {
           category?: string | null
           created_at?: string
           description?: string
+          external_id?: string | null
           goal_id?: string | null
           id?: string
           is_reserve?: boolean
@@ -2766,6 +2775,10 @@ export type Database = {
       }
       import_card_purchases: {
         Args: { p_card_id: string; p_purchases: Json; p_replace?: string[] }
+        Returns: number
+      }
+      import_statement: {
+        Args: { p_account_id: string | null; p_replace?: string[]; p_rows: Json }
         Returns: number
       }
       is_bill_due_date: {

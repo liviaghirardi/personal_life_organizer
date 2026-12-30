@@ -24,6 +24,7 @@ const tx = (id: string, over: Partial<Transaction> = {}): Transaction => ({
   pot_id: null,
   bill_id: null,
   bill_due_on: null,
+  external_id: null,
   created_at: '',
   updated_at: '',
   ...over,

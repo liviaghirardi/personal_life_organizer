@@ -34,6 +34,7 @@ import type { ISODate } from '../../lib/dates'
 import { supabase } from '../../lib/supabase'
 import type { ImportedPurchase } from './cardImport'
 import type { ReserveMovement } from './finance'
+import type { StatementInput } from './statement'
 
 /**
  * Lançamentos com data no período e pagamentos de contas que vencem nele
@@ -65,11 +66,21 @@ export async function createTransaction(values: NewTransaction): Promise<Transac
   return data
 }
 
-/** Vários lançamentos de uma vez (importação): ou entram todos, ou nenhum. */
-export async function createTransactions(values: NewTransaction[]): Promise<number> {
-  const { error, count } = await supabase.from('transactions').insert(values, { count: 'exact' })
+/**
+ * Linhas do extrato, de uma vez: ou entram todas, ou nenhuma. `replace` são os
+ * lançamentos comuns que elas corrigem.
+ */
+export async function importStatement(
+  accountId: string | null,
+  rows: StatementInput[],
+  replace: string[],
+): Promise<void> {
+  const { error } = await supabase.rpc('import_statement', {
+    p_account_id: accountId,
+    p_rows: rows,
+    p_replace: replace,
+  })
   if (error) throw error
-  return count ?? values.length
 }
 
 export async function updateTransaction(id: string, changes: TransactionChanges): Promise<void> {
