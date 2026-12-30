@@ -7,6 +7,8 @@ import { useToast } from '../../ui/useToast'
 import { Field, field } from '../studies/Field'
 import {
   addMonths,
+  CARD_ENTRY_LABELS,
+  type CardEntryKind,
   formatBRL,
   fromCents,
   installmentAmount,
@@ -20,6 +22,7 @@ import {
 import { useCreateCardPurchase, useDeleteCardPurchase, useUpdateCardPurchase } from './hooks'
 
 type Draft = {
+  kind: CardEntryKind
   cardId: string
   amount: string
   installments: string
@@ -57,8 +60,9 @@ export function CardPurchaseForm({
   const [draft, setDraft] = useState<Draft>(() => {
     const invoice = purchase ? monthOf(purchase.first_invoice) : ''
     return {
+      kind: (purchase?.kind as CardEntryKind | undefined) ?? 'compra',
       cardId: purchase?.card_id ?? cardId ?? cards[0]?.id ?? '',
-      amount: purchase ? moneyInput(purchase.amount) : '',
+      amount: purchase ? moneyInput(Math.abs(purchase.amount)) : '',
       installments: String(purchase?.installments ?? 1),
       date: purchase?.purchased_on ?? today,
       description: purchase?.description ?? '',
@@ -89,7 +93,8 @@ export function CardPurchaseForm({
   })
 
   const cents = parseMoney(draft.amount)
-  const count = Number(draft.installments)
+  const isPurchase = draft.kind === 'compra'
+  const count = isPurchase ? Number(draft.installments) : 1
   const validCount = Number.isInteger(count) && count >= 1 && count <= MAX_INSTALLMENTS
   const auto = suggested(draft.cardId, draft.date) ?? monthOf(today)
   const invoice = draft.invoice || auto
@@ -98,12 +103,12 @@ export function CardPurchaseForm({
   async function onSubmit(e: FormEvent) {
     e.preventDefault()
     const found: Errors = {}
-    if (!draft.amount.trim()) found.amount = 'Quanto foi a compra?'
+    if (!draft.amount.trim()) found.amount = isPurchase ? 'Quanto foi a compra?' : 'Quanto voltou?'
     else if (cents === null) found.amount = 'Use um valor como 49,90.'
     if (!validCount) found.installments = `De 1 a ${MAX_INSTALLMENTS} parcelas.`
     else if (cents !== null && cents < count) found.installments = 'Parcelas demais para o valor.'
     if (!draft.date) found.date = 'Escolha o dia.'
-    if (!draft.description.trim()) found.description = 'Dê um nome à compra.'
+    if (!draft.description.trim()) found.description = 'Dê um nome.'
     setErrors(found)
     const first = Object.keys(found)[0]
     if (first || cents === null) {
@@ -113,7 +118,8 @@ export function CardPurchaseForm({
     setServerError(null)
     const values = {
       card_id: draft.cardId,
-      amount: fromCents(cents),
+      kind: draft.kind,
+      amount: fromCents(isPurchase ? cents : -cents),
       installments: count,
       purchased_on: draft.date,
       description: draft.description.trim(),
@@ -124,7 +130,7 @@ export function CardPurchaseForm({
       if (purchase) await update.mutateAsync({ id: purchase.id, changes: values })
       else await create.mutateAsync(values)
       toast.show(
-        `${purchase ? 'Compra atualizada' : 'Compra registrada'} na fatura de ${monthLabel(invoice)}.`,
+        `${purchase ? 'Atualizado' : isPurchase ? 'Compra registrada' : 'Crédito registrado'} na fatura de ${monthLabel(invoice)}.`,
       )
       onClose()
     } catch {
@@ -136,7 +142,7 @@ export function CardPurchaseForm({
     if (!purchase) return
     try {
       await remove.mutateAsync(purchase.id)
-      toast.show('Compra excluída.')
+      toast.show(isPurchase ? 'Compra excluída.' : 'Crédito excluído.')
       onClose()
     } catch {
       setServerError('Não deu para excluir agora. Confira sua conexão e tente de novo.')
@@ -145,11 +151,31 @@ export function CardPurchaseForm({
   const [confirming, setConfirming] = useState(false)
 
   return (
-    <Dialog title={purchase ? 'Editar compra' : 'Nova compra no cartão'} onClose={onClose}>
+    <Dialog
+      title={
+        purchase
+          ? purchase.kind === 'compra'
+            ? 'Editar compra'
+            : 'Editar crédito'
+          : 'Nova compra no cartão'
+      }
+      onClose={onClose}
+    >
       <form onSubmit={onSubmit} noValidate className="flex flex-col gap-4">
         <p className="text-sm text-muted">
-          Entra na fatura e no orçamento da categoria. Só o pagamento da fatura conta como saída.
+          {isPurchase
+            ? 'Entra na fatura e no orçamento da categoria. Só o pagamento da fatura conta como saída.'
+            : 'Abate o valor da fatura.'}
         </p>
+        <Field id={`${id}-kind`} label="Tipo">
+          <select {...input('kind')}>
+            {Object.entries(CARD_ENTRY_LABELS).map(([value, label]) => (
+              <option key={value} value={value}>
+                {label}
+              </option>
+            ))}
+          </select>
+        </Field>
         {cards.length > 1 && (
           <Field id={`${id}-cardId`} label="Cartão">
             <select {...input('cardId')}>
@@ -170,18 +196,24 @@ export function CardPurchaseForm({
           />
         </Field>
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-          <Field id={`${id}-amount`} label="Valor total (R$)" error={errors.amount}>
+          <Field
+            id={`${id}-amount`}
+            label={isPurchase ? 'Valor total (R$)' : 'Valor (R$)'}
+            error={errors.amount}
+          >
             <input {...input('amount')} inputMode="decimal" maxLength={16} placeholder="0,00" />
           </Field>
-          <Field id={`${id}-installments`} label="Parcelas" error={errors.installments}>
-            <input {...input('installments')} inputMode="numeric" maxLength={2} />
-            {cents !== null && validCount && count > 1 && cents >= count && (
-              <p className="text-sm text-muted">
-                {count}x de {formatBRL(installmentAmount(fromCents(cents), count, 2))}
-              </p>
-            )}
-          </Field>
-          <Field id={`${id}-date`} label="Dia da compra" error={errors.date}>
+          {isPurchase && (
+            <Field id={`${id}-installments`} label="Parcelas" error={errors.installments}>
+              <input {...input('installments')} inputMode="numeric" maxLength={2} />
+              {cents !== null && validCount && count > 1 && cents >= count && (
+                <p className="text-sm text-muted">
+                  {count}x de {formatBRL(installmentAmount(fromCents(cents), count, 2))}
+                </p>
+              )}
+            </Field>
+          )}
+          <Field id={`${id}-date`} label={isPurchase ? 'Dia da compra' : 'Dia'} error={errors.date}>
             <input {...input('date')} type="date" />
           </Field>
           <Field id={`${id}-invoice`} label={count > 1 ? 'Primeira fatura' : 'Fatura'}>
@@ -221,7 +253,11 @@ export function CardPurchaseForm({
             className="flex flex-col gap-3 rounded-xl border border-rose-dust/60 bg-rose-dust/10 p-3"
           >
             <p className="text-sm">
-              {count > 1 ? 'Excluir a compra e todas as parcelas?' : 'Excluir esta compra?'}
+              {count > 1
+                ? 'Excluir a compra e todas as parcelas?'
+                : isPurchase
+                  ? 'Excluir esta compra?'
+                  : 'Excluir este crédito?'}
             </p>
             <div className="flex justify-end gap-2">
               <button

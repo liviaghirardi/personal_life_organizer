@@ -23,6 +23,7 @@ import type {
 import type { ISODate } from '../../lib/dates'
 import { itemKeys } from '../items/hooks'
 import * as api from './api'
+import type { ImportedPurchase } from './cardImport'
 import { addMonths, type MonthKey, monthBounds, monthOf, OVERDUE_MONTHS } from './finance'
 
 export const financeKeys = {
@@ -292,6 +293,22 @@ export function useUpdateCard() {
 
 export function useDeleteCard() {
   return useFinanceMutation((id: string) => api.deleteCard(id))
+}
+
+/** Tudo o que já foi comprado nos cartões, para comparar com a fatura importada. */
+export function useCardHistory() {
+  const from = '0001-01-01'
+  return useQuery({
+    queryKey: financeKeys.cardPurchases(from),
+    queryFn: () => api.fetchCardPurchases(from),
+  })
+}
+
+export function useImportCardPurchases() {
+  return useGoalMutation(
+    (input: { cardId: string; purchases: ImportedPurchase[]; replace: string[] }) =>
+      api.importCardPurchases(input.cardId, input.purchases, input.replace),
+  )
 }
 
 export function useCreateCardPurchase() {

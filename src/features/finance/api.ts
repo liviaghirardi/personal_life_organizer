@@ -32,6 +32,7 @@ import type {
 } from '../../lib/db'
 import type { ISODate } from '../../lib/dates'
 import { supabase } from '../../lib/supabase'
+import type { ImportedPurchase } from './cardImport'
 import type { ReserveMovement } from './finance'
 
 /**
@@ -389,6 +390,21 @@ export async function fetchCardPurchases(fromInvoice: ISODate): Promise<CardPurc
 export async function createCardPurchase(values: NewCardPurchase): Promise<void> {
   const { error } = await supabase.from('card_purchases').insert(values)
   if (error) throw error
+}
+
+/** Compras da fatura, de uma vez; `replace` são as avulsas que elas cobrem. */
+export async function importCardPurchases(
+  cardId: string,
+  purchases: ImportedPurchase[],
+  replace: string[],
+): Promise<number> {
+  const { data, error } = await supabase.rpc('import_card_purchases', {
+    p_card_id: cardId,
+    p_purchases: purchases,
+    p_replace: replace,
+  })
+  if (error) throw error
+  return data
 }
 
 export async function updateCardPurchase(id: string, changes: CardPurchaseChanges): Promise<void> {

@@ -1,32 +1,22 @@
-import { FileUp } from 'lucide-react'
 import { useId, useState } from 'react'
 import { Dialog } from '../../ui/Dialog'
 import { useToast } from '../../ui/useToast'
-import { field } from '../studies/Field'
 import { AccountField } from './AccountField'
+import { ColumnFields, CsvPicker } from './CsvParts'
 import {
   buildPreview,
   type ColumnMap,
   dateRange,
-  decodeCsv,
   guessColumns,
   hasHeader,
-  MAX_CSV_BYTES,
   MAX_ROWS,
-  parseCsv,
   type PreviewRow,
+  readCsv,
 } from './csvImport'
 import { formatBRL, shortDate } from './finance'
 import { useAccountChoice, useExistingTransactions, useImportTransactions } from './hooks'
 
 type Loaded = { name: string; rows: string[][] }
-
-const COLUMNS: { key: keyof ColumnMap; label: string; optional?: boolean }[] = [
-  { key: 'date', label: 'Data' },
-  { key: 'description', label: 'Descrição' },
-  { key: 'amount', label: 'Valor' },
-  { key: 'category', label: 'Categoria', optional: true },
-]
 
 const STATUS_LABEL: Record<PreviewRow['status'], string> = {
   novo: 'Novo',
@@ -38,18 +28,6 @@ const STATUS_STYLE: Record<PreviewRow['status'], string> = {
   novo: 'bg-sage text-deep-aubergine',
   duplicado: 'bg-lilac-wash text-plum',
   invalido: 'bg-rose-dust text-deep-aubergine',
-}
-
-/** Lê o arquivo; o erro já vem na voz do LUNÉ. */
-async function readCsv(file: File): Promise<string[][]> {
-  if (file.size > MAX_CSV_BYTES)
-    throw new Error('O arquivo passa de 2 MB. Exporte um período menor.')
-  const text = decodeCsv(await file.arrayBuffer())
-  const rows = parseCsv(text)
-  if (rows.length === 0) throw new Error('O arquivo está vazio.')
-  if (Math.max(...rows.map((r) => r.length)) < 2)
-    throw new Error('Não encontramos colunas nesse arquivo. Ele é mesmo um CSV?')
-  return rows
 }
 
 /** Importar lançamentos de um extrato em CSV, com prévia antes de salvar. */
@@ -106,16 +84,9 @@ export function ImportDialog({ onClose }: { onClose: () => void }) {
     }
   }
 
-  function changeMap(key: keyof ColumnMap, value: string) {
-    setMap((m) => ({ ...m, [key]: value === '' ? null : Number(value) }))
+  function changeMap(key: keyof ColumnMap, column: number | null) {
+    setMap((m) => ({ ...m, [key]: column }))
     setPicked(new Map())
-  }
-
-  function columnLabel(col: number): string {
-    if (!loaded) return ''
-    if (header && loaded.rows[0][col]) return loaded.rows[0][col]
-    const sample = loaded.rows[header ? 1 : 0]?.[col]
-    return sample ? `Coluna ${col + 1} (ex.: ${sample.slice(0, 30)})` : `Coluna ${col + 1}`
   }
 
   async function onConfirm() {
@@ -132,8 +103,6 @@ export function ImportDialog({ onClose }: { onClose: () => void }) {
     }
   }
 
-  const width = loaded ? Math.max(...loaded.rows.map((r) => r.length)) : 0
-
   return (
     <Dialog title="Importar extrato" onClose={onClose} size="lg">
       <div className="flex flex-col gap-5">
@@ -142,26 +111,12 @@ export function ImportDialog({ onClose }: { onClose: () => void }) {
             Exporte o extrato do banco em CSV e escolha o arquivo. Nada é salvo antes da sua
             confirmação.
           </p>
-          <label
-            htmlFor={`${id}-file`}
-            className="mt-3 flex min-h-11 w-fit cursor-pointer items-center gap-2 rounded-xl border border-line px-4 text-sm font-medium hover:border-soft-lilac has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-plum"
-          >
-            <FileUp size={16} strokeWidth={1.8} aria-hidden="true" />
-            {loaded ? 'Trocar arquivo' : 'Escolher arquivo CSV'}
-            <input
-              id={`${id}-file`}
-              data-autofocus
-              type="file"
-              accept=".csv,text/csv"
-              aria-describedby={fileError ? `${id}-file-error` : undefined}
-              className="sr-only"
-              onChange={(e) => {
-                const file = e.target.files?.[0]
-                e.target.value = ''
-                void onFile(file)
-              }}
-            />
-          </label>
+          <CsvPicker
+            id={`${id}-file`}
+            chosen={loaded !== null}
+            describedBy={fileError ? `${id}-file-error` : undefined}
+            onFile={(file) => void onFile(file)}
+          />
           {loaded && (
             <p className="mt-2 text-sm text-muted">
               {loaded.name} · {total} {total === 1 ? 'linha' : 'linhas'}
@@ -182,28 +137,13 @@ export function ImportDialog({ onClose }: { onClose: () => void }) {
         {loaded && (
           <fieldset className="flex flex-col gap-3">
             <legend className="mb-1 font-display text-base font-semibold">Colunas</legend>
-            <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-              {COLUMNS.map(({ key, label, optional }) => (
-                <div key={key} className="flex flex-col gap-1.5">
-                  <label htmlFor={`${id}-${key}`} className="text-sm text-muted">
-                    {label} {optional && <span className="text-muted">(opcional)</span>}
-                  </label>
-                  <select
-                    id={`${id}-${key}`}
-                    value={map[key] ?? ''}
-                    onChange={(e) => changeMap(key, e.target.value)}
-                    className={field}
-                  >
-                    <option value="">{optional ? 'Nenhuma' : 'Escolha a coluna'}</option>
-                    {Array.from({ length: width }, (_, col) => (
-                      <option key={col} value={col}>
-                        {columnLabel(col)}
-                      </option>
-                    ))}
-                  </select>
-                </div>
-              ))}
-            </div>
+            <ColumnFields
+              id={id}
+              rows={loaded.rows}
+              header={header}
+              map={map}
+              onChange={changeMap}
+            />
             <label className="flex min-h-11 items-center gap-2 text-sm">
               <input
                 type="checkbox"

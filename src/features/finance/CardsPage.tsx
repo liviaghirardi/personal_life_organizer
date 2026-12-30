@@ -1,13 +1,16 @@
-import { ArrowLeft, Pencil, Plus } from 'lucide-react'
+import { ArrowLeft, FileUp, Pencil, Plus } from 'lucide-react'
 import { useState } from 'react'
 import { Link } from 'react-router'
 import { todayISO } from '../../lib/dates'
 import type { CardPurchase, CreditCard } from '../../lib/db'
 import { BillList } from './BillList'
+import { CardImportDialog } from './CardImportDialog'
 import { CardForm } from './CardForm'
 import { CardPurchaseForm } from './CardPurchaseForm'
 import {
   billsOfMonth,
+  CARD_ENTRY_LABELS,
+  type CardEntryKind,
   financeCategories,
   formatBRL,
   invoiceItems,
@@ -33,6 +36,7 @@ const cardBox = 'rounded-card border border-line bg-surface p-5'
 
 type Dialog =
   | { kind: 'card'; card?: CreditCard }
+  | { kind: 'import'; cardId: string }
   | { kind: 'purchase'; purchase?: CardPurchase; cardId?: string }
 
 /** Cartões: a fatura do mês e as compras de cada um. */
@@ -176,7 +180,11 @@ export function CardsPage() {
                 <ul>
                   {items.map(({ purchase: p, number, amount }) => {
                     const part =
-                      p.installments > 1 ? `parcela ${number} de ${p.installments}` : null
+                      p.kind !== 'compra'
+                        ? CARD_ENTRY_LABELS[p.kind as CardEntryKind]
+                        : p.installments > 1
+                          ? `parcela ${number} de ${p.installments}`
+                          : null
                     return (
                       <li key={p.id} className="border-b border-line-soft last:border-b-0">
                         <button
@@ -190,7 +198,11 @@ export function CardsPage() {
                               {p.description}
                             </span>
                             <span className="block text-sm text-muted">
-                              {[p.category ?? 'Sem categoria', shortDate(p.purchased_on), part]
+                              {[
+                                p.category ?? (p.kind === 'compra' ? 'Sem categoria' : null),
+                                shortDate(p.purchased_on),
+                                part,
+                              ]
                                 .filter(Boolean)
                                 .join(' · ')}
                             </span>
@@ -202,14 +214,25 @@ export function CardsPage() {
                   })}
                 </ul>
               )}
-              <button
-                type="button"
-                onClick={() => setDialog({ kind: 'purchase', cardId: c.id })}
-                aria-label={`Registrar compra em ${c.name}`}
-                className="mt-3 min-h-11 rounded-xl border border-line px-4 text-sm text-plum hover:border-soft-lilac"
-              >
-                Registrar compra
-              </button>
+              <div className="mt-3 flex flex-wrap gap-2">
+                <button
+                  type="button"
+                  onClick={() => setDialog({ kind: 'purchase', cardId: c.id })}
+                  aria-label={`Registrar compra em ${c.name}`}
+                  className="min-h-11 rounded-xl border border-line px-4 text-sm text-plum hover:border-soft-lilac"
+                >
+                  Registrar compra
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setDialog({ kind: 'import', cardId: c.id })}
+                  aria-label={`Importar fatura de ${c.name}`}
+                  className="flex min-h-11 items-center gap-2 rounded-xl border border-line px-4 text-sm text-plum hover:border-soft-lilac"
+                >
+                  <FileUp size={16} strokeWidth={1.8} aria-hidden="true" />
+                  Importar fatura
+                </button>
+              </div>
             </section>
           )
         })
@@ -221,6 +244,14 @@ export function CardsPage() {
           dueDay={dialog.card ? (billOf(dialog.card.id)?.due_day ?? null) : null}
           nextDue={(day) => nextInvoiceDue(day, today, billOf(dialog.card!.id), paid, bought)}
           today={today}
+          onClose={close}
+        />
+      )}
+      {dialog?.kind === 'import' && (
+        <CardImportDialog
+          card={list.find((c) => c.id === dialog.cardId)!}
+          today={today}
+          onImported={setMonth}
           onClose={close}
         />
       )}

@@ -534,6 +534,7 @@ describe('cartão de crédito', () => {
     id: `c${++seq}`,
     user_id: 'u',
     card_id: 'k1',
+    kind: 'compra',
     description: 'Fone',
     category: 'Compras',
     amount: 100,
@@ -547,6 +548,15 @@ describe('cartão de crédito', () => {
   })
   const invoiceBill = (o: Partial<RecurringBillWithItem> = {}) =>
     bill({ id: 'f1', name: 'Fatura Roxo', amount: 0, card_id: 'k1', ...o })
+
+  it('créditos abatem a fatura; coberta por eles, não há o que pagar', () => {
+    const credit = (amount: number) => buy({ kind: 'estorno', amount })
+    expect(invoiceTotal([buy(), credit(-30.5)], 'k1', '2027-01')).toBe(69.5)
+    const due = (list: CardPurchase[]) =>
+      billsOfMonth([invoiceBill()], [], '2027-01', '2026-12-20', [], list)
+    expect(due([buy(), credit(-30.5)]).map((b) => b.amount)).toEqual([69.5])
+    expect(due([buy(), credit(-120)])).toEqual([])
+  })
 
   it('acha a fatura pelo fechamento e pelo vencimento', () => {
     // Fecha 3, vence 10: mesmo mês.

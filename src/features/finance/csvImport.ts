@@ -85,6 +85,17 @@ export function parseCsv(text: string, delimiter = detectDelimiter(text)): strin
   return rows.map((r) => r.map((v) => v.trim())).filter((r) => r.some((v) => v !== ''))
 }
 
+/** Lê o arquivo escolhido; o erro já vem na voz do LUNÉ. */
+export async function readCsv(file: File): Promise<string[][]> {
+  if (file.size > MAX_CSV_BYTES)
+    throw new Error('O arquivo passa de 2 MB. Exporte um período menor.')
+  const rows = parseCsv(decodeCsv(await file.arrayBuffer()))
+  if (rows.length === 0) throw new Error('O arquivo está vazio.')
+  if (Math.max(...rows.map((r) => r.length)) < 2)
+    throw new Error('Não encontramos colunas nesse arquivo. Ele é mesmo um CSV?')
+  return rows
+}
+
 // ------------------------------------------------------------------- valores
 
 /** Data do extrato: 05/12/2026, 05/12/26, 5-12-2026 ou 2026-12-05. */
@@ -150,7 +161,8 @@ export type ColumnMap = {
   category: number | null
 }
 
-const norm = (s: string) =>
+/** Sem acentos nem maiúsculas, para comparar textos. */
+export const norm = (s: string) =>
   s
     .normalize('NFD')
     .replace(/[\u0300-\u036f]/g, '')

@@ -178,6 +178,15 @@ export function nextDueDate(dueDay: number, today: ISODate): ISODate {
 
 export const MAX_INSTALLMENTS = 60
 
+/** O que entra numa fatura: compras, e créditos que abatem (valor negativo). */
+export type CardEntryKind = 'compra' | 'estorno' | 'cashback' | 'credito'
+export const CARD_ENTRY_LABELS: Record<CardEntryKind, string> = {
+  compra: 'Compra',
+  estorno: 'Estorno',
+  cashback: 'Cashback',
+  credito: 'Outro crédito',
+}
+
 /** Dia do mês digitado, de 1 a 31. */
 export function parseMonthDay(text: string): number | null {
   const n = Number(text.trim())
@@ -307,8 +316,8 @@ function dueBetween(
       const amount = bill.card_id
         ? invoiceTotal(purchases, bill.card_id, monthOf(dueOn))
         : bill.amount
-      // Fatura sem compras não tem o que pagar.
-      if (amount === 0 && !payment) continue
+      // Fatura sem compras, ou coberta pelos créditos, não tem o que pagar.
+      if (amount <= 0 && !payment) continue
       const status: BillStatus = payment
         ? 'paga'
         : dueOn < today
