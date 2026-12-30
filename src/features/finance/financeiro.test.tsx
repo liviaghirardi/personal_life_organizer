@@ -5,9 +5,14 @@ import { renderApp } from '../../test/renderApp'
 import * as inboxApi from '../inbox/api'
 import * as itemsApi from '../items/api'
 import * as api from './api'
+import { readStatementPdf } from './statementPdf'
 
 vi.mock('./api')
 vi.mock('../items/api')
+vi.mock('./statementPdf', async (original) => ({
+  ...(await original<typeof import('./statementPdf')>()),
+  readStatementPdf: vi.fn(),
+}))
 vi.mock('../inbox/api')
 const mocked = vi.mocked(api)
 
@@ -32,6 +37,7 @@ function tx(overrides: Partial<Transaction> = {}): Transaction {
     pot_id: null,
     bill_id: null,
     bill_due_on: null,
+    external_id: null,
     created_at: '2026-12-01T00:00:00Z',
     updated_at: '2026-12-01T00:00:00Z',
     ...overrides,
@@ -620,26 +626,28 @@ describe('Financeiro', () => {
   describe('importar extrato', () => {
     const csv = (text: string, name = 'extrato.csv') => new File([text], name, { type: 'text/csv' })
 
+    const FILE = 'Escolher arquivo CSV ou PDF'
+
     async function openImport() {
       const user = userEvent.setup()
       renderApp('/financeiro')
-      await user.click(await screen.findByRole('button', { name: 'Importar CSV' }))
+      await user.click(await screen.findByRole('button', { name: 'Importar extrato' }))
       return { user, dialog: screen.getByRole('dialog', { name: 'Importar extrato' }) }
     }
 
     it('mapeia as colunas, mostra a prévia e ignora o que já está registrado', async () => {
       mocked.fetchTransactions.mockImplementation((from) =>
         Promise.resolve(
-          from === '2026-12-05'
+          from === '2026-11-30'
             ? [tx({ description: 'Mercado', amount: 120.5, occurred_on: '2026-12-05' })]
             : [],
         ),
       )
-      mocked.createTransactions.mockResolvedValue(2)
+      mocked.importStatement.mockResolvedValue()
       const { user, dialog } = await openImport()
 
       await user.upload(
-        within(dialog).getByLabelText('Escolher arquivo CSV'),
+        within(dialog).getByLabelText(FILE),
         csv(
           'Data;Histórico;Valor\n05/12/2026;Mercado;-120,50\n06/12/2026;Salário;3.000,00\n07/12/2026;Uber;-23,40\nxx;Ruim;1',
         ),
@@ -652,7 +660,7 @@ describe('Financeiro', () => {
       expect(
         await within(dialog).findByText(/2 novos · 1 já registrado · 1 com problema/),
       ).toBeInTheDocument()
-      expect(mocked.fetchTransactions).toHaveBeenCalledWith('2026-12-05', '2026-12-07')
+      expect(mocked.fetchTransactions).toHaveBeenCalledWith('2026-11-30', '2026-12-12')
       expect(within(dialog).getByText('Linha 5: Data não reconhecida')).toBeInTheDocument()
       const duplicate = within(dialog).getByRole('checkbox', {
         name: 'Importar Mercado, R$ 120,50 em 05/12',
@@ -661,22 +669,23 @@ describe('Financeiro', () => {
 
       await user.click(within(dialog).getByRole('button', { name: 'Importar 2 lançamentos' }))
       await waitFor(() =>
-        expect(mocked.createTransactions).toHaveBeenCalledWith([
-          {
-            kind: 'entrada',
-            amount: 3000,
-            description: 'Salário',
-            category: null,
-            occurred_on: '2026-12-06',
-          },
-          {
-            kind: 'saida',
-            amount: 23.4,
-            description: 'Uber',
-            category: null,
-            occurred_on: '2026-12-07',
-          },
-        ]),
+        expect(mocked.importStatement).toHaveBeenCalledWith(
+          null,
+          [
+            {
+              type: 'lancamento',
+              kind: 'entrada',
+              amount: 3000,
+              description: 'Salário',
+              category: null,
+              occurred_on: '2026-12-06',
+              notes: null,
+              external_id: null,
+            },
+            expect.objectContaining({ kind: 'saida', amount: 23.4, description: 'Uber' }),
+          ],
+          [],
+        ),
       )
       expect(await screen.findByText('2 lançamentos importados.')).toBeInTheDocument()
       expect(screen.queryByRole('dialog', { name: 'Importar extrato' })).not.toBeInTheDocument()
@@ -686,14 +695,11 @@ describe('Financeiro', () => {
       mocked.fetchTransactions.mockResolvedValue([
         tx({ description: 'Livraria', amount: 50, occurred_on: '2026-12-10', kind: 'entrada' }),
       ])
-      mocked.createTransactions.mockResolvedValue(1)
+      mocked.importStatement.mockResolvedValue()
       const { user, dialog } = await openImport()
 
       // Fatura sem cabeçalho e com gastos positivos.
-      await user.upload(
-        within(dialog).getByLabelText('Escolher arquivo CSV'),
-        csv('10/12/2026,Livraria,50.00,Lazer'),
-      )
+      await user.upload(within(dialog).getByLabelText(FILE), csv('10/12/2026,Livraria,50.00,Lazer'))
       await within(dialog).findByText(/1 linha/)
       expect(within(dialog).getByLabelText('A primeira linha é o cabeçalho')).not.toBeChecked()
       await user.selectOptions(within(dialog).getByLabelText(/Categoria/), 'Coluna 4 (ex.: Lazer)')
@@ -707,9 +713,11 @@ describe('Financeiro', () => {
       expect(await within(dialog).findByText(/1 novo · 0 já registrados/)).toBeInTheDocument()
       await user.click(within(dialog).getByRole('button', { name: 'Importar 1 lançamento' }))
       await waitFor(() =>
-        expect(mocked.createTransactions).toHaveBeenCalledWith([
-          expect.objectContaining({ kind: 'saida', amount: 50, category: 'Lazer' }),
-        ]),
+        expect(mocked.importStatement).toHaveBeenCalledWith(
+          null,
+          [expect.objectContaining({ kind: 'saida', amount: 50, category: 'Lazer' })],
+          [],
+        ),
       )
     })
 
@@ -717,10 +725,10 @@ describe('Financeiro', () => {
       mocked.fetchTransactions.mockResolvedValue([
         tx({ description: 'Café', amount: 8, occurred_on: '2026-12-06' }),
       ])
-      mocked.createTransactions.mockResolvedValue(1)
+      mocked.importStatement.mockResolvedValue()
       const { user, dialog } = await openImport()
       await user.upload(
-        within(dialog).getByLabelText('Escolher arquivo CSV'),
+        within(dialog).getByLabelText(FILE),
         csv('Data;Descrição;Valor\n06/12/2026;Café;-8,00'),
       )
       const box = await within(dialog).findByRole('checkbox', {
@@ -729,24 +737,124 @@ describe('Financeiro', () => {
       expect(within(dialog).getByRole('button', { name: 'Importar 0 lançamentos' })).toBeDisabled()
       await user.click(box)
       await user.click(within(dialog).getByRole('button', { name: 'Importar 1 lançamento' }))
-      await waitFor(() => expect(mocked.createTransactions).toHaveBeenCalledTimes(1))
+      await waitFor(() => expect(mocked.importStatement).toHaveBeenCalledTimes(1))
     })
 
     it('avisa quando o arquivo não serve e quando a importação falha', async () => {
-      mocked.createTransactions.mockRejectedValue(new Error('rede'))
+      mocked.importStatement.mockRejectedValue(new Error('rede'))
       const { user, dialog } = await openImport()
 
-      await user.upload(within(dialog).getByLabelText('Escolher arquivo CSV'), csv(''))
+      await user.upload(within(dialog).getByLabelText(FILE), csv(''))
       expect(await within(dialog).findByRole('alert')).toHaveTextContent('O arquivo está vazio.')
 
       await user.upload(
-        within(dialog).getByLabelText('Escolher arquivo CSV'),
+        within(dialog).getByLabelText(FILE),
         csv('Data;Descrição;Valor\n06/12/2026;Café;-8,00'),
       )
       await user.click(await within(dialog).findByRole('button', { name: 'Importar 1 lançamento' }))
       expect(await within(dialog).findByRole('alert')).toHaveTextContent(
         'Não deu para importar agora. Nada foi salvo; tente de novo.',
       )
+    })
+
+    it('mostra o que cada linha vira, corrige o que já estava e deixa escolher', async () => {
+      const bank = { user_id: 'u', starting_amount: 0, starting_on: '2026-12-01' }
+      const stamps = { created_at: '2026-12-01T00:00:00Z', updated_at: '2026-12-01T00:00:00Z' }
+      mocked.fetchAccounts.mockResolvedValue([
+        { ...bank, ...stamps, id: 'mp', name: 'Mercado Pago', is_default: true },
+        { ...bank, ...stamps, id: 'nu', name: 'Nubank', is_default: false },
+      ])
+      mocked.fetchPots.mockResolvedValue([
+        { ...stamps, id: 'p1', user_id: 'u', name: 'Viagem', starting_amount: 100, position: 0 },
+      ])
+      mocked.fetchBills.mockResolvedValue([
+        bill({ id: 'fn', name: 'Fatura Nubank', card_id: 'c1', due_day: 18, category: null }),
+      ])
+      const wrong = tx({
+        amount: 300,
+        description: 'Pagamento de fatura',
+        occurred_on: '2026-12-09',
+      })
+      mocked.fetchTransactions.mockResolvedValue([wrong])
+      mocked.importStatement.mockResolvedValue()
+      const { user, dialog } = await openImport()
+      await user.upload(
+        within(dialog).getByLabelText(FILE),
+        csv(
+          'Data,Valor,Identificador,Descrição\n09/12/2026,-300.00,op1,Pagamento de fatura\n10/12/2026,-50.00,op2,Dinheiro reservado Viagem\n11/12/2026,-70.00,op3,Pix enviado Lívia Exemplo',
+          'NU_123.csv',
+        ),
+      )
+      expect(await within(dialog).findByLabelText('Conta deste extrato')).toHaveDisplayValue(
+        'Nubank',
+      )
+      expect(within(dialog).getByLabelText('Seu nome no extrato')).toHaveValue('Lívia Exemplo')
+      expect(
+        await within(dialog).findByText(/1 para corrigir · 1 esperando sua escolha/),
+      ).toBeInTheDocument()
+      expect(
+        within(dialog).getByLabelText('Fatura de Pagamento de fatura, 09/12'),
+      ).toHaveDisplayValue('Fatura Nubank · dezembro de 2026')
+      expect(within(dialog).getByText('Viagem: de R$ 100,00 para R$ 150,00')).toBeInTheDocument()
+
+      const own = within(dialog).getByRole('checkbox', { name: /Importar Pix enviado/ })
+      expect(own).toBeDisabled()
+      expect(within(dialog).getByText('Escolha a outra conta.')).toBeInTheDocument()
+      await user.selectOptions(
+        within(dialog).getByLabelText('Outra conta de Pix enviado Lívia Exemplo, 11/12'),
+        'Mercado Pago',
+      )
+      expect(own).toBeChecked()
+
+      await user.selectOptions(
+        within(dialog).getByLabelText('Tipo de Dinheiro reservado Viagem, 10/12'),
+        'Saída',
+      )
+      expect(within(dialog).queryByText(/Viagem: de/)).not.toBeInTheDocument()
+
+      await user.click(within(dialog).getByRole('button', { name: 'Importar 3 lançamentos' }))
+      await waitFor(() =>
+        expect(mocked.importStatement).toHaveBeenCalledWith(
+          'nu',
+          [
+            expect.objectContaining({
+              type: 'fatura',
+              external_id: 'op1',
+              bill_id: 'fn',
+              bill_due_on: '2026-12-18',
+            }),
+            expect.objectContaining({ type: 'lancamento', external_id: 'op2' }),
+            expect.objectContaining({ type: 'transferencia', other_account_id: 'mp' }),
+          ],
+          [wrong.id],
+        ),
+      )
+    })
+
+    it('lê o PDF, já com o nome e a conta', async () => {
+      vi.mocked(readStatementPdf).mockResolvedValueOnce({
+        holder: 'Luna Exemplo da Silva',
+        rows: [
+          ['Data', 'Descrição', 'Identificador', 'Valor', 'Saldo'],
+          ['05-12-2026', 'Pagamento Mercado', '111', 'R$ -28,00', 'R$ 2,00'],
+        ],
+      })
+      const { user, dialog } = await openImport()
+      await user.upload(
+        within(dialog).getByLabelText(FILE),
+        new File(['%PDF'], 'extrato.pdf', { type: 'application/pdf' }),
+      )
+      expect(
+        await within(dialog).findByRole('button', { name: 'Importar 1 lançamento' }),
+      ).toBeEnabled()
+      expect(within(dialog).queryByRole('group', { name: 'Colunas' })).not.toBeInTheDocument()
+
+      vi.mocked(readStatementPdf).mockRejectedValueOnce(new Error('Este PDF tem senha.'))
+      await user.upload(
+        within(dialog).getByLabelText('Trocar arquivo'),
+        new File(['%PDF'], 'extrato.pdf', { type: 'application/pdf' }),
+      )
+      expect(await within(dialog).findByRole('alert')).toHaveTextContent('Este PDF tem senha.')
     })
   })
 })

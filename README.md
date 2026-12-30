@@ -54,7 +54,7 @@ No celular, a navegação vai para a barra inferior, e o LUNÉ pode ser instalad
 | **Visão geral**         | Prioridades do dia, progresso da semana e o que ficou para trás                                                        |
 | **Agenda e rotina**     | Itens com repetição, hábitos com sequência, lembretes e Google Agenda nos dois sentidos                                |
 | **Estudos e carreira**  | Caderno com comandos "/", notas e médias, concursos com revisão espaçada (1, 7 e 30 dias) e cronograma que se reajusta |
-| **Financeiro**          | Contas, cartões com parcelas, orçamento, cofrinhos, metas e importação de extrato CSV                                  |
+| **Financeiro**          | Contas, cartões com parcelas, orçamento, cofrinhos, metas e importação de extrato CSV ou PDF                           |
 | **Saúde e autocuidado** | Refeições, água, treinos, consultas e skincare com validade dos produtos                                               |
 | **Projetos pessoais**   | Quadro de ideias a concluídos, com tarefas que vão para a agenda                                                       |
 | **Biblioteca**          | Leitura atual, progresso e avaliações                                                                                  |

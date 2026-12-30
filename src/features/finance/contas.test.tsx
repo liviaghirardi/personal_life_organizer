@@ -29,6 +29,7 @@ const tx = (overrides: Partial<Transaction> = {}): Transaction => ({
   pot_id: null,
   bill_id: null,
   bill_due_on: null,
+  external_id: null,
   created_at: '2026-12-01T00:00:00Z',
   updated_at: '2026-12-01T00:00:00Z',
   ...overrides,

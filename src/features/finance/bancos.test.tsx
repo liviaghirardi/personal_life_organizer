@@ -29,6 +29,7 @@ const tx = (overrides: Partial<Transaction> = {}): Transaction => ({
   pot_id: null,
   bill_id: null,
   bill_due_on: null,
+  external_id: null,
   created_at: '2026-12-01T00:00:00Z',
   updated_at: '2026-12-01T00:00:00Z',
   ...overrides,
@@ -61,6 +62,8 @@ const transfer: AccountTransfer = {
   user_id: 'u',
   from_account_id: 'a1',
   to_account_id: null,
+  from_external_id: null,
+  to_external_id: null,
   amount: 40,
   occurred_on: '2026-12-10',
   notes: null,
@@ -181,10 +184,10 @@ describe('Contas bancárias', () => {
     mocked.deleteTransfer.mockResolvedValue()
     renderApp('/financeiro/bancos')
     await user.click(
-      await screen.findByRole('button', { name: /De Banco para Conta excluída, R\$ 40,00/ }),
+      await screen.findByRole('button', { name: /De Banco para Conta fora do LUNÉ, R\$ 40,00/ }),
     )
     const dialog = screen.getByRole('dialog', { name: 'Editar transferência' })
-    expect(within(dialog).getByLabelText('Entra em')).toHaveDisplayValue('Conta excluída')
+    expect(within(dialog).getByLabelText('Entra em')).toHaveDisplayValue('Conta fora do LUNÉ')
     await user.click(within(dialog).getByRole('button', { name: 'Excluir' }))
     await user.click(within(dialog).getByRole('button', { name: 'Excluir' }))
     await waitFor(() => expect(mocked.deleteTransfer).toHaveBeenCalledWith('x1'))

@@ -43,8 +43,8 @@ export default defineConfig({
         // Recebe as notificações (public/push-sw.js).
         importScripts: ['push-sw.js'],
         globPatterns: ['**/*.{js,css,html,svg,png,woff2}'],
-        // Letras raras: baixadas só se aparecerem.
-        globIgnores: ['**/*latin-ext*'],
+        // Letras raras e o leitor de PDF: baixados só se forem usados.
+        globIgnores: ['**/*latin-ext*', '**/leitor-pdf-*'],
       },
     }),
   ],
@@ -64,6 +64,7 @@ export default defineConfig({
               name: 'bibliotecas',
               test: /node_modules[\\/](react|react-dom|scheduler|react-router|@tanstack|@supabase)[\\/]/,
             },
+            { name: 'leitor-pdf', test: /node_modules[\\/]pdfjs-dist[\\/].*pdf\.mjs/ },
           ],
         },
       },

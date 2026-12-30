@@ -63,7 +63,7 @@ export function TransferForm({
   })
   const options = (original: string | null | undefined) => (
     <>
-      {transfer && original === null && <option value="">Conta excluída</option>}
+      {transfer && original === null && <option value="">Conta fora do LUNÉ</option>}
       {accounts.map((a) => (
         <option key={a.id} value={a.id}>
           {a.name}

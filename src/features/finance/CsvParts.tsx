@@ -7,11 +7,14 @@ export function CsvPicker({
   id,
   chosen,
   describedBy,
+  pdf = false,
   onFile,
 }: {
   id: string
   chosen: boolean
   describedBy?: string
+  /** Aceita também PDF. */
+  pdf?: boolean
   onFile: (file: File | undefined) => void
 }) {
   return (
@@ -20,12 +23,12 @@ export function CsvPicker({
       className="mt-3 flex min-h-11 w-fit cursor-pointer items-center gap-2 rounded-xl border border-line px-4 text-sm font-medium hover:border-soft-lilac has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-plum"
     >
       <FileUp size={16} strokeWidth={1.8} aria-hidden="true" />
-      {chosen ? 'Trocar arquivo' : 'Escolher arquivo CSV'}
+      {chosen ? 'Trocar arquivo' : pdf ? 'Escolher arquivo CSV ou PDF' : 'Escolher arquivo CSV'}
       <input
         id={id}
         data-autofocus
         type="file"
-        accept=".csv,text/csv"
+        accept={pdf ? '.csv,text/csv,.pdf,application/pdf' : '.csv,text/csv'}
         aria-describedby={describedBy}
         className="sr-only"
         onChange={(e) => {
