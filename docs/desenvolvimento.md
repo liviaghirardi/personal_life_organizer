@@ -51,6 +51,19 @@ As imagens de `docs/imagens/` são do app de verdade, com dados fictícios (`e2e
 npm run prints
 ```
 
+### Marca
+
+Os arquivos do logotipo ficam em `public/brand/`, prontos para usar fora do app:
+
+| Arquivo                         | Quando usar                     |
+| ------------------------------- | ------------------------------- |
+| `lune-horizontal-plum.svg`      | Símbolo e nome, em fundo claro  |
+| `lune-horizontal-porcelain.svg` | Símbolo e nome, em fundo escuro |
+| `lune-simbolo-plum.svg`         | Só o símbolo, em fundo claro    |
+| `lune-simbolo-porcelain.svg`    | Só o símbolo, em fundo escuro   |
+
+O nome está em curvas (Cormorant Garamond 600), então aparece igual sem a fonte instalada. Dentro do app, use `src/ui/Logo.tsx`, que tem o mesmo desenho em duas cores. O favicon e os ícones saem de `public/favicon.svg` com `npm run icons`.
+
 ### Desempenho
 
 - **Cada tela é baixada só quando é aberta.** Uma tela nova entra em `src/app/routes.tsx` com `lazyPage`; só o login, a Visão geral e o menu Mais vêm no pacote inicial. Depois da primeira visita, o service worker guarda todas para uso sem internet.

@@ -43,8 +43,8 @@ export default defineConfig({
         // Recebe as notificações (public/push-sw.js).
         importScripts: ['push-sw.js'],
         globPatterns: ['**/*.{js,css,html,svg,png,woff2}'],
-        // Letras raras e o leitor de PDF: baixados só se forem usados.
-        globIgnores: ['**/*latin-ext*', '**/leitor-pdf-*'],
+        // Letras raras, leitor de PDF e arquivos da marca: baixados só se forem usados.
+        globIgnores: ['**/*latin-ext*', '**/leitor-pdf-*', 'brand/**'],
       },
     }),
   ],
