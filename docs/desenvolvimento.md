@@ -78,6 +78,12 @@ Os arquivos do logotipo ficam em `public/brand/`, prontos para usar fora do app:
 
 O nome está em curvas (Cormorant Garamond 600), então aparece igual sem a fonte instalada. Dentro do app, use `src/ui/Logo.tsx`, que tem o mesmo desenho em duas cores. O favicon e os ícones saem de `public/favicon.svg` com `npm run icons`.
 
+### Issues, PRs e quadro
+
+Os modelos de issue (funcionalidade e bug) ficam em `.github/ISSUE_TEMPLATE`, e o de PR, com a checklist, em `.github/pull_request_template.md`. O [quadro](https://github.com/users/liviaghirardi/projects/5) tem as colunas Backlog, A fazer, Fazendo, Em revisão e Feito.
+
+Para renomear uma coluna pela API, envie o `id` de cada opção: sem ele, o GitHub cria opções novas e os cartões perdem a situação.
+
 ### Desempenho
 
 - **Cada tela é baixada só quando é aberta.** Uma tela nova entra em `src/app/routes.tsx` com `lazyPage`; só o login, a Visão geral e o menu Mais vêm no pacote inicial. Depois da primeira visita, o service worker guarda todas para uso sem internet.
