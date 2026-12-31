@@ -2,13 +2,14 @@ import { ChevronLeft, ChevronRight, Star as StarIcon } from 'lucide-react'
 import { useState } from 'react'
 import { Link, useSearchParams } from 'react-router'
 import { todayISO } from '../../lib/dates'
+import { Button } from '../../ui/Button'
+import { Card } from '../../ui/Card'
 import { shortDate } from '../career/feedbacks'
 import { addMonths, monthLabel } from '../finance/finance'
 import { parseMonth } from '../goals/goals'
 import { type Star, starCounts } from './achievements'
 import { useMonthStars } from './hooks'
 
-const card = 'rounded-card border border-line bg-surface p-5'
 const arrow =
   'flex size-11 items-center justify-center rounded-xl text-muted hover:bg-lavender-mist disabled:opacity-40'
 
@@ -78,16 +79,12 @@ export function AchievementsPage() {
       </div>
 
       {isError ? (
-        <div className={card}>
+        <Card>
           <p>Não deu para carregar suas conquistas agora.</p>
-          <button
-            type="button"
-            onClick={retry}
-            className="mt-3 min-h-11 rounded-xl border border-line px-4 text-sm hover:border-soft-lilac"
-          >
+          <Button onClick={retry} variant="secondary" className="mt-3">
             Tentar de novo
-          </button>
-        </div>
+          </Button>
+        </Card>
       ) : !stars ? (
         <p role="status" className="text-muted">
           Juntando suas estrelas…
@@ -136,7 +133,7 @@ function Summary({ stars, isCurrent }: { stars: Star[]; isCurrent: boolean }) {
 
 function Wall({ stars }: { stars: Star[] }) {
   return (
-    <section aria-labelledby="mural-titulo" className={card}>
+    <Card aria-labelledby="mural-titulo" as="section">
       <div className="flex flex-wrap items-baseline justify-between gap-x-3">
         <h2 id="mural-titulo" className="font-display text-base font-semibold">
           Mural de conquistas
@@ -159,6 +156,6 @@ function Wall({ stars }: { stars: Star[] }) {
           </li>
         ))}
       </ul>
-    </section>
+    </Card>
   )
 }

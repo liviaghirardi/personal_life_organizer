@@ -3,8 +3,9 @@ import { useState } from 'react'
 import type { ISODate } from '../../lib/dates'
 import type { CareerCourse } from '../../lib/db'
 import { openInNewTab } from '../../lib/openInNewTab'
+import { Button } from '../../ui/Button'
+import { ProgressBar } from '../../ui/ProgressBar'
 import { useToast } from '../../ui/useToast'
-import { ProgressBar } from '../studies/ProgressBar'
 import { certificateUrl } from './api'
 import { CourseForm } from './CourseForm'
 import { isDone, sortCourses } from './courses'
@@ -57,13 +58,9 @@ export function CoursesSection({ today }: { today: ISODate }) {
       {courses.isError ? (
         <div className="mt-3 text-sm">
           <p>Não deu para carregar seus cursos agora.</p>
-          <button
-            type="button"
-            onClick={() => void courses.refetch()}
-            className="mt-3 min-h-11 rounded-xl border border-line px-4 hover:border-soft-lilac"
-          >
+          <Button onClick={() => void courses.refetch()} variant="secondary" className="mt-3">
             Tentar de novo
-          </button>
+          </Button>
         </div>
       ) : courses.isPending ? (
         <p className="mt-3 text-muted">Carregando…</p>
@@ -73,13 +70,13 @@ export function CoursesSection({ today }: { today: ISODate }) {
             Guarde os cursos que contam para sua carreira, com o certificado junto. Quando precisar,
             exporte a lista pronta para o currículo.
           </p>
-          <button
-            type="button"
+          <Button
             onClick={() => setOpen({ kind: 'form' })}
-            className="mt-3 min-h-11 rounded-xl border border-line px-4 text-plum hover:border-soft-lilac"
+            variant="secondary"
+            className="mt-3 text-plum"
           >
             Cadastrar o primeiro
-          </button>
+          </Button>
         </div>
       ) : (
         <ul className="mt-2">

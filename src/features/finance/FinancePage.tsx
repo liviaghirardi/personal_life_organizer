@@ -10,6 +10,9 @@ import type {
   SavingsPot,
   Transaction,
 } from '../../lib/db'
+import { type BadgeTone, Badge } from '../../ui/Badge'
+import { Button } from '../../ui/Button'
+import { Card } from '../../ui/Card'
 import { AccountsSection } from './AccountsSection'
 import { BillForm } from './BillForm'
 import { BillList } from './BillList'
@@ -64,7 +67,6 @@ import { SpendingSection } from './SpendingSection'
 import { WishlistSection } from './WishlistSection'
 import { TransactionForm } from './TransactionForm'
 
-const card = 'rounded-card border border-line bg-surface'
 const actionButton =
   'flex min-h-11 items-center gap-2 rounded-xl border border-line bg-surface px-4 text-sm font-medium hover:border-soft-lilac'
 
@@ -75,9 +77,9 @@ const BUDGET_BAR: Record<BudgetLevel, string> = {
   acima: 'bg-danger',
 }
 
-const BUDGET_PILL: Record<Exclude<BudgetLevel, 'ok'>, { label: string; style: string }> = {
-  perto: { label: 'Perto do limite', style: 'bg-butter text-deep-aubergine' },
-  acima: { label: 'Acima do limite', style: 'bg-rose-dust text-deep-aubergine' },
+const BUDGET_PILL: Record<Exclude<BudgetLevel, 'ok'>, { label: string; tone: BadgeTone }> = {
+  perto: { label: 'Perto do limite', tone: 'butter' },
+  acima: { label: 'Acima do limite', tone: 'rose' },
 }
 
 const VIEWS = [
@@ -192,14 +194,10 @@ export function FinancePage() {
             <Receipt size={16} strokeWidth={1.8} aria-hidden="true" />
             Conta fixa
           </button>
-          <button
-            type="button"
-            onClick={() => setDialog({ kind: 'transaction' })}
-            className="flex min-h-11 items-center gap-2 rounded-xl bg-plum px-4 text-sm font-medium text-on-accent hover:bg-deep-aubergine"
-          >
+          <Button onClick={() => setDialog({ kind: 'transaction' })}>
             <Plus size={16} strokeWidth={2} aria-hidden="true" />
             Lançamento
-          </button>
+          </Button>
         </div>
       </header>
 
@@ -220,18 +218,18 @@ export function FinancePage() {
       </div>
 
       {failed ? (
-        <div className={`${card} p-5`}>
+        <Card>
           <p>Não deu para carregar suas finanças agora.</p>
-          <button
-            type="button"
+          <Button
             onClick={() => {
               for (const q of queries) if (q.isError) void q.refetch()
             }}
-            className="mt-3 min-h-11 rounded-xl border border-line px-4 text-sm hover:border-soft-lilac"
+            variant="secondary"
+            className="mt-3"
           >
             Tentar de novo
-          </button>
-        </div>
+          </Button>
+        </Card>
       ) : loading ? (
         <p className="text-muted">Carregando…</p>
       ) : plansView ? (
@@ -391,7 +389,7 @@ function BillsSection({
   const paidCount = bills.filter((b) => b.payment).length
 
   return (
-    <section aria-labelledby="contas-titulo" className={`${card} p-5`}>
+    <Card aria-labelledby="contas-titulo" as="section">
       <div className="flex flex-wrap items-center justify-between gap-x-3">
         <h2 id="contas-titulo" className="font-display text-base font-semibold">
           Contas do mês
@@ -433,18 +431,14 @@ function BillsSection({
                 Cadastre as contas que se repetem, como mensalidade, celular ou aluguel. O LUNÉ
                 coloca cada uma na agenda e lembra antes de vencer.
               </p>
-              <button
-                type="button"
-                onClick={onNew}
-                className="mt-3 min-h-11 rounded-xl border border-line px-4 text-plum hover:border-soft-lilac"
-              >
+              <Button onClick={onNew} variant="secondary" className="mt-3 text-plum">
                 Cadastrar conta fixa
-              </button>
+              </Button>
             </>
           )}
         </div>
       )}
-    </section>
+    </Card>
   )
 }
 
@@ -460,7 +454,7 @@ function BudgetsSection({
   onNew: () => void
 }) {
   return (
-    <section aria-labelledby="orcamento-titulo" className={`${card} p-5`}>
+    <Card aria-labelledby="orcamento-titulo" as="section">
       <div className="flex items-center justify-between gap-3">
         <h2 id="orcamento-titulo" className="font-display text-base font-semibold">
           Orçamento do mês
@@ -484,13 +478,9 @@ function BudgetsSection({
               ? `Sem orçamento para ${filterLabel}.`
               : 'Defina quanto quer gastar por mês em cada categoria, como alimentação ou lazer. O LUNÉ mostra quanto já foi e avisa quando estiver perto do limite.'}
           </p>
-          <button
-            type="button"
-            onClick={onNew}
-            className="mt-3 min-h-11 rounded-xl border border-line px-4 text-plum hover:border-soft-lilac"
-          >
+          <Button onClick={onNew} variant="secondary" className="mt-3 text-plum">
             Criar orçamento
-          </button>
+          </Button>
         </div>
       ) : (
         <ul className="mt-2">
@@ -532,20 +522,14 @@ function BudgetsSection({
                   <p className="text-muted">
                     {budgetMeta(u)} · {percent}%
                   </p>
-                  {pill && (
-                    <span
-                      className={`inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-medium whitespace-nowrap ${pill.style}`}
-                    >
-                      {pill.label}
-                    </span>
-                  )}
+                  {pill && <Badge tone={pill.tone}>{pill.label}</Badge>}
                 </div>
               </li>
             )
           })}
         </ul>
       )}
-    </section>
+    </Card>
   )
 }
 
@@ -561,7 +545,7 @@ function GoalsSection({
   onMove: (progress: GoalProgress) => void
 }) {
   return (
-    <section aria-labelledby="metas-titulo" className={`${card} p-5`}>
+    <Card aria-labelledby="metas-titulo" as="section">
       <div className="flex items-center justify-between gap-3">
         <h2 id="metas-titulo" className="font-display text-base font-semibold">
           Metas de investimento
@@ -584,13 +568,9 @@ function GoalsSection({
             Junte para a reserva, uma viagem ou um curso. Diga quanto e até quando, e o LUNÉ mostra
             quanto guardar por mês.
           </p>
-          <button
-            type="button"
-            onClick={onNew}
-            className="mt-3 min-h-11 rounded-xl border border-line px-4 text-plum hover:border-soft-lilac"
-          >
+          <Button onClick={onNew} variant="secondary" className="mt-3 text-plum">
             Criar meta
-          </button>
+          </Button>
         </div>
       ) : (
         <ul className="mt-2">
@@ -614,15 +594,15 @@ function GoalsSection({
                     <span className="text-muted"> de {formatBRL(p.goal.target_amount)}</span>
                   </p>
                   <div className="flex gap-1">
-                    <button
-                      type="button"
+                    <Button
                       onClick={() => onMove(p)}
                       aria-label={`Registrar aporte em ${p.goal.name}`}
-                      className="flex min-h-11 items-center gap-1.5 rounded-xl border border-line px-3 text-sm hover:border-soft-lilac"
+                      variant="secondary"
+                      size="sm"
                     >
                       <PiggyBank size={16} strokeWidth={1.6} aria-hidden="true" />
                       Aporte
-                    </button>
+                    </Button>
                     <button
                       type="button"
                       onClick={() => onEdit(p.goal)}
@@ -646,17 +626,13 @@ function GoalsSection({
                   <p className="text-muted">
                     {goalMeta(p)} · {percent}%
                   </p>
-                  {p.reached && (
-                    <span className="inline-flex items-center rounded-full bg-sage px-2.5 py-0.5 text-xs font-medium whitespace-nowrap text-deep-aubergine">
-                      Alcançada
-                    </span>
-                  )}
+                  {p.reached && <Badge tone="sage">Alcançada</Badge>}
                 </div>
               </li>
             )
           })}
         </ul>
       )}
-    </section>
+    </Card>
   )
 }

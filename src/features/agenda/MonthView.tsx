@@ -1,14 +1,16 @@
 import { ExternalLink, Plus, Repeat2 } from 'lucide-react'
 import { useState } from 'react'
 import { type ISODate, weekdayIndex } from '../../lib/dates'
+import { Button } from '../../ui/Button'
 import { Dialog } from '../../ui/Dialog'
+import { card } from '../../ui/styles'
 import { entryKey } from '../google-calendar/events'
 import { CalendarDot } from '../google-calendar/GoogleCalendarList'
 import { AREA_LABELS } from '../items/areas'
 import { type OpenItemEditor, useItemEditor } from '../items/itemEditorContext'
 import { type MonthDay, type MonthEntry, startOf, titleOf } from './month'
 import { GoogleLink } from './GoogleLink'
-import { AREA_DOT, AREA_STYLE, card } from './styles'
+import { AREA_DOT, AREA_STYLE } from './styles'
 import { DAY_LONG, DAY_SHORT, dayLabel, shortTime } from './week'
 
 /** Quantos itens cabem na célula do dia; o resto vira "+2". */
@@ -268,15 +270,10 @@ function DayDialog({
         >
           Ver a semana
         </button>
-        <button
-          type="button"
-          data-autofocus
-          onClick={() => edit({ defaults: { date: day.date } })}
-          className="flex min-h-11 items-center gap-2 rounded-xl bg-plum px-4 text-sm font-semibold text-on-accent hover:bg-deep-aubergine"
-        >
+        <Button data-autofocus onClick={() => edit({ defaults: { date: day.date } })}>
           <Plus size={16} strokeWidth={2} aria-hidden="true" />
           Novo neste dia
-        </button>
+        </Button>
       </div>
     </Dialog>
   )

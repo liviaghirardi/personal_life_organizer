@@ -1,7 +1,7 @@
 import { ChevronRight } from 'lucide-react'
 import { Link } from 'react-router'
 import { type ISODate, startOfWeek } from '../../lib/dates'
-import { ProgressBar } from '../studies/ProgressBar'
+import { ProgressBar } from '../../ui/ProgressBar'
 import { usePracticeCourses, usePracticeLogs } from './hooks'
 import { practiceFrom, progressLabel, weekProgress } from './practice'
 

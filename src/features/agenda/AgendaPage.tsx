@@ -3,6 +3,8 @@ import { type CSSProperties, useEffect, useMemo, useRef, useState } from 'react'
 import { useSearchParams } from 'react-router'
 import { addDays, type ISODate, startOfWeek, todayISO, weekdayIndex } from '../../lib/dates'
 import type { Item } from '../../lib/db'
+import { Button } from '../../ui/Button'
+import { card } from '../../ui/styles'
 import { addMonths, type MonthKey, monthOf } from '../finance/finance'
 import { entryKey } from '../google-calendar/events'
 import { CalendarDot } from '../google-calendar/GoogleCalendarList'
@@ -20,7 +22,7 @@ import {
   type AgendaView,
 } from './month'
 import { GoogleLink } from './GoogleLink'
-import { AREA_DOT, AREA_STYLE, card, itemLabel } from './styles'
+import { AREA_DOT, AREA_STYLE, itemLabel } from './styles'
 import {
   type AgendaWeek,
   buildWeek,
@@ -182,18 +184,17 @@ export function AgendaPage() {
               <ChevronRight size={16} strokeWidth={1.8} aria-hidden="true" />
             </button>
           </nav>
-          <button
-            type="button"
+          <Button
             onClick={() =>
               openEditor({
                 defaults: { date: isNow ? now.today : inMonth ? `${month}-01` : monday },
               })
             }
-            className="ml-auto flex min-h-11 items-center gap-2 rounded-xl bg-plum px-4 text-sm font-semibold text-on-accent hover:bg-deep-aubergine sm:ml-0 md:min-h-10"
+            className="ml-auto sm:ml-0 md:min-h-10"
           >
             <Plus size={16} strokeWidth={2} aria-hidden="true" />
             Novo
-          </button>
+          </Button>
         </div>
       </header>
 

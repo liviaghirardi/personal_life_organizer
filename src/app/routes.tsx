@@ -1,7 +1,7 @@
 import { Outlet, type RouteObject } from 'react-router'
+import { NeedsConnection } from '../ui/NeedsConnection'
 import { LoginPage } from '../features/auth/LoginPage'
 import { PinGate } from '../features/pin/PinGate'
-import { NeedsConnection } from '../ui/NeedsConnection'
 import { AppLayout } from './AppLayout'
 import { lazyPage } from './lazyPage'
 import { MorePage, NotFoundPage } from './pages'
@@ -182,6 +182,12 @@ export const routes: RouteObject[] = [
               () => import('../features/google-calendar/GoogleReturnPage'),
               'GoogleReturnPage',
             ),
+          },
+          {
+            // Catálogo de componentes: fora do menu, para quem desenvolve.
+            path: 'ui',
+            handle: { title: 'Componentes' },
+            ...lazyPage(() => import('../ui/ComponentsPage'), 'ComponentsPage'),
           },
           { path: 'mais', handle: { title: 'Mais' }, element: <MorePage /> },
           { path: '*', handle: { title: 'Página não encontrada' }, element: <NotFoundPage /> },

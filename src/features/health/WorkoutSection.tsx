@@ -2,6 +2,8 @@ import { ArrowDownRight, ArrowRight, ArrowUpRight, Pencil, Plus, X } from 'lucid
 import { type FormEvent, useId, useState } from 'react'
 import { type ISODate, weekdayIndex } from '../../lib/dates'
 import type { WorkoutExercise, WorkoutSet } from '../../lib/db'
+import { Button } from '../../ui/Button'
+import { Card } from '../../ui/Card'
 import { useToast } from '../../ui/useToast'
 import { ExerciseForm } from './ExerciseForm'
 import {
@@ -26,8 +28,6 @@ import {
   workoutRange,
 } from './workout'
 
-const card = 'rounded-card border border-line bg-surface'
-
 const TREND_ICON: Record<Trend, typeof ArrowUpRight> = {
   subiu: ArrowUpRight,
   igual: ArrowRight,
@@ -48,7 +48,7 @@ export function WorkoutSection({ today }: { today: ISODate }) {
   const dayExercises = exercisesOfDay(exercises.data ?? [], weekday)
 
   return (
-    <section aria-labelledby="treino-titulo" className={`${card} p-5`}>
+    <Card aria-labelledby="treino-titulo" as="section">
       <div className="flex items-center justify-between gap-3">
         <h2 id="treino-titulo" className="font-display text-base font-semibold">
           Treino
@@ -96,16 +96,16 @@ export function WorkoutSection({ today }: { today: ISODate }) {
       {exercises.isError || sets.isError ? (
         <div className="mt-4 text-sm">
           <p>Não deu para carregar seu treino agora.</p>
-          <button
-            type="button"
+          <Button
             onClick={() => {
               if (exercises.isError) void exercises.refetch()
               if (sets.isError) void sets.refetch()
             }}
-            className="mt-3 min-h-11 rounded-xl border border-line px-4 hover:border-soft-lilac"
+            variant="secondary"
+            className="mt-3"
           >
             Tentar de novo
-          </button>
+          </Button>
         </div>
       ) : exercises.isPending || sets.isPending ? (
         <p className="mt-4 text-muted">Carregando…</p>
@@ -116,13 +116,9 @@ export function WorkoutSection({ today }: { today: ISODate }) {
               ? 'Monte seu plano da semana: escolha o dia e adicione os exercícios. No dia do treino, você registra as séries e vê como foi na semana passada.'
               : `${WEEKDAY_NAMES[weekday]} é dia de descanso. Se treinar nesse dia, adicione os exercícios.`}
           </p>
-          <button
-            type="button"
-            onClick={() => setDialog({})}
-            className="mt-3 min-h-11 rounded-xl border border-line px-4 text-plum hover:border-soft-lilac"
-          >
+          <Button onClick={() => setDialog({})} variant="secondary" className="mt-3 text-plum">
             Adicionar exercício
-          </button>
+          </Button>
         </div>
       ) : (
         <>
@@ -155,7 +151,7 @@ export function WorkoutSection({ today }: { today: ISODate }) {
           onClose={() => setDialog(null)}
         />
       )}
-    </section>
+    </Card>
   )
 }
 
@@ -353,14 +349,10 @@ function SetForm({
           </p>
         )}
       </div>
-      <button
-        type="submit"
-        disabled={create.isPending}
-        className="mt-5 flex min-h-11 items-center gap-1.5 rounded-xl bg-plum px-4 text-sm font-medium text-on-accent hover:bg-deep-aubergine disabled:opacity-60"
-      >
+      <Button type="submit" disabled={create.isPending} className="mt-5">
         <Plus size={16} strokeWidth={2} aria-hidden="true" />
         Registrar série
-      </button>
+      </Button>
     </form>
   )
 }

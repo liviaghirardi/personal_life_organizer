@@ -3,7 +3,10 @@ import { useMemo, useState } from 'react'
 import { useSearchParams } from 'react-router'
 import { addDays, type ISODate, startOfWeek, todayISO } from '../../lib/dates'
 import type { Item } from '../../lib/db'
+import { Button } from '../../ui/Button'
+import { Card } from '../../ui/Card'
 import { celebrate } from '../../ui/celebrate'
+import { card } from '../../ui/styles'
 import { useToast } from '../../ui/useToast'
 import { dayLabel, weekFromParam, weekTitle } from '../agenda/week'
 import { useCompletions, useItems, useToggleCompletion, useUpdateItem } from '../items/hooks'
@@ -17,7 +20,6 @@ import {
   streakText,
 } from './stats'
 
-const card = 'rounded-card border border-line bg-surface'
 const GRID =
   'grid grid-cols-7 items-center gap-1.5 md:grid-cols-[180px_repeat(7,minmax(0,1fr))_96px] md:gap-2'
 const LETTERS = ['S', 'T', 'Q', 'Q', 'S', 'S', 'D']
@@ -67,18 +69,14 @@ export function HabitsPage() {
             Pequenos passos, todos os dias
           </h1>
         </div>
-        <button
-          type="button"
-          onClick={newHabit}
-          className="flex min-h-11 items-center gap-2 rounded-xl bg-plum px-4 text-sm font-semibold text-on-accent hover:bg-deep-aubergine md:min-h-10"
-        >
+        <Button onClick={newHabit} className="md:min-h-10">
           <Plus size={16} strokeWidth={2} aria-hidden="true" />
           Novo hábito
-        </button>
+        </Button>
       </header>
 
       {items.isError || completions.isError ? (
-        <div className={`${card} p-5`}>
+        <Card>
           <p>Não deu para carregar seus hábitos agora.</p>
           <button
             type="button"
@@ -90,13 +88,13 @@ export function HabitsPage() {
           >
             Tentar de novo
           </button>
-        </div>
+        </Card>
       ) : !week ? (
         <p className="text-muted" role="status">
           Carregando seus hábitos…
         </p>
       ) : (
-        <section className={`${card} p-5 md:px-6`} aria-labelledby="semana-habitos">
+        <Card as="section" className="md:px-6" aria-labelledby="semana-habitos">
           <div className="flex flex-wrap items-center justify-between gap-3">
             <div>
               <h2 id="semana-habitos" className="font-display text-base font-semibold">
@@ -141,13 +139,9 @@ export function HabitsPage() {
               <p className="mt-1 text-sm text-muted">
                 Beber água, ler 10 páginas, alongar… comece com um só.
               </p>
-              <button
-                type="button"
-                onClick={newHabit}
-                className="mt-4 min-h-11 rounded-xl border border-line px-4 text-sm font-medium text-plum hover:bg-lavender-mist"
-              >
+              <Button onClick={newHabit} variant="secondary" className="mt-4 text-plum">
                 Criar o primeiro hábito
-              </button>
+              </Button>
             </div>
           ) : (
             <>
@@ -170,7 +164,7 @@ export function HabitsPage() {
               </ul>
             </>
           )}
-        </section>
+        </Card>
       )}
 
       <ArchivedHabits />

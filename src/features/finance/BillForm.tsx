@@ -2,9 +2,11 @@ import { Trash2 } from 'lucide-react'
 import { type FormEvent, useId, useState } from 'react'
 import type { ISODate } from '../../lib/dates'
 import type { RecurringBill, Transaction } from '../../lib/db'
+import { Button } from '../../ui/Button'
+import { Checkbox } from '../../ui/Checkbox'
 import { Dialog } from '../../ui/Dialog'
+import { Field, Input, Select } from '../../ui/Field'
 import { useToast } from '../../ui/useToast'
-import { Field, field } from '../studies/Field'
 import { AccountField } from './AccountField'
 import {
   addMonths,
@@ -362,7 +364,7 @@ export function BillForm({
           </p>
         )}
         <Field id={`${id}-name`} label="Nome" error={errors.name}>
-          <input
+          <Input
             {...a11y('name')}
             data-autofocus
             value={draft.name}
@@ -371,7 +373,6 @@ export function BillForm({
             placeholder={
               oneOff ? 'Ex.: IPTU, conserto do celular' : 'Ex.: Mensalidade da faculdade, Celular'
             }
-            className={field}
           />
         </Field>
 
@@ -381,31 +382,29 @@ export function BillForm({
             label={!oneOff && draft.inInstallments ? 'Valor da parcela (R$)' : 'Valor (R$)'}
             error={errors.amount}
           >
-            <input
+            <Input
               {...a11y('amount')}
               inputMode="decimal"
               value={draft.amount}
               onChange={(e) => set('amount')(e.target.value)}
               maxLength={16}
               placeholder="0,00"
-              className={field}
             />
           </Field>
           {oneOff ? (
             <Field id={`${id}-dueOn`} label="Vencimento" error={errors.dueOn}>
-              <input
+              <Input
                 {...a11y('dueOn')}
                 type="date"
                 value={draft.dueOn}
                 onChange={(e) => set('dueOn')(e.target.value)}
                 disabled={paid}
-                className={field}
               />
               {paid && <p className="text-sm text-muted">Desfaça o pagamento para mudar a data.</p>}
             </Field>
           ) : (
             <Field id={`${id}-dueDay`} label="Vence todo dia" error={errors.dueDay}>
-              <input
+              <Input
                 {...a11y('dueDay')}
                 aria-describedby={
                   errors.dueDay
@@ -420,7 +419,6 @@ export function BillForm({
                 disabled={finished}
                 maxLength={2}
                 placeholder="Ex.: 10"
-                className={field}
               />
               {nextDue && !errors.dueDay && !finished && (
                 <p id={`${id}-dueDay-hint`} className="text-sm text-muted">
@@ -436,27 +434,25 @@ export function BillForm({
 
         {oneOff && !bill && (
           <Field id={`${id}-plannedOn`} label="Data prevista para pagar" optional>
-            <input
+            <Input
               id={`${id}-plannedOn`}
               type="date"
               min={today}
               value={draft.plannedOn}
               onChange={(e) => set('plannedOn')(e.target.value)}
-              className={field}
             />
           </Field>
         )}
 
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
           <Field id={`${id}-category`} label="Categoria" optional>
-            <input
+            <Input
               id={`${id}-category`}
               list={`${id}-categories`}
               value={draft.category}
               onChange={(e) => set('category')(e.target.value)}
               maxLength={60}
               placeholder="Ex.: Contas"
-              className={field}
             />
             <datalist id={`${id}-categories`}>
               {categories.map((c) => (
@@ -466,18 +462,17 @@ export function BillForm({
           </Field>
           {!bill && (
             <Field id={`${id}-remind`} label="Lembrar">
-              <select
+              <Select
                 id={`${id}-remind`}
                 value={draft.remindDays}
                 onChange={(e) => set('remindDays')(e.target.value)}
-                className={field}
               >
                 {REMIND_OPTIONS.map((o) => (
                   <option key={o.value} value={o.value}>
                     {o.label}
                   </option>
                 ))}
-              </select>
+              </Select>
             </Field>
           )}
         </div>
@@ -486,14 +481,12 @@ export function BillForm({
           <fieldset className="flex flex-col gap-3">
             <legend className="sr-only">Parcelamento</legend>
             <label className="flex min-h-11 items-center gap-2 text-sm">
-              <input
-                type="checkbox"
+              <Checkbox
                 checked={draft.inInstallments}
                 onChange={(e) => {
                   const { checked } = e.target
                   setDraft((d) => ({ ...d, inInstallments: checked }))
                 }}
-                className="size-4 accent-plum"
               />
               É parcelada e tem fim (carnê, boleto, financiamento)
             </label>
@@ -505,14 +498,13 @@ export function BillForm({
                     label="Total de parcelas"
                     error={errors.installments}
                   >
-                    <input
+                    <Input
                       {...a11y('installments')}
                       inputMode="numeric"
                       value={draft.installments}
                       onChange={(e) => set('installments')(e.target.value)}
                       maxLength={3}
                       placeholder="Ex.: 10"
-                      className={field}
                     />
                   </Field>
                   <Field
@@ -524,13 +516,12 @@ export function BillForm({
                     }
                     error={errors.installment}
                   >
-                    <input
+                    <Input
                       {...a11y('installment')}
                       inputMode="numeric"
                       value={installment}
                       onChange={(e) => set('installment')(e.target.value)}
                       maxLength={3}
-                      className={field}
                     />
                   </Field>
                 </div>
@@ -555,14 +546,12 @@ export function BillForm({
           <fieldset className="flex flex-col gap-3">
             <legend className="sr-only">Pagamento deste mês</legend>
             <label className="flex min-h-11 items-center gap-2 text-sm">
-              <input
-                type="checkbox"
+              <Checkbox
                 checked={draft.alreadyPaid}
                 onChange={(e) => {
                   const { checked } = e.target
                   setDraft((d) => ({ ...d, alreadyPaid: checked }))
                 }}
-                className="size-4 accent-plum"
               />
               Já paguei a de {monthLabel(monthOf(today)).split(' ')[0]}
             </label>
@@ -570,23 +559,21 @@ export function BillForm({
               <>
                 <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
                   <Field id={`${id}-paidAmount`} label="Valor pago (R$)" error={errors.paidAmount}>
-                    <input
+                    <Input
                       {...a11y('paidAmount')}
                       inputMode="decimal"
                       value={draft.paidAmount}
                       onChange={(e) => set('paidAmount')(e.target.value)}
                       maxLength={16}
                       placeholder={draft.amount || '0,00'}
-                      className={field}
                     />
                   </Field>
                   <Field id={`${id}-paidOn`} label="Pago em" error={errors.paidOn}>
-                    <input
+                    <Input
                       {...a11y('paidOn')}
                       type="date"
                       value={draft.paidOn}
                       onChange={(e) => set('paidOn')(e.target.value)}
-                      className={field}
                     />
                   </Field>
                 </div>
@@ -621,48 +608,35 @@ export function BillForm({
               Os pagamentos já feitos continuam nos lançamentos.
             </p>
             <div className="flex justify-end gap-2">
-              <button
-                type="button"
-                onClick={() => setConfirmingDelete(false)}
-                className="min-h-11 rounded-xl px-4 text-sm"
-              >
+              <Button onClick={() => setConfirmingDelete(false)} variant="quiet">
                 Manter
-              </button>
-              <button
-                type="button"
-                onClick={onDelete}
-                disabled={remove.isPending}
-                className="min-h-11 rounded-xl bg-plum px-4 text-sm font-medium text-on-accent hover:bg-deep-aubergine disabled:opacity-60"
-              >
+              </Button>
+              <Button onClick={onDelete} disabled={remove.isPending}>
                 {remove.isPending ? 'Excluindo…' : 'Excluir'}
-              </button>
+              </Button>
             </div>
           </div>
         ) : (
           <div className="flex flex-wrap items-center justify-between gap-2">
             {bill ? (
-              <button
-                type="button"
-                onClick={() => setConfirmingDelete(true)}
-                className="flex min-h-11 items-center gap-2 rounded-xl px-3 text-sm text-plum hover:bg-rose-dust/15"
-              >
+              <Button onClick={() => setConfirmingDelete(true)} variant="danger" size="sm">
                 <Trash2 size={16} strokeWidth={1.6} aria-hidden="true" />
                 Excluir
-              </button>
+              </Button>
             ) : (
               <span />
             )}
             <div className="flex gap-2">
-              <button type="button" onClick={onClose} className="min-h-11 rounded-xl px-4 text-sm">
+              <Button onClick={onClose} variant="quiet">
                 Cancelar
-              </button>
-              <button
+              </Button>
+              <Button
                 type="submit"
                 disabled={saving || (Boolean(bill?.installments) && payments.isPending)}
-                className="min-h-11 rounded-xl bg-plum px-5 text-sm font-medium text-on-accent hover:bg-deep-aubergine disabled:opacity-60"
+                size="lg"
               >
                 {saving ? 'Salvando…' : 'Salvar'}
-              </button>
+              </Button>
             </div>
           </div>
         )}

@@ -2,9 +2,10 @@ import { Bell, Plus, Repeat2, Tag } from 'lucide-react'
 import { type FormEvent, type KeyboardEvent, useEffect, useId, useRef, useState } from 'react'
 import { todayISO } from '../../lib/dates'
 import type { ItemArea } from '../../lib/db'
-import { AREA_LABELS, AREAS } from '../items/areas'
+import { Button } from '../../ui/Button'
 import { Dialog } from '../../ui/Dialog'
 import { useToast } from '../../ui/useToast'
+import { AREA_LABELS, AREAS } from '../items/areas'
 import { RepeatPicker } from '../items/RepeatPicker'
 import { useCreateInboxEntry } from './hooks'
 import { isCaptureShortcut } from './shortcut'
@@ -288,12 +289,9 @@ function CapturePanel({
               Enter salva · Shift+Enter quebra a linha
             </span>
           )}
-          <button
-            type="submit"
-            className="ml-auto min-h-11 rounded-xl bg-plum px-6 font-medium text-on-accent hover:bg-deep-aubergine"
-          >
+          <Button type="submit" size="lg" className="ml-auto">
             Salvar
-          </button>
+          </Button>
         </div>
       </form>
     </Dialog>

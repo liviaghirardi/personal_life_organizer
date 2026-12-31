@@ -1,7 +1,8 @@
 import { ChevronRight, LogOut } from 'lucide-react'
 import { Link } from 'react-router'
-import { useAuth } from '../lib/auth'
 import { Logo } from '../ui/Logo'
+import { buttonClass } from '../ui/styles'
+import { useAuth } from '../lib/auth'
 import {
   bottomNavPaths,
   habitsModule,
@@ -57,10 +58,7 @@ export function NotFoundPage() {
       <p className="mt-2 max-w-sm text-muted">
         Tudo bem, acontece. Vamos voltar para o começo e seguir no seu tempo.
       </p>
-      <Link
-        to="/"
-        className="mt-6 inline-flex min-h-11 items-center rounded-xl bg-plum px-5 font-medium text-on-accent hover:bg-deep-aubergine"
-      >
+      <Link to="/" className={`${buttonClass({ size: 'lg' })} mt-6`}>
         Voltar para a visão geral
       </Link>
     </section>

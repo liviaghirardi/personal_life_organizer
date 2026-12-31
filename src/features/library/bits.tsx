@@ -1,6 +1,7 @@
 import { Star } from 'lucide-react'
 import { useId } from 'react'
 import type { Book } from '../../lib/db'
+import { Button } from '../../ui/Button'
 
 /** Capa simples com a cor escolhida. O texto é sempre escuro: as cores são claras nos dois temas. */
 export function BookCover({ book, className }: { book: Book; className: string }) {
@@ -86,16 +87,12 @@ export function RatingField({
 export function FormActions({ saving, onClose }: { saving: boolean; onClose: () => void }) {
   return (
     <div className="flex justify-end gap-2">
-      <button type="button" onClick={onClose} className="min-h-11 rounded-xl px-4 text-sm">
+      <Button onClick={onClose} variant="quiet">
         Cancelar
-      </button>
-      <button
-        type="submit"
-        disabled={saving}
-        className="min-h-11 rounded-xl bg-plum px-5 text-sm font-medium text-on-accent hover:bg-deep-aubergine disabled:opacity-60"
-      >
+      </Button>
+      <Button type="submit" disabled={saving} size="lg">
         {saving ? 'Salvando…' : 'Salvar'}
-      </button>
+      </Button>
     </div>
   )
 }

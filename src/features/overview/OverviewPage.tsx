@@ -12,8 +12,11 @@ import { type ReactNode, useMemo, useState } from 'react'
 import { Link } from 'react-router'
 import { todayISO, weekdayIndex } from '../../lib/dates'
 import type { Item } from '../../lib/db'
-import { RenderLater } from '../../ui/RenderLater'
+import { Badge } from '../../ui/Badge'
+import { Card } from '../../ui/Card'
 import { celebrate } from '../../ui/celebrate'
+import { RenderLater } from '../../ui/RenderLater'
+import { card } from '../../ui/styles'
 import { useToast } from '../../ui/useToast'
 import { addMonths, monthLabel } from '../finance/finance'
 import { entryKey, type GoogleEntry } from '../google-calendar/events'
@@ -37,8 +40,6 @@ const longDate = new Intl.DateTimeFormat('pt-BR', {
 })
 const WEEK_LETTERS = ['S', 'T', 'Q', 'Q', 'S', 'S', 'D']
 const WEEK_NAMES = ['Segunda', 'Terça', 'Quarta', 'Quinta', 'Sexta', 'Sábado', 'Domingo']
-
-const card = 'rounded-card border-line border bg-surface p-5'
 
 export function OverviewPage() {
   const { name } = useMe()
@@ -86,7 +87,7 @@ export function OverviewPage() {
       </header>
 
       {items.isError || completions.isError ? (
-        <div className={card}>
+        <Card>
           <p>Não deu para carregar seu dia agora.</p>
           <button
             type="button"
@@ -98,7 +99,7 @@ export function OverviewPage() {
           >
             Tentar de novo
           </button>
-        </div>
+        </Card>
       ) : !overview || !habits ? (
         <p className="text-muted" role="status">
           Carregando seu dia…
@@ -268,7 +269,7 @@ function PrioritiesCard({ overview }: { overview: Overview }) {
   const { priorities } = overview
   const done = priorities.filter((p) => p.done).length
   return (
-    <section className={card} aria-labelledby="prioridades">
+    <Card as="section" aria-labelledby="prioridades">
       <CardTitle
         aside={
           priorities.length > 0 &&
@@ -296,7 +297,7 @@ function PrioritiesCard({ overview }: { overview: Overview }) {
           ))}
         </ul>
       )}
-    </section>
+    </Card>
   )
 }
 
@@ -309,7 +310,7 @@ function ScheduleCard({ overview }: { overview: Overview }) {
   ].sort((a, b) => a.time.localeCompare(b.time))
   const priorityCount = overview.priorities.length
   return (
-    <section className={card} aria-labelledby="hoje">
+    <Card as="section" aria-labelledby="hoje">
       <CardTitle
         aside={
           <Link to="/agenda" className="font-medium text-plum hover:underline">
@@ -336,7 +337,7 @@ function ScheduleCard({ overview }: { overview: Overview }) {
           )}
         </ol>
       )}
-    </section>
+    </Card>
   )
 }
 
@@ -475,7 +476,7 @@ function NewItemButton({ today }: { today: string }) {
 function HabitsCard({ habits, today }: { habits: HabitWeek; today: string }) {
   const shown = habits.rows.slice(0, 4)
   return (
-    <section className={card} aria-labelledby="habitos-card">
+    <Card as="section" aria-labelledby="habitos-card">
       <CardTitle
         aside={
           <Link to="/habitos" className="font-medium text-plum hover:underline">
@@ -514,7 +515,7 @@ function HabitsCard({ habits, today }: { habits: HabitWeek; today: string }) {
           </li>
         ))}
       </ul>
-    </section>
+    </Card>
   )
 }
 
@@ -541,18 +542,14 @@ function DoneButton({ occurrence: o }: { occurrence: Occurrence<Item> }) {
 
 function AreaTag({ area }: { area: Item['area'] }) {
   if (area === 'geral') return null
-  return (
-    <span className="rounded-full bg-lavender-mist px-2.5 py-0.5 text-[12px] font-medium text-plum">
-      {AREA_LABELS[area]}
-    </span>
-  )
+  return <Badge>{AREA_LABELS[area]}</Badge>
 }
 
 function WeekCard({ overview, today }: { overview: Overview; today: string }) {
   const { week } = overview
   const todayIdx = weekdayIndex(today)
   return (
-    <section className={`${card} hidden md:block`} aria-labelledby="semana">
+    <Card as="section" className="hidden md:block" aria-labelledby="semana">
       <CardTitle>
         <span id="semana">Sua semana</span>
       </CardTitle>
@@ -595,7 +592,7 @@ function WeekCard({ overview, today }: { overview: Overview; today: string }) {
           </ul>
         </>
       )}
-    </section>
+    </Card>
   )
 }
 
@@ -613,7 +610,7 @@ function SummaryCard({
   detail: string
 }) {
   return (
-    <Link to={to} className={`${card} group flex items-center gap-4 hover:bg-porcelain`}>
+    <Link to={to} className={`${card} group flex items-center gap-4 p-5 hover:bg-porcelain`}>
       <span className="flex size-11 shrink-0 items-center justify-center rounded-full bg-lavender-mist text-plum">
         {icon}
       </span>
@@ -636,7 +633,7 @@ function SummaryCard({
 function AreasCard({ overview }: { overview: Overview }) {
   const areas = overview.areasToday.filter((a) => a.area !== 'geral')
   return (
-    <section className={card} aria-labelledby="areas-hoje">
+    <Card as="section" aria-labelledby="areas-hoje">
       <CardTitle>
         <span id="areas-hoje">Hoje por área</span>
       </CardTitle>
@@ -656,6 +653,6 @@ function AreasCard({ overview }: { overview: Overview }) {
           ))}
         </ul>
       )}
-    </section>
+    </Card>
   )
 }

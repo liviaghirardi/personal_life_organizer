@@ -2,9 +2,11 @@ import { Trash2 } from 'lucide-react'
 import { type FormEvent, useId, useState } from 'react'
 import type { ISODate } from '../../lib/dates'
 import type { CareerFeedback } from '../../lib/db'
+import { Button } from '../../ui/Button'
 import { Dialog } from '../../ui/Dialog'
+import { Field, Input } from '../../ui/Field'
+import { field } from '../../ui/styles'
 import { useToast } from '../../ui/useToast'
-import { Field, field } from '../studies/Field'
 import { shortDate } from './feedbacks'
 import { useCreateFeedback, useDeleteFeedback, useUpdateFeedback } from './hooks'
 
@@ -102,7 +104,7 @@ export function FeedbackForm({
     <Dialog title={feedback ? 'Editar feedback' : 'Registrar feedback'} onClose={onClose}>
       <form onSubmit={onSubmit} noValidate className="flex flex-col gap-4">
         <Field id={`${id}-author`} label="Quem deu" error={errors.author}>
-          <input
+          <Input
             {...a11y('author')}
             data-autofocus
             list={`${id}-authors`}
@@ -110,7 +112,6 @@ export function FeedbackForm({
             onChange={(e) => set('author')(e.target.value)}
             maxLength={120}
             placeholder="Ex.: Gestora, colega, cliente"
-            className={field}
           />
           <datalist id={`${id}-authors`}>
             {authors.map((a) => (
@@ -130,13 +131,12 @@ export function FeedbackForm({
         </Field>
         {showDate ? (
           <Field id={`${id}-date`} label="Data" error={errors.date}>
-            <input
+            <Input
               {...a11y('date')}
               type="date"
               max={today}
               value={draft.date}
               onChange={(e) => set('date')(e.target.value)}
-              className={field}
             />
           </Field>
         ) : (
@@ -166,48 +166,31 @@ export function FeedbackForm({
           >
             <p className="text-sm">Excluir este feedback de {feedback?.author}?</p>
             <div className="flex justify-end gap-2">
-              <button
-                type="button"
-                onClick={() => setConfirmingDelete(false)}
-                className="min-h-11 rounded-xl px-4 text-sm"
-              >
+              <Button onClick={() => setConfirmingDelete(false)} variant="quiet">
                 Manter
-              </button>
-              <button
-                type="button"
-                onClick={onDelete}
-                disabled={remove.isPending}
-                className="min-h-11 rounded-xl bg-plum px-4 text-sm font-medium text-on-accent hover:bg-deep-aubergine disabled:opacity-60"
-              >
+              </Button>
+              <Button onClick={onDelete} disabled={remove.isPending}>
                 {remove.isPending ? 'Excluindo…' : 'Excluir'}
-              </button>
+              </Button>
             </div>
           </div>
         ) : (
           <div className="flex flex-wrap items-center justify-between gap-2">
             {feedback ? (
-              <button
-                type="button"
-                onClick={() => setConfirmingDelete(true)}
-                className="flex min-h-11 items-center gap-2 rounded-xl px-3 text-sm text-plum hover:bg-rose-dust/15"
-              >
+              <Button onClick={() => setConfirmingDelete(true)} variant="danger" size="sm">
                 <Trash2 size={16} strokeWidth={1.6} aria-hidden="true" />
                 Excluir
-              </button>
+              </Button>
             ) : (
               <span />
             )}
             <div className="flex gap-2">
-              <button type="button" onClick={onClose} className="min-h-11 rounded-xl px-4 text-sm">
+              <Button onClick={onClose} variant="quiet">
                 Cancelar
-              </button>
-              <button
-                type="submit"
-                disabled={saving}
-                className="min-h-11 rounded-xl bg-plum px-5 text-sm font-medium text-on-accent hover:bg-deep-aubergine disabled:opacity-60"
-              >
+              </Button>
+              <Button type="submit" disabled={saving} size="lg">
                 {saving ? 'Salvando…' : 'Salvar'}
-              </button>
+              </Button>
             </div>
           </div>
         )}

@@ -2,12 +2,15 @@ import { CalendarDays, ChevronLeft, Pencil, Trash2 } from 'lucide-react'
 import { type FormEvent, useId, useState } from 'react'
 import { Link, useNavigate, useParams } from 'react-router'
 import { todayISO } from '../../lib/dates'
-import { Dialog } from '../../ui/Dialog'
+import { Button } from '../../ui/Button'
+import { Card } from '../../ui/Card'
 import { celebrate } from '../../ui/celebrate'
+import { Checkbox } from '../../ui/Checkbox'
+import { Dialog } from '../../ui/Dialog'
+import { Field, Input } from '../../ui/Field'
+import { ProgressBar } from '../../ui/ProgressBar'
 import { useToast } from '../../ui/useToast'
 import { shortDate } from '../career/feedbacks'
-import { Field, field } from '../studies/Field'
-import { ProgressBar } from '../studies/ProgressBar'
 import {
   useCreateTask,
   useDeleteProject,
@@ -28,7 +31,6 @@ import {
 import { Tags } from './ProjectsPage'
 import { StatusSelect } from './StatusSelect'
 
-const card = 'rounded-card border border-line bg-surface p-5'
 const SAVE_ERROR = 'Não deu para salvar agora. Tente de novo.'
 
 /** Um projeto com as tarefas dele. */
@@ -49,7 +51,7 @@ export function ProjectPage() {
       {project ? (
         <ProjectView project={project} />
       ) : projects.isError ? (
-        <div className={`${card} mt-2`}>
+        <Card className="mt-2">
           <h1 id="projeto-titulo" className="text-base">
             Não deu para carregar o projeto agora.
           </h1>
@@ -60,7 +62,7 @@ export function ProjectPage() {
           >
             Tentar de novo
           </button>
-        </div>
+        </Card>
       ) : projects.isPending ? (
         <p id="projeto-titulo" role="status" className="text-muted">
           Carregando o projeto…
@@ -94,14 +96,10 @@ function ProjectView({ project: p }: { project: ProjectWithTasks }) {
           </h1>
           <div className="flex flex-wrap items-center gap-2">
             <StatusSelect project={p} />
-            <button
-              type="button"
-              onClick={() => setOpen('edit')}
-              className="flex min-h-11 items-center gap-2 rounded-xl border border-line bg-surface px-4 text-sm font-medium hover:bg-lavender-mist"
-            >
+            <Button onClick={() => setOpen('edit')} variant="secondary">
               <Pencil size={15} strokeWidth={1.6} aria-hidden="true" />
               Editar
-            </button>
+            </Button>
             <button
               type="button"
               onClick={() => setOpen('delete')}
@@ -116,7 +114,7 @@ function ProjectView({ project: p }: { project: ProjectWithTasks }) {
         {p.description && <p className="break-words whitespace-pre-line">{p.description}</p>}
       </header>
 
-      <section aria-labelledby="tarefas-titulo" className={card}>
+      <Card aria-labelledby="tarefas-titulo" as="section">
         <h2 id="tarefas-titulo" className="font-display text-base font-semibold">
           Tarefas
         </h2>
@@ -135,7 +133,7 @@ function ProjectView({ project: p }: { project: ProjectWithTasks }) {
           ))}
         </ul>
         <AddTask projectId={p.id} />
-      </section>
+      </Card>
 
       {open === 'edit' && <ProjectForm project={p} onClose={() => setOpen(null)} />}
       {open === 'delete' && <DeleteProject project={p} onClose={() => setOpen(null)} />}
@@ -151,8 +149,7 @@ function TaskRow({ task: t }: { task: TaskWithItem }) {
   return (
     <li className="flex items-center gap-2 border-b border-line-soft py-1 last:border-b-0">
       <label className="flex min-h-11 min-w-0 flex-1 cursor-pointer items-center gap-3">
-        <input
-          type="checkbox"
+        <Checkbox
           checked={t.done_on !== null}
           onChange={(e) => {
             if (e.target.checked) celebrate(e.target)
@@ -161,7 +158,6 @@ function TaskRow({ task: t }: { task: TaskWithItem }) {
               { onError: () => toast.show(SAVE_ERROR) },
             )
           }}
-          className="size-4 shrink-0 accent-plum"
         />
         <span className={`min-w-0 break-words ${t.done_on ? 'text-muted line-through' : ''}`}>
           {t.title}
@@ -221,32 +217,26 @@ function AddTask({ projectId }: { projectId: string }) {
       className="mt-3 grid grid-cols-1 gap-3 sm:grid-cols-[1fr_auto_auto] sm:items-start"
     >
       <Field id={`${id}-title`} label="Nova tarefa" error={error}>
-        <input
+        <Input
           id={`${id}-title`}
           value={title}
           onChange={(e) => setTitle(e.target.value)}
           maxLength={300}
           aria-invalid={error ? true : undefined}
           aria-describedby={error ? `${id}-title-error` : undefined}
-          className={field}
         />
       </Field>
       <Field id={`${id}-date`} label="Data" optional>
-        <input
+        <Input
           id={`${id}-date`}
           type="date"
           value={date}
           onChange={(e) => setDate(e.target.value)}
-          className={field}
         />
       </Field>
-      <button
-        type="submit"
-        disabled={create.isPending}
-        className="min-h-11 rounded-xl bg-plum px-5 text-sm font-medium text-on-accent hover:bg-deep-aubergine disabled:opacity-60 sm:mt-[26px]"
-      >
+      <Button type="submit" disabled={create.isPending} size="lg" className="sm:mt-[26px]">
         Adicionar
-      </button>
+      </Button>
     </form>
   )
 }
@@ -291,7 +281,7 @@ function TaskForm({ task, onClose }: { task: TaskWithItem; onClose: () => void }
     <Dialog title="Editar tarefa" onClose={onClose}>
       <form onSubmit={onSubmit} noValidate className="flex flex-col gap-4">
         <Field id={`${id}-title`} label="Tarefa" error={error}>
-          <input
+          <Input
             id={`${id}-title`}
             data-autofocus
             value={title}
@@ -299,17 +289,15 @@ function TaskForm({ task, onClose }: { task: TaskWithItem; onClose: () => void }
             maxLength={300}
             aria-invalid={error ? true : undefined}
             aria-describedby={error ? `${id}-title-error` : undefined}
-            className={field}
           />
         </Field>
         <Field id={`${id}-date`} label="Data" optional>
-          <input
+          <Input
             id={`${id}-date`}
             type="date"
             value={date}
             onChange={(e) => setDate(e.target.value)}
             aria-describedby={`${id}-date-hint`}
-            className={field}
           />
           <p id={`${id}-date-hint`} className="text-sm text-muted">
             Com data, a tarefa aparece na agenda. Sem data, ela fica só aqui.
@@ -321,26 +309,22 @@ function TaskForm({ task, onClose }: { task: TaskWithItem; onClose: () => void }
           </p>
         )}
         <div className="flex flex-wrap items-center justify-between gap-2">
-          <button
-            type="button"
+          <Button
             disabled={busy}
             onClick={() => void save(() => remove.mutateAsync(task.id), 'Tarefa excluída.')}
-            className="flex min-h-11 items-center gap-2 rounded-xl px-3 text-sm text-plum hover:bg-rose-dust/15 disabled:opacity-60"
+            variant="danger"
+            size="sm"
           >
             <Trash2 size={16} strokeWidth={1.6} aria-hidden="true" />
             Excluir
-          </button>
+          </Button>
           <div className="flex gap-2">
-            <button type="button" onClick={onClose} className="min-h-11 rounded-xl px-4 text-sm">
+            <Button onClick={onClose} variant="quiet">
               Cancelar
-            </button>
-            <button
-              type="submit"
-              disabled={busy}
-              className="min-h-11 rounded-xl bg-plum px-5 text-sm font-medium text-on-accent hover:bg-deep-aubergine disabled:opacity-60"
-            >
+            </Button>
+            <Button type="submit" disabled={busy} size="lg">
               Salvar
-            </button>
+            </Button>
           </div>
         </div>
       </form>
@@ -377,22 +361,12 @@ function DeleteProject({ project, onClose }: { project: ProjectWithTasks; onClos
         </p>
       )}
       <div className="mt-5 flex justify-end gap-2">
-        <button
-          type="button"
-          data-autofocus
-          onClick={onClose}
-          className="min-h-11 rounded-xl px-4 text-sm"
-        >
+        <Button data-autofocus onClick={onClose} variant="quiet">
           Manter
-        </button>
-        <button
-          type="button"
-          onClick={() => void onDelete()}
-          disabled={remove.isPending}
-          className="min-h-11 rounded-xl bg-plum px-4 text-sm font-medium text-on-accent hover:bg-deep-aubergine disabled:opacity-60"
-        >
+        </Button>
+        <Button onClick={() => void onDelete()} disabled={remove.isPending}>
           {remove.isPending ? 'Excluindo…' : 'Excluir'}
-        </button>
+        </Button>
       </div>
     </Dialog>
   )

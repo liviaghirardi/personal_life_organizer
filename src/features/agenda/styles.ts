@@ -2,8 +2,6 @@ import type { Item, ItemArea } from '../../lib/db'
 import { AREA_LABELS } from '../items/areas'
 import type { Occurrence } from '../items/recurrence'
 
-export const card = 'rounded-card border border-line bg-surface'
-
 /** Cores de cada área nos blocos da agenda. */
 export const AREA_STYLE: Record<ItemArea, string> = {
   geral: 'bg-mist-wash border-mist-line',

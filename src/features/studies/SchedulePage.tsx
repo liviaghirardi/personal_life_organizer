@@ -2,18 +2,21 @@ import { ArrowLeft, CalendarClock, ChevronLeft, ChevronRight } from 'lucide-reac
 import { useId, useState } from 'react'
 import { Link, useSearchParams } from 'react-router'
 import { addDays, type ISODate, startOfWeek, todayISO, weekdayIndex } from '../../lib/dates'
+import { Badge } from '../../ui/Badge'
+import { Button } from '../../ui/Button'
+import { Card } from '../../ui/Card'
 import { celebrate } from '../../ui/celebrate'
+import { Select } from '../../ui/Field'
+import { ProgressBar } from '../../ui/ProgressBar'
+import { card, buttonClass } from '../../ui/styles'
 import { useToast } from '../../ui/useToast'
 import { dayLabel, weekFromParam, weekTitle } from '../agenda/week'
 import { ChangeDayDialog } from './ChangeDayDialog'
 import { countdown } from './contest'
-import { field } from './Field'
 import { useContestDetails, useContests, useSetTopicStudied, useToggleReview } from './hooks'
-import { ProgressBar } from './ProgressBar'
 import { dayText, durationText } from './schedule'
 import { type ScheduleRow, scheduleRows, scheduleWeek } from './scheduleRows'
 
-const card = 'rounded-card border border-line bg-surface'
 const navButton =
   'flex size-11 items-center justify-center rounded-xl border border-line bg-surface hover:bg-lavender-mist'
 const UNDATED = 20
@@ -101,14 +104,14 @@ export function SchedulePage() {
           >
             <ChevronLeft size={16} strokeWidth={1.8} aria-hidden="true" />
           </button>
-          <button
-            type="button"
+          <Button
             onClick={() => goToWeek(today)}
             aria-current={thisWeek ? 'date' : undefined}
-            className="min-h-11 rounded-xl border border-line bg-surface px-3.5 text-sm font-medium hover:bg-lavender-mist"
+            variant="secondary"
+            size="sm"
           >
             Esta semana
-          </button>
+          </Button>
           <button
             type="button"
             aria-label="Próxima semana"
@@ -121,7 +124,7 @@ export function SchedulePage() {
       </header>
 
       {failed ? (
-        <div className={`${card} p-5`}>
+        <Card>
           <p>Não deu para carregar seu cronograma agora.</p>
           <button
             type="button"
@@ -133,13 +136,13 @@ export function SchedulePage() {
           >
             Tentar de novo
           </button>
-        </div>
+        </Card>
       ) : loading ? (
         <p className="text-muted" role="status">
           Carregando seu cronograma…
         </p>
       ) : rows.length === 0 ? (
-        <div className={`${card} flex flex-col items-center p-8 text-center`}>
+        <Card padded={false} className="flex flex-col items-center p-8 text-center">
           <CalendarClock size={32} strokeWidth={1.4} aria-hidden="true" className="text-orchid" />
           <p className="mt-3 font-medium">Nada para mostrar ainda.</p>
           <p className="mt-1 max-w-sm text-sm text-muted">
@@ -147,14 +150,14 @@ export function SchedulePage() {
           </p>
           <Link
             to={asked ? `/estudos/concursos/${asked.id}` : '/estudos?aba=concursos'}
-            className="mt-3 inline-flex min-h-11 items-center rounded-xl bg-plum px-4 text-sm font-medium text-on-accent hover:bg-deep-aubergine"
+            className={`${buttonClass()} mt-3`}
           >
             Ir para {asked ? asked.name : 'os concursos'}
           </Link>
-        </div>
+        </Card>
       ) : (
         <>
-          <div className={`${card} flex flex-col gap-4 p-5`}>
+          <Card className="flex flex-col gap-4">
             <div>
               <h2 aria-live="polite" className="font-display text-lg font-semibold">
                 {weekTitle(monday, Number(today.slice(0, 4)))}
@@ -185,11 +188,10 @@ export function SchedulePage() {
                     <label htmlFor={`${id}-contest`} className="text-sm text-muted">
                       Concurso
                     </label>
-                    <select
+                    <Select
                       id={`${id}-contest`}
                       value={asked?.id ?? ''}
                       onChange={(e) => go({ concurso: e.target.value || null })}
-                      className={field}
                     >
                       <option value="">Todos</option>
                       {list.map((c) => (
@@ -197,7 +199,7 @@ export function SchedulePage() {
                           {c.name}
                         </option>
                       ))}
-                    </select>
+                    </Select>
                   </div>
                 )}
                 {subjects.length > 1 && (
@@ -205,25 +207,24 @@ export function SchedulePage() {
                     <label htmlFor={`${id}-subject`} className="text-sm text-muted">
                       Matéria
                     </label>
-                    <select
+                    <Select
                       id={`${id}-subject`}
                       value={onlySubject}
                       onChange={(e) => setSubject(e.target.value)}
-                      className={field}
                     >
                       <option value="">Todas</option>
                       {subjects.map((s) => (
                         <option key={s}>{s}</option>
                       ))}
-                    </select>
+                    </Select>
                   </div>
                 )}
               </div>
             )}
-          </div>
+          </Card>
 
           {thisWeek && week.late.length > 0 && (
-            <section aria-labelledby={`${id}-late`} className={`${card} p-5`}>
+            <Card aria-labelledby={`${id}-late`} as="section">
               <h2 id={`${id}-late`} className="font-display text-base font-semibold">
                 Ficou para trás ({week.late.length})
               </h2>
@@ -232,7 +233,7 @@ export function SchedulePage() {
                 tudo de uma vez.
               </p>
               <ul className="mt-1">{week.late.map((r) => row(r, true))}</ul>
-            </section>
+            </Card>
           )}
 
           <div className="grid grid-cols-1 items-start gap-4 lg:grid-cols-2">
@@ -372,9 +373,9 @@ function Row({
             .join(' · ')}
         </span>
         {!done && r.status === 'Ficou para trás' && !showDate && (
-          <span className="mt-1 inline-block rounded-full bg-butter px-2.5 py-0.5 text-xs font-medium text-deep-aubergine">
+          <Badge tone="butter" className="mt-1">
             Ficou para trás
-          </span>
+          </Badge>
         )}
       </label>
       {!done && (

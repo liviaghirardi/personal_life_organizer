@@ -2,9 +2,11 @@ import { Trash2 } from 'lucide-react'
 import { type FormEvent, useId, useState } from 'react'
 import type { ISODate } from '../../lib/dates'
 import type { BankAccount } from '../../lib/db'
+import { Button } from '../../ui/Button'
+import { Checkbox } from '../../ui/Checkbox'
 import { Dialog } from '../../ui/Dialog'
+import { Field, Input } from '../../ui/Field'
 import { useToast } from '../../ui/useToast'
-import { Field, field } from '../studies/Field'
 import { fromCents, moneyInput, parseBalance, toCents } from './finance'
 import { useCreateAccount, useDeleteAccount, useUpdateAccount } from './hooks'
 
@@ -102,7 +104,7 @@ export function AccountForm({
     <Dialog title={account ? 'Editar conta bancária' : 'Nova conta bancária'} onClose={onClose}>
       <form onSubmit={onSubmit} noValidate className="flex flex-col gap-4">
         <Field id={`${id}-name`} label="Nome" error={errors.name}>
-          <input
+          <Input
             id={`${id}-name`}
             data-autofocus
             value={name}
@@ -111,11 +113,10 @@ export function AccountForm({
             aria-describedby={errors.name ? `${id}-name-error` : undefined}
             maxLength={100}
             placeholder="Ex.: Banco, carteira"
-            className={field}
           />
         </Field>
         <Field id={`${id}-balance`} label="Saldo hoje (R$)" error={errors.balance}>
-          <input
+          <Input
             id={`${id}-balance`}
             value={amount}
             onChange={(e) => setAmount(e.target.value)}
@@ -123,7 +124,6 @@ export function AccountForm({
             aria-describedby={errors.balance ? `${id}-balance-error` : `${id}-balance-hint`}
             maxLength={17}
             placeholder="0,00"
-            className={field}
           />
           <p id={`${id}-balance-hint`} className="text-sm text-muted">
             {account
@@ -138,12 +138,7 @@ export function AccountForm({
           </p>
         ) : (
           <label className="flex min-h-11 items-center gap-3 text-sm">
-            <input
-              type="checkbox"
-              checked={main}
-              onChange={(e) => setMain(e.target.checked)}
-              className="size-4 accent-plum"
-            />
+            <Checkbox checked={main} onChange={(e) => setMain(e.target.checked)} />
             Usar como conta principal
           </label>
         )}
@@ -165,45 +160,33 @@ export function AccountForm({
               das outras não muda.
             </p>
             <div className="flex justify-end gap-2">
-              <button
-                type="button"
-                onClick={() => setConfirmingDelete(false)}
-                className="min-h-11 rounded-xl px-4 text-sm"
-              >
+              <Button onClick={() => setConfirmingDelete(false)} variant="quiet">
                 Manter
-              </button>
-              <button
-                type="button"
-                onClick={onDelete}
-                disabled={remove.isPending}
-                className="min-h-11 rounded-xl bg-plum px-4 text-sm font-medium text-on-accent hover:bg-deep-aubergine disabled:opacity-60"
-              >
+              </Button>
+              <Button onClick={onDelete} disabled={remove.isPending}>
                 {remove.isPending ? 'Excluindo…' : 'Excluir'}
-              </button>
+              </Button>
             </div>
           </div>
         ) : (
           <div className="flex flex-wrap items-center justify-end gap-2">
             {account && (
-              <button
-                type="button"
+              <Button
                 onClick={() => setConfirmingDelete(true)}
-                className="mr-auto flex min-h-11 items-center gap-2 rounded-xl px-3 text-sm text-plum hover:bg-rose-dust/15"
+                variant="danger"
+                size="sm"
+                className="mr-auto"
               >
                 <Trash2 size={16} strokeWidth={1.6} aria-hidden="true" />
                 Excluir
-              </button>
+              </Button>
             )}
-            <button type="button" onClick={onClose} className="min-h-11 rounded-xl px-4 text-sm">
+            <Button onClick={onClose} variant="quiet">
               Cancelar
-            </button>
-            <button
-              type="submit"
-              disabled={saving}
-              className="min-h-11 rounded-xl bg-plum px-5 text-sm font-medium text-on-accent hover:bg-deep-aubergine disabled:opacity-60"
-            >
+            </Button>
+            <Button type="submit" disabled={saving} size="lg">
               {saving ? 'Salvando…' : 'Salvar'}
-            </button>
+            </Button>
           </div>
         )}
       </form>

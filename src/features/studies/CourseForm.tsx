@@ -2,7 +2,10 @@ import { Check, Trash2 } from 'lucide-react'
 import { type FormEvent, useId, useState } from 'react'
 import { useNavigate } from 'react-router'
 import type { Course, CourseStatus } from '../../lib/db'
+import { Button } from '../../ui/Button'
 import { Dialog } from '../../ui/Dialog'
+import { Field, Input, Select } from '../../ui/Field'
+import { field } from '../../ui/styles'
 import { useToast } from '../../ui/useToast'
 import {
   COURSE_COLORS,
@@ -14,7 +17,6 @@ import {
   suggestCode,
   validateCourse,
 } from './courses'
-import { Field, field } from './Field'
 import { useCreateCourse, useDeleteCourse, useUpdateCourse } from './hooks'
 
 function toDraft(c?: Course): Draft {
@@ -131,14 +133,13 @@ export function CourseForm({
       <form onSubmit={onSubmit} noValidate className="flex flex-col gap-4">
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-[1fr_7rem]">
           <Field id={`${id}-name`} label="Nome" error={errors.name}>
-            <input
+            <Input
               {...a11y('name')}
               data-autofocus
               value={draft.name}
               onChange={(e) => onName(e.target.value)}
               maxLength={200}
               placeholder="Ex.: Frameworks Front-end"
-              className={field}
             />
           </Field>
           <Field id={`${id}-code`} label="Sigla" error={errors.code} optional>
@@ -189,60 +190,55 @@ export function CourseForm({
 
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
           <Field id={`${id}-teacher`} label="Professor(a)" optional>
-            <input
+            <Input
               id={`${id}-teacher`}
               value={draft.teacher}
               onChange={(e) => set('teacher')(e.target.value)}
               maxLength={200}
-              className={field}
             />
           </Field>
           <Field id={`${id}-schedule`} label="Horário" optional>
-            <input
+            <Input
               id={`${id}-schedule`}
               value={draft.schedule}
               onChange={(e) => set('schedule')(e.target.value)}
               maxLength={200}
               placeholder="Ex.: Seg e Qua, 19h"
-              className={field}
             />
           </Field>
           <Field id={`${id}-term`} label="Semestre" optional>
-            <input
+            <Input
               id={`${id}-term`}
               value={draft.term}
               onChange={(e) => set('term')(e.target.value)}
               maxLength={50}
               placeholder="Ex.: 2027.1"
-              className={field}
             />
           </Field>
           <Field id={`${id}-status`} label="Status">
-            <select
+            <Select
               id={`${id}-status`}
               value={draft.status}
               onChange={(e) => set('status')(e.target.value as CourseStatus)}
-              className={field}
             >
               {Object.entries(STATUS_LABELS).map(([value, label]) => (
                 <option key={value} value={value}>
                   {label}
                 </option>
               ))}
-            </select>
+            </Select>
           </Field>
           <Field
             id={`${id}-passing_grade`}
             label="Média para aprovação"
             error={errors.passing_grade}
           >
-            <input
+            <Input
               {...a11y('passing_grade')}
               inputMode="decimal"
               value={draft.passing_grade}
               onChange={(e) => set('passing_grade')(e.target.value)}
               maxLength={5}
-              className={field}
             />
           </Field>
         </div>
@@ -263,48 +259,31 @@ export function CourseForm({
               Excluir a disciplina com todas as notas, páginas do caderno e materiais?
             </p>
             <div className="flex justify-end gap-2">
-              <button
-                type="button"
-                onClick={() => setConfirmingDelete(false)}
-                className="min-h-11 rounded-xl px-4 text-sm"
-              >
+              <Button onClick={() => setConfirmingDelete(false)} variant="quiet">
                 Manter
-              </button>
-              <button
-                type="button"
-                onClick={onDelete}
-                disabled={remove.isPending}
-                className="min-h-11 rounded-xl bg-plum px-4 text-sm font-medium text-on-accent hover:bg-deep-aubergine disabled:opacity-60"
-              >
+              </Button>
+              <Button onClick={onDelete} disabled={remove.isPending}>
                 {remove.isPending ? 'Excluindo…' : 'Excluir'}
-              </button>
+              </Button>
             </div>
           </div>
         ) : (
           <div className="flex flex-wrap items-center justify-between gap-2">
             {course ? (
-              <button
-                type="button"
-                onClick={() => setConfirmingDelete(true)}
-                className="flex min-h-11 items-center gap-2 rounded-xl px-3 text-sm text-plum hover:bg-rose-dust/15"
-              >
+              <Button onClick={() => setConfirmingDelete(true)} variant="danger" size="sm">
                 <Trash2 size={16} strokeWidth={1.6} aria-hidden="true" />
                 Excluir
-              </button>
+              </Button>
             ) : (
               <span />
             )}
             <div className="flex gap-2">
-              <button type="button" onClick={onClose} className="min-h-11 rounded-xl px-4 text-sm">
+              <Button onClick={onClose} variant="quiet">
                 Cancelar
-              </button>
-              <button
-                type="submit"
-                disabled={saving}
-                className="min-h-11 rounded-xl bg-plum px-5 text-sm font-medium text-on-accent hover:bg-deep-aubergine disabled:opacity-60"
-              >
+              </Button>
+              <Button type="submit" disabled={saving} size="lg">
                 {saving ? 'Salvando…' : 'Salvar'}
-              </button>
+              </Button>
             </div>
           </div>
         )}

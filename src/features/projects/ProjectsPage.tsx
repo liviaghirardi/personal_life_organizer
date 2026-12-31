@@ -3,8 +3,9 @@ import { type DragEvent, useState } from 'react'
 import { Link } from 'react-router'
 import { todayISO } from '../../lib/dates'
 import type { ProjectStatus } from '../../lib/db'
+import { Button } from '../../ui/Button'
+import { ProgressBar } from '../../ui/ProgressBar'
 import { useToast } from '../../ui/useToast'
-import { ProgressBar } from '../studies/ProgressBar'
 import { useMoveProject, useProjects } from './hooks'
 import { ProjectForm } from './ProjectForm'
 import {
@@ -43,26 +44,18 @@ export function ProjectsPage() {
             {[summary(list, todayISO()), 'Um passo de cada vez.'].filter(Boolean).join('. ')}
           </p>
         </div>
-        <button
-          type="button"
-          onClick={() => setAdding('ideia')}
-          className="flex min-h-11 items-center gap-2 rounded-xl bg-plum px-4 text-sm font-medium text-on-accent hover:bg-deep-aubergine"
-        >
+        <Button onClick={() => setAdding('ideia')}>
           <Plus size={16} strokeWidth={2} aria-hidden="true" />
           Novo projeto
-        </button>
+        </Button>
       </header>
 
       {projects.isError ? (
         <div className="rounded-card border border-line bg-surface p-5">
           <p>Não deu para carregar seus projetos agora.</p>
-          <button
-            type="button"
-            onClick={() => void projects.refetch()}
-            className="mt-3 min-h-11 rounded-xl border border-line px-4 text-sm hover:border-soft-lilac"
-          >
+          <Button onClick={() => void projects.refetch()} variant="secondary" className="mt-3">
             Tentar de novo
-          </button>
+          </Button>
         </div>
       ) : projects.isPending ? (
         <p className="text-muted">Carregando…</p>

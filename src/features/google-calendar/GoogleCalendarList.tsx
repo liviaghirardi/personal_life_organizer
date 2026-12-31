@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { Checkbox } from '../../ui/Checkbox'
 import { useToast } from '../../ui/useToast'
 import type { GoogleStatus } from './api'
 import { useGoogleCalendars, useShowCalendar } from './hooks'
@@ -54,11 +55,9 @@ export function GoogleCalendarList({ status }: { status: GoogleStatus }) {
         {calendars.data.map((c) => (
           <li key={c.calendar_id}>
             <label className="flex min-h-11 items-center gap-3 text-sm">
-              <input
-                type="checkbox"
+              <Checkbox
                 checked={chosen.get(c.calendar_id) ?? c.visible}
                 onChange={(e) => void onToggle(c.calendar_id, e.target.checked)}
-                className="size-4 shrink-0 accent-plum"
               />
               <CalendarDot color={c.color} />
               <span className="min-w-0 break-words">{c.name}</span>

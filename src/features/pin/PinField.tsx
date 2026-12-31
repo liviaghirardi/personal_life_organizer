@@ -1,5 +1,5 @@
-import { Field, field } from '../studies/Field'
-
+import { Field } from '../../ui/Field'
+import { field } from '../../ui/styles'
 /** Campo de PIN: só números, sem mostrar o que foi digitado. */
 export function PinField({
   id,

@@ -3,7 +3,11 @@ import { useState } from 'react'
 import { Link } from 'react-router'
 import { todayISO } from '../../lib/dates'
 import type { Course } from '../../lib/db'
+import { type BadgeTone, Badge } from '../../ui/Badge'
+import { Button } from '../../ui/Button'
+import { Card } from '../../ui/Card'
 import { celebrate } from '../../ui/celebrate'
+import { Checkbox } from '../../ui/Checkbox'
 import { useToast } from '../../ui/useToast'
 import type { DeadlineWithItem } from './api'
 import { CourseCover } from './CourseBits'
@@ -21,27 +25,20 @@ import {
 } from './deadlines'
 import { useDeadlines, useDeleteDeadline, useToggleDeadline } from './hooks'
 
-const card = 'rounded-card border border-line bg-surface'
 const UPCOMING_SHOWN = 5
 
 /** Cor da etiqueta, sempre com o texto junto (a cor sozinha não basta). */
-const TONE_STYLE: Record<Tone, string> = {
-  feito: 'bg-line-soft text-muted',
-  passou: 'bg-butter text-butter-ink',
-  urgente: 'bg-rose-dust/60 text-rose-ink',
-  perto: 'bg-butter text-butter-ink',
-  longe: 'bg-lavender-mist text-plum',
+const TONE_STYLE: Record<Tone, BadgeTone> = {
+  feito: 'neutral',
+  passou: 'butter',
+  urgente: 'rose',
+  perto: 'butter',
+  longe: 'lilac',
 }
 
 function TimeLeftBadge({ deadline, today }: { deadline: DeadlineWithItem; today: string }) {
   const t = timeLeft(deadline, today)
-  return (
-    <span
-      className={`inline-flex shrink-0 items-center rounded-full px-2.5 py-0.5 text-xs font-medium whitespace-nowrap ${TONE_STYLE[t.tone]}`}
-    >
-      {t.label}
-    </span>
-  )
+  return <Badge tone={TONE_STYLE[t.tone]}>{t.label}</Badge>
 }
 
 /** Caixa de feito: conclui o item da agenda no dia do prazo. */
@@ -52,8 +49,7 @@ function DoneBox({ deadline, label }: { deadline: DeadlineWithItem; label: strin
   if (!item?.date) return null
   const done = isDone(deadline)
   return (
-    <input
-      type="checkbox"
+    <Checkbox
       checked={done}
       aria-label={`Feito: ${label}`}
       disabled={toggle.isPending}
@@ -64,7 +60,7 @@ function DoneBox({ deadline, label }: { deadline: DeadlineWithItem; label: strin
           { onError: () => toast.show('Não deu para salvar agora. Tente de novo.') },
         )
       }}
-      className="size-5 shrink-0 accent-plum"
+      size="md"
     />
   )
 }
@@ -85,19 +81,15 @@ export function DeadlinesSection({ course }: { course: Pick<Course, 'id' | 'code
   }
 
   return (
-    <section className={`${card} p-5`} aria-labelledby="prazos-titulo">
+    <Card as="section" aria-labelledby="prazos-titulo">
       <div className="flex items-center justify-between gap-3">
         <h2 id="prazos-titulo" className="font-display text-lg font-semibold">
           Prazos
         </h2>
-        <button
-          type="button"
-          onClick={() => setCreating(true)}
-          className="flex min-h-11 items-center gap-2 rounded-xl border border-line px-3 text-sm font-medium hover:bg-lavender-mist"
-        >
+        <Button onClick={() => setCreating(true)} variant="secondary" size="sm">
           <Plus size={16} strokeWidth={2} aria-hidden="true" />
           Novo prazo
-        </button>
+        </Button>
       </div>
       <p className="mt-0.5 text-sm text-muted">
         Provas e trabalhos entram na agenda, com lembrete antes.
@@ -158,7 +150,7 @@ export function DeadlinesSection({ course }: { course: Pick<Course, 'id' | 'code
       )}
 
       {creating && <DeadlineForm courseId={course.id} onClose={() => setCreating(false)} />}
-    </section>
+    </Card>
   )
 }
 
@@ -171,7 +163,7 @@ export function UpcomingDeadlines() {
   const shown = next.slice(0, UPCOMING_SHOWN)
 
   return (
-    <section className={`${card} p-5`} aria-labelledby="proximos-prazos">
+    <Card as="section" aria-labelledby="proximos-prazos">
       <h2 id="proximos-prazos" className="font-display text-lg font-semibold">
         Próximos prazos
       </h2>
@@ -213,6 +205,6 @@ export function UpcomingDeadlines() {
       {next.length > UPCOMING_SHOWN && (
         <p className="mt-2 text-xs text-muted">E mais {next.length - UPCOMING_SHOWN} na agenda.</p>
       )}
-    </section>
+    </Card>
   )
 }

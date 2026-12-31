@@ -1,6 +1,7 @@
 import { Bell, Inbox, Repeat2, Tag, Trash2 } from 'lucide-react'
 import { type FormEvent, useId, useState } from 'react'
 import type { InboxEntry } from '../../lib/db'
+import { Button } from '../../ui/Button'
 import { useToast } from '../../ui/useToast'
 import { AREA_LABELS } from '../items/areas'
 import {
@@ -128,14 +129,9 @@ function InboxCard({ entry }: { entry: InboxEntry }) {
 
       {mode === 'view' && (
         <div className="mt-3 flex items-center gap-2">
-          <button
-            type="button"
-            onClick={() => setMode('organize')}
-            disabled={optimistic}
-            className="min-h-11 rounded-xl bg-plum px-4 text-sm font-medium text-on-accent hover:bg-deep-aubergine disabled:opacity-50"
-          >
+          <Button onClick={() => setMode('organize')} disabled={optimistic}>
             Organizar
-          </button>
+          </Button>
           <button
             type="button"
             onClick={() => setMode('confirm-delete')}
@@ -155,20 +151,12 @@ function InboxCard({ entry }: { entry: InboxEntry }) {
           className="mt-3 flex flex-wrap items-center gap-2 rounded-xl bg-porcelain p-3"
         >
           <span className="flex-1 text-sm">Excluir esta captura?</span>
-          <button
-            type="button"
-            onClick={() => setMode('view')}
-            className="min-h-11 rounded-xl px-3 text-sm"
-          >
+          <Button onClick={() => setMode('view')} variant="quiet" size="sm">
             Manter
-          </button>
-          <button
-            type="button"
-            onClick={handleDelete}
-            className="min-h-11 rounded-xl border border-line bg-surface px-3 text-sm font-medium hover:bg-lavender-mist"
-          >
+          </Button>
+          <Button onClick={handleDelete} variant="secondary" size="sm">
             Excluir
-          </button>
+          </Button>
         </div>
       )}
 
@@ -246,16 +234,12 @@ function OrganizeForm({ entry, onCancel }: { entry: InboxEntry; onCancel: () => 
       )}
 
       <div className="flex justify-end gap-2">
-        <button type="button" onClick={onCancel} className="min-h-11 rounded-xl px-4 text-sm">
+        <Button onClick={onCancel} variant="quiet">
           Cancelar
-        </button>
-        <button
-          type="submit"
-          disabled={organize.isPending}
-          className="min-h-11 rounded-xl bg-plum px-5 text-sm font-medium text-on-accent hover:bg-deep-aubergine disabled:opacity-60"
-        >
+        </Button>
+        <Button type="submit" disabled={organize.isPending} size="lg">
           {organize.isPending ? 'Organizando…' : `Transformar em ${kindLabel}`}
-        </button>
+        </Button>
       </div>
     </form>
   )

@@ -1,9 +1,12 @@
 import { useId, useMemo, useState } from 'react'
 import { useAuth } from '../../lib/auth'
 import { todayISO } from '../../lib/dates'
+import { type BadgeTone, Badge } from '../../ui/Badge'
+import { Button } from '../../ui/Button'
+import { Checkbox } from '../../ui/Checkbox'
 import { Dialog } from '../../ui/Dialog'
+import { Field, Input } from '../../ui/Field'
 import { useToast } from '../../ui/useToast'
-import { Field, field } from '../studies/Field'
 import { AccountField } from './AccountField'
 import { ColumnFields, CsvPicker } from './CsvParts'
 import {
@@ -54,12 +57,12 @@ const STATUS_LABEL: Record<StatementStatus, string> = {
   invalido: 'Com problema',
 }
 
-const STATUS_STYLE: Record<StatementStatus, string> = {
-  novo: 'bg-sage text-deep-aubergine',
-  corrigir: 'bg-butter text-deep-aubergine',
-  pendente: 'bg-rose-dust text-deep-aubergine',
-  duplicado: 'bg-lilac-wash text-plum',
-  invalido: 'bg-rose-dust text-deep-aubergine',
+const STATUS_STYLE: Record<StatementStatus, BadgeTone> = {
+  novo: 'sage',
+  corrigir: 'butter',
+  pendente: 'rose',
+  duplicado: 'lilac',
+  invalido: 'rose',
 }
 
 const NOTHING = { transactions: [], transfers: [] }
@@ -274,14 +277,13 @@ export function ImportDialog({ onClose }: { onClose: () => void }) {
           <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
             <AccountField id={`${id}-account`} label="Conta deste extrato" choice={account} />
             <Field id={`${id}-name`} label="Seu nome no extrato">
-              <input
+              <Input
                 id={`${id}-name`}
                 value={ownName}
                 onChange={(e) => setOwnName(e.target.value)}
                 maxLength={200}
                 autoComplete="name"
                 aria-describedby={`${id}-name-hint`}
-                className={field}
               />
               <p id={`${id}-name-hint`} className="text-sm text-muted">
                 Para reconhecer as transferências entre as suas contas.
@@ -301,26 +303,22 @@ export function ImportDialog({ onClose }: { onClose: () => void }) {
               onChange={changeMap}
             />
             <label className="flex min-h-11 items-center gap-2 text-sm">
-              <input
-                type="checkbox"
+              <Checkbox
                 checked={header}
                 onChange={(e) => {
                   setHeader(e.target.checked)
                   forget()
                 }}
-                className="size-4 accent-plum"
               />
               A primeira linha é o cabeçalho
             </label>
             <label className="flex min-h-11 items-center gap-2 text-sm">
-              <input
-                type="checkbox"
+              <Checkbox
                 checked={invertSign}
                 onChange={(e) => {
                   setInvertSign(e.target.checked)
                   forget()
                 }}
-                className="size-4 accent-plum"
               />
               Os gastos aparecem como valores positivos (comum em fatura de cartão)
             </label>
@@ -370,13 +368,11 @@ export function ImportDialog({ onClose }: { onClose: () => void }) {
                     className="flex flex-wrap items-center gap-x-3 gap-y-2 border-b border-line-soft px-3 py-2 last:border-b-0"
                   >
                     {t ? (
-                      <input
-                        type="checkbox"
+                      <Checkbox
                         checked={isChosen(r)}
                         disabled={!canChoose(r)}
                         onChange={(e) => setPicked((p) => new Map(p).set(r.line, e.target.checked))}
                         aria-label={`Importar ${t.description}, ${formatBRL(t.amount)} em ${shortDate(t.occurred_on)}`}
-                        className="size-4 shrink-0 accent-plum"
                       />
                     ) : (
                       <span className="size-4 shrink-0" aria-hidden="true" />
@@ -403,11 +399,7 @@ export function ImportDialog({ onClose }: { onClose: () => void }) {
                         {formatBRL(t.amount)}
                       </p>
                     )}
-                    <span
-                      className={`inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-medium whitespace-nowrap ${STATUS_STYLE[r.status]}`}
-                    >
-                      {STATUS_LABEL[r.status]}
-                    </span>
+                    <Badge tone={STATUS_STYLE[r.status]}>{STATUS_LABEL[r.status]}</Badge>
                     {t && ctx && (
                       <div className="flex min-w-0 basis-full flex-wrap gap-2 pl-7">
                         <select
@@ -473,21 +465,20 @@ export function ImportDialog({ onClose }: { onClose: () => void }) {
         )}
 
         <div className="flex justify-end gap-2">
-          <button type="button" onClick={onClose} className="min-h-11 rounded-xl px-4 text-sm">
+          <Button onClick={onClose} variant="quiet">
             Cancelar
-          </button>
-          <button
-            type="button"
+          </Button>
+          <Button
             onClick={() => void onConfirm()}
             disabled={chosen.length === 0 || importMutation.isPending}
-            className="min-h-11 rounded-xl bg-plum px-5 text-sm font-medium text-on-accent hover:bg-deep-aubergine disabled:opacity-60"
+            size="lg"
           >
             {importMutation.isPending
               ? 'Importando…'
               : chosen.length === 1
                 ? 'Importar 1 lançamento'
                 : `Importar ${chosen.length} lançamentos`}
-          </button>
+          </Button>
         </div>
       </div>
     </Dialog>

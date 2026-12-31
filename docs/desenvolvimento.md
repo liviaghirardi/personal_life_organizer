@@ -51,6 +51,16 @@ As imagens de `docs/imagens/` são do app de verdade, com dados fictícios (`e2e
 npm run prints
 ```
 
+### Componentes base
+
+Ficam em `src/ui/` e aparecem todos em `/ui` (fora do menu, com login). Antes de escrever classes à mão, veja se um deles resolve:
+
+- `Button`, `Input`, `Select`, `Checkbox`, `Field`, `Card`, `Badge`, `Tabs`, `ProgressBar`, `EmptyState`
+- `Dialog` é a janela (modal) e `useToast` mostra um aviso curto
+- Um `Link` com cara de botão usa `buttonClass()`, de `src/ui/styles.ts`
+
+As cores, fontes e raios são tokens do Tailwind no `@theme` de `src/index.css` (o Tailwind 4 dispensa o `tailwind.config`). Os ícones vêm só do `lucide-react`.
+
 ### Tom de voz
 
 Todo texto que aparece no app segue o guia em [design/tom-de-voz.md](design/tom-de-voz.md).

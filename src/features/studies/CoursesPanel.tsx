@@ -1,6 +1,10 @@
 import { GraduationCap, Plus, TriangleAlert } from 'lucide-react'
 import { useState } from 'react'
 import { Link } from 'react-router'
+import { Button } from '../../ui/Button'
+import { Card } from '../../ui/Card'
+import { EmptyState } from '../../ui/EmptyState'
+import { card } from '../../ui/styles'
 import type { CourseSummary } from './api'
 import { nextPosition } from './contest'
 import { SituationBadge } from './CourseBits'
@@ -19,8 +23,6 @@ import { useCourses } from './hooks'
 import { isSearching, type SearchState } from './notebook'
 import { NotebookSearchControls, NotebookSearchResults } from './NotebookSearch'
 
-const card = 'rounded-card border border-line bg-surface'
-
 /**
  * Aba Faculdade: a galeria do caderno (uma capa por disciplina) e, ao lado,
  * os próximos prazos e as médias do semestre.
@@ -33,7 +35,7 @@ export function CoursesPanel() {
   return (
     <>
       {courses.isError ? (
-        <div className={`${card} p-5`}>
+        <Card>
           <p>Não deu para carregar suas disciplinas agora.</p>
           <button
             type="button"
@@ -42,28 +44,25 @@ export function CoursesPanel() {
           >
             Tentar de novo
           </button>
-        </div>
+        </Card>
       ) : !courses.data ? (
         <p className="text-muted" role="status">
           Carregando suas disciplinas…
         </p>
       ) : courses.data.length === 0 ? (
-        <div className={`${card} flex flex-col items-center p-8 text-center`}>
-          <GraduationCap size={32} strokeWidth={1.4} aria-hidden="true" className="text-orchid" />
-          <p className="mt-3 font-medium">Nenhuma disciplina por aqui ainda.</p>
-          <p className="mt-1 mb-4 max-w-sm text-sm text-muted">
-            Cadastre as disciplinas do semestre: cada uma ganha uma capa no caderno, e a média
-            aparece sozinha quando você lança as notas.
-          </p>
-          <button
-            type="button"
-            onClick={open}
-            className="flex min-h-11 items-center gap-2 rounded-xl bg-plum px-4 text-sm font-semibold text-on-accent hover:bg-deep-aubergine"
-          >
-            <Plus size={16} strokeWidth={2} aria-hidden="true" />
-            Nova disciplina
-          </button>
-        </div>
+        <EmptyState
+          icon={GraduationCap}
+          title="Nenhuma disciplina por aqui ainda."
+          action={
+            <Button onClick={open}>
+              <Plus size={16} strokeWidth={2} aria-hidden="true" />
+              Nova disciplina
+            </Button>
+          }
+        >
+          Cadastre as disciplinas do semestre: cada uma ganha uma capa no caderno, e a média aparece
+          sozinha quando você lança as notas.
+        </EmptyState>
       ) : (
         <div className="grid grid-cols-1 gap-4 lg:grid-cols-[minmax(0,2fr)_minmax(0,1fr)] lg:items-start">
           <NotebookGallery courses={courses.data} onCreate={open} />
@@ -149,7 +148,7 @@ function NotebookGallery({
 /** Médias do semestre: uma linha por disciplina, com a situação e o alerta. */
 function Averages({ courses }: { courses: CourseSummary[] }) {
   return (
-    <section className={`${card} p-5`} aria-labelledby="medias-titulo">
+    <Card as="section" aria-labelledby="medias-titulo">
       <h2 id="medias-titulo" className="font-display text-lg font-semibold">
         Médias do semestre
       </h2>
@@ -189,6 +188,6 @@ function Averages({ courses }: { courses: CourseSummary[] }) {
           )
         })}
       </ul>
-    </section>
+    </Card>
   )
 }

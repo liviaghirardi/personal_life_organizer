@@ -3,6 +3,7 @@ import { useState } from 'react'
 import { Link, useSearchParams } from 'react-router'
 import { todayISO } from '../../lib/dates'
 import type { CardPurchase, CreditCard } from '../../lib/db'
+import { Button } from '../../ui/Button'
 import { BillList } from './BillList'
 import { CardForm } from './CardForm'
 import { CardImportDialog } from './CardImportDialog'
@@ -143,23 +144,15 @@ export function CardsPage() {
           </h1>
         </div>
         <div className="flex flex-wrap gap-2">
-          <button
-            type="button"
-            onClick={() => setDialog({ kind: 'card' })}
-            className="flex min-h-11 items-center gap-2 rounded-xl border border-line bg-surface px-4 text-sm font-medium hover:border-soft-lilac"
-          >
+          <Button onClick={() => setDialog({ kind: 'card' })} variant="secondary">
             <Plus size={16} strokeWidth={2} aria-hidden="true" />
             Cartão
-          </button>
+          </Button>
           {list.length > 0 && (
-            <button
-              type="button"
-              onClick={() => setDialog({ kind: 'purchase', cardId: asked?.id })}
-              className="flex min-h-11 items-center gap-2 rounded-xl bg-plum px-4 text-sm font-medium text-on-accent hover:bg-deep-aubergine"
-            >
+            <Button onClick={() => setDialog({ kind: 'purchase', cardId: asked?.id })}>
               <Plus size={16} strokeWidth={2} aria-hidden="true" />
               Compra
-            </button>
+            </Button>
           )}
         </div>
       </header>
@@ -167,15 +160,15 @@ export function CardsPage() {
       {failed ? (
         <div className={cardBox}>
           <p>Não deu para carregar seus cartões agora.</p>
-          <button
-            type="button"
+          <Button
             onClick={() => {
               for (const q of queries) if (q.isError) void q.refetch()
             }}
-            className="mt-3 min-h-11 rounded-xl border border-line px-4 text-sm hover:border-soft-lilac"
+            variant="secondary"
+            className="mt-3"
           >
             Tentar de novo
-          </button>
+          </Button>
         </div>
       ) : loading ? (
         <p className="text-muted">Carregando…</p>
@@ -269,23 +262,23 @@ export function CardsPage() {
                   {usage && <LimitMeter usage={usage} name={c.name} />}
                   {due.length > 0 && <BillList bills={due} today={today} />}
                   <div className="mt-3 flex flex-wrap gap-2">
-                    <button
-                      type="button"
+                    <Button
                       onClick={() => setDialog({ kind: 'purchase', cardId: c.id })}
                       aria-label={`Registrar compra em ${c.name}`}
-                      className="min-h-11 rounded-xl border border-line px-4 text-sm text-plum hover:border-soft-lilac"
+                      variant="secondary"
+                      className="text-plum"
                     >
                       Registrar compra
-                    </button>
-                    <button
-                      type="button"
+                    </Button>
+                    <Button
                       onClick={() => setDialog({ kind: 'import', cardId: c.id })}
                       aria-label={`Importar fatura de ${c.name}`}
-                      className="flex min-h-11 items-center gap-2 rounded-xl border border-line px-4 text-sm text-plum hover:border-soft-lilac"
+                      variant="secondary"
+                      className="text-plum"
                     >
                       <FileUp size={16} strokeWidth={1.8} aria-hidden="true" />
                       Importar fatura
-                    </button>
+                    </Button>
                   </div>
                 </section>
               )

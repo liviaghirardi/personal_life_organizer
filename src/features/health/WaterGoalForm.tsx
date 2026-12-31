@@ -1,7 +1,8 @@
 import { type FormEvent, useId, useState } from 'react'
+import { Button } from '../../ui/Button'
 import { Dialog } from '../../ui/Dialog'
+import { Field, Input } from '../../ui/Field'
 import { useToast } from '../../ui/useToast'
-import { Field, field } from '../studies/Field'
 import { useSaveDietSettings } from './hooks'
 
 type Errors = Partial<Record<'goal' | 'glass', string>>
@@ -70,24 +71,22 @@ export function WaterGoalForm({
         </p>
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
           <Field id={`${id}-goal`} label="Meta por dia (litros)" error={errors.goal}>
-            <input
+            <Input
               {...a11y('goal')}
               data-autofocus
               inputMode="decimal"
               value={goal}
               onChange={(e) => setGoal(e.target.value)}
               maxLength={6}
-              className={field}
             />
           </Field>
           <Field id={`${id}-glass`} label="Tamanho do copo (ml)" error={errors.glass}>
-            <input
+            <Input
               {...a11y('glass')}
               inputMode="numeric"
               value={glass}
               onChange={(e) => setGlass(e.target.value)}
               maxLength={4}
-              className={field}
             />
           </Field>
         </div>
@@ -99,16 +98,12 @@ export function WaterGoalForm({
         )}
 
         <div className="flex justify-end gap-2">
-          <button type="button" onClick={onClose} className="min-h-11 rounded-xl px-4 text-sm">
+          <Button onClick={onClose} variant="quiet">
             Cancelar
-          </button>
-          <button
-            type="submit"
-            disabled={save.isPending}
-            className="min-h-11 rounded-xl bg-plum px-5 text-sm font-medium text-on-accent hover:bg-deep-aubergine disabled:opacity-60"
-          >
+          </Button>
+          <Button type="submit" disabled={save.isPending} size="lg">
             {save.isPending ? 'Salvando…' : 'Salvar'}
-          </button>
+          </Button>
         </div>
       </form>
     </Dialog>

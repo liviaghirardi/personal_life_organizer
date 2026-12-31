@@ -1,9 +1,11 @@
 import { Trash2 } from 'lucide-react'
 import { type FormEvent, useId, useState } from 'react'
 import type { WorkoutExercise } from '../../lib/db'
+import { Button } from '../../ui/Button'
 import { Dialog } from '../../ui/Dialog'
+import { Field, Input, Select } from '../../ui/Field'
+import { field } from '../../ui/styles'
 import { useToast } from '../../ui/useToast'
-import { Field, field } from '../studies/Field'
 import {
   useCreateWorkoutExercise,
   useDeleteWorkoutExercise,
@@ -115,51 +117,47 @@ export function ExerciseForm({
       <form onSubmit={onSubmit} noValidate className="flex flex-col gap-4">
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-[1fr_10rem]">
           <Field id={`${id}-name`} label="Exercício" error={errors.name}>
-            <input
+            <Input
               {...a11y('name')}
               data-autofocus
               value={draft.name}
               onChange={(e) => set('name')(e.target.value)}
               maxLength={80}
               placeholder="Ex.: Agachamento, corrida"
-              className={field}
             />
           </Field>
           <Field id={`${id}-weekday`} label="Dia">
-            <select
+            <Select
               id={`${id}-weekday`}
               value={draft.weekday}
               onChange={(e) => set('weekday')(Number(e.target.value))}
-              className={field}
             >
               {WEEKDAY_NAMES.map((name, i) => (
                 <option key={name} value={i}>
                   {name}
                 </option>
               ))}
-            </select>
+            </Select>
           </Field>
         </div>
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
           <Field id={`${id}-sets`} label="Séries" optional error={errors.sets}>
-            <input
+            <Input
               {...a11y('sets')}
               inputMode="numeric"
               value={draft.sets}
               onChange={(e) => set('sets')(e.target.value)}
               maxLength={2}
               placeholder="Ex.: 3"
-              className={field}
             />
           </Field>
           <Field id={`${id}-reps`} label="Repetições" optional error={errors.reps}>
-            <input
+            <Input
               {...a11y('reps')}
               value={draft.reps}
               onChange={(e) => set('reps')(e.target.value)}
               maxLength={20}
               placeholder="Ex.: 8 a 12"
-              className={field}
             />
           </Field>
         </div>
@@ -191,48 +189,31 @@ export function ExerciseForm({
               Tirar {exercise?.name} do plano? As séries já registradas continuam no histórico.
             </p>
             <div className="flex justify-end gap-2">
-              <button
-                type="button"
-                onClick={() => setConfirmingDelete(false)}
-                className="min-h-11 rounded-xl px-4 text-sm"
-              >
+              <Button onClick={() => setConfirmingDelete(false)} variant="quiet">
                 Manter
-              </button>
-              <button
-                type="button"
-                onClick={onDelete}
-                disabled={remove.isPending}
-                className="min-h-11 rounded-xl bg-plum px-4 text-sm font-medium text-on-accent hover:bg-deep-aubergine disabled:opacity-60"
-              >
+              </Button>
+              <Button onClick={onDelete} disabled={remove.isPending}>
                 {remove.isPending ? 'Excluindo…' : 'Excluir'}
-              </button>
+              </Button>
             </div>
           </div>
         ) : (
           <div className="flex flex-wrap items-center justify-between gap-2">
             {exercise ? (
-              <button
-                type="button"
-                onClick={() => setConfirmingDelete(true)}
-                className="flex min-h-11 items-center gap-2 rounded-xl px-3 text-sm text-plum hover:bg-rose-dust/15"
-              >
+              <Button onClick={() => setConfirmingDelete(true)} variant="danger" size="sm">
                 <Trash2 size={16} strokeWidth={1.6} aria-hidden="true" />
                 Excluir
-              </button>
+              </Button>
             ) : (
               <span />
             )}
             <div className="flex gap-2">
-              <button type="button" onClick={onClose} className="min-h-11 rounded-xl px-4 text-sm">
+              <Button onClick={onClose} variant="quiet">
                 Cancelar
-              </button>
-              <button
-                type="submit"
-                disabled={saving}
-                className="min-h-11 rounded-xl bg-plum px-5 text-sm font-medium text-on-accent hover:bg-deep-aubergine disabled:opacity-60"
-              >
+              </Button>
+              <Button type="submit" disabled={saving} size="lg">
                 {saving ? 'Salvando…' : 'Salvar'}
-              </button>
+              </Button>
             </div>
           </div>
         )}

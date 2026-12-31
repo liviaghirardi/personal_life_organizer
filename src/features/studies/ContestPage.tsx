@@ -2,7 +2,11 @@ import { Check, ChevronDown, ChevronLeft, ExternalLink, Pencil, Trash2 } from 'l
 import { type FormEvent, type KeyboardEvent, type ReactNode, useId, useState } from 'react'
 import { Link, useParams } from 'react-router'
 import { todayISO } from '../../lib/dates'
+import { Button } from '../../ui/Button'
+import { Card } from '../../ui/Card'
 import { celebrate } from '../../ui/celebrate'
+import { ProgressBar } from '../../ui/ProgressBar'
+import { card } from '../../ui/styles'
 import { useToast } from '../../ui/useToast'
 import type { ContestDetail, SubjectWithTopics } from './api'
 import {
@@ -28,12 +32,10 @@ import {
   useSetTopicStudied,
   useToggleReview,
 } from './hooks'
-import { ProgressBar } from './ProgressBar'
 import { QuestionsSection } from './QuestionsSection'
 import { plannedFor } from './schedule'
 import { ScheduleSection } from './ScheduleSection'
 
-const card = 'rounded-card border border-line bg-surface'
 const iconButton =
   'flex size-9 shrink-0 items-center justify-center rounded-lg text-muted hover:bg-porcelain hover:text-plum'
 const SAVE_ERROR = 'Não deu para salvar agora. Tente de novo.'
@@ -60,7 +62,7 @@ export function ContestPage() {
     return (
       <section>
         {back}
-        <div className={`${card} mt-2 p-5`}>
+        <Card className="mt-2">
           <p>Não deu para carregar o concurso agora.</p>
           <button
             type="button"
@@ -69,7 +71,7 @@ export function ContestPage() {
           >
             Tentar de novo
           </button>
-        </div>
+        </Card>
       </section>
     )
   }
@@ -125,19 +127,15 @@ function ContestView({ contest, back }: { contest: ContestDetail; back: ReactNod
             </h1>
             {details && <p className="mt-1 text-muted">{details}</p>}
           </div>
-          <button
-            type="button"
-            onClick={() => setEditing(true)}
-            className="flex min-h-11 items-center gap-2 rounded-xl border border-line bg-surface px-4 text-sm font-medium hover:bg-lavender-mist"
-          >
+          <Button onClick={() => setEditing(true)} variant="secondary">
             <Pencil size={15} strokeWidth={1.6} aria-hidden="true" />
             Editar concurso
-          </button>
+          </Button>
         </header>
       </div>
 
       <div className="grid grid-cols-1 gap-4 md:grid-cols-[1fr_2fr]">
-        <section className={`${card} p-5`} aria-labelledby="contagem">
+        <Card as="section" aria-labelledby="contagem">
           <h2 id="contagem" className="text-sm text-muted">
             Contagem regressiva
           </h2>
@@ -163,9 +161,10 @@ function ContestView({ contest, back }: { contest: ContestDetail; back: ReactNod
           {contest.exam_date && left.kind === 'future' && (
             <p className="mt-1 text-sm text-muted">Prova em {shortDate(contest.exam_date)}</p>
           )}
-        </section>
-        <section
-          className={`${card} flex flex-col justify-between gap-3 p-5`}
+        </Card>
+        <Card
+          as="section"
+          className="flex flex-col justify-between gap-3"
           aria-labelledby="progresso"
         >
           <h2 id="progresso" className="text-sm text-muted">
@@ -191,7 +190,7 @@ function ContestView({ contest, back }: { contest: ContestDetail; back: ReactNod
               <span className="sr-only">(abre em outra aba)</span>
             </a>
           )}
-        </section>
+        </Card>
       </div>
 
       <section aria-labelledby="materias" className="flex flex-col gap-3">
@@ -416,13 +415,9 @@ function AddSubjectForm({
           aria-describedby={error ? `${id}-error` : undefined}
           className="min-h-11 min-w-0 flex-1 rounded-xl border border-line bg-surface px-3"
         />
-        <button
-          type="submit"
-          disabled={create.isPending}
-          className="min-h-11 rounded-xl bg-plum px-4 text-sm font-medium text-on-accent hover:bg-deep-aubergine disabled:opacity-60"
-        >
+        <Button type="submit" disabled={create.isPending}>
           Adicionar
-        </button>
+        </Button>
       </div>
       {error && (
         <p id={`${id}-error`} className="text-sm text-plum">
@@ -606,13 +601,14 @@ function AddTopicsForm({ subject }: { subject: SubjectWithTopics }) {
           {error}
         </p>
       )}
-      <button
+      <Button
         type="submit"
         disabled={create.isPending}
-        className="min-h-11 self-end rounded-xl border border-line px-4 text-sm font-medium text-plum hover:bg-lavender-mist disabled:opacity-60"
+        variant="secondary"
+        className="self-end text-plum"
       >
         {create.isPending ? 'Adicionando…' : 'Adicionar tópicos'}
-      </button>
+      </Button>
     </form>
   )
 }
@@ -622,7 +618,7 @@ function AddTopicsForm({ subject }: { subject: SubjectWithTopics }) {
 function ReviewsTable({ contest, today }: { contest: ContestDetail; today: string }) {
   const rows = reviewRows(contest)
   return (
-    <section aria-labelledby="revisoes" className={`${card} p-5`}>
+    <Card aria-labelledby="revisoes" as="section">
       <h2 id="revisoes" className="font-display text-lg font-semibold">
         Revisões
       </h2>
@@ -677,7 +673,7 @@ function ReviewsTable({ contest, today }: { contest: ContestDetail; today: strin
           </table>
         </div>
       )}
-    </section>
+    </Card>
   )
 }
 

@@ -2,6 +2,8 @@ import { ChevronLeft, Pencil, Trash2 } from 'lucide-react'
 import { useState } from 'react'
 import { Link, useNavigate, useParams } from 'react-router'
 import type { ReadingLog } from '../../lib/db'
+import { Button } from '../../ui/Button'
+import { Card } from '../../ui/Card'
 import { Dialog } from '../../ui/Dialog'
 import { useToast } from '../../ui/useToast'
 import { shortDate } from '../career/feedbacks'
@@ -11,8 +13,6 @@ import { BookForm } from './BookForm'
 import { useBooks, useDeleteBook, useDeleteLog } from './hooks'
 import { type BookWithLogs, newestLogs, STATUS_LABELS } from './library'
 import { ReadingBar } from './ReadingBar'
-
-const card = 'rounded-card border border-line bg-surface p-5'
 
 /** Um livro com o progresso, a nota e as anotações. */
 export function BookPage() {
@@ -32,7 +32,7 @@ export function BookPage() {
       {book ? (
         <BookView book={book} />
       ) : books.isError ? (
-        <div className={`${card} mt-2`}>
+        <Card className="mt-2">
           <h1 id="livro-titulo" className="text-base">
             Não deu para carregar o livro agora.
           </h1>
@@ -43,7 +43,7 @@ export function BookPage() {
           >
             Tentar de novo
           </button>
-        </div>
+        </Card>
       ) : books.isPending ? (
         <p id="livro-titulo" role="status" className="text-muted">
           Carregando o livro…
@@ -90,14 +90,10 @@ function BookView({ book: b }: { book: BookWithLogs }) {
           {b.status === 'lendo' && <ReadingBar book={b} />}
           <div className="flex flex-wrap gap-2">
             <BookActions book={b} />
-            <button
-              type="button"
-              onClick={() => setOpen('edit')}
-              className="flex min-h-11 items-center gap-2 rounded-xl border border-line px-4 text-sm hover:border-soft-lilac"
-            >
+            <Button onClick={() => setOpen('edit')} variant="secondary">
               <Pencil size={15} strokeWidth={1.6} aria-hidden="true" />
               Editar
-            </button>
+            </Button>
             <button
               type="button"
               onClick={() => setOpen('delete')}
@@ -111,15 +107,15 @@ function BookView({ book: b }: { book: BookWithLogs }) {
       </div>
 
       {b.notes && (
-        <section aria-labelledby="sobre-titulo" className={card}>
+        <Card aria-labelledby="sobre-titulo" as="section">
           <h2 id="sobre-titulo" className="font-display text-base font-semibold">
             Sobre o livro
           </h2>
           <p className="mt-2 break-words whitespace-pre-line">{b.notes}</p>
-        </section>
+        </Card>
       )}
 
-      <section aria-labelledby="leituras-titulo" className={card}>
+      <Card aria-labelledby="leituras-titulo" as="section">
         <h2 id="leituras-titulo" className="font-display text-base font-semibold">
           Leituras e anotações
         </h2>
@@ -134,7 +130,7 @@ function BookView({ book: b }: { book: BookWithLogs }) {
             ))}
           </ul>
         )}
-      </section>
+      </Card>
 
       {open === 'edit' && <BookForm book={b} onClose={() => setOpen(null)} />}
       {open === 'delete' && <DeleteBook book={b} onClose={() => setOpen(null)} />}
@@ -163,13 +159,9 @@ function LogRow({ log: l }: { log: ReadingLog }) {
       </div>
       {confirming ? (
         <div role="group" aria-label="Confirmar exclusão" className="flex shrink-0">
-          <button
-            type="button"
-            onClick={() => setConfirming(false)}
-            className="min-h-11 rounded-xl px-3 text-sm"
-          >
+          <Button onClick={() => setConfirming(false)} variant="quiet" size="sm">
             Manter
-          </button>
+          </Button>
           <button
             type="button"
             disabled={remove.isPending}
@@ -223,22 +215,12 @@ function DeleteBook({ book, onClose }: { book: BookWithLogs; onClose: () => void
         </p>
       )}
       <div className="mt-5 flex justify-end gap-2">
-        <button
-          type="button"
-          data-autofocus
-          onClick={onClose}
-          className="min-h-11 rounded-xl px-4 text-sm"
-        >
+        <Button data-autofocus onClick={onClose} variant="quiet">
           Manter
-        </button>
-        <button
-          type="button"
-          onClick={() => void onDelete()}
-          disabled={remove.isPending}
-          className="min-h-11 rounded-xl bg-plum px-4 text-sm font-medium text-on-accent hover:bg-deep-aubergine disabled:opacity-60"
-        >
+        </Button>
+        <Button onClick={() => void onDelete()} disabled={remove.isPending}>
           {remove.isPending ? 'Excluindo…' : 'Excluir'}
-        </button>
+        </Button>
       </div>
     </Dialog>
   )

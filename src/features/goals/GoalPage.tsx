@@ -3,12 +3,14 @@ import { type FormEvent, useId, useState } from 'react'
 import { Link, useNavigate, useParams } from 'react-router'
 import { todayISO } from '../../lib/dates'
 import type { GoalCheckin } from '../../lib/db'
-import { Dialog } from '../../ui/Dialog'
+import { Button } from '../../ui/Button'
+import { Card } from '../../ui/Card'
 import { celebrate } from '../../ui/celebrate'
+import { Dialog } from '../../ui/Dialog'
+import { Field, Input } from '../../ui/Field'
 import { useToast } from '../../ui/useToast'
 import { shortDate } from '../career/feedbacks'
 import { AREA_LABELS } from '../items/areas'
-import { Field, field } from '../studies/Field'
 import { GoalForm } from './GoalForm'
 import {
   childrenOf,
@@ -29,8 +31,6 @@ import {
   useGoalYear,
 } from './hooks'
 import { GoalCheckbox, GoalRow, Ring } from './parts'
-
-const card = 'rounded-card border border-line bg-surface p-5'
 
 /** Uma meta com o progresso, as metas do mês e os check-ins. */
 export function GoalPage() {
@@ -56,7 +56,7 @@ export function GoalPage() {
       {goal ? (
         <GoalView key={goal.id} goal={goal} goals={goals.data ?? []} />
       ) : failed ? (
-        <div className={`${card} mt-2`}>
+        <Card className="mt-2">
           <h1 id="meta-titulo" className="text-base">
             Não deu para carregar a meta agora.
           </h1>
@@ -67,7 +67,7 @@ export function GoalPage() {
           >
             Tentar de novo
           </button>
-        </div>
+        </Card>
       ) : year.data === null || goals.data ? (
         <>
           <h1 id="meta-titulo" className="mt-2 font-display text-2xl font-semibold">
@@ -128,14 +128,10 @@ function GoalView({ goal: g, goals }: { goal: GoalWithCheckins; goals: GoalWithC
         )}
         {g.description && <p className="break-words whitespace-pre-line">{g.description}</p>}
         <div className="flex gap-2">
-          <button
-            type="button"
-            onClick={() => setOpen('edit')}
-            className="flex min-h-11 items-center gap-2 rounded-xl border border-line bg-surface px-4 text-sm hover:border-soft-lilac"
-          >
+          <Button onClick={() => setOpen('edit')} variant="secondary">
             <Pencil size={15} strokeWidth={1.6} aria-hidden="true" />
             Editar
-          </button>
+          </Button>
           <button
             type="button"
             onClick={() => setOpen('delete')}
@@ -148,7 +144,7 @@ function GoalView({ goal: g, goals }: { goal: GoalWithCheckins; goals: GoalWithC
       </header>
 
       {g.period === 'ano' && (
-        <section aria-labelledby="partes-titulo" className={card}>
+        <Card aria-labelledby="partes-titulo" as="section">
           <div className="flex flex-wrap items-center justify-between gap-x-3">
             <h2 id="partes-titulo" className="font-display text-base font-semibold">
               Metas do mês
@@ -185,7 +181,7 @@ function GoalView({ goal: g, goals }: { goal: GoalWithCheckins; goals: GoalWithC
               })}
             </ul>
           )}
-        </section>
+        </Card>
       )}
 
       <Checkins goal={g} />
@@ -255,7 +251,7 @@ function Checkins({ goal }: { goal: GoalWithCheckins }) {
   }
 
   return (
-    <section aria-labelledby="checkins-titulo" className={card}>
+    <Card aria-labelledby="checkins-titulo" as="section">
       <h2 id="checkins-titulo" className="font-display text-base font-semibold">
         Check-ins
       </h2>
@@ -267,7 +263,7 @@ function Checkins({ goal }: { goal: GoalWithCheckins }) {
               label={`Total até agora${goal.unit ? ` (${goal.unit})` : ''}`}
               error={error}
             >
-              <input
+              <Input
                 id={`${id}-value`}
                 inputMode="decimal"
                 value={value}
@@ -275,17 +271,15 @@ function Checkins({ goal }: { goal: GoalWithCheckins }) {
                 maxLength={12}
                 aria-invalid={error ? true : undefined}
                 aria-describedby={error ? `${id}-value-error` : undefined}
-                className={field}
               />
             </Field>
           )}
           <Field id={`${id}-date`} label="Dia">
-            <input
+            <Input
               id={`${id}-date`}
               type="date"
               value={date}
               onChange={(e) => setDate(e.target.value)}
-              className={field}
             />
           </Field>
         </div>
@@ -306,13 +300,9 @@ function Checkins({ goal }: { goal: GoalWithCheckins }) {
             className="w-full rounded-xl border border-line bg-surface px-3 py-2"
           />
         </Field>
-        <button
-          type="submit"
-          disabled={create.isPending}
-          className="min-h-11 self-start rounded-xl bg-plum px-5 text-sm font-medium text-on-accent hover:bg-deep-aubergine disabled:opacity-60"
-        >
+        <Button type="submit" disabled={create.isPending} size="lg" className="self-start">
           Registrar
-        </button>
+        </Button>
       </form>
       {list.length > 0 && (
         <ul className="mt-4 border-t border-line-soft">
@@ -321,7 +311,7 @@ function Checkins({ goal }: { goal: GoalWithCheckins }) {
           ))}
         </ul>
       )}
-    </section>
+    </Card>
   )
 }
 
@@ -341,13 +331,9 @@ function CheckinRow({ checkin: c, unit }: { checkin: GoalCheckin; unit: string |
       </div>
       {confirming ? (
         <div role="group" aria-label="Confirmar exclusão" className="flex shrink-0">
-          <button
-            type="button"
-            onClick={() => setConfirming(false)}
-            className="min-h-11 rounded-xl px-3 text-sm"
-          >
+          <Button onClick={() => setConfirming(false)} variant="quiet" size="sm">
             Manter
-          </button>
+          </Button>
           <button
             type="button"
             disabled={remove.isPending}
@@ -412,22 +398,12 @@ function DeleteGoal({
         </p>
       )}
       <div className="mt-5 flex justify-end gap-2">
-        <button
-          type="button"
-          data-autofocus
-          onClick={onClose}
-          className="min-h-11 rounded-xl px-4 text-sm"
-        >
+        <Button data-autofocus onClick={onClose} variant="quiet">
           Manter
-        </button>
-        <button
-          type="button"
-          onClick={() => void onDelete()}
-          disabled={remove.isPending}
-          className="min-h-11 rounded-xl bg-plum px-4 text-sm font-medium text-on-accent hover:bg-deep-aubergine disabled:opacity-60"
-        >
+        </Button>
+        <Button onClick={() => void onDelete()} disabled={remove.isPending}>
           {remove.isPending ? 'Excluindo…' : 'Excluir'}
-        </button>
+        </Button>
       </div>
     </Dialog>
   )

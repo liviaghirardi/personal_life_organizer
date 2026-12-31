@@ -1,6 +1,7 @@
 import { Check, X } from 'lucide-react'
 import { useEffect } from 'react'
 import { Link, useSearchParams } from 'react-router'
+import { Button } from '../../ui/Button'
 import { Logo } from '../../ui/Logo'
 import { leaveTo, useAnswer, useAuthorization } from './api'
 
@@ -125,22 +126,12 @@ function Question({
         </p>
       )}
       <div className="mt-6 flex flex-wrap justify-end gap-2">
-        <button
-          type="button"
-          disabled={busy}
-          onClick={() => answer.mutate(false)}
-          className="min-h-11 rounded-xl border border-line px-5 text-sm hover:border-soft-lilac disabled:opacity-60"
-        >
+        <Button disabled={busy} onClick={() => answer.mutate(false)} variant="secondary" size="lg">
           Recusar
-        </button>
-        <button
-          type="button"
-          disabled={busy}
-          onClick={() => answer.mutate(true)}
-          className="min-h-11 rounded-xl bg-plum px-5 text-sm font-medium text-on-accent hover:bg-deep-aubergine disabled:opacity-60"
-        >
+        </Button>
+        <Button disabled={busy} onClick={() => answer.mutate(true)} size="lg">
           Permitir
-        </button>
+        </Button>
       </div>
     </>
   )

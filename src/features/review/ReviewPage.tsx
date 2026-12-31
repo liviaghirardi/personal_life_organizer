@@ -3,14 +3,18 @@ import { type FormEvent, useId, useMemo, useState } from 'react'
 import { Link, useSearchParams } from 'react-router'
 import { addDays, type ISODate, startOfWeek, todayISO, weekdayIndex } from '../../lib/dates'
 import type { Item, WeeklyReview } from '../../lib/db'
+import { Button } from '../../ui/Button'
+import { Card } from '../../ui/Card'
 import { celebrate } from '../../ui/celebrate'
+import { Checkbox } from '../../ui/Checkbox'
+import { Field } from '../../ui/Field'
+import { ProgressBar } from '../../ui/ProgressBar'
+import { card, field } from '../../ui/styles'
 import { useToast } from '../../ui/useToast'
 import { DAY_LONG, DAY_SHORT, dayLabel, weekFromParam, weekTitle } from '../agenda/week'
 import { AREA_LABELS } from '../items/areas'
 import { useCompletions, useItems, useToggleCompletion, useUpdateItem } from '../items/hooks'
 import { useItemEditor } from '../items/itemEditorContext'
-import { Field, field } from '../studies/Field'
-import { ProgressBar } from '../studies/ProgressBar'
 import {
   useDisableWeeklyReminder,
   useEnableWeeklyReminder,
@@ -20,7 +24,6 @@ import {
 } from './hooks'
 import { buildWeekReview, movedDate, plannedDays, targetWeek, type WeekReview } from './review'
 
-const card = 'rounded-card border border-line bg-surface p-5'
 const cardTitle = 'font-display text-[16px] font-semibold'
 const ERROR = 'Não deu para salvar agora. Tente de novo.'
 
@@ -86,7 +89,7 @@ export function ReviewPage() {
       </header>
 
       {items.isError || completions.isError || saved.isError ? (
-        <div className={card}>
+        <Card>
           <p>Não deu para carregar sua semana agora.</p>
           <button
             type="button"
@@ -99,7 +102,7 @@ export function ReviewPage() {
           >
             Tentar de novo
           </button>
-        </div>
+        </Card>
       ) : !review || !items.data || !saved.data ? (
         <p className="text-muted" role="status">
           Carregando sua semana…
@@ -107,14 +110,14 @@ export function ReviewPage() {
       ) : (
         <>
           {saved.data.previous?.priorities && (
-            <section className={card} aria-labelledby="prioridades-antes">
+            <Card as="section" aria-labelledby="prioridades-antes">
               <h2 id="prioridades-antes" className={cardTitle}>
                 O que você escolheu para esta semana
               </h2>
               <p className="mt-2 break-words whitespace-pre-line">
                 {saved.data.previous.priorities}
               </p>
-            </section>
+            </Card>
           )}
           <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
             <NumbersCard review={review} />
@@ -134,7 +137,7 @@ export function ReviewPage() {
 
 function NumbersCard({ review: r }: { review: WeekReview }) {
   return (
-    <section className={card} aria-labelledby="numeros-titulo">
+    <Card as="section" aria-labelledby="numeros-titulo">
       <h2 id="numeros-titulo" className={cardTitle}>
         Sua semana em números
       </h2>
@@ -158,7 +161,7 @@ function NumbersCard({ review: r }: { review: WeekReview }) {
           )}
         </>
       )}
-    </section>
+    </Card>
   )
 }
 
@@ -173,7 +176,7 @@ function Stat({ label, value }: { label: string; value: string }) {
 
 function AreasCard({ review }: { review: WeekReview }) {
   return (
-    <section className={card} aria-labelledby="areas-titulo">
+    <Card as="section" aria-labelledby="areas-titulo">
       <h2 id="areas-titulo" className={cardTitle}>
         Por área
       </h2>
@@ -188,7 +191,7 @@ function AreasCard({ review }: { review: WeekReview }) {
           ))}
         </ul>
       )}
-    </section>
+    </Card>
   )
 }
 
@@ -236,20 +239,15 @@ function PendingCard({
     'min-h-11 rounded-xl border border-line bg-surface px-3 text-[13px] font-medium hover:border-soft-lilac disabled:opacity-60'
 
   return (
-    <section className={card} aria-labelledby="pendentes-titulo">
+    <Card as="section" aria-labelledby="pendentes-titulo">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <h2 id="pendentes-titulo" className={cardTitle}>
           O que ficou pendente
         </h2>
         {movable.length > 1 && (
-          <button
-            type="button"
-            onClick={() => void move(movable)}
-            disabled={moving}
-            className="min-h-11 rounded-xl bg-plum px-4 text-sm font-medium text-on-accent hover:bg-deep-aubergine disabled:opacity-60"
-          >
+          <Button onClick={() => void move(movable)} disabled={moving}>
             Mover tudo para {where}
-          </button>
+          </Button>
         )}
       </div>
       {movable.length === 0 ? (
@@ -315,7 +313,7 @@ function PendingCard({
             : `${fixed} pendentes são compromissos ou se repetem, então ficam no próprio dia.`}
         </p>
       )}
-    </section>
+    </Card>
   )
 }
 
@@ -346,7 +344,7 @@ function ReviewForm({ monday, review }: { monday: ISODate; review: WeeklyReview 
     <form
       onSubmit={onSubmit}
       aria-labelledby={`${id}-titulo`}
-      className={`${card} flex flex-col gap-4`}
+      className={`${card} flex flex-col gap-4 p-5`}
     >
       <h2 id={`${id}-titulo`} className={cardTitle}>
         Para guardar
@@ -376,13 +374,9 @@ function ReviewForm({ monday, review }: { monday: ISODate; review: WeeklyReview 
           {error}
         </p>
       )}
-      <button
-        type="submit"
-        disabled={save.isPending}
-        className="min-h-11 self-end rounded-xl bg-plum px-5 text-sm font-medium text-on-accent hover:bg-deep-aubergine disabled:opacity-60"
-      >
+      <Button type="submit" disabled={save.isPending} size="lg" className="self-end">
         {save.isPending ? 'Salvando…' : 'Salvar revisão'}
-      </button>
+      </Button>
     </form>
   )
 }
@@ -401,7 +395,7 @@ function NextWeekCard({
   const isCurrent = monday === startOfWeek(today)
 
   return (
-    <section className={`${card} self-start`} aria-labelledby="planejar-titulo">
+    <Card as="section" className="self-start" aria-labelledby="planejar-titulo">
       <h2 id="planejar-titulo" className={cardTitle}>
         {isCurrent ? 'Planejar esta semana' : 'Planejar a próxima semana'}
       </h2>
@@ -437,7 +431,7 @@ function NextWeekCard({
       >
         Abrir na agenda
       </Link>
-    </section>
+    </Card>
   )
 }
 
@@ -466,12 +460,11 @@ function ReminderToggle({ today }: { today: ISODate }) {
 
   return (
     <label className="flex min-h-11 w-fit cursor-pointer items-center gap-2.5 text-sm">
-      <input
-        type="checkbox"
+      <Checkbox
         checked={current !== null}
         disabled={enable.isPending || disable.isPending}
         onChange={() => void toggle()}
-        className="size-5 accent-plum"
+        size="md"
       />
       Lembrar na agenda todo domingo
     </label>

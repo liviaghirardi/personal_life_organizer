@@ -3,6 +3,9 @@ import { useState } from 'react'
 import { Link, useSearchParams } from 'react-router'
 import { todayISO } from '../../lib/dates'
 import type { GoalPeriod } from '../../lib/db'
+import { Button } from '../../ui/Button'
+import { Card } from '../../ui/Card'
+import { buttonClass } from '../../ui/styles'
 import { addMonths, type MonthKey } from '../finance/finance'
 import { GoalForm } from './GoalForm'
 import {
@@ -18,7 +21,6 @@ import {
 import { useGoals, useGoalStates } from './hooks'
 import { GoalRow } from './parts'
 
-const card = 'rounded-card border border-line bg-surface p-5'
 const arrow =
   'flex size-11 items-center justify-center rounded-xl text-muted hover:bg-lavender-mist'
 
@@ -50,7 +52,7 @@ export function GoalsPage() {
         <div className="flex items-center gap-1">
           <Link
             to={`/metas/conquistas?mes=${month}`}
-            className="mr-2 flex min-h-11 items-center gap-2 rounded-xl border border-line bg-surface px-4 text-sm font-medium hover:border-soft-lilac"
+            className={`${buttonClass({ variant: 'secondary' })} mr-2`}
           >
             <Star size={16} strokeWidth={1.6} aria-hidden="true" className="text-orchid" />
             Conquistas
@@ -76,16 +78,12 @@ export function GoalsPage() {
       </header>
 
       {goals.isError ? (
-        <div className={card}>
+        <Card>
           <p>Não deu para carregar suas metas agora.</p>
-          <button
-            type="button"
-            onClick={() => void goals.refetch()}
-            className="mt-3 min-h-11 rounded-xl border border-line px-4 text-sm hover:border-soft-lilac"
-          >
+          <Button onClick={() => void goals.refetch()} variant="secondary" className="mt-3">
             Tentar de novo
-          </button>
-        </div>
+          </Button>
+        </Card>
       ) : goals.isPending ? (
         <p className="text-muted">Carregando…</p>
       ) : (
@@ -139,7 +137,7 @@ function GoalList({
   onAdd: () => void
 }) {
   return (
-    <section aria-labelledby={`lista-${id}`} className={card}>
+    <Card aria-labelledby={`lista-${id}`} as="section">
       <div className="flex flex-wrap items-center justify-between gap-x-3">
         <div>
           <h2 id={`lista-${id}`} className="font-display text-base font-semibold">
@@ -167,7 +165,7 @@ function GoalList({
           })}
         </ul>
       )}
-    </section>
+    </Card>
   )
 }
 
@@ -184,7 +182,7 @@ function YearView({
   onSelect: (month: MonthKey) => void
 }) {
   return (
-    <section aria-labelledby="ano-titulo" className={card}>
+    <Card aria-labelledby="ano-titulo" as="section">
       <h2 id="ano-titulo" className="font-display text-base font-semibold">
         O ano até aqui
       </h2>
@@ -221,6 +219,6 @@ function YearView({
           )
         })}
       </ul>
-    </section>
+    </Card>
   )
 }

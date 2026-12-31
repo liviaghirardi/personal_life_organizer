@@ -3,6 +3,8 @@ import { useState } from 'react'
 import { Link } from 'react-router'
 import type { ISODate } from '../../lib/dates'
 import type { RecurringBill } from '../../lib/db'
+import { type BadgeTone, Badge } from '../../ui/Badge'
+import { Button } from '../../ui/Button'
 import { useToast } from '../../ui/useToast'
 import {
   BILL_STATUS_LABELS,
@@ -16,11 +18,11 @@ import { useDeleteTransaction } from './hooks'
 import { PayForm } from './PayForm'
 import { PlanForm } from './PlanForm'
 
-const STATUS_STYLE: Record<BillStatus, string> = {
-  paga: 'bg-sage text-deep-aubergine',
-  atrasada: 'bg-butter text-deep-aubergine',
-  hoje: 'bg-butter text-deep-aubergine',
-  'a-vencer': 'bg-lilac-wash text-plum',
+const STATUS_STYLE: Record<BillStatus, BadgeTone> = {
+  paga: 'sage',
+  atrasada: 'butter',
+  hoje: 'butter',
+  'a-vencer': 'lilac',
 }
 
 /** Vencimentos em lista: pagar, desfazer, prever a data e editar. */
@@ -62,11 +64,7 @@ export function BillList({
               <p className="text-sm text-muted">{billMeta(b)}</p>
             </div>
             <p className="font-medium">{formatBRL(b.payment?.amount ?? b.amount)}</p>
-            <span
-              className={`inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-medium whitespace-nowrap ${STATUS_STYLE[b.status]}`}
-            >
-              {BILL_STATUS_LABELS[b.status]}
-            </span>
+            <Badge tone={STATUS_STYLE[b.status]}>{BILL_STATUS_LABELS[b.status]}</Badge>
             <div className="flex gap-1">
               {b.payment ? (
                 <button
@@ -80,14 +78,13 @@ export function BillList({
                 </button>
               ) : (
                 <>
-                  <button
-                    type="button"
+                  <Button
                     onClick={() => setDialog({ kind: 'pay', due: b })}
                     aria-label={`Pagar ${b.bill.name}`}
-                    className="min-h-11 rounded-xl border border-line px-4 text-sm hover:border-soft-lilac"
+                    variant="secondary"
                   >
                     Pagar
-                  </button>
+                  </Button>
                   <button
                     type="button"
                     onClick={() => setDialog({ kind: 'plan', due: b })}

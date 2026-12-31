@@ -3,6 +3,7 @@ import { useId } from 'react'
 import { Link } from 'react-router'
 import type { NotebookTag } from '../../lib/db'
 import { useDebounced } from '../../lib/useDebounced'
+import { card } from '../../ui/styles'
 import { CourseCover } from './CourseBits'
 import { useNotebookSearch } from './hooks'
 import {
@@ -14,7 +15,6 @@ import {
   TAG_LABELS,
 } from './notebook'
 
-const card = 'rounded-card border border-line bg-surface'
 const TAGS = Object.keys(TAG_LABELS) as NotebookTag[]
 
 /** Campo de busca e filtro por etiqueta do caderno. */

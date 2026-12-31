@@ -1,9 +1,10 @@
 import { type FormEvent, useId, useState } from 'react'
 import { type ISODate, startOfWeek } from '../../lib/dates'
 import type { NewPracticeLog, PracticeCourse, PracticeLog } from '../../lib/db'
+import { Button } from '../../ui/Button'
 import { Dialog } from '../../ui/Dialog'
+import { Field, Input, Select } from '../../ui/Field'
 import { useToast } from '../../ui/useToast'
-import { Field, field } from '../studies/Field'
 import { useCreatePracticeLog } from './hooks'
 import {
   formatMinutes,
@@ -98,14 +99,13 @@ export function PracticeLogForm({
         error={errors.minutes}
         optional={unit !== 'minutos'}
       >
-        <input
+        <Input
           {...a11y('minutes')}
           data-autofocus={unit === 'minutos' || undefined}
           value={draft.minutes}
           onChange={(e) => set('minutes')(e.target.value)}
           maxLength={10}
           placeholder="Ex.: 30 ou 1h15"
-          className={field}
         />
         <div className="flex flex-wrap gap-1.5" role="group" aria-label="Atalhos de tempo">
           {QUICK_MINUTES.map((m) => (
@@ -129,7 +129,7 @@ export function PracticeLogForm({
         error={errors.lessons}
         optional={unit !== 'licoes'}
       >
-        <input
+        <Input
           {...a11y('lessons')}
           data-autofocus={unit === 'licoes' || undefined}
           inputMode="numeric"
@@ -137,7 +137,6 @@ export function PracticeLogForm({
           onChange={(e) => set('lessons')(e.target.value)}
           maxLength={3}
           placeholder="Ex.: 2"
-          className={field}
         />
       </Field>
     )
@@ -147,27 +146,25 @@ export function PracticeLogForm({
       <form onSubmit={onSubmit} noValidate className="flex flex-col gap-4">
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
           <Field id={`${id}-course_id`} label="Curso" error={errors.course_id}>
-            <select
+            <Select
               {...a11y('course_id')}
               value={draft.course_id}
               onChange={(e) => set('course_id')(e.target.value)}
-              className={field}
             >
               {courses.map((c) => (
                 <option key={c.id} value={c.id}>
                   {c.name}
                 </option>
               ))}
-            </select>
+            </Select>
           </Field>
           <Field id={`${id}-practiced_on`} label="Dia" error={errors.practiced_on}>
-            <input
+            <Input
               {...a11y('practiced_on')}
               type="date"
               max={today}
               value={draft.practiced_on}
               onChange={(e) => set('practiced_on')(e.target.value)}
-              className={field}
             />
           </Field>
         </div>
@@ -180,13 +177,12 @@ export function PracticeLogForm({
         </div>
 
         <Field id={`${id}-note`} label="O que você fez" optional>
-          <input
+          <Input
             id={`${id}-note`}
             value={draft.note}
             onChange={(e) => set('note')(e.target.value)}
             maxLength={500}
             placeholder="Ex.: Unidade 4, episódio de podcast"
-            className={field}
           />
         </Field>
 
@@ -197,16 +193,12 @@ export function PracticeLogForm({
         )}
 
         <div className="flex justify-end gap-2">
-          <button type="button" onClick={onClose} className="min-h-11 rounded-xl px-4 text-sm">
+          <Button onClick={onClose} variant="quiet">
             Cancelar
-          </button>
-          <button
-            type="submit"
-            disabled={create.isPending}
-            className="min-h-11 rounded-xl bg-plum px-5 text-sm font-medium text-on-accent hover:bg-deep-aubergine disabled:opacity-60"
-          >
+          </Button>
+          <Button type="submit" disabled={create.isPending} size="lg">
             {create.isPending ? 'Salvando…' : 'Registrar'}
-          </button>
+          </Button>
         </div>
       </form>
     </Dialog>

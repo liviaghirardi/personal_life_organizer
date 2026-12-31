@@ -1,6 +1,8 @@
 import type { ReactNode } from 'react'
 import { todayISO } from '../../lib/dates'
 import type { ItemKind } from '../../lib/db'
+import { Checkbox } from '../../ui/Checkbox'
+import { Input, Select } from '../../ui/Field'
 import { ReminderPushHint } from '../notifications/ReminderPushHint'
 import { AREA_LABELS, AREAS } from './areas'
 import {
@@ -46,7 +48,6 @@ function Field({
 
 /** Campos de um item, reaproveitados pela caixa de entrada, pelo editor e pelos módulos. */
 export function ItemFields({ id, draft, errors, onChange, full = false }: ItemFieldsProps) {
-  const field = 'border-line min-h-11 w-full rounded-xl border bg-surface px-3'
   const optional = <span className="text-muted">(opcional)</span>
   const kinds: ItemKind[] = FORM_KINDS.includes(draft.kind)
     ? FORM_KINDS
@@ -100,30 +101,28 @@ export function ItemFields({ id, draft, errors, onChange, full = false }: ItemFi
       </fieldset>
 
       <Field htmlFor={fieldId(id, 'title')} text="Nome">
-        <input
+        <Input
           {...a11y('title')}
           value={draft.title}
           onChange={(e) => onChange('title', e.target.value)}
           maxLength={300}
-          className={field}
         />
         {err('title')}
       </Field>
 
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
         <Field htmlFor={`${id}-area`} text="Área">
-          <select
+          <Select
             id={`${id}-area`}
             value={draft.area}
             onChange={(e) => onChange('area', e.target.value as ItemDraft['area'])}
-            className={field}
           >
             {AREAS.map((a) => (
               <option key={a} value={a}>
                 {AREA_LABELS[a]}
               </option>
             ))}
-          </select>
+          </Select>
         </Field>
 
         <Field
@@ -135,12 +134,11 @@ export function ItemFields({ id, draft, errors, onChange, full = false }: ItemFi
             </>
           }
         >
-          <input
+          <Input
             {...a11y('date')}
             type="date"
             value={draft.date}
             onChange={(e) => onChange('date', e.target.value)}
-            className={field}
           />
           {err('date')}
         </Field>
@@ -151,23 +149,21 @@ export function ItemFields({ id, draft, errors, onChange, full = false }: ItemFi
           htmlFor={fieldId(id, 'startTime')}
           text={draft.kind === 'lembrete' ? 'Hora' : <>Início {optional}</>}
         >
-          <input
+          <Input
             {...a11y('startTime')}
             type="time"
             value={draft.startTime}
             onChange={(e) => onChange('startTime', e.target.value)}
-            className={field}
           />
           {err('startTime')}
         </Field>
         {draft.kind !== 'lembrete' && (
           <Field htmlFor={fieldId(id, 'endTime')} text={<>Fim {optional}</>}>
-            <input
+            <Input
               {...a11y('endTime')}
               type="time"
               value={draft.endTime}
               onChange={(e) => onChange('endTime', e.target.value)}
-              className={field}
             />
             {err('endTime')}
           </Field>
@@ -185,20 +181,19 @@ export function ItemFields({ id, draft, errors, onChange, full = false }: ItemFi
 
       {full && (
         <Field htmlFor={fieldId(id, 'reminder')} text="Lembrete">
-          <select
+          <Select
             {...a11y('reminder')}
             value={draft.reminderMinutes === null ? '' : String(draft.reminderMinutes)}
             onChange={(e) =>
               onChange('reminderMinutes', e.target.value === '' ? null : Number(e.target.value))
             }
-            className={field}
           >
             {REMINDER_OPTIONS.map((o) => (
               <option key={o.label} value={o.value === null ? '' : String(o.value)}>
                 {o.label}
               </option>
             ))}
-          </select>
+          </Select>
           {err('reminder')}
           {draft.reminderMinutes !== null && <ReminderPushHint />}
         </Field>
@@ -216,11 +211,10 @@ export function ItemFields({ id, draft, errors, onChange, full = false }: ItemFi
 
       {full && (
         <label className="flex min-h-11 cursor-pointer items-center gap-3">
-          <input
-            type="checkbox"
+          <Checkbox
             checked={draft.isPriority}
             onChange={(e) => onChange('isPriority', e.target.checked)}
-            className="size-5 accent-plum"
+            size="md"
           />
           <span>Prioridade do dia</span>
         </label>

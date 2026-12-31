@@ -334,5 +334,6 @@ export async function fillEverything(db: SupabaseClient<Database>): Promise<stri
     '/configuracoes',
     '/mais',
     '/nao-existe',
+    '/ui',
   ]
 }

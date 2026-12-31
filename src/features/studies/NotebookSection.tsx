@@ -3,6 +3,10 @@ import { ChevronDown, ChevronUp, FilePlus2, NotebookPen, Trash2 } from 'lucide-r
 import { lazy, type ReactNode, Suspense, useCallback, useId, useState } from 'react'
 import { useSearchParams } from 'react-router'
 import type { NotebookPage, NotebookPageChanges, NotebookPageMeta, NotebookTag } from '../../lib/db'
+import { Button } from '../../ui/Button'
+import { Card } from '../../ui/Card'
+import { EmptyState } from '../../ui/EmptyState'
+import { card } from '../../ui/styles'
 import { useToast } from '../../ui/useToast'
 import { nextPosition } from './contest'
 import type { EditorChange } from './NotebookEditor'
@@ -15,7 +19,6 @@ const NotebookEditor = lazy(() =>
   import('./NotebookEditor').then((m) => ({ default: m.NotebookEditor })),
 )
 
-const card = 'rounded-card border border-line bg-surface'
 const iconButton =
   'flex size-9 shrink-0 items-center justify-center rounded-lg text-muted hover:bg-porcelain hover:text-plum disabled:opacity-30 disabled:hover:bg-transparent'
 
@@ -58,7 +61,7 @@ export function NotebookSection({
 
   if (pages.isError) {
     return (
-      <div className={`${card} p-5`}>
+      <Card>
         <p>Não deu para carregar o caderno agora.</p>
         <button
           type="button"
@@ -67,7 +70,7 @@ export function NotebookSection({
         >
           Tentar de novo
         </button>
-      </div>
+      </Card>
     )
   }
   if (!pages.data) {
@@ -79,27 +82,21 @@ export function NotebookSection({
   }
 
   const newPageButton = (
-    <button
-      type="button"
-      onClick={onCreate}
-      disabled={create.isPending}
-      className="flex min-h-11 items-center gap-2 rounded-xl bg-plum px-4 text-sm font-semibold text-on-accent hover:bg-deep-aubergine disabled:opacity-60"
-    >
+    <Button onClick={onCreate} disabled={create.isPending}>
       <FilePlus2 size={16} strokeWidth={1.8} aria-hidden="true" />
       Nova página
-    </button>
+    </Button>
   )
 
   if (list.length === 0) {
     return (
-      <div className={`${card} flex flex-col items-center p-8 text-center`}>
-        <NotebookPen size={32} strokeWidth={1.4} aria-hidden="true" className="text-orchid" />
-        <p className="mt-3 font-medium">O caderno de {courseName} está em branco.</p>
-        <p className="mt-1 mb-4 max-w-sm text-sm text-muted">
-          Crie uma página para cada aula, resumo ou trabalho. Tudo salva sozinho.
-        </p>
-        {newPageButton}
-      </div>
+      <EmptyState
+        icon={NotebookPen}
+        title={`O caderno de ${courseName} está em branco.`}
+        action={newPageButton}
+      >
+        Crie uma página para cada aula, resumo ou trabalho. Tudo salva sozinho.
+      </EmptyState>
     )
   }
 
@@ -259,7 +256,7 @@ function PagePanel({ pageId, courseId }: { pageId: string; courseId: string }) {
   if (opened) return <PageEditor page={opened} courseId={courseId} />
   if (page.isError) {
     return (
-      <div className={`${card} p-5`}>
+      <Card>
         <p>Não deu para abrir a página agora.</p>
         <button
           type="button"
@@ -268,7 +265,7 @@ function PagePanel({ pageId, courseId }: { pageId: string; courseId: string }) {
         >
           Tentar de novo
         </button>
-      </div>
+      </Card>
     )
   }
   return (
@@ -307,7 +304,7 @@ function PageEditor({ page, courseId }: { page: NotebookPage; courseId: string }
   )
 
   return (
-    <article className={`${card} flex flex-col gap-4 p-5 md:p-7`} aria-labelledby={`${id}-title`}>
+    <Card as="article" className="flex flex-col gap-4 md:p-7" aria-labelledby={`${id}-title`}>
       <div className="flex flex-col gap-3">
         <label htmlFor={`${id}-title`} className="sr-only">
           Título da página
@@ -386,6 +383,6 @@ function PageEditor({ page, courseId }: { page: NotebookPage; courseId: string }
           label={`Conteúdo de ${pageTitle(title)}`}
         />
       </Suspense>
-    </article>
+    </Card>
   )
 }

@@ -1,7 +1,10 @@
 import { ChevronLeft, Pencil, Plus, Trash2 } from 'lucide-react'
-import { type FormEvent, type KeyboardEvent, type ReactNode, useId, useState } from 'react'
+import { type FormEvent, type ReactNode, useId, useState } from 'react'
 import { Link, useParams, useSearchParams } from 'react-router'
 import type { Grade } from '../../lib/db'
+import { Button } from '../../ui/Button'
+import { Card } from '../../ui/Card'
+import { TabPanel, Tabs } from '../../ui/Tabs'
 import { useToast } from '../../ui/useToast'
 import type { CourseWithGrades } from './api'
 import { nextPosition } from './contest'
@@ -22,7 +25,6 @@ import { useCourse, useCreateGrade, useDeleteGrade, useUpdateGrade } from './hoo
 import { MaterialsSection } from './MaterialsSection'
 import { NotebookSection } from './NotebookSection'
 
-const card = 'rounded-card border border-line bg-surface'
 const cell = 'min-h-11 w-full rounded-lg border border-line bg-surface px-2.5'
 const SAVE_ERROR = 'Não deu para salvar agora. Tente de novo.'
 
@@ -44,7 +46,7 @@ export function CoursePage() {
     return (
       <section>
         {back}
-        <div className={`${card} mt-2 p-5`}>
+        <Card className="mt-2">
           <p>Não deu para carregar a disciplina agora.</p>
           <button
             type="button"
@@ -53,7 +55,7 @@ export function CoursePage() {
           >
             Tentar de novo
           </button>
-        </div>
+        </Card>
       </section>
     )
   }
@@ -103,20 +105,6 @@ function CourseView({ course, back }: { course: CourseWithGrades; back: ReactNod
     )
   }
 
-  function onTabKey(e: KeyboardEvent<HTMLDivElement>) {
-    if (!['ArrowLeft', 'ArrowRight', 'Home', 'End'].includes(e.key)) return
-    e.preventDefault()
-    const i = COURSE_TABS.findIndex((t) => t.id === active)
-    const next =
-      e.key === 'Home'
-        ? 0
-        : e.key === 'End'
-          ? COURSE_TABS.length - 1
-          : (i + (e.key === 'ArrowRight' ? 1 : -1) + COURSE_TABS.length) % COURSE_TABS.length
-    select(COURSE_TABS[next].id)
-    document.getElementById(`disciplina-aba-${COURSE_TABS[next].id}`)?.focus()
-  }
-
   return (
     <section className="flex flex-col gap-5" aria-labelledby="disciplina-titulo">
       <div>
@@ -131,53 +119,26 @@ function CourseView({ course, back }: { course: CourseWithGrades; back: ReactNod
               {course.name}
             </h1>
           </div>
-          <button
-            type="button"
-            onClick={() => setEditing(true)}
-            className="flex min-h-11 items-center gap-2 rounded-xl border border-line bg-surface px-4 text-sm font-medium hover:bg-lavender-mist"
-          >
+          <Button onClick={() => setEditing(true)} variant="secondary">
             <Pencil size={15} strokeWidth={1.6} aria-hidden="true" />
             Editar disciplina
-          </button>
+          </Button>
         </header>
         <div className="mt-3">
           <CourseProperties course={course} />
         </div>
       </div>
 
-      <div
-        role="tablist"
-        aria-label="Partes da disciplina"
-        onKeyDown={onTabKey}
-        className="flex w-fit gap-1 rounded-xl bg-lilac-wash p-[3px]"
-      >
-        {COURSE_TABS.map((t) => (
-          <button
-            key={t.id}
-            id={`disciplina-aba-${t.id}`}
-            type="button"
-            role="tab"
-            aria-selected={active === t.id}
-            aria-controls={`disciplina-painel-${t.id}`}
-            tabIndex={active === t.id ? 0 : -1}
-            onClick={() => select(t.id)}
-            className={`min-h-10 rounded-[9px] px-3.5 text-[13px] whitespace-nowrap ${
-              active === t.id
-                ? 'bg-surface font-semibold shadow-sm'
-                : 'font-medium text-ink-soft hover:text-deep-aubergine'
-            }`}
-          >
-            {t.label}
-          </button>
-        ))}
-      </div>
+      <Tabs
+        id="disciplina"
+        label="Partes da disciplina"
+        tabs={COURSE_TABS}
+        active={active}
+        onSelect={select}
+        className="w-fit"
+      />
 
-      <div
-        role="tabpanel"
-        id={`disciplina-painel-${active}`}
-        aria-labelledby={`disciplina-aba-${active}`}
-        className="flex flex-col gap-4"
-      >
+      <TabPanel id="disciplina" active={active} className="flex flex-col gap-4">
         {active === 'caderno' ? (
           <NotebookSection courseId={course.id} courseName={course.name} />
         ) : active === 'materiais' ? (
@@ -191,7 +152,7 @@ function CourseView({ course, back }: { course: CourseWithGrades; back: ReactNod
             <DeadlinesSection course={course} />
           </>
         )}
-      </div>
+      </TabPanel>
 
       {editing && <CourseForm course={course} onClose={() => setEditing(false)} />}
     </section>
@@ -205,7 +166,7 @@ function AverageCard({ course }: { course: CourseWithGrades }) {
   const alert = belowMessage(course.grades, passing)
   const need = neededScore(course.grades, passing)
   return (
-    <section className={`${card} flex flex-col gap-3 p-5`} aria-labelledby="media">
+    <Card as="section" className="flex flex-col gap-3" aria-labelledby="media">
       <h2 id="media" className="text-sm text-muted">
         {final ? 'Média final' : 'Média até agora'}
       </h2>
@@ -228,7 +189,7 @@ function AverageCard({ course }: { course: CourseWithGrades }) {
           </p>
         )
       )}
-    </section>
+    </Card>
   )
 }
 
@@ -280,7 +241,7 @@ function GradesSection({ course }: { course: CourseWithGrades }) {
   }
 
   return (
-    <section className={`${card} p-5`} aria-labelledby={`${id}-heading`}>
+    <Card as="section" aria-labelledby={`${id}-heading`}>
       <h2 id={`${id}-heading`} className="font-display text-lg font-semibold">
         Avaliações
       </h2>
@@ -361,16 +322,12 @@ function GradesSection({ course }: { course: CourseWithGrades }) {
             {error}
           </p>
         )}
-        <button
-          type="submit"
-          disabled={create.isPending}
-          className="flex min-h-11 items-center justify-center gap-2 self-end rounded-xl bg-plum px-4 text-sm font-medium text-on-accent hover:bg-deep-aubergine disabled:opacity-60"
-        >
+        <Button type="submit" disabled={create.isPending} className="self-end">
           <Plus size={16} strokeWidth={2} aria-hidden="true" />
           Adicionar
-        </button>
+        </Button>
       </form>
-    </section>
+    </Card>
   )
 }
 

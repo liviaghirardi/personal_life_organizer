@@ -3,18 +3,20 @@ import { useAuth } from '../../lib/auth'
 import type { Profile, ProfileChanges } from '../../lib/db'
 import { type Theme, toTheme } from '../../lib/theme'
 import { Avatar } from '../../ui/Avatar'
+import { Button } from '../../ui/Button'
+import { Card } from '../../ui/Card'
+import { Field, Input } from '../../ui/Field'
+import { card } from '../../ui/styles'
 import { useToast } from '../../ui/useToast'
 import { ConnectedAppsCard } from '../connector/ConnectedAppsCard'
 import { GoogleCalendarCard } from '../google-calendar/GoogleCalendarCard'
 import { NotificationsCard } from '../notifications/NotificationsCard'
 import { PinCard } from '../pin/PinCard'
-import { Field, field } from '../studies/Field'
 import { BackupCard } from './BackupCard'
 import { InstallCard } from './InstallCard'
 import { useMe, useProfile, useSavePhoto, useUpdateProfile } from './hooks'
 import { PHOTO_TYPES, photoProblem } from './settings'
 
-const card = 'rounded-card border border-line bg-surface p-5'
 const cardTitle = 'font-display text-base font-semibold'
 const ERROR = 'Não deu para salvar agora. Tente de novo.'
 
@@ -38,7 +40,7 @@ export function SettingsPage() {
           <Notifications profile={profile.data} />
         </>
       ) : profile.isError ? (
-        <div className={card}>
+        <Card>
           <p>Não deu para carregar suas configurações agora.</p>
           <button
             type="button"
@@ -47,7 +49,7 @@ export function SettingsPage() {
           >
             Tentar de novo
           </button>
-        </div>
+        </Card>
       ) : (
         <p className="text-muted" role="status">
           Carregando suas configurações…
@@ -104,21 +106,20 @@ function ProfileCard({ profile }: { profile: Profile }) {
   }
 
   return (
-    <section className={card} aria-labelledby={`${id}-title`}>
+    <Card as="section" aria-labelledby={`${id}-title`}>
       <h2 id={`${id}-title`} className={cardTitle}>
         Perfil
       </h2>
       <div className="mt-4 flex flex-wrap items-center gap-4">
         <Avatar name={me.name} src={me.photo} size={64} />
         <div className="flex flex-wrap gap-2">
-          <button
-            type="button"
+          <Button
             onClick={() => input.current?.click()}
             disabled={savePhoto.isPending}
-            className="min-h-11 rounded-xl border border-line px-4 text-sm hover:border-soft-lilac disabled:opacity-60"
+            variant="secondary"
           >
             {savePhoto.isPending ? 'Salvando…' : 'Trocar foto'}
-          </button>
+          </Button>
           {profile.avatar_path && (
             <button
               type="button"
@@ -151,7 +152,7 @@ function ProfileCard({ profile }: { profile: Profile }) {
       )}
       <form onSubmit={onSubmit} noValidate className="mt-4 flex flex-col gap-3">
         <Field id={`${id}-name`} label="Nome nas saudações" error={nameError}>
-          <input
+          <Input
             id={`${id}-name`}
             value={name}
             onChange={(e) => {
@@ -162,21 +163,16 @@ function ProfileCard({ profile }: { profile: Profile }) {
             autoComplete="given-name"
             aria-invalid={nameError ? true : undefined}
             aria-describedby={nameError ? `${id}-name-error` : undefined}
-            className={field}
           />
         </Field>
         <div className="flex flex-wrap items-center justify-between gap-3">
           <p className="min-w-0 text-sm break-words text-muted">Conta: {user?.email}</p>
-          <button
-            type="submit"
-            disabled={update.isPending}
-            className="min-h-11 rounded-xl bg-plum px-5 text-sm font-medium text-on-accent hover:bg-deep-aubergine disabled:opacity-60"
-          >
+          <Button type="submit" disabled={update.isPending} size="lg">
             Salvar nome
-          </button>
+          </Button>
         </div>
       </form>
-    </section>
+    </Card>
   )
 }
 
@@ -192,7 +188,7 @@ function ThemeCard({ profile }: { profile: Profile }) {
   const save = usePreference()
   const theme = toTheme(profile.theme)
   return (
-    <fieldset className={card}>
+    <fieldset className={`${card} p-5`}>
       <legend className="sr-only">Tema</legend>
       <h2 aria-hidden="true" className={cardTitle}>
         Tema

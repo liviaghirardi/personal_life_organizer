@@ -2,9 +2,11 @@ import { Trash2 } from 'lucide-react'
 import { type FormEvent, useId, useState } from 'react'
 import type { ISODate } from '../../lib/dates'
 import type { FinancialGoal, SavingsPot, Transaction, TransactionKind } from '../../lib/db'
+import { Button } from '../../ui/Button'
 import { Dialog } from '../../ui/Dialog'
+import { Field, Input, Select } from '../../ui/Field'
+import { field } from '../../ui/styles'
 import { useToast } from '../../ui/useToast'
-import { Field, field } from '../studies/Field'
 import { AccountField } from './AccountField'
 import {
   entryType,
@@ -211,7 +213,7 @@ export function TransactionForm({
 
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
           <Field id={`${id}-amount`} label="Valor (R$)" error={errors.amount}>
-            <input
+            <Input
               {...a11y('amount')}
               data-autofocus
               inputMode="decimal"
@@ -219,39 +221,35 @@ export function TransactionForm({
               onChange={(e) => set('amount')(e.target.value)}
               maxLength={16}
               placeholder="0,00"
-              className={field}
             />
           </Field>
           <Field id={`${id}-occurred_on`} label="Dia" error={errors.occurred_on}>
-            <input
+            <Input
               {...a11y('occurred_on')}
               type="date"
               value={draft.occurred_on}
               onChange={(e) => set('occurred_on')(e.target.value)}
-              className={field}
             />
           </Field>
         </div>
 
         <Field id={`${id}-description`} label="Descrição" error={errors.description}>
-          <input
+          <Input
             {...a11y('description')}
             value={draft.description}
             onChange={(e) => set('description')(e.target.value)}
             maxLength={200}
             placeholder={PLACEHOLDER[draft.type]}
-            className={field}
           />
         </Field>
 
         {isReserve ? (
           <Field id={`${id}-place`} label="Onde">
-            <select
+            <Select
               id={`${id}-place`}
               value={draft.place}
               onChange={(e) => set('place')(e.target.value)}
               aria-describedby={`${id}-place-hint`}
-              className={field}
             >
               <option value="">{NO_POT_NAME}</option>
               {pots.length > 0 && (
@@ -276,21 +274,20 @@ export function TransactionForm({
                 !goals.some((g) => `goal:${g.id}` === draft.place) && (
                   <option value={draft.place}>Meta arquivada</option>
                 )}
-            </select>
+            </Select>
             <p id={`${id}-place-hint`} className="text-sm text-muted">
               Reserva não conta como entrada nem como saída.
             </p>
           </Field>
         ) : (
           <Field id={`${id}-category`} label="Categoria" optional>
-            <input
+            <Input
               id={`${id}-category`}
               list={`${id}-categories`}
               value={draft.category}
               onChange={(e) => set('category')(e.target.value)}
               maxLength={60}
               placeholder={draft.type === 'entrada' ? 'Ex.: Salário' : 'Ex.: Alimentação'}
-              className={field}
             />
             <datalist id={`${id}-categories`}>
               {(draft.type === 'entrada' ? categories.income : categories.expense).map((c) => (
@@ -329,48 +326,31 @@ export function TransactionForm({
               {isBillPayment ? 'Desfazer este pagamento?' : 'Excluir este lançamento?'}
             </p>
             <div className="flex justify-end gap-2">
-              <button
-                type="button"
-                onClick={() => setConfirmingDelete(false)}
-                className="min-h-11 rounded-xl px-4 text-sm"
-              >
+              <Button onClick={() => setConfirmingDelete(false)} variant="quiet">
                 Manter
-              </button>
-              <button
-                type="button"
-                onClick={onDelete}
-                disabled={remove.isPending}
-                className="min-h-11 rounded-xl bg-plum px-4 text-sm font-medium text-on-accent hover:bg-deep-aubergine disabled:opacity-60"
-              >
+              </Button>
+              <Button onClick={onDelete} disabled={remove.isPending}>
                 {remove.isPending ? 'Excluindo…' : 'Excluir'}
-              </button>
+              </Button>
             </div>
           </div>
         ) : (
           <div className="flex flex-wrap items-center justify-between gap-2">
             {transaction ? (
-              <button
-                type="button"
-                onClick={() => setConfirmingDelete(true)}
-                className="flex min-h-11 items-center gap-2 rounded-xl px-3 text-sm text-plum hover:bg-rose-dust/15"
-              >
+              <Button onClick={() => setConfirmingDelete(true)} variant="danger" size="sm">
                 <Trash2 size={16} strokeWidth={1.6} aria-hidden="true" />
                 Excluir
-              </button>
+              </Button>
             ) : (
               <span />
             )}
             <div className="flex gap-2">
-              <button type="button" onClick={onClose} className="min-h-11 rounded-xl px-4 text-sm">
+              <Button onClick={onClose} variant="quiet">
                 Cancelar
-              </button>
-              <button
-                type="submit"
-                disabled={saving}
-                className="min-h-11 rounded-xl bg-plum px-5 text-sm font-medium text-on-accent hover:bg-deep-aubergine disabled:opacity-60"
-              >
+              </Button>
+              <Button type="submit" disabled={saving} size="lg">
                 {saving ? 'Salvando…' : 'Salvar'}
-              </button>
+              </Button>
             </div>
           </div>
         )}

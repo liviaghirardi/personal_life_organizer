@@ -1,6 +1,9 @@
 import { type FormEvent, useId, useState } from 'react'
 import type { DeadlineKind } from '../../lib/db'
+import { Button } from '../../ui/Button'
+import { Checkbox } from '../../ui/Checkbox'
 import { Dialog } from '../../ui/Dialog'
+import { Field, Input } from '../../ui/Field'
 import { useToast } from '../../ui/useToast'
 import {
   DEFAULT_REMIND_DAYS,
@@ -10,7 +13,6 @@ import {
   REMIND_OPTIONS,
   validateDeadline,
 } from './deadlines'
-import { Field, field } from './Field'
 import { useCreateDeadline } from './hooks'
 
 /** Novo prazo (prova ou trabalho) de uma disciplina: vira item na agenda. */
@@ -72,14 +74,13 @@ export function DeadlineForm({ courseId, onClose }: { courseId: string; onClose:
     <Dialog title="Novo prazo" onClose={onClose}>
       <form onSubmit={onSubmit} noValidate className="flex flex-col gap-4">
         <Field id={`${id}-title`} label="Nome" error={errors.title}>
-          <input
+          <Input
             {...a11y('title')}
             data-autofocus
             value={draft.title}
             onChange={(e) => set('title', e.target.value)}
             maxLength={280}
             placeholder="Ex.: P1, Trabalho final"
-            className={field}
           />
         </Field>
 
@@ -106,21 +107,19 @@ export function DeadlineForm({ courseId, onClose }: { courseId: string; onClose:
 
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
           <Field id={`${id}-date`} label="Data" error={errors.date}>
-            <input
+            <Input
               {...a11y('date')}
               type="date"
               value={draft.date}
               onChange={(e) => set('date', e.target.value)}
-              className={field}
             />
           </Field>
           <Field id={`${id}-time`} label="Horário" optional>
-            <input
+            <Input
               id={`${id}-time`}
               type="time"
               value={draft.time}
               onChange={(e) => set('time', e.target.value)}
-              className={field}
             />
           </Field>
         </div>
@@ -130,11 +129,9 @@ export function DeadlineForm({ courseId, onClose }: { courseId: string; onClose:
           <div className="flex flex-wrap gap-x-5 gap-y-1">
             {REMIND_OPTIONS.map((o) => (
               <label key={o.days} className="flex min-h-11 items-center gap-2 text-sm">
-                <input
-                  type="checkbox"
+                <Checkbox
                   checked={draft.remindDays.includes(o.days)}
                   onChange={(e) => toggleRemind(o.days, e.target.checked)}
-                  className="size-4 accent-plum"
                 />
                 {o.label}
               </label>
@@ -161,16 +158,12 @@ export function DeadlineForm({ courseId, onClose }: { courseId: string; onClose:
         )}
 
         <div className="flex justify-end gap-2">
-          <button type="button" onClick={onClose} className="min-h-11 rounded-xl px-4 text-sm">
+          <Button onClick={onClose} variant="quiet">
             Cancelar
-          </button>
-          <button
-            type="submit"
-            disabled={create.isPending}
-            className="min-h-11 rounded-xl bg-plum px-5 text-sm font-medium text-on-accent hover:bg-deep-aubergine disabled:opacity-60"
-          >
+          </Button>
+          <Button type="submit" disabled={create.isPending} size="lg">
             {create.isPending ? 'Salvando…' : 'Salvar'}
-          </button>
+          </Button>
         </div>
       </form>
     </Dialog>

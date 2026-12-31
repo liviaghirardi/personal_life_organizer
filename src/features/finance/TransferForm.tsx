@@ -2,9 +2,11 @@ import { Trash2 } from 'lucide-react'
 import { type FormEvent, useId, useState } from 'react'
 import type { ISODate } from '../../lib/dates'
 import type { AccountTransfer, BankAccount } from '../../lib/db'
+import { Button } from '../../ui/Button'
 import { Dialog } from '../../ui/Dialog'
+import { Field } from '../../ui/Field'
+import { field } from '../../ui/styles'
 import { useToast } from '../../ui/useToast'
-import { Field, field } from '../studies/Field'
 import { fromCents, moneyInput, parseMoney, shortDate } from './finance'
 import { useCreateTransfer, useDeleteTransfer, useUpdateTransfer } from './hooks'
 
@@ -164,45 +166,33 @@ export function TransferForm({
           >
             <p className="text-sm">Excluir esta transferência? Os dois saldos são desfeitos.</p>
             <div className="flex justify-end gap-2">
-              <button
-                type="button"
-                onClick={() => setConfirming(false)}
-                className="min-h-11 rounded-xl px-4 text-sm"
-              >
+              <Button onClick={() => setConfirming(false)} variant="quiet">
                 Manter
-              </button>
-              <button
-                type="button"
-                onClick={onDelete}
-                disabled={busy}
-                className="min-h-11 rounded-xl bg-plum px-4 text-sm font-medium text-on-accent hover:bg-deep-aubergine disabled:opacity-60"
-              >
+              </Button>
+              <Button onClick={onDelete} disabled={busy}>
                 Excluir
-              </button>
+              </Button>
             </div>
           </div>
         ) : (
           <div className="flex flex-wrap items-center justify-end gap-2">
             {transfer && (
-              <button
-                type="button"
+              <Button
                 onClick={() => setConfirming(true)}
-                className="mr-auto flex min-h-11 items-center gap-2 rounded-xl px-3 text-sm text-plum hover:bg-rose-dust/15"
+                variant="danger"
+                size="sm"
+                className="mr-auto"
               >
                 <Trash2 size={16} strokeWidth={1.6} aria-hidden="true" />
                 Excluir
-              </button>
+              </Button>
             )}
-            <button type="button" onClick={onClose} className="min-h-11 rounded-xl px-4 text-sm">
+            <Button onClick={onClose} variant="quiet">
               Cancelar
-            </button>
-            <button
-              type="submit"
-              disabled={busy}
-              className="min-h-11 rounded-xl bg-plum px-5 text-sm font-medium text-on-accent hover:bg-deep-aubergine disabled:opacity-60"
-            >
+            </Button>
+            <Button type="submit" disabled={busy} size="lg">
               {create.isPending || update.isPending ? 'Salvando…' : 'Salvar'}
-            </button>
+            </Button>
           </div>
         )}
       </form>

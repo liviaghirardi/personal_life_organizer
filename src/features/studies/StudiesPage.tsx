@@ -1,7 +1,13 @@
 import { CalendarClock, CalendarDays, Plus } from 'lucide-react'
-import { type KeyboardEvent, useState } from 'react'
+import { useState } from 'react'
 import { Link, useSearchParams } from 'react-router'
 import { todayISO } from '../../lib/dates'
+import { Button } from '../../ui/Button'
+import { Card } from '../../ui/Card'
+import { EmptyState } from '../../ui/EmptyState'
+import { ProgressBar } from '../../ui/ProgressBar'
+import { card, buttonClass } from '../../ui/styles'
+import { TabPanel, Tabs } from '../../ui/Tabs'
 import type { ContestSummary } from './api'
 import { contestProgress, countdown } from './contest'
 import { ContestForm } from './ContestForm'
@@ -9,7 +15,6 @@ import { ProfessionalPanel } from '../career/ProfessionalPanel'
 import { PracticePanel } from '../practice/PracticePanel'
 import { CoursesPanel } from './CoursesPanel'
 import { useContests } from './hooks'
-import { ProgressBar } from './ProgressBar'
 
 const TABS = [
   { id: 'faculdade', label: 'Faculdade' },
@@ -19,8 +24,6 @@ const TABS = [
 ] as const
 type TabId = (typeof TABS)[number]['id']
 
-const card = 'rounded-card border border-line bg-surface'
-
 export function StudiesPage() {
   const [params, setParams] = useSearchParams()
   const asked = params.get('aba')
@@ -28,24 +31,6 @@ export function StudiesPage() {
 
   function select(id: TabId) {
     setParams(id === 'faculdade' ? {} : { aba: id }, { replace: true })
-  }
-
-  function onKeyDown(e: KeyboardEvent<HTMLDivElement>) {
-    const i = TABS.findIndex((t) => t.id === active)
-    const next =
-      e.key === 'ArrowRight'
-        ? (i + 1) % TABS.length
-        : e.key === 'ArrowLeft'
-          ? (i - 1 + TABS.length) % TABS.length
-          : e.key === 'Home'
-            ? 0
-            : e.key === 'End'
-              ? TABS.length - 1
-              : null
-    if (next === null) return
-    e.preventDefault()
-    select(TABS[next].id)
-    document.getElementById(`aba-${TABS[next].id}`)?.focus()
   }
 
   return (
@@ -60,35 +45,10 @@ export function StudiesPage() {
             Um passo de cada vez
           </h1>
         </div>
-        <div
-          role="tablist"
-          aria-label="Tipos de estudo"
-          onKeyDown={onKeyDown}
-          className="relative -mx-1 flex gap-1 overflow-x-auto rounded-xl bg-lilac-wash p-[3px]"
-        >
-          {TABS.map((t) => (
-            <button
-              key={t.id}
-              id={`aba-${t.id}`}
-              type="button"
-              role="tab"
-              aria-selected={active === t.id}
-              aria-controls={`painel-${t.id}`}
-              tabIndex={active === t.id ? 0 : -1}
-              onClick={() => select(t.id)}
-              className={`min-h-10 shrink-0 rounded-[9px] px-3.5 text-[13px] whitespace-nowrap ${
-                active === t.id
-                  ? 'bg-surface font-semibold shadow-sm'
-                  : 'font-medium text-ink-soft hover:text-deep-aubergine'
-              }`}
-            >
-              {t.label}
-            </button>
-          ))}
-        </div>
+        <Tabs id="estudos" label="Tipos de estudo" tabs={TABS} active={active} onSelect={select} />
       </header>
 
-      <div role="tabpanel" id={`painel-${active}`} aria-labelledby={`aba-${active}`}>
+      <TabPanel id="estudos" active={active}>
         {active === 'faculdade' ? (
           <CoursesPanel />
         ) : active === 'concursos' ? (
@@ -98,7 +58,7 @@ export function StudiesPage() {
         ) : (
           <ProfessionalPanel />
         )}
-      </div>
+      </TabPanel>
     </section>
   )
 }
@@ -109,20 +69,16 @@ function ContestList() {
   const [today] = useState(() => todayISO())
 
   const newButton = (
-    <button
-      type="button"
-      onClick={() => setCreating(true)}
-      className="flex min-h-11 items-center gap-2 rounded-xl bg-plum px-4 text-sm font-semibold text-on-accent hover:bg-deep-aubergine"
-    >
+    <Button onClick={() => setCreating(true)}>
       <Plus size={16} strokeWidth={2} aria-hidden="true" />
       Novo concurso
-    </button>
+    </Button>
   )
 
   return (
     <>
       {contests.isError ? (
-        <div className={`${card} p-5`}>
+        <Card>
           <p>Não deu para carregar seus concursos agora.</p>
           <button
             type="button"
@@ -131,27 +87,19 @@ function ContestList() {
           >
             Tentar de novo
           </button>
-        </div>
+        </Card>
       ) : !contests.data ? (
         <p className="text-muted" role="status">
           Carregando seus concursos…
         </p>
       ) : contests.data.length === 0 ? (
-        <div className={`${card} flex flex-col items-center p-8 text-center`}>
-          <CalendarClock size={32} strokeWidth={1.4} aria-hidden="true" className="text-orchid" />
-          <p className="mt-3 font-medium">Nenhum concurso por aqui ainda.</p>
-          <p className="mt-1 mb-4 max-w-sm text-sm text-muted">
-            Cadastre o concurso, a data da prova e cole as matérias e os tópicos do edital.
-          </p>
-          {newButton}
-        </div>
+        <EmptyState icon={CalendarClock} title="Nenhum concurso por aqui ainda." action={newButton}>
+          Cadastre o concurso, a data da prova e cole as matérias e os tópicos do edital.
+        </EmptyState>
       ) : (
         <div className="flex flex-col gap-4">
           <div className="flex flex-wrap justify-end gap-2">
-            <Link
-              to="/estudos/cronograma"
-              className="flex min-h-11 items-center gap-2 rounded-xl border border-line bg-surface px-4 text-sm font-medium hover:bg-lavender-mist"
-            >
+            <Link to="/estudos/cronograma" className={buttonClass({ variant: 'secondary' })}>
               <CalendarDays size={16} strokeWidth={1.6} aria-hidden="true" />
               Cronograma
             </Link>

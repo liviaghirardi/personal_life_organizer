@@ -1,6 +1,8 @@
 import { useId, useState } from 'react'
 import type { Profile, ProfileChanges } from '../../lib/db'
 import { type InstallState, useInstallState } from '../../lib/install'
+import { Button } from '../../ui/Button'
+import { Checkbox } from '../../ui/Checkbox'
 import { useToast } from '../../ui/useToast'
 import { disablePush, type PushState, usePushState } from './push'
 import { useEnablePush } from './useEnablePush'
@@ -67,24 +69,14 @@ export function NotificationsCard({
           {state === 'loading' ? 'Conferindo este aparelho…' : deviceText(state, install)}
         </p>
         {state === 'off' && (
-          <button
-            type="button"
-            onClick={() => void enable()}
-            disabled={enabling}
-            className="min-h-11 rounded-xl bg-plum px-5 text-sm font-medium text-on-accent hover:bg-deep-aubergine disabled:opacity-60"
-          >
+          <Button onClick={() => void enable()} disabled={enabling} size="lg">
             {enabling ? 'Ligando…' : 'Ligar neste aparelho'}
-          </button>
+          </Button>
         )}
         {state === 'on' && (
-          <button
-            type="button"
-            onClick={() => void disable()}
-            disabled={disabling}
-            className="min-h-11 rounded-xl border border-line px-4 text-sm hover:border-soft-lilac disabled:opacity-60"
-          >
+          <Button onClick={() => void disable()} disabled={disabling} variant="secondary">
             {disabling ? 'Desligando…' : 'Desligar neste aparelho'}
-          </button>
+          </Button>
         )}
       </div>
       <h3 className="mt-4 text-sm text-muted">O que receber, em todos os aparelhos</h3>
@@ -92,13 +84,12 @@ export function NotificationsCard({
         {NOTIFICATIONS.map((n) => (
           <li key={n.key} className="border-b border-line-soft last:border-b-0">
             <label className="flex min-h-14 cursor-pointer items-center gap-3 py-2">
-              <input
-                type="checkbox"
+              <Checkbox
                 checked={profile[n.key]}
                 onChange={(e) => onChange({ [n.key]: e.target.checked })}
                 aria-label={n.label}
                 aria-describedby={`${id}-${n.key}`}
-                className="size-5 accent-plum"
+                size="md"
               />
               <span>
                 <span className="block text-sm font-medium">{n.label}</span>

@@ -2,6 +2,8 @@ import { Pencil, Plus } from 'lucide-react'
 import { useState } from 'react'
 import type { ISODate } from '../../lib/dates'
 import type { SelfReview } from '../../lib/db'
+import { Button } from '../../ui/Button'
+import { Checkbox } from '../../ui/Checkbox'
 import { useToast } from '../../ui/useToast'
 import { monthTitle, shortDate } from './feedbacks'
 import {
@@ -45,13 +47,9 @@ export function SelfReviewsSection({ today }: { today: ISODate }) {
       {reviews.isError ? (
         <div className="mt-3 text-sm">
           <p>Não deu para carregar suas autoavaliações agora.</p>
-          <button
-            type="button"
-            onClick={() => void reviews.refetch()}
-            className="mt-3 min-h-11 rounded-xl border border-line px-4 hover:border-soft-lilac"
-          >
+          <Button onClick={() => void reviews.refetch()} variant="secondary" className="mt-3">
             Tentar de novo
-          </button>
+          </Button>
         </div>
       ) : reviews.isPending ? (
         <p className="mt-3 text-muted">Carregando…</p>
@@ -61,13 +59,9 @@ export function SelfReviewsSection({ today }: { today: ISODate }) {
             Uma vez por mês, olhe para trás com calma: no que você foi bem, o que quer melhorar e
             uma meta para o próximo mês.
           </p>
-          <button
-            type="button"
-            onClick={() => setDialog({})}
-            className="mt-3 min-h-11 rounded-xl border border-line px-4 text-plum hover:border-soft-lilac"
-          >
+          <Button onClick={() => setDialog({})} variant="secondary" className="mt-3 text-plum">
             Fazer a primeira
-          </button>
+          </Button>
         </div>
       ) : (
         <ul className="mt-2">
@@ -141,12 +135,11 @@ function ReminderToggle({ today }: { today: ISODate }) {
 
   return (
     <label className="mt-1 flex min-h-11 w-fit cursor-pointer items-center gap-2.5 text-sm">
-      <input
-        type="checkbox"
+      <Checkbox
         checked={current !== null}
         disabled={enable.isPending || disable.isPending}
         onChange={() => void toggle()}
-        className="size-5 accent-plum"
+        size="md"
       />
       Lembrar na agenda no último dia do mês
     </label>

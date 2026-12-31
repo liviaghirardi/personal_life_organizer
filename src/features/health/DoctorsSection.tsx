@@ -2,6 +2,9 @@ import { CalendarPlus, Pencil, Plus } from 'lucide-react'
 import { useState } from 'react'
 import type { ISODate } from '../../lib/dates'
 import type { Appointment, Doctor } from '../../lib/db'
+import { type BadgeTone, Badge } from '../../ui/Badge'
+import { Button } from '../../ui/Button'
+import { Card } from '../../ui/Card'
 import { AppointmentForm } from './AppointmentForm'
 import { DoctorForm } from './DoctorForm'
 import {
@@ -15,12 +18,10 @@ import {
 } from './doctors'
 import { useDoctors } from './hooks'
 
-const card = 'rounded-card border border-line bg-surface'
-
-const STATUS_STYLE: Partial<Record<DoctorStatus, string>> = {
-  atrasado: 'bg-butter text-deep-aubergine',
-  'em-breve': 'bg-butter text-deep-aubergine',
-  marcada: 'bg-sage text-deep-aubergine',
+const STATUS_STYLE: Partial<Record<DoctorStatus, BadgeTone>> = {
+  atrasado: 'butter',
+  'em-breve': 'butter',
+  marcada: 'sage',
 }
 
 type Dialog =
@@ -35,7 +36,7 @@ export function DoctorsSection({ today }: { today: ISODate }) {
   const list = summarizeDoctors(doctors.data ?? [], today)
 
   return (
-    <section aria-labelledby="medicos-titulo" className={`${card} p-5`}>
+    <Card aria-labelledby="medicos-titulo" as="section">
       <div className="flex items-center justify-between gap-3">
         <h2 id="medicos-titulo" className="font-display text-base font-semibold">
           Médicos
@@ -55,13 +56,9 @@ export function DoctorsSection({ today }: { today: ISODate }) {
       {doctors.isError ? (
         <div className="mt-3 text-sm">
           <p>Não deu para carregar seus médicos agora.</p>
-          <button
-            type="button"
-            onClick={() => void doctors.refetch()}
-            className="mt-3 min-h-11 rounded-xl border border-line px-4 hover:border-soft-lilac"
-          >
+          <Button onClick={() => void doctors.refetch()} variant="secondary" className="mt-3">
             Tentar de novo
-          </button>
+          </Button>
         </div>
       ) : doctors.isPending ? (
         <p className="mt-3 text-muted">Carregando…</p>
@@ -71,13 +68,13 @@ export function DoctorsSection({ today }: { today: ISODate }) {
             Anote as especialidades que você acompanha, como dermatologista ou dentista, e de quanto
             em quanto tempo voltar. O LUNÉ lembra na agenda quando for hora de marcar.
           </p>
-          <button
-            type="button"
+          <Button
             onClick={() => setDialog({ kind: 'doctor' })}
-            className="mt-3 min-h-11 rounded-xl border border-line px-4 text-plum hover:border-soft-lilac"
+            variant="secondary"
+            className="mt-3 text-plum"
           >
             Adicionar especialidade
-          </button>
+          </Button>
         </div>
       ) : (
         <ul className="mt-2">
@@ -103,23 +100,17 @@ export function DoctorsSection({ today }: { today: ISODate }) {
                     <p className="mt-1 text-sm">{doctorMeta(s)}</p>
                     {s.doctor.contact && <p className="text-sm text-muted">{s.doctor.contact}</p>}
                   </div>
-                  {pill && (
-                    <span
-                      className={`inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-medium whitespace-nowrap ${STATUS_STYLE[s.status]}`}
-                    >
-                      {pill}
-                    </span>
-                  )}
+                  {pill && <Badge tone={STATUS_STYLE[s.status]}>{pill}</Badge>}
                   <div className="flex gap-1">
-                    <button
-                      type="button"
+                    <Button
                       onClick={() => setDialog({ kind: 'appointment', doctor: s.doctor })}
                       aria-label={`Registrar consulta de ${s.doctor.specialty}`}
-                      className="flex min-h-11 items-center gap-1.5 rounded-xl border border-line px-3 text-sm hover:border-soft-lilac"
+                      variant="secondary"
+                      size="sm"
                     >
                       <CalendarPlus size={16} strokeWidth={1.6} aria-hidden="true" />
                       Consulta
-                    </button>
+                    </Button>
                     <button
                       type="button"
                       onClick={() => setDialog({ kind: 'doctor', doctor: s.doctor })}
@@ -175,6 +166,6 @@ export function DoctorsSection({ today }: { today: ISODate }) {
           onClose={close}
         />
       )}
-    </section>
+    </Card>
   )
 }

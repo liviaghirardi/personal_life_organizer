@@ -1,6 +1,6 @@
 import { Navigate, Outlet, useLocation } from 'react-router'
-import { useAuth } from '../lib/auth'
 import { SplashScreen } from '../ui/SplashScreen'
+import { useAuth } from '../lib/auth'
 
 /** Protege as rotas do app: sem sessão, manda para o login e volta depois. */
 export function RequireAuth() {

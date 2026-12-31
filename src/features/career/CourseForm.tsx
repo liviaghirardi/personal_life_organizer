@@ -3,9 +3,11 @@ import { type FormEvent, useId, useRef, useState } from 'react'
 import { useAuth } from '../../lib/auth'
 import type { ISODate } from '../../lib/dates'
 import type { CareerCourse } from '../../lib/db'
+import { Button } from '../../ui/Button'
 import { Dialog } from '../../ui/Dialog'
+import { Field } from '../../ui/Field'
+import { field } from '../../ui/styles'
 import { useToast } from '../../ui/useToast'
-import { Field, field } from '../studies/Field'
 import { certificateProblem, type CourseDraft, type CourseErrors, readCourseDraft } from './courses'
 import { useDeleteCareerCourse, useSaveCareerCourse } from './hooks'
 
@@ -131,14 +133,10 @@ export function CourseForm({
             </p>
           )}
           <div className="flex flex-wrap gap-2">
-            <button
-              type="button"
-              onClick={() => input.current?.click()}
-              className="flex min-h-11 items-center gap-2 rounded-xl border border-line px-4 text-sm hover:border-soft-lilac"
-            >
+            <Button onClick={() => input.current?.click()} variant="secondary">
               <Upload size={16} strokeWidth={1.6} aria-hidden="true" />
               {certificate ? 'Trocar arquivo' : 'Escolher arquivo'}
-            </button>
+            </Button>
             {certificate && (
               <button
                 type="button"
@@ -185,48 +183,31 @@ export function CourseForm({
               {course?.certificate_path && ' e o certificado'}?
             </p>
             <div className="flex justify-end gap-2">
-              <button
-                type="button"
-                onClick={() => setConfirmingDelete(false)}
-                className="min-h-11 rounded-xl px-4 text-sm"
-              >
+              <Button onClick={() => setConfirmingDelete(false)} variant="quiet">
                 Manter
-              </button>
-              <button
-                type="button"
-                onClick={onDelete}
-                disabled={remove.isPending}
-                className="min-h-11 rounded-xl bg-plum px-4 text-sm font-medium text-on-accent hover:bg-deep-aubergine disabled:opacity-60"
-              >
+              </Button>
+              <Button onClick={onDelete} disabled={remove.isPending}>
                 {remove.isPending ? 'Excluindo…' : 'Excluir'}
-              </button>
+              </Button>
             </div>
           </div>
         ) : (
           <div className="flex flex-wrap items-center justify-between gap-2">
             {course ? (
-              <button
-                type="button"
-                onClick={() => setConfirmingDelete(true)}
-                className="flex min-h-11 items-center gap-2 rounded-xl px-3 text-sm text-plum hover:bg-rose-dust/15"
-              >
+              <Button onClick={() => setConfirmingDelete(true)} variant="danger" size="sm">
                 <Trash2 size={16} strokeWidth={1.6} aria-hidden="true" />
                 Excluir
-              </button>
+              </Button>
             ) : (
               <span />
             )}
             <div className="flex gap-2">
-              <button type="button" onClick={onClose} className="min-h-11 rounded-xl px-4 text-sm">
+              <Button onClick={onClose} variant="quiet">
                 Cancelar
-              </button>
-              <button
-                type="submit"
-                disabled={save.isPending}
-                className="min-h-11 rounded-xl bg-plum px-5 text-sm font-medium text-on-accent hover:bg-deep-aubergine disabled:opacity-60"
-              >
+              </Button>
+              <Button type="submit" disabled={save.isPending} size="lg">
                 {save.isPending ? 'Salvando…' : 'Salvar'}
-              </button>
+              </Button>
             </div>
           </div>
         )}

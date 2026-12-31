@@ -1,5 +1,5 @@
+import { Field, Select } from '../../ui/Field'
 import { shortDate } from './finance'
-import { Field, field } from '../studies/Field'
 import type { useAccountChoice } from './hooks'
 
 /** De qual conta sai ou em qual entra. Não aparece enquanto não há contas. */
@@ -21,12 +21,11 @@ export function AccountField({
   const early = Boolean(account && date && date < account.starting_on)
   return (
     <Field id={id} label={label}>
-      <select
+      <Select
         id={id}
         value={value}
         onChange={(e) => onChange(e.target.value)}
         aria-describedby={early ? `${id}-hint` : undefined}
-        className={field}
       >
         <option value="">Sem conta</option>
         {accounts.map((a) => (
@@ -34,7 +33,7 @@ export function AccountField({
             {a.name}
           </option>
         ))}
-      </select>
+      </Select>
       {early && account && (
         <p id={`${id}-hint`} className="text-sm text-muted">
           O saldo desta conta começa em {shortDate(account.starting_on)}. Um lançamento anterior não

@@ -4,6 +4,8 @@ import { lazy, Suspense, useCallback, useEffect, useId, useState } from 'react'
 import { todayISO } from '../../lib/dates'
 import type { JournalEntryChanges } from '../../lib/db'
 import { useOnline } from '../../lib/offline/connection'
+import { Button } from '../../ui/Button'
+import { Card } from '../../ui/Card'
 import { Dialog } from '../../ui/Dialog'
 import { useToast } from '../../ui/useToast'
 import { usePin } from '../pin/hooks'
@@ -18,8 +20,6 @@ import { unsavedChanges } from './unsaved'
 const NotebookEditor = lazy(() =>
   import('../studies/NotebookEditor').then((m) => ({ default: m.NotebookEditor })),
 )
-
-const card = 'rounded-card border border-line bg-surface'
 
 const STATUS_TEXT: Record<SaveStatus, string> = {
   idle: '',
@@ -37,7 +37,7 @@ export function EntryPanel({ id, onClose }: { id: string; onClose: () => void })
   if (opened) return <EntryEditor entry={opened} onClose={onClose} />
 
   return (
-    <div className={`${card} flex flex-col items-start gap-3 p-5`}>
+    <Card className="flex flex-col items-start gap-3">
       {entry.isError ? (
         <>
           <p>Não deu para abrir o registro agora.</p>
@@ -55,7 +55,7 @@ export function EntryPanel({ id, onClose }: { id: string; onClose: () => void })
         </p>
       )}
       <BackButton onClick={onClose} />
-    </div>
+    </Card>
   )
 }
 
@@ -158,7 +158,7 @@ function EntryEditor({ entry: saved, onClose }: { entry: Entry; onClose: () => v
   const time = timeLabel(entry.created_at, date)
 
   return (
-    <article aria-labelledby={`${id}-day`} className={`${card} flex flex-col`}>
+    <Card aria-labelledby={`${id}-day`} as="article" padded={false} className="flex flex-col">
       <div className="flex flex-wrap items-center justify-between gap-2 border-b border-line-soft px-5 py-3 md:px-7">
         <BackButton onClick={onClose} />
         <p className="flex items-center gap-2 text-xs text-muted">
@@ -300,25 +300,15 @@ function EntryEditor({ entry: saved, onClose }: { entry: Entry; onClose: () => v
             Excluir o registro de {dayHeading(date, today).toLowerCase()}? Não dá para desfazer.
           </p>
           <div className="mt-5 flex justify-end gap-2">
-            <button
-              type="button"
-              data-autofocus
-              onClick={() => setConfirming(false)}
-              className="min-h-11 rounded-xl px-4 text-sm"
-            >
+            <Button data-autofocus onClick={() => setConfirming(false)} variant="quiet">
               Manter
-            </button>
-            <button
-              type="button"
-              onClick={() => void onDelete()}
-              disabled={remove.isPending}
-              className="min-h-11 rounded-xl bg-plum px-5 text-sm font-medium text-on-accent hover:bg-deep-aubergine disabled:opacity-60"
-            >
+            </Button>
+            <Button onClick={() => void onDelete()} disabled={remove.isPending} size="lg">
               Excluir
-            </button>
+            </Button>
           </div>
         </Dialog>
       )}
-    </article>
+    </Card>
   )
 }

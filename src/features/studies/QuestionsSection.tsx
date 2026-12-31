@@ -1,32 +1,33 @@
 import { Check, Minus, Plus, X } from 'lucide-react'
 import { type FormEvent, useId, useState } from 'react'
 import type { ISODate } from '../../lib/dates'
+import { Badge } from '../../ui/Badge'
+import { Button } from '../../ui/Button'
+import { Card } from '../../ui/Card'
+import { Input, Select } from '../../ui/Field'
 import { useToast } from '../../ui/useToast'
 import type { ContestDetail } from './api'
 import { shortDate } from './contest'
 import { useDeleteQuestionLog, useLogQuestions, useQuestionLogs } from './hooks'
 import { byDate, bySubject, LEVEL_LABELS, levelFor, type Score, score } from './questions'
 
-const card = 'rounded-card border border-line bg-surface'
 const SAVE_ERROR = 'Não deu para salvar agora. Tente de novo.'
 const HISTORY_SHOWN = 7
 
 /** Cor de desempenho, sempre com o texto junto (a cor sozinha não basta). */
 const LEVEL_STYLE = {
-  otimo: 'bg-sage text-sage-ink',
-  bom: 'bg-butter text-butter-ink',
-  reforcar: 'bg-rose-dust/60 text-rose-ink',
+  otimo: 'sage',
+  bom: 'butter',
+  reforcar: 'rose',
 } as const
 
 function ScoreBadge({ score: s }: { score: Score }) {
   if (s.percent === null) return <span className="text-xs text-muted">Sem questões</span>
   const level = levelFor(s.percent)
   return (
-    <span
-      className={`inline-flex items-center gap-1.5 rounded-full px-2.5 py-0.5 text-xs font-medium whitespace-nowrap tabular-nums ${LEVEL_STYLE[level]}`}
-    >
+    <Badge tone={LEVEL_STYLE[level]}>
       {s.percent}%<span className="font-normal">· {LEVEL_LABELS[level]}</span>
-    </span>
+    </Badge>
   )
 }
 
@@ -75,7 +76,7 @@ export function QuestionsSection({ contest, today }: { contest: ContestDetail; t
   }
 
   return (
-    <section aria-labelledby="questoes" className={`${card} p-5`}>
+    <Card aria-labelledby="questoes" as="section">
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div>
           <h2 id="questoes" className="font-display text-lg font-semibold">
@@ -228,7 +229,7 @@ export function QuestionsSection({ contest, today }: { contest: ContestDetail; t
           )}
         </div>
       )}
-    </section>
+    </Card>
   )
 }
 
@@ -283,7 +284,6 @@ function BatchForm({
     }
   }
 
-  const field = 'min-h-11 w-full rounded-xl border border-line bg-surface px-3'
   return (
     <form
       onSubmit={onSubmit}
@@ -295,24 +295,23 @@ function BatchForm({
         <label htmlFor={`${id}-materia`} className="text-sm text-muted">
           Matéria
         </label>
-        <select
+        <Select
           id={`${id}-materia`}
           value={subjectId}
           onChange={(e) => setSubjectId(e.target.value)}
-          className={field}
         >
           {contest.contest_subjects.map((s) => (
             <option key={s.id} value={s.id}>
               {s.name}
             </option>
           ))}
-        </select>
+        </Select>
       </div>
       <div className="flex flex-col gap-1.5">
         <label htmlFor={`${id}-acertos`} className="text-sm text-muted">
           Acertos
         </label>
-        <input
+        <Input
           id={`${id}-acertos`}
           type="number"
           inputMode="numeric"
@@ -320,14 +319,13 @@ function BatchForm({
           max={10000}
           value={correct}
           onChange={(e) => setCorrect(e.target.value)}
-          className={field}
         />
       </div>
       <div className="flex flex-col gap-1.5">
         <label htmlFor={`${id}-erros`} className="text-sm text-muted">
           Erros
         </label>
-        <input
+        <Input
           id={`${id}-erros`}
           type="number"
           inputMode="numeric"
@@ -335,33 +333,30 @@ function BatchForm({
           max={10000}
           value={wrong}
           onChange={(e) => setWrong(e.target.value)}
-          className={field}
         />
       </div>
       <div className="flex flex-col gap-1.5">
         <label htmlFor={`${id}-dia`} className="text-sm text-muted">
           Dia
         </label>
-        <input
+        <Input
           id={`${id}-dia`}
           type="date"
           value={date}
           max={today}
           onChange={(e) => setDate(e.target.value)}
-          className={field}
         />
       </div>
       <div className="flex flex-col gap-1.5">
         <label htmlFor={`${id}-origem`} className="text-sm text-muted">
           De onde <span className="text-muted">(opcional)</span>
         </label>
-        <input
+        <Input
           id={`${id}-origem`}
           value={source}
           onChange={(e) => setSource(e.target.value)}
           maxLength={200}
           placeholder="Ex.: simulado Vunesp"
-          className={field}
         />
       </div>
       {error && (
@@ -370,13 +365,9 @@ function BatchForm({
         </p>
       )}
       <div className="flex justify-end sm:col-span-2">
-        <button
-          type="submit"
-          disabled={log.isPending}
-          className="min-h-11 rounded-xl bg-plum px-5 text-sm font-medium text-on-accent hover:bg-deep-aubergine disabled:opacity-60"
-        >
+        <Button type="submit" disabled={log.isPending} size="lg">
           Registrar
-        </button>
+        </Button>
       </div>
     </form>
   )

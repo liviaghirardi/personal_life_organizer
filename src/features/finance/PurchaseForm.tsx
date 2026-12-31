@@ -1,9 +1,11 @@
 import { type FormEvent, useId, useState } from 'react'
 import type { ISODate } from '../../lib/dates'
 import type { WishlistItem } from '../../lib/db'
+import { Button } from '../../ui/Button'
+import { Checkbox } from '../../ui/Checkbox'
 import { Dialog } from '../../ui/Dialog'
+import { Field, Input } from '../../ui/Field'
 import { useToast } from '../../ui/useToast'
-import { Field, field } from '../studies/Field'
 import { fromCents, moneyInput, parseMoney } from './finance'
 import { usePurchaseWishlistItem } from './hooks'
 
@@ -59,18 +61,13 @@ export function PurchaseForm({
     <Dialog title={`Comprei: ${item.name}`} onClose={onClose}>
       <form onSubmit={onSubmit} noValidate className="flex flex-col gap-4">
         <label className="flex min-h-11 cursor-pointer items-center gap-3">
-          <input
-            type="checkbox"
-            checked={register}
-            onChange={(e) => setRegister(e.target.checked)}
-            className="size-5 accent-plum"
-          />
+          <Checkbox checked={register} onChange={(e) => setRegister(e.target.checked)} size="md" />
           <span>Lançar a saída no Financeiro, em Compras</span>
         </label>
         {register && (
           <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
             <Field id={`${id}-amount`} label="Quanto pagou (R$)" error={errors.amount}>
-              <input
+              <Input
                 id={`${id}-amount`}
                 aria-invalid={errors.amount ? true : undefined}
                 aria-describedby={errors.amount ? `${id}-amount-error` : undefined}
@@ -79,18 +76,16 @@ export function PurchaseForm({
                 value={amount}
                 onChange={(e) => setAmount(e.target.value)}
                 maxLength={16}
-                className={field}
               />
             </Field>
             <Field id={`${id}-date`} label="Data" error={errors.date}>
-              <input
+              <Input
                 id={`${id}-date`}
                 aria-invalid={errors.date ? true : undefined}
                 aria-describedby={errors.date ? `${id}-date-error` : undefined}
                 type="date"
                 value={date}
                 onChange={(e) => setDate(e.target.value)}
-                className={field}
               />
             </Field>
           </div>
@@ -103,16 +98,12 @@ export function PurchaseForm({
         )}
 
         <div className="flex justify-end gap-2">
-          <button type="button" onClick={onClose} className="min-h-11 rounded-xl px-4 text-sm">
+          <Button onClick={onClose} variant="quiet">
             Cancelar
-          </button>
-          <button
-            type="submit"
-            disabled={purchase.isPending}
-            className="min-h-11 rounded-xl bg-plum px-5 text-sm font-medium text-on-accent hover:bg-deep-aubergine disabled:opacity-60"
-          >
+          </Button>
+          <Button type="submit" disabled={purchase.isPending} size="lg">
             {purchase.isPending ? 'Registrando…' : 'Registrar compra'}
-          </button>
+          </Button>
         </div>
       </form>
     </Dialog>

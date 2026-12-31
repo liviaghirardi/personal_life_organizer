@@ -1,6 +1,7 @@
 import { Archive, Trash2 } from 'lucide-react'
 import { type FormEvent, useId, useState } from 'react'
 import type { Item } from '../../lib/db'
+import { Button } from '../../ui/Button'
 import { Dialog } from '../../ui/Dialog'
 import { useToast } from '../../ui/useToast'
 import { useCreateItem, useDeleteItem, useUpdateItem } from './hooks'
@@ -127,21 +128,12 @@ export function ItemEditor({ item, defaults, onClose }: ItemEditorProps) {
                   : 'Excluir este item?'}
             </p>
             <div className="flex justify-end gap-2">
-              <button
-                type="button"
-                onClick={() => setConfirmingDelete(false)}
-                className="min-h-11 rounded-xl px-4 text-sm"
-              >
+              <Button onClick={() => setConfirmingDelete(false)} variant="quiet">
                 Manter
-              </button>
-              <button
-                type="button"
-                onClick={onDelete}
-                disabled={remove.isPending}
-                className="min-h-11 rounded-xl bg-plum px-4 text-sm font-medium text-on-accent hover:bg-deep-aubergine disabled:opacity-60"
-              >
+              </Button>
+              <Button onClick={onDelete} disabled={remove.isPending}>
                 {remove.isPending ? 'Excluindo…' : 'Excluir'}
-              </button>
+              </Button>
             </div>
           </div>
         ) : (
@@ -159,29 +151,21 @@ export function ItemEditor({ item, defaults, onClose }: ItemEditorProps) {
                     Arquivar
                   </button>
                 )}
-                <button
-                  type="button"
-                  onClick={() => setConfirmingDelete(true)}
-                  className="flex min-h-11 items-center gap-2 rounded-xl px-3 text-sm text-plum hover:bg-rose-dust/15"
-                >
+                <Button onClick={() => setConfirmingDelete(true)} variant="danger" size="sm">
                   <Trash2 size={16} strokeWidth={1.6} aria-hidden="true" />
                   Excluir
-                </button>
+                </Button>
               </div>
             ) : (
               <span />
             )}
             <div className="flex gap-2">
-              <button type="button" onClick={onClose} className="min-h-11 rounded-xl px-4 text-sm">
+              <Button onClick={onClose} variant="quiet">
                 Cancelar
-              </button>
-              <button
-                type="submit"
-                disabled={saving}
-                className="min-h-11 rounded-xl bg-plum px-5 text-sm font-medium text-on-accent hover:bg-deep-aubergine disabled:opacity-60"
-              >
+              </Button>
+              <Button type="submit" disabled={saving} size="lg">
                 {saving ? 'Salvando…' : 'Salvar'}
-              </button>
+              </Button>
             </div>
           </div>
         )}

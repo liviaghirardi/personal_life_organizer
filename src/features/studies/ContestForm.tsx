@@ -2,14 +2,15 @@ import { Trash2 } from 'lucide-react'
 import { type FormEvent, useId, useState } from 'react'
 import { useNavigate } from 'react-router'
 import type { Contest } from '../../lib/db'
+import { Button } from '../../ui/Button'
 import { Dialog } from '../../ui/Dialog'
+import { Field, Input } from '../../ui/Field'
 import { useToast } from '../../ui/useToast'
 import {
   type ContestDraft as Draft,
   type ContestErrors as Errors,
   validateContest,
 } from './contest'
-import { Field, field } from './Field'
 import { useCreateContest, useDeleteContest, useUpdateContest } from './hooks'
 
 function toDraft(c?: Contest): Draft {
@@ -99,56 +100,51 @@ export function ContestForm({ contest, onClose }: { contest?: Contest; onClose: 
     <Dialog title={contest ? 'Editar concurso' : 'Novo concurso'} onClose={onClose}>
       <form onSubmit={onSubmit} noValidate className="flex flex-col gap-4">
         <Field id={`${id}-name`} label="Nome" error={errors.name}>
-          <input
+          <Input
             {...a11y('name')}
             data-autofocus
             value={draft.name}
             onChange={(e) => set('name')(e.target.value)}
             maxLength={200}
             placeholder="Ex.: Prefeitura de Itu 2027"
-            className={field}
           />
         </Field>
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
           <Field id={`${id}-organization`} label="Órgão" optional>
-            <input
+            <Input
               id={`${id}-organization`}
               value={draft.organization}
               onChange={(e) => set('organization')(e.target.value)}
               maxLength={200}
-              className={field}
             />
           </Field>
           <Field id={`${id}-role`} label="Cargo" optional>
-            <input
+            <Input
               id={`${id}-role`}
               value={draft.role}
               onChange={(e) => set('role')(e.target.value)}
               maxLength={200}
-              className={field}
             />
           </Field>
           <Field id={`${id}-board`} label="Banca" optional>
-            <input
+            <Input
               id={`${id}-board`}
               value={draft.board}
               onChange={(e) => set('board')(e.target.value)}
               maxLength={100}
-              className={field}
             />
           </Field>
           <Field id={`${id}-exam_date`} label="Data da prova" optional>
-            <input
+            <Input
               id={`${id}-exam_date`}
               type="date"
               value={draft.exam_date}
               onChange={(e) => set('exam_date')(e.target.value)}
-              className={field}
             />
           </Field>
         </div>
         <Field id={`${id}-notice_url`} label="Link do edital" error={errors.notice_url} optional>
-          <input
+          <Input
             {...a11y('notice_url')}
             type="url"
             inputMode="url"
@@ -156,7 +152,6 @@ export function ContestForm({ contest, onClose }: { contest?: Contest; onClose: 
             onChange={(e) => set('notice_url')(e.target.value)}
             maxLength={2000}
             placeholder="https://"
-            className={field}
           />
         </Field>
         <Field id={`${id}-notes`} label="Anotações" optional>
@@ -186,48 +181,31 @@ export function ContestForm({ contest, onClose }: { contest?: Contest; onClose: 
               Excluir o concurso com todas as matérias, tópicos, revisões e questões?
             </p>
             <div className="flex justify-end gap-2">
-              <button
-                type="button"
-                onClick={() => setConfirmingDelete(false)}
-                className="min-h-11 rounded-xl px-4 text-sm"
-              >
+              <Button onClick={() => setConfirmingDelete(false)} variant="quiet">
                 Manter
-              </button>
-              <button
-                type="button"
-                onClick={onDelete}
-                disabled={remove.isPending}
-                className="min-h-11 rounded-xl bg-plum px-4 text-sm font-medium text-on-accent hover:bg-deep-aubergine disabled:opacity-60"
-              >
+              </Button>
+              <Button onClick={onDelete} disabled={remove.isPending}>
                 {remove.isPending ? 'Excluindo…' : 'Excluir'}
-              </button>
+              </Button>
             </div>
           </div>
         ) : (
           <div className="flex flex-wrap items-center justify-between gap-2">
             {contest ? (
-              <button
-                type="button"
-                onClick={() => setConfirmingDelete(true)}
-                className="flex min-h-11 items-center gap-2 rounded-xl px-3 text-sm text-plum hover:bg-rose-dust/15"
-              >
+              <Button onClick={() => setConfirmingDelete(true)} variant="danger" size="sm">
                 <Trash2 size={16} strokeWidth={1.6} aria-hidden="true" />
                 Excluir
-              </button>
+              </Button>
             ) : (
               <span />
             )}
             <div className="flex gap-2">
-              <button type="button" onClick={onClose} className="min-h-11 rounded-xl px-4 text-sm">
+              <Button onClick={onClose} variant="quiet">
                 Cancelar
-              </button>
-              <button
-                type="submit"
-                disabled={saving}
-                className="min-h-11 rounded-xl bg-plum px-5 text-sm font-medium text-on-accent hover:bg-deep-aubergine disabled:opacity-60"
-              >
+              </Button>
+              <Button type="submit" disabled={saving} size="lg">
                 {saving ? 'Salvando…' : 'Salvar'}
-              </button>
+              </Button>
             </div>
           </div>
         )}

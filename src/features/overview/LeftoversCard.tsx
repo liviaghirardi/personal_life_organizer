@@ -2,6 +2,7 @@ import { Check } from 'lucide-react'
 import { useMemo, useState } from 'react'
 import type { ISODate } from '../../lib/dates'
 import type { Item } from '../../lib/db'
+import { Badge } from '../../ui/Badge'
 import { celebrate } from '../../ui/celebrate'
 import { useToast } from '../../ui/useToast'
 import { useCompletions, useToggleCompletion, useUpdateItem } from '../items/hooks'
@@ -148,10 +149,10 @@ function LeftoverRow({ item, today }: { item: Item; today: ISODate }) {
         >
           {item.title}
         </button>
-        <span className="shrink-0 rounded-full bg-butter px-2 py-0.5 text-[11.5px]">
+        <Badge tone="butter">
           <span className="sr-only">era para </span>
           {when}
-        </span>
+        </Badge>
       </div>
       <div
         className="flex flex-wrap gap-2 pl-9 md:pl-0"

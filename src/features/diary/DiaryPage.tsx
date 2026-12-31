@@ -4,6 +4,9 @@ import { useSearchParams } from 'react-router'
 import { type ISODate, todayISO } from '../../lib/dates'
 import { useOnline } from '../../lib/offline/connection'
 import { useDebounced } from '../../lib/useDebounced'
+import { Button } from '../../ui/Button'
+import { Card } from '../../ui/Card'
+import { card } from '../../ui/styles'
 import { useToast } from '../../ui/useToast'
 import { DiaryCalendar } from './DiaryCalendar'
 import type { EntrySummary } from './diary'
@@ -12,7 +15,6 @@ import { EntryPanel } from './EntryEditor'
 import { useCreateEntry, useEntries, useSaveEntry } from './hooks'
 import { unsavedChanges, unsavedIds } from './unsaved'
 
-const card = 'rounded-card border border-line bg-surface'
 const chip = (on: boolean) =>
   `flex min-h-11 items-center gap-1.5 rounded-full border px-3.5 text-sm ${
     on
@@ -48,15 +50,10 @@ export function DiaryPage() {
     <section className="flex flex-col gap-5">
       <header className="flex flex-wrap items-center justify-between gap-3">
         <h1 className="font-display text-2xl font-semibold md:text-3xl">Diário pessoal</h1>
-        <button
-          type="button"
-          onClick={() => write(today)}
-          disabled={create.isPending}
-          className="flex min-h-11 items-center gap-2 rounded-xl bg-plum px-4 text-sm font-semibold text-on-accent hover:bg-deep-aubergine disabled:opacity-60"
-        >
+        <Button onClick={() => write(today)} disabled={create.isPending}>
           <Plus size={16} strokeWidth={2} aria-hidden="true" />
           Novo registro
-        </button>
+        </Button>
       </header>
 
       <div className="grid grid-cols-1 gap-5 md:grid-cols-[minmax(0,20rem)_minmax(0,1fr)] md:items-start">
@@ -108,13 +105,13 @@ export function DiaryPage() {
         {selectedId ? (
           <EntryPanel key={selectedId} id={selectedId} onClose={close} />
         ) : (
-          <div className={`${card} hidden flex-col items-center p-12 text-center md:flex`}>
+          <Card padded={false} className="hidden flex-col items-center p-12 text-center md:flex">
             <NotebookPen size={32} strokeWidth={1.4} aria-hidden="true" className="text-orchid" />
             <p className="mt-3 font-medium">Um espaço só seu.</p>
             <p className="mt-1 max-w-sm text-sm text-muted">
               Abra um registro ou comece um novo. Uma linha já vale, e não precisa ser todo dia.
             </p>
-          </div>
+          </Card>
         )}
       </div>
     </section>
@@ -206,7 +203,7 @@ function EntryList({
           Carregando seus registros…
         </p>
       ) : entries.isError && list.length === 0 ? (
-        <div className={`${card} p-5`}>
+        <Card>
           <p>Não deu para carregar o diário agora.</p>
           <button
             type="button"
@@ -215,7 +212,7 @@ function EntryList({
           >
             Tentar de novo
           </button>
-        </div>
+        </Card>
       ) : list.length === 0 ? (
         <p role="status" className={`${card} p-5 text-sm text-muted`}>
           {search
@@ -240,14 +237,14 @@ function EntryList({
         </ul>
       )}
       {entries.hasNextPage && (
-        <button
-          type="button"
+        <Button
           onClick={() => void entries.fetchNextPage()}
           disabled={entries.isFetchingNextPage}
-          className="min-h-11 rounded-xl border border-line bg-surface px-4 text-sm font-medium text-plum hover:border-soft-lilac disabled:opacity-60"
+          variant="secondary"
+          className="text-plum"
         >
           {entries.isFetchingNextPage ? 'Carregando…' : 'Ver registros mais antigos'}
-        </button>
+        </Button>
       )}
     </>
   )

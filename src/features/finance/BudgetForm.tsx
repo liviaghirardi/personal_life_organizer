@@ -1,9 +1,10 @@
 import { Trash2 } from 'lucide-react'
 import { type FormEvent, useId, useState } from 'react'
 import type { Budget } from '../../lib/db'
+import { Button } from '../../ui/Button'
 import { Dialog } from '../../ui/Dialog'
+import { Field, Input } from '../../ui/Field'
 import { useToast } from '../../ui/useToast'
-import { Field, field } from '../studies/Field'
 import { categoryKey, fromCents, moneyInput, parseMoney } from './finance'
 import { useCreateBudget, useDeleteBudget, useUpdateBudget } from './hooks'
 
@@ -123,7 +124,7 @@ export function BudgetForm({
         </p>
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
           <Field id={`${id}-category`} label="Categoria" error={errors.category}>
-            <input
+            <Input
               {...a11y('category')}
               data-autofocus
               list={`${id}-categories`}
@@ -131,7 +132,6 @@ export function BudgetForm({
               onChange={(e) => set('category')(e.target.value)}
               maxLength={60}
               placeholder="Ex.: Alimentação"
-              className={field}
             />
             <datalist id={`${id}-categories`}>
               {suggestions.map((c) => (
@@ -140,14 +140,13 @@ export function BudgetForm({
             </datalist>
           </Field>
           <Field id={`${id}-limit`} label="Limite por mês (R$)" error={errors.limit}>
-            <input
+            <Input
               {...a11y('limit')}
               inputMode="decimal"
               value={draft.limit}
               onChange={(e) => set('limit')(e.target.value)}
               maxLength={16}
               placeholder="0,00"
-              className={field}
             />
           </Field>
         </div>
@@ -168,48 +167,31 @@ export function BudgetForm({
               Excluir o orçamento de {budget?.category}? Os lançamentos continuam como estão.
             </p>
             <div className="flex justify-end gap-2">
-              <button
-                type="button"
-                onClick={() => setConfirmingDelete(false)}
-                className="min-h-11 rounded-xl px-4 text-sm"
-              >
+              <Button onClick={() => setConfirmingDelete(false)} variant="quiet">
                 Manter
-              </button>
-              <button
-                type="button"
-                onClick={onDelete}
-                disabled={remove.isPending}
-                className="min-h-11 rounded-xl bg-plum px-4 text-sm font-medium text-on-accent hover:bg-deep-aubergine disabled:opacity-60"
-              >
+              </Button>
+              <Button onClick={onDelete} disabled={remove.isPending}>
                 {remove.isPending ? 'Excluindo…' : 'Excluir'}
-              </button>
+              </Button>
             </div>
           </div>
         ) : (
           <div className="flex flex-wrap items-center justify-between gap-2">
             {budget ? (
-              <button
-                type="button"
-                onClick={() => setConfirmingDelete(true)}
-                className="flex min-h-11 items-center gap-2 rounded-xl px-3 text-sm text-plum hover:bg-rose-dust/15"
-              >
+              <Button onClick={() => setConfirmingDelete(true)} variant="danger" size="sm">
                 <Trash2 size={16} strokeWidth={1.6} aria-hidden="true" />
                 Excluir
-              </button>
+              </Button>
             ) : (
               <span />
             )}
             <div className="flex gap-2">
-              <button type="button" onClick={onClose} className="min-h-11 rounded-xl px-4 text-sm">
+              <Button onClick={onClose} variant="quiet">
                 Cancelar
-              </button>
-              <button
-                type="submit"
-                disabled={saving}
-                className="min-h-11 rounded-xl bg-plum px-5 text-sm font-medium text-on-accent hover:bg-deep-aubergine disabled:opacity-60"
-              >
+              </Button>
+              <Button type="submit" disabled={saving} size="lg">
                 {saving ? 'Salvando…' : 'Salvar'}
-              </button>
+              </Button>
             </div>
           </div>
         )}

@@ -1,9 +1,12 @@
 import { Check, Plus, Trash2, Undo2 } from 'lucide-react'
 import { type FormEvent, useId, useState } from 'react'
 import type { Meal, ShoppingItem } from '../../lib/db'
+import { Badge } from '../../ui/Badge'
+import { Button } from '../../ui/Button'
+import { Card } from '../../ui/Card'
+import { card, field } from '../../ui/styles'
 import { useToast } from '../../ui/useToast'
 import { useMeals } from '../health/hooks'
-import { field } from '../studies/Field'
 import {
   useAddToShopping,
   useClearChecked,
@@ -13,8 +16,6 @@ import {
   useToggleShopping,
 } from './hooks'
 import { SOURCE_LABELS, sortPending } from './shopping'
-
-const card = 'rounded-card border border-line bg-surface'
 
 /** "Skincare", "Dieta · Almoço" ou nada para os itens avulsos. */
 function sourceLabel(item: ShoppingItem, meals: Meal[]): string | null {
@@ -50,18 +51,18 @@ export function ShoppingPage() {
       <AddForm />
 
       {failed ? (
-        <div className={`${card} p-5`}>
+        <Card>
           <p>Não deu para carregar sua lista agora.</p>
-          <button
-            type="button"
+          <Button
             onClick={() => {
               for (const q of queries) if (q.isError) void q.refetch()
             }}
-            className="mt-3 min-h-11 rounded-xl border border-line px-4 text-sm hover:border-soft-lilac"
+            variant="secondary"
+            className="mt-3"
           >
             Tentar de novo
-          </button>
-        </div>
+          </Button>
+        </Card>
       ) : loading ? (
         <p className="text-muted">Carregando…</p>
       ) : (
@@ -137,14 +138,10 @@ function AddForm() {
           maxLength={50}
           className={`${field} sm:w-36`}
         />
-        <button
-          type="submit"
-          disabled={add.isPending}
-          className="flex min-h-11 items-center justify-center gap-1.5 rounded-xl bg-plum px-4 text-sm font-semibold text-on-accent hover:bg-deep-aubergine disabled:opacity-60"
-        >
+        <Button type="submit" disabled={add.isPending}>
           <Plus size={16} strokeWidth={2} aria-hidden="true" />
           Adicionar
-        </button>
+        </Button>
       </div>
       {error && (
         <p id={`${id}-error`} className="text-sm text-plum">
@@ -162,10 +159,10 @@ function ItemText({ item, meals, done }: { item: ShoppingItem; meals: Meal[]; do
       <span className={done ? 'text-muted line-through' : ''}>{item.name}</span>
       {item.quantity && <span className="text-sm text-muted">{item.quantity}</span>}
       {origin && (
-        <span className="rounded-full bg-lavender-mist px-2 py-0.5 text-xs text-plum">
+        <Badge>
           <span className="sr-only">, vem de </span>
           {origin}
-        </span>
+        </Badge>
       )}
     </span>
   )
@@ -177,7 +174,7 @@ function PendingList({ items, meals }: { items: ShoppingItem[]; meals: Meal[] })
   const toast = useToast()
 
   return (
-    <section aria-labelledby="pendentes-titulo" className={`${card} p-5`}>
+    <Card aria-labelledby="pendentes-titulo" as="section">
       <div className="flex items-baseline justify-between gap-3">
         <h2 id="pendentes-titulo" className="font-display text-base font-semibold">
           Para comprar
@@ -234,7 +231,7 @@ function PendingList({ items, meals }: { items: ShoppingItem[]; meals: Meal[] })
           ))}
         </ul>
       )}
-    </section>
+    </Card>
   )
 }
 
@@ -247,7 +244,7 @@ function CheckedList({ items, meals }: { items: ShoppingItem[]; meals: Meal[] })
   if (items.length === 0) return null
 
   return (
-    <section aria-labelledby="comprados-titulo" className={`${card} p-5`}>
+    <Card aria-labelledby="comprados-titulo" as="section">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <h2 id="comprados-titulo" className="font-display text-base font-semibold">
           Comprados
@@ -255,15 +252,10 @@ function CheckedList({ items, meals }: { items: ShoppingItem[]; meals: Meal[] })
         {confirming ? (
           <div role="group" aria-label="Confirmar limpeza" className="flex items-center gap-2">
             <span className="text-sm">Apagar todos os comprados?</span>
-            <button
-              type="button"
-              onClick={() => setConfirming(false)}
-              className="min-h-11 rounded-xl px-3 text-sm"
-            >
+            <Button onClick={() => setConfirming(false)} variant="quiet" size="sm">
               Cancelar
-            </button>
-            <button
-              type="button"
+            </Button>
+            <Button
               disabled={clear.isPending}
               onClick={() =>
                 clear.mutate(undefined, {
@@ -274,10 +266,9 @@ function CheckedList({ items, meals }: { items: ShoppingItem[]; meals: Meal[] })
                   onError: () => toast.show('Não deu para limpar agora. Tente de novo.'),
                 })
               }
-              className="min-h-11 rounded-xl bg-plum px-4 text-sm font-medium text-on-accent hover:bg-deep-aubergine disabled:opacity-60"
             >
               Apagar
-            </button>
+            </Button>
           </div>
         ) : (
           <button
@@ -320,6 +311,6 @@ function CheckedList({ items, meals }: { items: ShoppingItem[]; meals: Meal[] })
           </li>
         ))}
       </ul>
-    </section>
+    </Card>
   )
 }
