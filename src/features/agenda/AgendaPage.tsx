@@ -1,15 +1,26 @@
 import { ChevronLeft, ChevronRight, ExternalLink, Plus, Repeat2 } from 'lucide-react'
-import { type CSSProperties, type ReactNode, useEffect, useMemo, useRef, useState } from 'react'
+import { type CSSProperties, useEffect, useMemo, useRef, useState } from 'react'
 import { useSearchParams } from 'react-router'
 import { addDays, type ISODate, startOfWeek, todayISO, weekdayIndex } from '../../lib/dates'
-import type { Item, ItemArea } from '../../lib/db'
-import { entryKey, type GoogleEntry } from '../google-calendar/events'
+import type { Item } from '../../lib/db'
+import { addMonths, type MonthKey, monthOf } from '../finance/finance'
+import { entryKey } from '../google-calendar/events'
 import { CalendarDot } from '../google-calendar/GoogleCalendarList'
 import { useGoogleEntries } from '../google-calendar/hooks'
-import { AREA_LABELS } from '../items/areas'
 import { useCompletions, useItems } from '../items/hooks'
 import { useItemEditor } from '../items/itemEditorContext'
 import { describeRepeat, type Occurrence, parseRRule } from '../items/recurrence'
+import { MonthView } from './MonthView'
+import {
+  buildMonth,
+  monthFromParam,
+  monthRange,
+  savedView,
+  saveView,
+  type AgendaView,
+} from './month'
+import { GoogleLink } from './GoogleLink'
+import { AREA_DOT, AREA_STYLE, card, itemLabel } from './styles'
 import {
   type AgendaWeek,
   buildWeek,
@@ -27,31 +38,11 @@ import {
 /** Altura de uma hora na grade, em px. */
 const HOUR_PX = 42
 const LABEL_COL = 'grid-cols-[44px_repeat(7,minmax(0,1fr))]'
-const card = 'rounded-card border border-line bg-surface'
 
-/** Cores de cada área nos blocos da agenda. */
-const AREA_STYLE: Record<ItemArea, string> = {
-  geral: 'bg-mist-wash border-mist-line',
-  agenda: 'bg-butter-wash border-butter-line',
-  estudos: 'bg-lilac-wash border-lilac-line',
-  financeiro: 'bg-butter-wash border-butter-line',
-  saude: 'bg-sage-wash border-sage-line',
-  projetos: 'bg-lilac-wash border-lilac-line',
-  biblioteca: 'bg-rose-wash border-rose-dust',
-  metas: 'bg-lilac-wash border-lilac-line',
-  diario: 'bg-rose-wash border-rose-dust',
-}
-const AREA_DOT: Record<ItemArea, string> = {
-  geral: 'bg-mist-strong',
-  agenda: 'bg-butter-strong',
-  estudos: 'bg-soft-lilac',
-  financeiro: 'bg-butter-strong',
-  saude: 'bg-sage-strong',
-  projetos: 'bg-orchid',
-  biblioteca: 'bg-rose-dust',
-  metas: 'bg-orchid',
-  diario: 'bg-rose-dust',
-}
+const VIEWS: { id: AgendaView; label: string }[] = [
+  { id: 'semana', label: 'Semana' },
+  { id: 'mes', label: 'Mês' },
+]
 
 function useNowMinutes() {
   const [now, setNow] = useState(() => new Date())
@@ -69,25 +60,64 @@ function useNowMinutes() {
 export function AgendaPage() {
   const now = useNowMinutes()
   const [params, setParams] = useSearchParams()
+  // O endereço manda; sem nada nele, vale a visão que a pessoa usou por último.
+  const view: AgendaView = params.has('mes') ? 'mes' : params.has('semana') ? 'semana' : savedView()
+  const inMonth = view === 'mes'
   const monday = weekFromParam(params.get('semana'), now.today)
-  const range = useMemo(() => ({ from: monday, to: addDays(monday, 6) }), [monday])
+  const month = monthFromParam(params.get('mes'), now.today)
+  const range = useMemo(
+    () => (inMonth ? monthRange(month) : { from: monday, to: addDays(monday, 6) }),
+    [inMonth, month, monday],
+  )
   const items = useItems()
   const completions = useCompletions(range)
   const google = useGoogleEntries(range.from, range.to)
   const openEditor = useItemEditor()
 
+  const ready = items.data !== undefined && completions.data !== undefined
   const week = useMemo(
     () =>
-      items.data && completions.data
+      !inMonth && items.data && completions.data
         ? buildWeek(items.data, completions.data, monday, google.entries)
         : null,
-    [items.data, completions.data, monday, google.entries],
+    [inMonth, items.data, completions.data, monday, google.entries],
+  )
+  const weeks = useMemo(
+    () =>
+      inMonth && items.data && completions.data
+        ? buildMonth(items.data, completions.data, month, google.entries)
+        : null,
+    [inMonth, items.data, completions.data, month, google.entries],
   )
 
   const thisWeek = startOfWeek(now.today) === monday
-  function goTo(date: ISODate) {
+  const thisMonth = monthOf(now.today) === month
+  const isNow = inMonth ? thisMonth : thisWeek
+
+  /** O período de hoje fica com o endereço limpo, se for a visão guardada. */
+  function showWeek(date: ISODate) {
     const target = startOfWeek(date)
-    setParams(target === startOfWeek(now.today) ? {} : { semana: target })
+    const clean = target === startOfWeek(now.today) && savedView() === 'semana'
+    setParams(clean ? {} : { semana: target })
+  }
+  function showMonth(target: MonthKey) {
+    const clean = target === monthOf(now.today) && savedView() === 'mes'
+    setParams(clean ? {} : { mes: target })
+  }
+  function goToday() {
+    if (inMonth) showMonth(monthOf(now.today))
+    else showWeek(now.today)
+  }
+  function move(step: 1 | -1) {
+    if (inMonth) showMonth(addMonths(month, step))
+    else showWeek(addDays(monday, step * 7))
+  }
+  function changeView(next: AgendaView) {
+    saveView(next)
+    if (next === view) return
+    // O mês da quinta-feira é o mês "dono" da semana; o dia 4 está sempre numa semana do mês.
+    if (next === 'mes') showMonth(monthOf(thisWeek ? now.today : addDays(monday, 3)))
+    else showWeek(thisMonth ? now.today : `${month}-04`)
   }
 
   const navButton =
@@ -103,31 +133,50 @@ export function AgendaPage() {
             className="mt-1 font-display text-2xl leading-tight font-semibold md:text-3xl"
             aria-live="polite"
           >
-            {weekTitle(monday, now.year)}
+            {inMonth ? monthTitle(`${month}-01`) : weekTitle(monday, now.year)}
           </h1>
         </div>
-        <div className="flex items-center gap-2">
-          <nav aria-label="Semanas" className="flex gap-1">
+        <div className="flex w-full flex-wrap items-center gap-2 sm:w-auto">
+          <div
+            role="group"
+            aria-label="Ver por"
+            className="flex basis-full rounded-xl border border-line bg-surface p-0.5 sm:basis-auto"
+          >
+            {VIEWS.map((v) => (
+              <button
+                key={v.id}
+                type="button"
+                aria-pressed={view === v.id}
+                onClick={() => changeView(v.id)}
+                className={`min-h-10 flex-1 rounded-[10px] px-3 text-[13px] font-medium md:min-h-9 ${
+                  view === v.id ? 'bg-lavender-mist text-plum' : 'text-muted hover:text-plum'
+                }`}
+              >
+                {v.label}
+              </button>
+            ))}
+          </div>
+          <nav aria-label={inMonth ? 'Meses' : 'Semanas'} className="flex gap-1">
             <button
               type="button"
-              aria-label="Semana anterior"
-              onClick={() => goTo(addDays(monday, -7))}
+              aria-label={inMonth ? 'Mês anterior' : 'Semana anterior'}
+              onClick={() => move(-1)}
               className={navButton}
             >
               <ChevronLeft size={16} strokeWidth={1.8} aria-hidden="true" />
             </button>
             <button
               type="button"
-              onClick={() => goTo(now.today)}
-              aria-current={thisWeek ? 'date' : undefined}
+              onClick={goToday}
+              aria-current={isNow ? 'date' : undefined}
               className="min-h-11 rounded-xl border border-line bg-surface px-3.5 text-[13px] font-medium hover:bg-lavender-mist md:min-h-10"
             >
               Hoje
             </button>
             <button
               type="button"
-              aria-label="Próxima semana"
-              onClick={() => goTo(addDays(monday, 7))}
+              aria-label={inMonth ? 'Próximo mês' : 'Próxima semana'}
+              onClick={() => move(1)}
               className={navButton}
             >
               <ChevronRight size={16} strokeWidth={1.8} aria-hidden="true" />
@@ -135,8 +184,12 @@ export function AgendaPage() {
           </nav>
           <button
             type="button"
-            onClick={() => openEditor({ defaults: { date: thisWeek ? now.today : monday } })}
-            className="flex min-h-11 items-center gap-2 rounded-xl bg-plum px-4 text-sm font-semibold text-on-accent hover:bg-deep-aubergine md:min-h-10"
+            onClick={() =>
+              openEditor({
+                defaults: { date: isNow ? now.today : inMonth ? `${month}-01` : monday },
+              })
+            }
+            className="ml-auto flex min-h-11 items-center gap-2 rounded-xl bg-plum px-4 text-sm font-semibold text-on-accent hover:bg-deep-aubergine sm:ml-0 md:min-h-10"
           >
             <Plus size={16} strokeWidth={2} aria-hidden="true" />
             Novo
@@ -158,26 +211,31 @@ export function AgendaPage() {
             Tentar de novo
           </button>
         </div>
-      ) : !week ? (
+      ) : !ready ? (
         <p className="text-muted" role="status">
           Carregando a agenda…
         </p>
       ) : (
-        <div className="grid grid-cols-1 gap-5 lg:grid-cols-[minmax(0,1fr)_290px]">
-          <div className="min-w-0">
-            {google.isError && (
-              <p className="mb-3 text-sm text-muted">
-                Os compromissos do Google não carregaram agora. O resto da agenda está em dia.
-              </p>
-            )}
-            <WeekGrid week={week} today={now.today} nowMinutes={now.minutes} />
-          </div>
-          <aside className="flex flex-col gap-4" aria-label="Resumo da semana">
-            <MiniMonth monday={monday} today={now.today} onPick={goTo} />
-            <RoutineCard routine={week.routine} />
-            <UndatedCard undated={week.undated} />
-          </aside>
-        </div>
+        <>
+          {google.isError && (
+            <p className="text-sm text-muted">
+              Os compromissos do Google não carregaram agora. O resto da agenda está em dia.
+            </p>
+          )}
+          {weeks && <MonthView weeks={weeks} today={now.today} onWeek={showWeek} />}
+          {week && (
+            <div className="grid grid-cols-1 gap-5 lg:grid-cols-[minmax(0,1fr)_290px]">
+              <div className="min-w-0">
+                <WeekGrid week={week} today={now.today} nowMinutes={now.minutes} />
+              </div>
+              <aside className="flex flex-col gap-4" aria-label="Resumo da semana">
+                <MiniMonth monday={monday} today={now.today} onPick={showWeek} />
+                <RoutineCard routine={week.routine} />
+                <UndatedCard undated={week.undated} />
+              </aside>
+            </div>
+          )}
+        </>
       )}
     </section>
   )
@@ -333,18 +391,6 @@ function allDayHeight(count: number) {
   return Math.min(count, 4) * 30 + 10
 }
 
-function itemLabel(o: Occurrence<Item>, time?: string) {
-  return [
-    o.item.title,
-    time,
-    o.item.area !== 'geral' ? AREA_LABELS[o.item.area] : null,
-    o.item.rrule ? 'repete' : null,
-    o.done ? 'feito' : null,
-  ]
-    .filter(Boolean)
-    .join(', ')
-}
-
 function AllDayChip({ occurrence: o }: { occurrence: Occurrence<Item> }) {
   const openEditor = useItemEditor()
   return (
@@ -359,42 +405,6 @@ function AllDayChip({ occurrence: o }: { occurrence: Occurrence<Item> }) {
     >
       {o.item.title}
     </button>
-  )
-}
-
-/** Compromisso do Google: abre lá, porque aqui é só consulta. */
-function GoogleLink({
-  entry: { event, calendar },
-  time,
-  className,
-  children,
-}: {
-  entry: GoogleEntry
-  time?: string
-  className: string
-  children: ReactNode
-}) {
-  const style = `border border-dashed border-line bg-surface ${className}`
-  const label = [event.title, time, `Google, agenda ${calendar?.name ?? ''}`.trim()]
-    .filter(Boolean)
-    .join(', ')
-  if (!event.link)
-    return (
-      <div title={label} className={style}>
-        {children}
-      </div>
-    )
-  return (
-    <a
-      href={event.link}
-      target="_blank"
-      rel="noreferrer"
-      aria-label={`${label} (abre em outra aba)`}
-      title={label}
-      className={`${style} hover:border-soft-lilac`}
-    >
-      {children}
-    </a>
   )
 }
 

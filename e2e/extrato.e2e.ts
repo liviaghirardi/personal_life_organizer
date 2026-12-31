@@ -1,6 +1,6 @@
 import AxeBuilder from '@axe-core/playwright'
 import type { Page } from '@playwright/test'
-import { expect, test } from './fixtures.ts'
+import { expect, showTheme, test } from './fixtures.ts'
 
 /** PDF mínimo, só com textos em posições, no formato do extrato do Mercado Pago. */
 function makePdf(texts: [x: number, y: number, text: string][]): Buffer {
@@ -168,10 +168,10 @@ test('importa os extratos de dois bancos sem contar nada duas vezes', async ({
     .getByLabel('Outra conta de Pix enviado Luna Teste da Silva, 08/01')
     .selectOption('Nubank')
 
-  for (const colorScheme of ['light', 'dark'] as const) {
-    await page.emulateMedia({ colorScheme })
+  for (const theme of ['claro', 'escuro'] as const) {
+    await showTheme(page, theme)
     expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([])
-    await info.attach(`previa-${colorScheme}`, {
+    await info.attach(`previa-${theme}`, {
       body: await page.screenshot(),
       contentType: 'image/png',
     })

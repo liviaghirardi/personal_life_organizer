@@ -90,3 +90,13 @@ export function saved(page: Page, table: string, method = 'POST') {
       r.ok(),
   )
 }
+
+/** Troca o tema da tela aberta, sem recarregar, e espera as cores assentarem. */
+export async function showTheme(page: Page, theme: 'claro' | 'escuro') {
+  await page.evaluate(async (name) => {
+    if (name === 'escuro') document.documentElement.dataset.theme = name
+    else delete document.documentElement.dataset.theme
+    await new Promise(requestAnimationFrame)
+    await Promise.all(document.getAnimations().map((a) => a.finished))
+  }, theme)
+}

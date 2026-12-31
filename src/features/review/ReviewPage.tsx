@@ -430,7 +430,7 @@ function NextWeekCard({
         ))}
       </ul>
       <Link
-        to={isCurrent ? '/agenda' : `/agenda?semana=${monday}`}
+        to={`/agenda?semana=${monday}`}
         className="mt-3 inline-flex min-h-11 items-center text-sm font-medium text-plum underline-offset-4 hover:underline"
       >
         Abrir na agenda
