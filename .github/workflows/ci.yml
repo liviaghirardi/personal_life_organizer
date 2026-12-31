@@ -46,6 +46,10 @@ jobs:
           cache: npm
       - name: Install
         run: npm ci
+      # As portas do Supabase local ficam na faixa que o Linux sorteia para conexões de
+      # saída: sem a reserva, um download pode ocupar a do banco bem na hora de ligá-lo.
+      - name: Reserve Supabase ports
+        run: sudo sysctl -w net.ipv4.ip_local_reserved_ports=54320-54329
       # O banco e o navegador não dependem um do outro: sobem ao mesmo tempo.
       - name: Start local Supabase and install browser
         run: |
