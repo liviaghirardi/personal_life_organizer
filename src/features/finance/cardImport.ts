@@ -45,7 +45,10 @@ export type InvoiceLine = {
   count: number
   /** Valor total da compra parcelada. */
   total: number
+  /** Parcelas da mesma compra quitadas juntas nesta fatura, já somadas na linha. */
+  settled?: Settled
 }
+type Settled = { from: number; to: number; parts: InvoiceLine[] }
 export type BadLine = { line: number; problem: string }
 
 const INSTALLMENT = /(\d{1,2})\s*(?:\/|de)\s*(\d{1,2})/
@@ -203,8 +206,10 @@ export type ImportRow =
       purchase: ImportedPurchase
       /** O registro que já cobre esta linha. */
       existing: CardPurchase | null
-      /** Parcelas avulsas que a compra parcelada vai cobrir. */
+      /** Registros que a compra vai cobrir: parcelas avulsas ou repetidas. */
       replaces: CardPurchase[]
+      /** A compra parcelada, só com as parcelas de antes da quitação. */
+      shortened: ImportedPurchase | null
     })
   | (BadLine & { status: 'invalido' })
 
@@ -219,15 +224,79 @@ function loosePart(p: CardPurchase) {
 }
 
 /**
+ * O banco põe na primeira parcela os centavos que sobram da divisão, então ela
+ * pode ter até `count - 1` centavos a mais que as outras.
+ */
+const partGap = (p: { amount: number; installments: number }, l: InvoiceLine) =>
+  Math.abs(toCents(installmentAmount(p.amount, p.installments, l.number)) - l.cents)
+
+/** Soma das parcelas 1 a `n`. */
+const firstParts = (total: number, installments: number, n: number) =>
+  fromCents(
+    Array.from({ length: n }, (_, i) =>
+      toCents(installmentAmount(total, installments, i + 1)),
+    ).reduce((a, b) => a + b, 0),
+  )
+
+const SETTLED = / \(parcelas (\d{1,2}) a (\d{1,2})\)$/
+const settledName = (name: string, { from, to }: Settled) =>
+  from === 1 ? name : `${name.replace(SETTLED, '').slice(0, 170)} (parcelas ${from} a ${to})`
+
+/**
+ * Quem antecipa as parcelas recebe todas na mesma fatura, até a última. Elas
+ * viram uma linha só, com o valor somado.
+ */
+function joinSettled(lines: (InvoiceLine | BadLine)[]): (InvoiceLine | BadLine)[] {
+  const joined = new Map<InvoiceLine, InvoiceLine>()
+  const gone = new Set<InvoiceLine>()
+  const parts = lines.filter(
+    (l): l is InvoiceLine => !('problem' in l) && l.kind === 'compra' && l.count > 1,
+  )
+  for (const last of parts.filter((l) => l.number === l.count)) {
+    const group = [last]
+    for (let n = last.number - 1; n >= 1; n--) {
+      const before = parts.find(
+        (l) =>
+          !gone.has(l) &&
+          l.number === n &&
+          l.count === last.count &&
+          l.date === last.date &&
+          placeKey(l.description) === placeKey(last.description) &&
+          Math.abs(l.cents - last.cents) < last.count,
+      )
+      if (!before) break
+      group.unshift(before)
+    }
+    if (group.length === 1) continue
+    for (const l of group) gone.add(l)
+    const cents = group.reduce((sum, l) => sum + l.cents, 0)
+    joined.set(group[0], {
+      ...group[0],
+      cents,
+      total: cents,
+      number: 1,
+      count: 1,
+      settled: { from: group[0].number, to: last.number, parts: group },
+    })
+  }
+  return lines.flatMap((l) => {
+    if ('problem' in l || !gone.has(l)) return [l]
+    const whole = joined.get(l)
+    return whole ? [whole] : []
+  })
+}
+
+/**
  * Junta o arquivo com o que já existe no cartão. `history` são as compras de
  * todos os cartões, das mais recentes para as mais antigas.
  */
 export function buildInvoicePreview(
-  lines: (InvoiceLine | BadLine)[],
+  fileLines: (InvoiceLine | BadLine)[],
   card: ImportCard,
   month: MonthKey,
   history: CardPurchase[],
 ): ImportRow[] {
+  const lines = joinSettled(fileLines)
   // Cada registro responde por uma linha só: dois cafés iguais são duas compras.
   const free = new Set(history.filter((p) => p.card_id === card.id))
   const take = (test: (p: CardPurchase) => boolean) => {
@@ -235,24 +304,49 @@ export function buildInvoicePreview(
     if (found) free.delete(found)
     return found ?? null
   }
+  const firstInvoice = (l: InvoiceLine) => `${addMonths(month, 1 - l.number)}-01`
+  /** A mesma compra parcelada; entre duas parecidas, a de valor mais próximo. */
+  const takeParts = (l: InvoiceLine, installments = l.count) => {
+    const [found] = [...free]
+      .filter(
+        (p) =>
+          p.kind === 'compra' &&
+          p.installments === installments &&
+          !(installments === 1 && loosePart(p)) &&
+          p.first_invoice === firstInvoice(l) &&
+          partGap(p, l) < l.count,
+      )
+      .sort((a, b) => partGap(a, l) - partGap(b, l))
+    if (found) free.delete(found)
+    return found ?? null
+  }
+  /** Quantas parcelas vieram antes da quitação, se ela já está registrada. */
+  const partsBeforeSettled = (l: InvoiceLine): number | null => {
+    if (l.count === 1) return null
+    for (const p of free) {
+      const [, from, to] = (SETTLED.exec(p.description) ?? []).map(Number)
+      if (!from || to !== l.count || from <= l.number || p.installments !== 1) continue
+      const each = toCents(p.amount) / (to - from + 1)
+      if (
+        p.first_invoice === `${addMonths(month, from - l.number)}-01` &&
+        Math.abs(each - l.cents) < l.count
+      )
+        return from - 1
+    }
+    return null
+  }
   const cancelled = cancelledLines(lines)
 
   /** Primeiro o mesmo dia, em todas as linhas; só depois um dia de diferença. */
   const existing = new Map<InvoiceLine, CardPurchase>()
   const good = lines.filter((l): l is InvoiceLine => !('problem' in l))
-  const firstInvoice = (l: InvoiceLine) => `${addMonths(month, 1 - l.number)}-01`
   for (const days of [0, 1, -1])
     for (const l of good) {
       if (existing.has(l) || l.kind === 'pagamento' || cancelled.has(l)) continue
       const found =
         l.count > 1
           ? // O nome e os centavos podem ser outros: valem as parcelas e o mês.
-            take(
-              (p) =>
-                p.installments === l.count &&
-                p.first_invoice === firstInvoice(l) &&
-                Math.abs(toCents(p.amount) - l.total) <= l.count,
-            )
+            takeParts(l, partsBeforeSettled(l) ?? l.count)
           : take(
               (p) =>
                 p.installments === 1 &&
@@ -269,6 +363,25 @@ export function buildInvoicePreview(
     const first = firstInvoice(l)
     const known = existing.get(l) ?? null
     const replaces: CardPurchase[] = []
+    let shortened: ImportedPurchase | null = null
+    if (l.settled && !known && !cancelled.has(l))
+      for (const part of l.settled.parts) {
+        const p = takeParts(part)
+        if (!p) continue
+        replaces.push(p)
+        // Da primeira quitada para trás, as parcelas já vieram nas outras faturas.
+        if (part.number === l.settled.from && part.number > 1)
+          shortened = {
+            kind: 'compra',
+            description: p.description,
+            category: p.category,
+            amount: firstParts(p.amount, p.installments, part.number - 1),
+            installments: part.number - 1,
+            purchased_on: p.purchased_on,
+            first_invoice: p.first_invoice,
+          }
+      }
+    const before = known ? null : partsBeforeSettled(l)
     if (l.count > 1 && !known && !cancelled.has(l))
       for (const p of free) {
         const part = loosePart(p)
@@ -295,18 +408,22 @@ export function buildInvoicePreview(
       place,
       existing: known,
       replaces,
+      shortened,
       purchase: {
         kind: l.kind === 'pagamento' ? 'credito' : l.kind,
         // O nome que a pessoa deu vale mais que o do banco.
-        description: replaces[0]
-          ? replaces[0].description.replace(INSTALLMENT, '').replace(/[\s-]+$/, '') || l.description
-          : l.description,
+        description: l.settled
+          ? settledName(replaces[0]?.description ?? l.description, l.settled)
+          : replaces[0]
+            ? replaces[0].description.replace(INSTALLMENT, '').replace(/[\s-]+$/, '') ||
+              l.description
+            : l.description,
         category:
           replaces[0]?.category ??
           l.category ??
           (l.kind === 'compra' || l.kind === 'estorno' ? suggestCategory(place, history) : null),
-        amount: fromCents(l.total),
-        installments: l.count,
+        amount: before ? firstParts(fromCents(l.total), l.count, before) : fromCents(l.total),
+        installments: before ?? l.count,
         purchased_on: billed ? shiftMonths(l.date, 1 - l.number) : l.date,
         first_invoice: first,
       },
