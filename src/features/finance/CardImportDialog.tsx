@@ -117,11 +117,15 @@ export function CardImportDialog({
     if (chosen.length === 0) return
     setServerError(null)
     try {
-      const n = await importing.mutateAsync({
+      await importing.mutateAsync({
         cardId: card.id,
-        purchases: chosen.map((r) => ({ ...r.purchase, category: categoryOf(r).trim() || null })),
+        purchases: chosen.flatMap((r) => [
+          { ...r.purchase, category: categoryOf(r).trim() || null },
+          ...(r.shortened ? [r.shortened] : []),
+        ]),
         replace: replaced.map((p) => p.id),
       })
+      const n = chosen.length
       toast.show(
         `${n === 1 ? '1 item importado' : `${n} itens importados`} na fatura de ${monthLabel(month)}.`,
       )
@@ -365,6 +369,7 @@ function Row({
           <span>
             {shortDate(r.date)}
             {r.count > 1 && ` · parcela ${r.number} de ${r.count}`}
+            {r.settled && ` · parcelas ${r.settled.from} a ${r.settled.to}, pagas juntas`}
           </span>
           <Badge tone={tone}>{label}</Badge>
           {checked && (
@@ -382,7 +387,17 @@ function Row({
         {r.existing && r.existing.description !== name && (
           <p className="mt-1 text-muted">Você registrou como “{r.existing.description}”.</p>
         )}
-        {checked && r.replaces.length > 0 && (
+        {checked && r.settled && r.replaces.length > 0 && (
+          <p className="mt-1 text-muted">
+            {r.replaces.length === 1
+              ? 'Entra no lugar da compra parcelada'
+              : `Entra no lugar de ${r.replaces.length} compras parceladas`}
+            {r.shortened
+              ? '. As parcelas de antes continuam nas faturas delas.'
+              : ', como uma compra só.'}
+          </p>
+        )}
+        {checked && !r.settled && r.replaces.length > 0 && (
           <p className="mt-1 text-muted">
             Entra no lugar de {r.replaces.map((p) => `“${p.description}”`).join(' e ')}, com as{' '}
             {r.count} parcelas nas faturas certas.

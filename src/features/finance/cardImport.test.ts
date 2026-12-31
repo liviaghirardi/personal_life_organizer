@@ -175,6 +175,111 @@ describe('importar a fatura do cartão', () => {
     })
   })
 
+  describe('parcelas quitadas na mesma fatura', () => {
+    const file = (...parts: [string, string][]) =>
+      `tipo;data;descrição;valor (BRL);parcela;observação\nCompra;2026-12-02;UBER;15,00;;\n${parts
+        .map(([part, value]) => `Compra;2026-10-13;Loja Azul;${value};${part};`)
+        .join('\n')}`
+    const all = file(['1/4', '25,03'], ['2/4', '25,00'], ['3/4', '25,00'], ['4/4', '25,00'])
+    const rest = file(['3/4', '25,00'], ['4/4', '25,00'])
+    /** O registro que fica depois de confirmar as linhas marcadas. */
+    const saved = (rows: ImportRow[]) =>
+      rows
+        .map(good)
+        .filter((r) => r.status === 'novo' && r.place === 'loja azul')
+        .flatMap((r) => [r.purchase, ...(r.shortened ? [r.shortened] : [])])
+        .map((p) => bought(p))
+
+    it('viram uma compra só, com o valor somado', () => {
+      const rows = preview(all).map(good)
+      expect(rows).toHaveLength(2)
+      expect(rows[1]).toMatchObject({ settled: { from: 1, to: 4 }, replaces: [], shortened: null })
+      expect(rows[1].purchase).toMatchObject({
+        description: 'Loja Azul',
+        amount: 100.03,
+        installments: 1,
+        purchased_on: '2026-10-13',
+        first_invoice: '2026-12-01',
+      })
+      expect(fileTotal(rows)).toBe(115.03)
+      expect(good(preview(all, saved(rows))[1]).status).toBe('registrado')
+    })
+
+    it('entram no lugar das compras repetidas', () => {
+      const repeated = ['2026-12-01', '2026-11-01', '2026-10-01', '2026-09-01'].map(
+        (first_invoice, i) =>
+          bought({
+            description: 'Loja Azul',
+            category: 'Casa',
+            amount: i === 0 ? 100.12 : 100,
+            installments: 4,
+            first_invoice,
+          }),
+      )
+      const outra = bought({ amount: 300, installments: 4, first_invoice: '2026-12-01' })
+      const row = good(preview(all, [...repeated, outra])[1])
+      expect(row.replaces).toEqual(repeated)
+      expect(row.purchase).toMatchObject({ amount: 100.03, installments: 1, category: 'Casa' })
+    })
+
+    it('as parcelas de antes continuam nas faturas delas', () => {
+      const loja = bought({
+        description: 'Bicicleta',
+        amount: 100.03,
+        installments: 4,
+        purchased_on: '2026-10-13',
+        first_invoice: '2026-10-01',
+      })
+      const row = good(preview(rest, [loja])[1])
+      expect(row.replaces).toEqual([loja])
+      expect(row.purchase).toMatchObject({
+        description: 'Bicicleta (parcelas 3 a 4)',
+        amount: 50,
+        installments: 1,
+        first_invoice: '2026-12-01',
+      })
+      expect(row.shortened).toMatchObject({
+        description: 'Bicicleta',
+        amount: 50.03,
+        installments: 2,
+        first_invoice: '2026-10-01',
+      })
+      expect(good(preview(rest, saved([row]))[1]).status).toBe('registrado')
+    })
+
+    it('funciona também quando a fatura anterior é importada depois', () => {
+      const history = saved(preview(rest))
+      const earlier = preview(file(['1/4', '25,03']), history, '2026-10')
+      expect(good(earlier[1])).toMatchObject({
+        status: 'novo',
+        purchase: { amount: 50.06, installments: 2, first_invoice: '2026-10-01' },
+      })
+      history.push(...saved(earlier))
+      expect(good(preview(file(['2/4', '25,00']), history, '2026-11')[1]).status).toBe('registrado')
+      expect(good(preview(rest, history)[1]).status).toBe('registrado')
+    })
+
+    it('duas compras iguais, na mesma parcela, continuam sendo duas', () => {
+      const rows = preview(file(['1/4', '25,00'], ['1/4', '25,00'])).map(good)
+      expect(rows.slice(1).map((r) => r.purchase.installments)).toEqual([4, 4])
+    })
+  })
+
+  it('os centavos a mais da primeira parcela não criam outra compra', () => {
+    const line = (part: string, value: string) =>
+      `tipo;data;descrição;valor (BRL);parcela;observação\nCompra;2026-10-13;Loja Azul;${value};${part};`
+    const later = good(preview(line('3/4', '25,00'), [], '2026-12')[0])
+    const registered = bought(later.purchase)
+    const parecida = bought({ ...later.purchase, amount: 100.08 })
+    expect(good(preview(line('1/4', '25,03'), [registered], '2026-10')[0])).toMatchObject({
+      status: 'registrado',
+    })
+    expect(good(preview(line('3/4', '25,00'), [parecida, registered], '2026-12')[0]).existing).toBe(
+      registered,
+    )
+    expect(good(preview(line('1/4', '25,04'), [registered], '2026-10')[0]).status).toBe('novo')
+  })
+
   it('trocar o mês muda a primeira fatura', () => {
     const row = good(preview(COMPLETE, [], '2027-01')[1])
     expect(row.purchase.first_invoice).toBe('2026-12-01')
