@@ -1,4 +1,5 @@
-import type { Progress } from './contest'
+/** Feitos, total e a porcentagem já calculada. */
+export type Progress = { done: number; total: number; percent: number }
 
 /** Barra de progresso com o texto ao lado; acessível como progressbar. */
 export function ProgressBar({

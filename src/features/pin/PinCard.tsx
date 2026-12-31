@@ -1,4 +1,5 @@
 import { type FormEvent, useId, useState } from 'react'
+import { Button } from '../../ui/Button'
 import { Dialog } from '../../ui/Dialog'
 import { useToast } from '../../ui/useToast'
 import { usePin } from './hooks'
@@ -149,16 +150,12 @@ function PinDialog({ mode, onClose }: { mode: Mode; onClose: () => void }) {
           </p>
         )}
         <div className="flex justify-end gap-2">
-          <button type="button" onClick={onClose} className="min-h-11 rounded-xl px-4 text-sm">
+          <Button onClick={onClose} variant="quiet">
             Cancelar
-          </button>
-          <button
-            type="submit"
-            disabled={saving}
-            className="min-h-11 rounded-xl bg-plum px-5 text-sm font-medium text-on-accent hover:bg-deep-aubergine disabled:opacity-60"
-          >
+          </Button>
+          <Button type="submit" disabled={saving} size="lg">
             {saving ? 'Salvando…' : TITLES[mode]}
-          </button>
+          </Button>
         </div>
       </form>
     </Dialog>

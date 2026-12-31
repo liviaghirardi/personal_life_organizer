@@ -4,9 +4,10 @@ import { todayISO } from '../../lib/dates'
 import { downloadFile } from '../../lib/download'
 import { useOnline } from '../../lib/offline/connection'
 import { zip } from '../../lib/zip'
+import { Button } from '../../ui/Button'
+import { Field, Select } from '../../ui/Field'
 import { useToast } from '../../ui/useToast'
 import { PinGate } from '../pin/PinGate'
-import { Field, field } from '../studies/Field'
 import { moduleFiles, type ModuleId, MODULES, toJson } from './backup'
 import { fetchEverything, fetchModule } from './backupApi'
 
@@ -65,41 +66,40 @@ function Backup() {
         Os arquivos trazem tudo o que você registrou, inclusive finanças e saúde, e não têm senha.
         Guarde em um lugar seguro. Fotos, materiais e certificados enviados não entram.
       </p>
-      <button
-        type="button"
+      <Button
         onClick={() => void run('json')}
         disabled={!online || busy !== null}
-        className="mt-4 flex min-h-11 items-center gap-2 rounded-xl bg-plum px-5 text-sm font-medium text-on-accent hover:bg-deep-aubergine disabled:opacity-60"
+        size="lg"
+        className="mt-4"
       >
         <Download size={16} strokeWidth={1.8} aria-hidden="true" />
         {busy === 'json' ? 'Preparando…' : 'Baixar tudo (JSON)'}
-      </button>
+      </Button>
 
       <div className="mt-5 flex flex-wrap items-end gap-3 border-t border-line-soft pt-4">
         <div className="min-w-56 flex-1">
           <Field id={`${id}-module`} label="Planilhas (CSV) de">
-            <select
+            <Select
               id={`${id}-module`}
               value={module}
               onChange={(e) => setModule(e.target.value as ModuleId)}
-              className={field}
             >
               {MODULES.map((m) => (
                 <option key={m.id} value={m.id}>
                   {m.label}
                 </option>
               ))}
-            </select>
+            </Select>
           </Field>
         </div>
-        <button
-          type="button"
+        <Button
           onClick={() => void run('csv')}
           disabled={!online || busy !== null}
-          className="min-h-11 rounded-xl border border-line px-4 text-sm text-plum hover:border-soft-lilac disabled:opacity-60"
+          variant="secondary"
+          className="text-plum"
         >
           {busy === 'csv' ? 'Preparando…' : 'Baixar planilhas'}
-        </button>
+        </Button>
       </div>
       <p className="mt-2 text-sm text-muted">
         Vêm em um arquivo .zip e abrem no Excel ou no Google Planilhas.

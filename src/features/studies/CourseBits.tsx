@@ -1,24 +1,19 @@
 import { TriangleAlert } from 'lucide-react'
 import type { Course } from '../../lib/db'
+import { type BadgeTone, Badge } from '../../ui/Badge'
 import { type Situation, SITUATION_LABELS } from './courses'
 
 /** Cor da situação, sempre com o texto junto (a cor sozinha não basta). */
-const SITUATION_STYLE: Record<Situation, string> = {
-  'sem-notas': 'bg-line-soft text-muted',
-  'no-caminho': 'bg-sage text-sage-ink',
-  aprovada: 'bg-sage text-sage-ink',
-  atencao: 'bg-rose-dust/60 text-rose-ink',
-  reprovada: 'bg-rose-dust/60 text-rose-ink',
+const SITUATION_STYLE: Record<Situation, BadgeTone> = {
+  'sem-notas': 'neutral',
+  'no-caminho': 'sage',
+  aprovada: 'sage',
+  atencao: 'rose',
+  reprovada: 'rose',
 }
 
 export function SituationBadge({ situation }: { situation: Situation }) {
-  return (
-    <span
-      className={`inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-medium whitespace-nowrap ${SITUATION_STYLE[situation]}`}
-    >
-      {SITUATION_LABELS[situation]}
-    </span>
-  )
+  return <Badge tone={SITUATION_STYLE[situation]}>{SITUATION_LABELS[situation]}</Badge>
 }
 
 /** Quadradinho com a cor da capa e a sigla. */

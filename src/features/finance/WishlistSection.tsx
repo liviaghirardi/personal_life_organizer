@@ -2,6 +2,9 @@ import { ExternalLink, Pencil, Plus, ShoppingBag, Undo2 } from 'lucide-react'
 import { useState } from 'react'
 import type { ISODate } from '../../lib/dates'
 import type { WishlistItem } from '../../lib/db'
+import { Badge } from '../../ui/Badge'
+import { Button } from '../../ui/Button'
+import { Card } from '../../ui/Card'
 import { useToast } from '../../ui/useToast'
 import { formatBRL, type GoalProgress } from './finance'
 import { useUndoWishlistPurchase, useWishlist } from './hooks'
@@ -16,12 +19,10 @@ import {
 } from './wishlist'
 import { WishlistForm } from './WishlistForm'
 
-const card = 'rounded-card border border-line bg-surface'
-
 const PRIORITY_PILL = {
-  alta: 'bg-rose-dust text-deep-aubergine',
-  media: 'bg-butter text-deep-aubergine',
-  baixa: 'bg-lavender-mist text-plum',
+  alta: 'rose',
+  media: 'butter',
+  baixa: 'lilac',
 } as const
 
 /** Quantos comprados mostrar embaixo da lista. */
@@ -40,7 +41,7 @@ export function WishlistSection({ goals, today }: { goals: GoalProgress[]; today
   const onNew = () => setDialog({ kind: 'item' })
 
   return (
-    <section aria-labelledby="wishlist-titulo" className={`${card} p-5`}>
+    <Card aria-labelledby="wishlist-titulo" as="section">
       <div className="flex items-center justify-between gap-3">
         <h2 id="wishlist-titulo" className="font-display text-base font-semibold">
           Wishlist
@@ -60,13 +61,9 @@ export function WishlistSection({ goals, today }: { goals: GoalProgress[]; today
       {wishlist.isError ? (
         <div className="mt-3 text-sm">
           <p>Não deu para carregar sua wishlist agora.</p>
-          <button
-            type="button"
-            onClick={() => void wishlist.refetch()}
-            className="mt-3 min-h-11 rounded-xl border border-line px-4 hover:border-soft-lilac"
-          >
+          <Button onClick={() => void wishlist.refetch()} variant="secondary" className="mt-3">
             Tentar de novo
-          </button>
+          </Button>
         </div>
       ) : wishlist.isPending ? (
         <p className="mt-3 text-muted">Carregando…</p>
@@ -78,13 +75,9 @@ export function WishlistSection({ goals, today }: { goals: GoalProgress[]; today
                 Anote o que quer comprar, com o preço e o link da loja. O LUNÉ mostra quanto falta
                 juntar.
               </p>
-              <button
-                type="button"
-                onClick={onNew}
-                className="mt-3 min-h-11 rounded-xl border border-line px-4 text-plum hover:border-soft-lilac"
-              >
+              <Button onClick={onNew} variant="secondary" className="mt-3 text-plum">
                 Adicionar item
-              </button>
+              </Button>
             </div>
           ) : (
             <ul className="mt-2">
@@ -113,7 +106,7 @@ export function WishlistSection({ goals, today }: { goals: GoalProgress[]; today
       {dialog?.kind === 'purchase' && (
         <PurchaseForm item={dialog.item} today={today} onClose={close} />
       )}
-    </section>
+    </Card>
   )
 }
 
@@ -134,12 +127,10 @@ function WishRow({
         <div className="min-w-0 flex-1">
           <p className="flex flex-wrap items-center gap-2">
             <span className="truncate">{p.item.name}</span>
-            <span
-              className={`rounded-full px-2 py-0.5 text-xs font-medium ${PRIORITY_PILL[p.item.priority]}`}
-            >
+            <Badge tone={PRIORITY_PILL[p.item.priority]}>
               <span className="sr-only">Prioridade </span>
               {PRIORITY_LABELS[p.item.priority]}
-            </span>
+            </Badge>
           </p>
           {url && (
             <a
@@ -159,15 +150,15 @@ function WishRow({
           <span className="text-muted"> de {formatBRL(p.item.price)}</span>
         </p>
         <div className="flex gap-1">
-          <button
-            type="button"
+          <Button
             onClick={onBuy}
             aria-label={`Comprei ${p.item.name}`}
-            className="flex min-h-11 items-center gap-1.5 rounded-xl border border-line px-3 text-sm hover:border-soft-lilac"
+            variant="secondary"
+            size="sm"
           >
             <ShoppingBag size={16} strokeWidth={1.6} aria-hidden="true" />
             Comprei
-          </button>
+          </Button>
           <button
             type="button"
             onClick={onEdit}

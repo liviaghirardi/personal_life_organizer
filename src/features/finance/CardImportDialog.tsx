@@ -1,9 +1,11 @@
 import { useId, useMemo, useState } from 'react'
 import type { ISODate } from '../../lib/dates'
 import type { CardPurchase } from '../../lib/db'
+import { type BadgeTone, Badge } from '../../ui/Badge'
+import { Button } from '../../ui/Button'
 import { Dialog } from '../../ui/Dialog'
+import { Field, Select } from '../../ui/Field'
 import { useToast } from '../../ui/useToast'
-import { Field, field } from '../studies/Field'
 import {
   buildInvoicePreview,
   fileTotal,
@@ -32,12 +34,12 @@ import { useCardHistory, useImportCardPurchases } from './hooks'
 type Loaded = { name: string; rows: string[][]; header: boolean; map: ColumnMap }
 type GoodRow = Exclude<ImportRow, { status: 'invalido' }>
 
-const STATUS: Record<ImportStatus, { label: string; style: string }> = {
-  novo: { label: 'Novo', style: 'bg-sage text-deep-aubergine' },
-  registrado: { label: 'Já registrado', style: 'bg-lilac-wash text-plum' },
-  anulado: { label: 'Estornado', style: 'bg-lilac-wash text-plum' },
-  pagamento: { label: 'Pagamento', style: 'bg-lilac-wash text-plum' },
-  invalido: { label: 'Com problema', style: 'bg-rose-dust text-deep-aubergine' },
+const STATUS: Record<ImportStatus, { label: string; tone: BadgeTone }> = {
+  novo: { label: 'Novo', tone: 'sage' },
+  registrado: { label: 'Já registrado', tone: 'lilac' },
+  anulado: { label: 'Estornado', tone: 'lilac' },
+  pagamento: { label: 'Pagamento', tone: 'lilac' },
+  invalido: { label: 'Com problema', tone: 'rose' },
 }
 
 /** Importar a fatura do cartão em CSV, com prévia antes de salvar. */
@@ -157,21 +159,20 @@ export function CardImportDialog({
         {loaded && (
           <>
             <Field id={`${id}-month`} label="Fatura que vence em">
-              <select
+              <Select
                 id={`${id}-month`}
                 value={month}
                 onChange={(e) => {
                   setChosenMonth(e.target.value)
                   setPicked(new Map())
                 }}
-                className={field}
               >
                 {months.map((m) => (
                   <option key={m} value={m}>
                     {monthLabel(m)}
                   </option>
                 ))}
-              </select>
+              </Select>
             </Field>
             <details open={lines === null}>
               <summary className="min-h-11 cursor-pointer py-2.5 text-sm text-plum">
@@ -274,19 +275,18 @@ export function CardImportDialog({
         )}
 
         <div className="flex justify-end gap-2">
-          <button type="button" onClick={onClose} className="min-h-11 rounded-xl px-4 text-sm">
+          <Button onClick={onClose} variant="quiet">
             Cancelar
-          </button>
-          <button
-            type="button"
+          </Button>
+          <Button
             onClick={() => void onConfirm()}
             disabled={chosen.length === 0 || importing.isPending}
-            className="min-h-11 rounded-xl bg-plum px-5 text-sm font-medium text-on-accent hover:bg-deep-aubergine disabled:opacity-60"
+            size="lg"
           >
             {importing.isPending
               ? 'Importando…'
               : `Importar ${chosen.length} ${chosen.length === 1 ? 'item' : 'itens'}`}
-          </button>
+          </Button>
         </div>
       </div>
     </Dialog>
@@ -344,7 +344,7 @@ function Row({
   onCheck: (value: boolean) => void
   onCategory: (value: string) => void
 }) {
-  const { label, style } = STATUS[r.status]
+  const { label, tone } = STATUS[r.status]
   const amount = fromCents(r.cents)
   const name = r.purchase.description
   return (
@@ -366,11 +366,7 @@ function Row({
             {shortDate(r.date)}
             {r.count > 1 && ` · parcela ${r.number} de ${r.count}`}
           </span>
-          <span
-            className={`rounded-full px-2.5 py-0.5 text-xs font-medium whitespace-nowrap ${style}`}
-          >
-            {label}
-          </span>
+          <Badge tone={tone}>{label}</Badge>
           {checked && (
             <input
               value={category}

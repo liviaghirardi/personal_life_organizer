@@ -2,13 +2,13 @@ import { MessageSquareQuote, Pencil, Plus } from 'lucide-react'
 import { useState } from 'react'
 import { todayISO } from '../../lib/dates'
 import type { CareerFeedback } from '../../lib/db'
+import { Button } from '../../ui/Button'
+import { Card } from '../../ui/Card'
 import { CoursesSection } from './CoursesSection'
 import { FeedbackForm } from './FeedbackForm'
 import { authorSuggestions, groupByMonth, shortDate } from './feedbacks'
 import { useFeedbacks } from './hooks'
 import { SelfReviewsSection } from './SelfReviewsSection'
-
-const card = 'rounded-card border border-line bg-surface'
 
 /** Aba Profissional de Estudos e carreira. */
 export function ProfessionalPanel() {
@@ -32,7 +32,7 @@ function FeedbacksSection({ today }: { today: string }) {
   const onNew = () => setDialog({})
 
   return (
-    <section aria-labelledby="feedbacks-titulo" className={`${card} p-5`}>
+    <Card aria-labelledby="feedbacks-titulo" as="section">
       <div className="flex items-center justify-between gap-3">
         <div>
           <h2 id="feedbacks-titulo" className="font-display text-base font-semibold">
@@ -59,13 +59,9 @@ function FeedbacksSection({ today }: { today: string }) {
       {feedbacks.isError ? (
         <div className="mt-3 text-sm">
           <p>Não deu para carregar seus feedbacks agora.</p>
-          <button
-            type="button"
-            onClick={() => void feedbacks.refetch()}
-            className="mt-3 min-h-11 rounded-xl border border-line px-4 hover:border-soft-lilac"
-          >
+          <Button onClick={() => void feedbacks.refetch()} variant="secondary" className="mt-3">
             Tentar de novo
-          </button>
+          </Button>
         </div>
       ) : feedbacks.isPending ? (
         <p className="mt-3 text-muted">Carregando…</p>
@@ -75,13 +71,9 @@ function FeedbacksSection({ today }: { today: string }) {
             Guarde o que gestores, colegas e clientes disseram sobre seu trabalho. Ajuda na
             autoavaliação, na conversa de promoção e quando bate a dúvida.
           </p>
-          <button
-            type="button"
-            onClick={onNew}
-            className="mt-3 min-h-11 rounded-xl border border-line px-4 text-plum hover:border-soft-lilac"
-          >
+          <Button onClick={onNew} variant="secondary" className="mt-3 text-plum">
             Registrar o primeiro
-          </button>
+          </Button>
         </div>
       ) : (
         <div className="mt-3 flex flex-col gap-4">
@@ -137,6 +129,6 @@ function FeedbacksSection({ today }: { today: string }) {
           onClose={() => setDialog(null)}
         />
       )}
-    </section>
+    </Card>
   )
 }

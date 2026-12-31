@@ -2,9 +2,11 @@ import { Trash2 } from 'lucide-react'
 import { type FormEvent, useId, useState } from 'react'
 import type { ISODate } from '../../lib/dates'
 import type { CreditCard } from '../../lib/db'
+import { Button } from '../../ui/Button'
 import { Dialog } from '../../ui/Dialog'
+import { Field } from '../../ui/Field'
+import { field } from '../../ui/styles'
 import { useToast } from '../../ui/useToast'
-import { Field, field } from '../studies/Field'
 import {
   fromCents,
   moneyInput,
@@ -183,45 +185,33 @@ export function CardForm({
               feitos continuam nas saídas.
             </p>
             <div className="flex justify-end gap-2">
-              <button
-                type="button"
-                onClick={() => setConfirmingDelete(false)}
-                className="min-h-11 rounded-xl px-4 text-sm"
-              >
+              <Button onClick={() => setConfirmingDelete(false)} variant="quiet">
                 Manter
-              </button>
-              <button
-                type="button"
-                onClick={onDelete}
-                disabled={remove.isPending}
-                className="min-h-11 rounded-xl bg-plum px-4 text-sm font-medium text-on-accent hover:bg-deep-aubergine disabled:opacity-60"
-              >
+              </Button>
+              <Button onClick={onDelete} disabled={remove.isPending}>
                 {remove.isPending ? 'Excluindo…' : 'Excluir'}
-              </button>
+              </Button>
             </div>
           </div>
         ) : (
           <div className="flex flex-wrap items-center justify-end gap-2">
             {card && (
-              <button
-                type="button"
+              <Button
                 onClick={() => setConfirmingDelete(true)}
-                className="mr-auto flex min-h-11 items-center gap-2 rounded-xl px-3 text-sm text-plum hover:bg-rose-dust/15"
+                variant="danger"
+                size="sm"
+                className="mr-auto"
               >
                 <Trash2 size={16} strokeWidth={1.6} aria-hidden="true" />
                 Excluir
-              </button>
+              </Button>
             )}
-            <button type="button" onClick={onClose} className="min-h-11 rounded-xl px-4 text-sm">
+            <Button onClick={onClose} variant="quiet">
               Cancelar
-            </button>
-            <button
-              type="submit"
-              disabled={saving}
-              className="min-h-11 rounded-xl bg-plum px-5 text-sm font-medium text-on-accent hover:bg-deep-aubergine disabled:opacity-60"
-            >
+            </Button>
+            <Button type="submit" disabled={saving} size="lg">
               {saving ? 'Salvando…' : 'Salvar'}
-            </button>
+            </Button>
           </div>
         )}
       </form>

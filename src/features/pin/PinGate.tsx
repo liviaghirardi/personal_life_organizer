@@ -1,6 +1,7 @@
 import { LockKeyhole } from 'lucide-react'
 import { type FormEvent, type ReactNode, useId, useState } from 'react'
 import { useAuth } from '../../lib/auth'
+import { Button } from '../../ui/Button'
 import { useToast } from '../../ui/useToast'
 import { usePin } from './hooks'
 import { removePin, verifyPin, wrongPinText } from './pin'
@@ -84,13 +85,9 @@ function LockedCard({ title, level }: { title: string; level: 1 | 2 }) {
             }}
             error={error}
           />
-          <button
-            type="submit"
-            disabled={checking}
-            className="min-h-11 rounded-xl bg-plum px-5 text-sm font-medium text-on-accent hover:bg-deep-aubergine disabled:opacity-60"
-          >
+          <Button type="submit" disabled={checking} size="lg">
             {checking ? 'Conferindo…' : 'Abrir'}
-          </button>
+          </Button>
         </form>
         {forgot ? (
           <div
@@ -109,13 +106,14 @@ function LockedCard({ title, level }: { title: string; level: 1 | 2 }) {
               >
                 Voltar
               </button>
-              <button
-                type="button"
+              <Button
                 onClick={() => void onForgot()}
-                className="min-h-11 rounded-xl border border-line px-3 text-plum hover:border-soft-lilac"
+                variant="secondary"
+                size="sm"
+                className="text-plum"
               >
                 Sair e tirar o PIN
-              </button>
+              </Button>
             </div>
           </div>
         ) : (

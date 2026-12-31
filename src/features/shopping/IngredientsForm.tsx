@@ -1,5 +1,7 @@
 import { type FormEvent, useId, useState } from 'react'
 import type { Meal } from '../../lib/db'
+import { Button } from '../../ui/Button'
+import { Checkbox } from '../../ui/Checkbox'
 import { Dialog } from '../../ui/Dialog'
 import { useToast } from '../../ui/useToast'
 import { useAddManyToShopping, usePendingShopping } from './hooks'
@@ -73,13 +75,12 @@ export function IngredientsForm({ meal, onClose }: { meal: Meal; onClose: () => 
                       htmlFor={`${id}-${i}`}
                       className="flex min-h-11 cursor-pointer items-center gap-3"
                     >
-                      <input
+                      <Checkbox
                         id={`${id}-${i}`}
-                        type="checkbox"
                         checked={already || selected.has(name)}
                         disabled={already}
                         onChange={() => toggle(name)}
-                        className="size-5 accent-plum"
+                        size="md"
                       />
                       <span className={already ? 'text-muted' : ''}>
                         {name}
@@ -100,17 +101,13 @@ export function IngredientsForm({ meal, onClose }: { meal: Meal; onClose: () => 
         )}
 
         <div className="flex justify-end gap-2">
-          <button type="button" onClick={onClose} className="min-h-11 rounded-xl px-4 text-sm">
+          <Button onClick={onClose} variant="quiet">
             {ingredients.length === 0 ? 'Fechar' : 'Cancelar'}
-          </button>
+          </Button>
           {ingredients.length > 0 && (
-            <button
-              type="submit"
-              disabled={add.isPending || chosen.length === 0}
-              className="min-h-11 rounded-xl bg-plum px-5 text-sm font-medium text-on-accent hover:bg-deep-aubergine disabled:opacity-60"
-            >
+            <Button type="submit" disabled={add.isPending || chosen.length === 0} size="lg">
               {add.isPending ? 'Adicionando…' : 'Pôr na lista'}
-            </button>
+            </Button>
           )}
         </div>
       </form>

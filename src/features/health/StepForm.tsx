@@ -1,9 +1,10 @@
 import { Trash2 } from 'lucide-react'
 import { type FormEvent, useId, useState } from 'react'
 import type { SkincareProduct, SkincareStep } from '../../lib/db'
+import { Button } from '../../ui/Button'
 import { Dialog } from '../../ui/Dialog'
+import { Field, Input, Select } from '../../ui/Field'
 import { useToast } from '../../ui/useToast'
-import { Field, field } from '../studies/Field'
 import { useCreateSkincareStep, useDeleteSkincareStep, useUpdateSkincareStep } from './hooks'
 import { ROUTINE_LABELS, type Routine } from './skincare'
 
@@ -83,7 +84,7 @@ export function StepForm({
       <form onSubmit={onSubmit} noValidate className="flex flex-col gap-4">
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-[1fr_9rem]">
           <Field id={`${id}-name`} label="Passo" error={error ?? undefined}>
-            <input
+            <Input
               id={`${id}-name`}
               data-autofocus
               value={name}
@@ -95,30 +96,27 @@ export function StepForm({
               placeholder="Ex.: Limpeza, sérum, protetor"
               aria-invalid={error ? true : undefined}
               aria-describedby={error ? `${id}-name-error` : undefined}
-              className={field}
             />
           </Field>
           <Field id={`${id}-routine`} label="Rotina">
-            <select
+            <Select
               id={`${id}-routine`}
               value={chosenRoutine}
               onChange={(e) => setChosenRoutine(e.target.value as Routine)}
-              className={field}
             >
               {(Object.keys(ROUTINE_LABELS) as Routine[]).map((r) => (
                 <option key={r} value={r}>
                   {ROUTINE_LABELS[r]}
                 </option>
               ))}
-            </select>
+            </Select>
           </Field>
         </div>
         <Field id={`${id}-product`} label="Produto" optional>
-          <select
+          <Select
             id={`${id}-product`}
             value={productId}
             onChange={(e) => setProductId(e.target.value)}
-            className={field}
           >
             <option value="">Nenhum</option>
             {products.map((p) => (
@@ -129,7 +127,7 @@ export function StepForm({
             {productId && !products.some((p) => p.id === productId) && (
               <option value={productId}>Produto que acabou</option>
             )}
-          </select>
+          </Select>
         </Field>
 
         {serverError && (
@@ -146,48 +144,31 @@ export function StepForm({
           >
             <p className="text-sm">Tirar {step?.name} da rotina?</p>
             <div className="flex justify-end gap-2">
-              <button
-                type="button"
-                onClick={() => setConfirmingDelete(false)}
-                className="min-h-11 rounded-xl px-4 text-sm"
-              >
+              <Button onClick={() => setConfirmingDelete(false)} variant="quiet">
                 Manter
-              </button>
-              <button
-                type="button"
-                onClick={onDelete}
-                disabled={remove.isPending}
-                className="min-h-11 rounded-xl bg-plum px-4 text-sm font-medium text-on-accent hover:bg-deep-aubergine disabled:opacity-60"
-              >
+              </Button>
+              <Button onClick={onDelete} disabled={remove.isPending}>
                 {remove.isPending ? 'Excluindo…' : 'Excluir'}
-              </button>
+              </Button>
             </div>
           </div>
         ) : (
           <div className="flex flex-wrap items-center justify-between gap-2">
             {step ? (
-              <button
-                type="button"
-                onClick={() => setConfirmingDelete(true)}
-                className="flex min-h-11 items-center gap-2 rounded-xl px-3 text-sm text-plum hover:bg-rose-dust/15"
-              >
+              <Button onClick={() => setConfirmingDelete(true)} variant="danger" size="sm">
                 <Trash2 size={16} strokeWidth={1.6} aria-hidden="true" />
                 Excluir
-              </button>
+              </Button>
             ) : (
               <span />
             )}
             <div className="flex gap-2">
-              <button type="button" onClick={onClose} className="min-h-11 rounded-xl px-4 text-sm">
+              <Button onClick={onClose} variant="quiet">
                 Cancelar
-              </button>
-              <button
-                type="submit"
-                disabled={saving}
-                className="min-h-11 rounded-xl bg-plum px-5 text-sm font-medium text-on-accent hover:bg-deep-aubergine disabled:opacity-60"
-              >
+              </Button>
+              <Button type="submit" disabled={saving} size="lg">
                 {saving ? 'Salvando…' : 'Salvar'}
-              </button>
+              </Button>
             </div>
           </div>
         )}

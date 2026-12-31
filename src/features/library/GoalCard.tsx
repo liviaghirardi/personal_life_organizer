@@ -1,10 +1,11 @@
 import { Star } from 'lucide-react'
 import { type FormEvent, useId, useState } from 'react'
 import type { Goal } from '../../lib/db'
+import { Button } from '../../ui/Button'
 import { Dialog } from '../../ui/Dialog'
+import { Field, Input } from '../../ui/Field'
+import { ProgressBar } from '../../ui/ProgressBar'
 import { useToast } from '../../ui/useToast'
-import { Field, field } from '../studies/Field'
-import { ProgressBar } from '../studies/ProgressBar'
 import { FormActions, ServerError } from './bits'
 import { useBookGoal, useSaveBookGoal } from './hooks'
 import { goalMessage, parseCount } from './library'
@@ -68,13 +69,13 @@ export function GoalCard({ year, done }: { year: number; done: number }) {
           ) : (
             <p className="text-sm text-muted">Quantos livros você gostaria de ler em {year}?</p>
           )}
-          <button
-            type="button"
+          <Button
             onClick={() => setEditing(true)}
-            className="min-h-11 self-start rounded-xl border border-line px-4 text-sm text-plum hover:border-soft-lilac"
+            variant="secondary"
+            className="self-start text-plum"
           >
             {target ? 'Mudar meta' : 'Definir meta'}
-          </button>
+          </Button>
         </>
       )}
       {editing && (
@@ -123,7 +124,7 @@ function GoalForm({
     <Dialog title={`Meta de livros de ${year}`} onClose={onClose}>
       <form onSubmit={onSubmit} noValidate className="flex flex-col gap-4">
         <Field id={`${id}-target`} label="Quantos livros" error={error}>
-          <input
+          <Input
             id={`${id}-target`}
             data-autofocus
             inputMode="numeric"
@@ -132,7 +133,6 @@ function GoalForm({
             maxLength={4}
             aria-invalid={error ? true : undefined}
             aria-describedby={error ? `${id}-target-error` : undefined}
-            className={field}
           />
         </Field>
         <ServerError show={failed} />

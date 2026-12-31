@@ -1,7 +1,5 @@
-import type { ReactNode } from 'react'
-
-/** Classe dos campos de texto dos formulários. */
-export const field = 'min-h-11 w-full rounded-xl border border-line bg-surface px-3'
+import type { ComponentProps, ReactNode } from 'react'
+import { field } from './styles'
 
 /** Rótulo, campo e mensagem de erro ligada ao campo. */
 export function Field({
@@ -30,4 +28,12 @@ export function Field({
       )}
     </div>
   )
+}
+
+export function Input({ className = '', ...props }: ComponentProps<'input'>) {
+  return <input className={`${field} ${className}`} {...props} />
+}
+
+export function Select({ className = '', ...props }: ComponentProps<'select'>) {
+  return <select className={`${field} ${className}`} {...props} />
 }

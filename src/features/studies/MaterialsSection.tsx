@@ -14,9 +14,12 @@ import { type DragEvent, type FormEvent, useId, useRef, useState } from 'react'
 import { useAuth } from '../../lib/auth'
 import type { Material } from '../../lib/db'
 import { openInNewTab } from '../../lib/openInNewTab'
+import { Button } from '../../ui/Button'
+import { Card } from '../../ui/Card'
+import { Input } from '../../ui/Field'
+import { field } from '../../ui/styles'
 import { useToast } from '../../ui/useToast'
 import { materialFileUrl } from './api'
-import { field } from './Field'
 import {
   useCreateLinkMaterial,
   useDeleteMaterial,
@@ -34,15 +37,13 @@ import {
   validateLink,
 } from './materials'
 
-const card = 'rounded-card border border-line bg-surface p-5'
-
 /** Materiais da disciplina: arquivos no Storage e links externos. */
 export function MaterialsSection({ courseId }: { courseId: string }) {
   const materials = useMaterials(courseId)
   const count = materials.data?.length ?? 0
 
   return (
-    <section className={card} aria-labelledby="materiais-titulo">
+    <Card as="section" aria-labelledby="materiais-titulo">
       <div className="mb-4 flex items-baseline justify-between gap-3">
         <h2 id="materiais-titulo" className="font-display text-lg font-semibold">
           Materiais
@@ -87,7 +88,7 @@ export function MaterialsSection({ courseId }: { courseId: string }) {
           </ul>
         )}
       </div>
-    </section>
+    </Card>
   )
 }
 
@@ -142,13 +143,9 @@ function FileDrop({ courseId }: { courseId: string }) {
       >
         <Upload size={22} strokeWidth={1.5} aria-hidden="true" className="text-orchid" />
         <p className="text-sm text-muted">Arraste arquivos aqui ou</p>
-        <button
-          type="button"
-          onClick={() => input.current?.click()}
-          className="min-h-11 rounded-xl border border-line bg-surface px-4 text-sm font-medium hover:border-soft-lilac"
-        >
+        <Button onClick={() => input.current?.click()} variant="secondary">
           Escolher arquivos
-        </button>
+        </Button>
         <p id={`${id}-hint`} className="text-[12px] text-muted">
           Até 50 MB por arquivo.
         </p>
@@ -223,7 +220,7 @@ function LinkForm({ courseId }: { courseId: string }) {
       <label htmlFor={`${id}-url`} className="text-sm text-muted">
         Link
       </label>
-      <input
+      <Input
         id={`${id}-url`}
         type="url"
         inputMode="url"
@@ -233,7 +230,6 @@ function LinkForm({ courseId }: { courseId: string }) {
         maxLength={2000}
         aria-invalid={errors.url ? true : undefined}
         aria-describedby={errors.url ? `${id}-url-error` : undefined}
-        className={field}
       />
       {errors.url && (
         <p id={`${id}-url-error`} className="text-sm text-plum">
@@ -243,27 +239,22 @@ function LinkForm({ courseId }: { courseId: string }) {
       <label htmlFor={`${id}-title`} className="text-sm text-muted">
         Nome <span className="text-muted">(opcional)</span>
       </label>
-      <input
+      <Input
         id={`${id}-title`}
         value={title}
         onChange={(e) => setTitle(e.target.value)}
         placeholder="Ex.: Gravação da aula 5"
         maxLength={300}
-        className={field}
       />
       {serverError && (
         <p role="alert" className="text-sm text-plum">
           {serverError}
         </p>
       )}
-      <button
-        type="submit"
-        disabled={create.isPending}
-        className="mt-1 flex min-h-11 items-center justify-center gap-2 rounded-xl bg-plum px-4 text-sm font-medium text-on-accent hover:bg-deep-aubergine disabled:opacity-60"
-      >
+      <Button type="submit" disabled={create.isPending} className="mt-1">
         <Link2 size={16} strokeWidth={1.8} aria-hidden="true" />
         {create.isPending ? 'Salvando…' : 'Salvar link'}
-      </button>
+      </Button>
     </form>
   )
 }
@@ -389,21 +380,12 @@ function MaterialRow({ material: m, courseId }: { material: Material; courseId: 
 
       {confirming ? (
         <div role="group" aria-label={`Excluir ${m.title}?`} className="flex items-center gap-1">
-          <button
-            type="button"
-            onClick={() => setConfirming(false)}
-            className="min-h-11 rounded-xl px-3 text-sm"
-          >
+          <Button onClick={() => setConfirming(false)} variant="quiet" size="sm">
             Manter
-          </button>
-          <button
-            type="button"
-            onClick={() => void onDelete()}
-            disabled={remove.isPending}
-            className="min-h-11 rounded-xl bg-plum px-3 text-sm font-medium text-on-accent hover:bg-deep-aubergine disabled:opacity-60"
-          >
+          </Button>
+          <Button onClick={() => void onDelete()} disabled={remove.isPending} size="sm">
             Excluir
-          </button>
+          </Button>
         </div>
       ) : (
         <div className="flex shrink-0">

@@ -2,9 +2,12 @@ import { Trash2 } from 'lucide-react'
 import { type FormEvent, useId, useState } from 'react'
 import type { ISODate } from '../../lib/dates'
 import type { SkincareProduct } from '../../lib/db'
+import { Button } from '../../ui/Button'
+import { Checkbox } from '../../ui/Checkbox'
 import { Dialog } from '../../ui/Dialog'
+import { Field, Input } from '../../ui/Field'
+import { field } from '../../ui/styles'
 import { useToast } from '../../ui/useToast'
-import { Field, field } from '../studies/Field'
 import { fullDate } from './doctors'
 import {
   useCreateSkincareProduct,
@@ -132,55 +135,50 @@ export function ProductForm({
       <form onSubmit={onSubmit} noValidate className="flex flex-col gap-4">
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
           <Field id={`${id}-name`} label="Produto" error={errors.name}>
-            <input
+            <Input
               {...a11y('name')}
               data-autofocus
               value={draft.name}
               onChange={(e) => set('name')(e.target.value)}
               maxLength={120}
               placeholder="Ex.: Protetor solar"
-              className={field}
             />
           </Field>
           <Field id={`${id}-brand`} label="Marca" optional>
-            <input
+            <Input
               id={`${id}-brand`}
               value={draft.brand}
               onChange={(e) => set('brand')(e.target.value)}
               maxLength={80}
-              className={field}
             />
           </Field>
         </div>
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
           <Field id={`${id}-openedOn`} label="Aberto em" optional error={errors.openedOn}>
-            <input
+            <Input
               {...a11y('openedOn')}
               type="date"
               max={today}
               value={draft.openedOn}
               onChange={(e) => set('openedOn')(e.target.value)}
-              className={field}
             />
           </Field>
           <Field id={`${id}-pao`} label="Usar em até (meses)" optional error={errors.pao}>
-            <input
+            <Input
               {...a11y('pao')}
               inputMode="numeric"
               value={draft.pao}
               onChange={(e) => set('pao')(e.target.value)}
               maxLength={2}
               placeholder="Ex.: 12"
-              className={field}
             />
           </Field>
           <Field id={`${id}-expiresOn`} label="Validade" optional>
-            <input
+            <Input
               id={`${id}-expiresOn`}
               type="date"
               value={draft.expiresOn}
               onChange={(e) => set('expiresOn')(e.target.value)}
-              className={field}
             />
           </Field>
         </div>
@@ -190,11 +188,9 @@ export function ProductForm({
             : 'Com a validade ou a abertura + o prazo do potinho ("12M"), o LUNÉ avisa quando estiver vencendo.'}
         </p>
         <label className="flex min-h-11 items-center gap-2 text-sm">
-          <input
-            type="checkbox"
+          <Checkbox
             checked={draft.runningLow}
             onChange={(e) => set('runningLow')(e.target.checked)}
-            className="size-4 accent-plum"
           />
           Está acabando
         </label>
@@ -226,35 +222,22 @@ export function ProductForm({
               no histórico.
             </p>
             <div className="flex justify-end gap-2">
-              <button
-                type="button"
-                onClick={() => setConfirmingDelete(false)}
-                className="min-h-11 rounded-xl px-4 text-sm"
-              >
+              <Button onClick={() => setConfirmingDelete(false)} variant="quiet">
                 Manter
-              </button>
-              <button
-                type="button"
-                onClick={onDelete}
-                disabled={remove.isPending}
-                className="min-h-11 rounded-xl bg-plum px-4 text-sm font-medium text-on-accent hover:bg-deep-aubergine disabled:opacity-60"
-              >
+              </Button>
+              <Button onClick={onDelete} disabled={remove.isPending}>
                 {remove.isPending ? 'Excluindo…' : 'Excluir'}
-              </button>
+              </Button>
             </div>
           </div>
         ) : (
           <div className="flex flex-wrap items-center justify-between gap-2">
             {product ? (
               <div className="flex gap-1">
-                <button
-                  type="button"
-                  onClick={() => setConfirmingDelete(true)}
-                  className="flex min-h-11 items-center gap-2 rounded-xl px-3 text-sm text-plum hover:bg-rose-dust/15"
-                >
+                <Button onClick={() => setConfirmingDelete(true)} variant="danger" size="sm">
                   <Trash2 size={16} strokeWidth={1.6} aria-hidden="true" />
                   Excluir
-                </button>
+                </Button>
                 <button
                   type="button"
                   onClick={() => void save({ finished_on: today })}
@@ -268,16 +251,12 @@ export function ProductForm({
               <span />
             )}
             <div className="flex gap-2">
-              <button type="button" onClick={onClose} className="min-h-11 rounded-xl px-4 text-sm">
+              <Button onClick={onClose} variant="quiet">
                 Cancelar
-              </button>
-              <button
-                type="submit"
-                disabled={saving}
-                className="min-h-11 rounded-xl bg-plum px-5 text-sm font-medium text-on-accent hover:bg-deep-aubergine disabled:opacity-60"
-              >
+              </Button>
+              <Button type="submit" disabled={saving} size="lg">
                 {saving ? 'Salvando…' : 'Salvar'}
-              </button>
+              </Button>
             </div>
           </div>
         )}

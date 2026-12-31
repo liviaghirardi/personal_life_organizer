@@ -1,13 +1,10 @@
 import { useState } from 'react'
 import { todayISO } from '../../lib/dates'
+import { Button } from '../../ui/Button'
 import { useToast } from '../../ui/useToast'
 import { useUpdateBook } from './hooks'
 import type { BookWithLogs } from './library'
 import { FinishForm, LogForm } from './ReadingForms'
-
-const primary =
-  'min-h-11 rounded-xl bg-plum px-4 text-sm font-medium text-on-accent hover:bg-deep-aubergine disabled:opacity-60'
-const secondary = 'min-h-11 rounded-xl border border-line px-4 text-sm hover:border-soft-lilac'
 
 /** O próximo passo do livro: começar, registrar a leitura ou terminar. */
 export function BookActions({ book }: { book: BookWithLogs }) {
@@ -19,8 +16,7 @@ export function BookActions({ book }: { book: BookWithLogs }) {
   return (
     <div className="flex flex-wrap gap-2">
       {book.status === 'quero_ler' ? (
-        <button
-          type="button"
+        <Button
           disabled={update.isPending}
           onClick={() =>
             update.mutate(
@@ -31,23 +27,21 @@ export function BookActions({ book }: { book: BookWithLogs }) {
               },
             )
           }
-          className={primary}
         >
           Começar a ler
-        </button>
+        </Button>
       ) : (
-        <button
-          type="button"
+        <Button
           onClick={() => setOpen('log')}
-          className={book.status === 'lendo' ? primary : secondary}
+          variant={book.status === 'lendo' ? 'primary' : 'secondary'}
         >
           {book.status === 'lendo' ? 'Registrar leitura' : 'Anotar'}
-        </button>
+        </Button>
       )}
       {book.status === 'lendo' && (
-        <button type="button" onClick={() => setOpen('finish')} className={secondary}>
+        <Button onClick={() => setOpen('finish')} variant="secondary">
           Terminei
-        </button>
+        </Button>
       )}
       {open === 'log' && (
         <LogForm book={book} onClose={close} onReachedEnd={() => setOpen('finish')} />

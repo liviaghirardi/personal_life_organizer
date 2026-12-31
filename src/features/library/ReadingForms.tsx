@@ -1,9 +1,9 @@
 import { type FormEvent, useId, useState } from 'react'
 import { todayISO } from '../../lib/dates'
-import { Dialog } from '../../ui/Dialog'
 import { celebrate } from '../../ui/celebrate'
+import { Dialog } from '../../ui/Dialog'
+import { Field, Input } from '../../ui/Field'
 import { useToast } from '../../ui/useToast'
-import { Field, field } from '../studies/Field'
 import { FormActions, RatingField, ServerError } from './bits'
 import { useCreateLog, useUpdateBook } from './hooks'
 import { type BookWithLogs, defaultUnit, parseProgress } from './library'
@@ -96,7 +96,7 @@ export function LogForm({
             label={unit === 'page' ? 'Parei na página' : 'Li até (%)'}
             error={error}
           >
-            <input
+            <Input
               id={`${id}-progress`}
               data-autofocus
               inputMode={unit === 'page' ? 'numeric' : 'decimal'}
@@ -105,16 +105,14 @@ export function LogForm({
               maxLength={7}
               aria-invalid={error ? true : undefined}
               aria-describedby={error ? `${id}-progress-error` : undefined}
-              className={field}
             />
           </Field>
           <Field id={`${id}-date`} label="Dia">
-            <input
+            <Input
               id={`${id}-date`}
               type="date"
               value={readOn}
               onChange={(e) => setReadOn(e.target.value)}
-              className={field}
             />
           </Field>
         </div>
@@ -177,7 +175,7 @@ export function FinishForm({ book, onClose }: { book: BookWithLogs; onClose: () 
     <Dialog title={`Terminei ${book.title}`} onClose={onClose}>
       <form onSubmit={onSubmit} noValidate className="flex flex-col gap-4">
         <Field id={`${id}-date`} label="Terminei em" error={error}>
-          <input
+          <Input
             id={`${id}-date`}
             data-autofocus
             type="date"
@@ -185,7 +183,6 @@ export function FinishForm({ book, onClose }: { book: BookWithLogs; onClose: () 
             onChange={(e) => setFinished(e.target.value)}
             aria-invalid={error ? true : undefined}
             aria-describedby={error ? `${id}-date-error` : undefined}
-            className={field}
           />
         </Field>
         <RatingField value={rating} onChange={setRating} />

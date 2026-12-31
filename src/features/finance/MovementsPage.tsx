@@ -3,7 +3,9 @@ import { useState } from 'react'
 import { Link, useSearchParams } from 'react-router'
 import { todayISO } from '../../lib/dates'
 import type { Transaction } from '../../lib/db'
-import { Field, field } from '../studies/Field'
+import { Button } from '../../ui/Button'
+import { Card } from '../../ui/Card'
+import { Field, Select } from '../../ui/Field'
 import {
   categoryKey,
   categoryTotals,
@@ -28,8 +30,6 @@ import {
 } from './hooks'
 import { MonthNav, SummaryCards, TransactionList } from './parts'
 import { TransactionForm } from './TransactionForm'
-
-const card = 'rounded-card border border-line bg-surface p-5'
 
 const FILTERS: { value: EntryType | 'todos'; label: string }[] = [
   { value: 'todos', label: 'Tudo' },
@@ -114,31 +114,27 @@ export function MovementsPage() {
             Entradas e saídas
           </h1>
         </div>
-        <button
-          type="button"
-          onClick={() => setDialog({})}
-          className="flex min-h-11 items-center gap-2 self-start rounded-xl bg-plum px-4 text-sm font-medium text-on-accent hover:bg-deep-aubergine md:self-auto"
-        >
+        <Button onClick={() => setDialog({})} className="self-start md:self-auto">
           <Plus size={16} strokeWidth={2} aria-hidden="true" />
           {type === 'todos' ? 'Lançamento' : NEW_LABEL[type]}
-        </button>
+        </Button>
       </header>
 
       <MonthNav month={month} current={monthOf(today)} onChange={setMonth} />
 
       {failed ? (
-        <div className={card}>
+        <Card>
           <p>Não deu para carregar seus lançamentos agora.</p>
-          <button
-            type="button"
+          <Button
             onClick={() => {
               for (const q of queries) if (q.isError) void q.refetch()
             }}
-            className="mt-3 min-h-11 rounded-xl border border-line px-4 text-sm hover:border-soft-lilac"
+            variant="secondary"
+            className="mt-3"
           >
             Tentar de novo
-          </button>
-        </div>
+          </Button>
+        </Card>
       ) : loading ? (
         <p className="text-muted">Carregando…</p>
       ) : (
@@ -146,11 +142,10 @@ export function MovementsPage() {
           {(accounts.data ?? []).length > 0 && (
             <div className="max-w-xs">
               <Field id="filtro-conta" label="Conta">
-                <select
+                <Select
                   id="filtro-conta"
                   value={account}
                   onChange={(e) => setAccount(e.target.value)}
-                  className={field}
                 >
                   <option value="">Todas</option>
                   {(accounts.data ?? []).map((a) => (
@@ -159,7 +154,7 @@ export function MovementsPage() {
                     </option>
                   ))}
                   <option value="sem">Sem conta</option>
-                </select>
+                </Select>
               </Field>
             </div>
           )}
@@ -187,7 +182,7 @@ export function MovementsPage() {
             </div>
           )}
 
-          <section aria-labelledby="lista-titulo" className={card}>
+          <Card aria-labelledby="lista-titulo" as="section">
             <div className="flex flex-wrap items-center justify-between gap-2">
               <h2 id="lista-titulo" className="font-display text-base font-semibold">
                 Lançamentos
@@ -217,7 +212,7 @@ export function MovementsPage() {
                 onOpen={(transaction) => setDialog({ transaction })}
               />
             )}
-          </section>
+          </Card>
         </>
       )}
 
@@ -248,7 +243,7 @@ function CategoryCard({
   onSelect: (key: string) => void
 }) {
   return (
-    <section aria-label={title} className={card}>
+    <Card aria-label={title} as="section">
       <h2 className="font-display text-base font-semibold">{title}</h2>
       {totals.length === 0 ? (
         <p className="mt-3 text-sm text-muted">Nada neste mês.</p>
@@ -275,6 +270,6 @@ function CategoryCard({
           })}
         </ul>
       )}
-    </section>
+    </Card>
   )
 }

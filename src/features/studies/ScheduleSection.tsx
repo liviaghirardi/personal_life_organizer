@@ -4,6 +4,9 @@ import { Link } from 'react-router'
 import { CSV_TYPE } from '../../lib/csv'
 import type { ISODate } from '../../lib/dates'
 import { downloadFile } from '../../lib/download'
+import { Button } from '../../ui/Button'
+import { Card } from '../../ui/Card'
+import { buttonClass } from '../../ui/styles'
 import { useToast } from '../../ui/useToast'
 import type { AdjustMode, ContestDetail } from './api'
 import { AdjustScheduleDialog } from './AdjustScheduleDialog'
@@ -12,8 +15,6 @@ import { dayText, durationText, MODE_LABELS, planSummary, scheduleCoverage } fro
 import { scheduleCsv, scheduleFileName } from './scheduleExport'
 import { scheduleRows } from './scheduleRows'
 import { StudyPlanDialog } from './StudyPlanDialog'
-
-const card = 'rounded-card border border-line bg-surface'
 
 /** Cronograma do concurso: plano da semana, reajuste e desfazer. */
 export function ScheduleSection({ contest, today }: { contest: ContestDetail; today: ISODate }) {
@@ -45,7 +46,7 @@ export function ScheduleSection({ contest, today }: { contest: ContestDetail; to
   }
 
   return (
-    <section aria-labelledby="cronograma" className={`${card} flex flex-col gap-3 p-5`}>
+    <Card aria-labelledby="cronograma" as="section" className="flex flex-col gap-3">
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div className="min-w-0">
           <h2 id="cronograma" className="font-display text-lg font-semibold">
@@ -56,14 +57,10 @@ export function ScheduleSection({ contest, today }: { contest: ContestDetail; to
             {durationText(contest.topic_minutes)} por tópico
           </p>
         </div>
-        <button
-          type="button"
-          onClick={() => setPlanOpen(true)}
-          className="flex min-h-11 items-center gap-2 rounded-xl border border-line bg-surface px-4 text-sm font-medium hover:bg-lavender-mist"
-        >
+        <Button onClick={() => setPlanOpen(true)} variant="secondary">
           <Settings2 size={15} strokeWidth={1.6} aria-hidden="true" />
           Plano de estudo
-        </button>
+        </Button>
       </div>
 
       <p className="text-sm">
@@ -75,29 +72,21 @@ export function ScheduleSection({ contest, today }: { contest: ContestDetail; to
       </p>
 
       <div className="flex flex-wrap items-center gap-2">
-        <button
-          type="button"
-          onClick={() => setAdjustOpen(true)}
-          className="flex min-h-11 items-center gap-2 rounded-xl bg-plum px-4 text-sm font-medium text-on-accent hover:bg-deep-aubergine"
-        >
+        <Button onClick={() => setAdjustOpen(true)}>
           <CalendarClock size={16} strokeWidth={1.6} aria-hidden="true" />
           Reajustar cronograma
-        </button>
+        </Button>
         <Link
           to={`/estudos/cronograma?concurso=${contest.id}`}
-          className="flex min-h-11 items-center gap-2 rounded-xl border border-line bg-surface px-4 text-sm font-medium hover:bg-lavender-mist"
+          className={buttonClass({ variant: 'secondary' })}
         >
           <CalendarDays size={16} strokeWidth={1.6} aria-hidden="true" />
           Ver a semana
         </Link>
-        <button
-          type="button"
-          onClick={onExport}
-          className="flex min-h-11 items-center gap-2 rounded-xl border border-line bg-surface px-4 text-sm font-medium hover:bg-lavender-mist"
-        >
+        <Button onClick={onExport} variant="secondary">
           <Download size={16} strokeWidth={1.6} aria-hidden="true" />
           Exportar cronograma
-        </button>
+        </Button>
       </div>
 
       {lastAdjustment && (
@@ -127,7 +116,7 @@ export function ScheduleSection({ contest, today }: { contest: ContestDetail; to
           onClose={() => setAdjustOpen(false)}
         />
       )}
-    </section>
+    </Card>
   )
 }
 

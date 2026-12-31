@@ -1,6 +1,8 @@
 import { Link } from 'react-router'
 import { todayISO } from '../../lib/dates'
+import { Badge } from '../../ui/Badge'
 import { celebrate } from '../../ui/celebrate'
+import { Checkbox } from '../../ui/Checkbox'
 import { useToast } from '../../ui/useToast'
 import { AREA_LABELS } from '../items/areas'
 import { type GoalState, type GoalWithCheckins, isYesNo } from './goals'
@@ -54,8 +56,7 @@ export function GoalCheckbox({ goal }: { goal: GoalWithCheckins }) {
   const toast = useToast()
   return (
     <label className="flex size-11 shrink-0 cursor-pointer items-center justify-center">
-      <input
-        type="checkbox"
+      <Checkbox
         aria-label={`Alcancei: ${goal.title}`}
         checked={goal.achieved_on !== null}
         disabled={update.isPending}
@@ -70,7 +71,6 @@ export function GoalCheckbox({ goal }: { goal: GoalWithCheckins }) {
             },
           )
         }}
-        className="size-4 accent-plum"
       />
     </label>
   )
@@ -88,9 +88,7 @@ export function GoalRow({ goal, state }: { goal: GoalWithCheckins; state: GoalSt
         <p className="text-[13px] text-muted">{state.text}</p>
       </div>
       {goal.area !== 'metas' && (
-        <span className="hidden rounded-full bg-lavender-mist px-2.5 py-0.5 text-[11px] font-medium sm:inline">
-          {AREA_LABELS[goal.area]}
-        </span>
+        <Badge className="hidden sm:inline-flex">{AREA_LABELS[goal.area]}</Badge>
       )}
       {isYesNo(goal) && <GoalCheckbox goal={goal} />}
     </li>

@@ -1,8 +1,9 @@
 import { type FormEvent, useId, useState } from 'react'
 import type { ISODate } from '../../lib/dates'
+import { Button } from '../../ui/Button'
 import { Dialog } from '../../ui/Dialog'
+import { Field, Input } from '../../ui/Field'
 import { useToast } from '../../ui/useToast'
-import { Field, field } from './Field'
 import { useChangeStudyDay } from './hooks'
 import { dayText } from './schedule'
 import type { ScheduleRow } from './scheduleRows'
@@ -55,7 +56,7 @@ export function ChangeDayDialog({
           </span>
         </p>
         <Field id={`${id}-date`} label="Dia" error={error}>
-          <input
+          <Input
             id={`${id}-date`}
             data-autofocus
             type="date"
@@ -66,7 +67,6 @@ export function ChangeDayDialog({
             }}
             aria-invalid={error ? true : undefined}
             aria-describedby={error ? `${id}-date-error` : undefined}
-            className={field}
           />
         </Field>
         {serverError && (
@@ -76,25 +76,22 @@ export function ChangeDayDialog({
         )}
         <div className="flex flex-wrap items-center justify-end gap-2">
           {row.date && !row.reviewItemId && (
-            <button
-              type="button"
+            <Button
               onClick={() => void save(null)}
               disabled={change.isPending}
-              className="mr-auto min-h-11 rounded-xl px-3 text-sm text-plum hover:bg-rose-dust/15 disabled:opacity-60"
+              variant="danger"
+              size="sm"
+              className="mr-auto"
             >
               Tirar do cronograma
-            </button>
+            </Button>
           )}
-          <button type="button" onClick={onClose} className="min-h-11 rounded-xl px-4 text-sm">
+          <Button onClick={onClose} variant="quiet">
             Cancelar
-          </button>
-          <button
-            type="submit"
-            disabled={change.isPending}
-            className="min-h-11 rounded-xl bg-plum px-5 text-sm font-medium text-on-accent hover:bg-deep-aubergine disabled:opacity-60"
-          >
+          </Button>
+          <Button type="submit" disabled={change.isPending} size="lg">
             {change.isPending ? 'Salvando…' : 'Salvar'}
-          </button>
+          </Button>
         </div>
       </form>
     </Dialog>

@@ -1,6 +1,7 @@
 import { X } from 'lucide-react'
 import { type FormEvent, type ReactNode, useId, useState } from 'react'
 import { addDays, type ISODate } from '../../lib/dates'
+import { Button } from '../../ui/Button'
 import { Dialog } from '../../ui/Dialog'
 import { useToast } from '../../ui/useToast'
 import type { AdjustMode, ContestDetail, ScheduleResult } from './api'
@@ -174,13 +175,9 @@ export function AdjustScheduleDialog({
                   className={input}
                 />
               </Field>
-              <button
-                type="button"
-                onClick={addDay}
-                className="min-h-11 rounded-xl border border-line px-4 text-sm font-medium text-plum hover:bg-lavender-mist"
-              >
+              <Button onClick={addDay} variant="secondary" className="text-plum">
                 Adicionar dia
-              </button>
+              </Button>
             </div>
             {draft.dates.length > 0 && (
               <ul aria-label="Dias para pular" className="flex flex-wrap gap-2">
@@ -214,26 +211,21 @@ export function AdjustScheduleDialog({
         <div aria-live="polite">{result && <Preview result={result} />}</div>
 
         <div className="flex flex-wrap justify-end gap-2">
-          <button type="button" onClick={onClose} className="min-h-11 rounded-xl px-4 text-sm">
+          <Button onClick={onClose} variant="quiet">
             Cancelar
-          </button>
+          </Button>
           {result ? (
-            <button
-              type="button"
+            <Button
               onClick={() => void onApply()}
               disabled={apply.isPending || result.changes.length === 0}
-              className="min-h-11 rounded-xl bg-plum px-5 text-sm font-medium text-on-accent hover:bg-deep-aubergine disabled:opacity-60"
+              size="lg"
             >
               {apply.isPending ? 'Aplicando…' : 'Aplicar'}
-            </button>
+            </Button>
           ) : (
-            <button
-              type="submit"
-              disabled={preview.isPending}
-              className="min-h-11 rounded-xl bg-plum px-5 text-sm font-medium text-on-accent hover:bg-deep-aubergine disabled:opacity-60"
-            >
+            <Button type="submit" disabled={preview.isPending} size="lg">
               {preview.isPending ? 'Calculando…' : 'Ver prévia'}
-            </button>
+            </Button>
           )}
         </div>
       </form>

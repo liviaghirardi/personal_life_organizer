@@ -3,6 +3,9 @@ import { useState } from 'react'
 import { Link } from 'react-router'
 import { todayISO } from '../../lib/dates'
 import type { BookStatus } from '../../lib/db'
+import { Button } from '../../ui/Button'
+import { Card } from '../../ui/Card'
+import { card } from '../../ui/styles'
 import { BookCover, Rating } from './bits'
 import { BookActions } from './BookActions'
 import { BookForm } from './BookForm'
@@ -10,8 +13,6 @@ import { GoalCard } from './GoalCard'
 import { useBooks } from './hooks'
 import { type BookWithLogs, finishedIn, shelf } from './library'
 import { ReadingBar } from './ReadingBar'
-
-const card = 'rounded-card border border-line bg-surface p-5'
 
 /** Biblioteca: leitura atual, meta do ano e as estantes. */
 export function LibraryPage() {
@@ -33,27 +34,19 @@ export function LibraryPage() {
             Suas leituras
           </h1>
         </div>
-        <button
-          type="button"
-          onClick={() => setAdding('quero_ler')}
-          className="flex min-h-11 items-center gap-2 rounded-xl bg-plum px-4 text-sm font-medium text-on-accent hover:bg-deep-aubergine"
-        >
+        <Button onClick={() => setAdding('quero_ler')}>
           <Plus size={16} strokeWidth={2} aria-hidden="true" />
           Adicionar livro
-        </button>
+        </Button>
       </header>
 
       {books.isError ? (
-        <div className={card}>
+        <Card>
           <p>Não deu para carregar seus livros agora.</p>
-          <button
-            type="button"
-            onClick={() => void books.refetch()}
-            className="mt-3 min-h-11 rounded-xl border border-line px-4 text-sm hover:border-soft-lilac"
-          >
+          <Button onClick={() => void books.refetch()} variant="secondary" className="mt-3">
             Tentar de novo
-          </button>
-        </div>
+          </Button>
+        </Card>
       ) : books.isPending ? (
         <p className="text-muted">Carregando…</p>
       ) : (
@@ -64,7 +57,7 @@ export function LibraryPage() {
                 Lendo agora
               </h2>
               {reading.length === 0 ? (
-                <p className={`${card} text-sm text-muted`}>
+                <p className={`${card} p-5 text-sm text-muted`}>
                   Nenhuma leitura em andamento. Quando quiser, escolha um livro e comece.
                 </p>
               ) : (
@@ -96,7 +89,7 @@ export function LibraryPage() {
 function ReadingCard({ book: b }: { book: BookWithLogs }) {
   const details = [b.author, b.total_pages && `${b.total_pages} páginas`].filter(Boolean)
   return (
-    <article aria-labelledby={`livro-${b.id}`} className={`${card} flex gap-4 sm:gap-6`}>
+    <Card aria-labelledby={`livro-${b.id}`} as="article" className="flex gap-4 sm:gap-6">
       <BookCover book={b} className="h-36 w-24 sm:h-44 sm:w-30" />
       <div className="flex min-w-0 flex-1 flex-col gap-3">
         <div>
@@ -115,7 +108,7 @@ function ReadingCard({ book: b }: { book: BookWithLogs }) {
         <ReadingBar book={b} />
         <BookActions book={b} />
       </div>
-    </article>
+    </Card>
   )
 }
 
@@ -131,7 +124,7 @@ function Shelf({
   empty: string
 }) {
   return (
-    <section aria-labelledby={`estante-${id}`} className={card}>
+    <Card aria-labelledby={`estante-${id}`} as="section">
       <h2 id={`estante-${id}`} className="font-display text-base font-semibold">
         {title} <span className="text-sm font-normal text-muted">({books.length})</span>
       </h2>
@@ -153,6 +146,6 @@ function Shelf({
           ))}
         </ul>
       )}
-    </section>
+    </Card>
   )
 }

@@ -1,8 +1,9 @@
 import { type FormEvent, useId, useState } from 'react'
 import type { ISODate } from '../../lib/dates'
+import { Button } from '../../ui/Button'
 import { Dialog } from '../../ui/Dialog'
+import { Field, Input } from '../../ui/Field'
 import { useToast } from '../../ui/useToast'
-import { Field, field } from '../studies/Field'
 import { type DueBill, shortDate } from './finance'
 import { useDeleteBillPlan, useSaveBillPlan } from './hooks'
 
@@ -61,7 +62,7 @@ export function PlanForm({
           não mudam.
         </p>
         <Field id={`${id}-date`} label="Data prevista" error={error}>
-          <input
+          <Input
             id={`${id}-date`}
             data-autofocus
             type="date"
@@ -70,7 +71,6 @@ export function PlanForm({
             onChange={(e) => setDate(e.target.value)}
             aria-invalid={error ? true : undefined}
             aria-describedby={error ? `${id}-date-error` : `${id}-date-hint`}
-            className={field}
           />
           {!error && date > due.dueOn && (
             <p id={`${id}-date-hint`} className="text-sm text-muted">
@@ -94,16 +94,12 @@ export function PlanForm({
               Tirar a data
             </button>
           )}
-          <button type="button" onClick={onClose} className="min-h-11 rounded-xl px-4 text-sm">
+          <Button onClick={onClose} variant="quiet">
             Cancelar
-          </button>
-          <button
-            type="submit"
-            disabled={busy}
-            className="min-h-11 rounded-xl bg-plum px-5 text-sm font-medium text-on-accent hover:bg-deep-aubergine disabled:opacity-60"
-          >
+          </Button>
+          <Button type="submit" disabled={busy} size="lg">
             {save.isPending ? 'Salvando…' : 'Salvar'}
-          </button>
+          </Button>
         </div>
       </form>
     </Dialog>

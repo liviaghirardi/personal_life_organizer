@@ -3,9 +3,9 @@ import { type FormEvent, useId, useState } from 'react'
 import { todayISO } from '../../lib/dates'
 import type { Book, BookStatus } from '../../lib/db'
 import { Dialog } from '../../ui/Dialog'
+import { Field, Input, Select } from '../../ui/Field'
 import { useToast } from '../../ui/useToast'
 import { COURSE_COLORS } from '../studies/courses'
-import { Field, field } from '../studies/Field'
 import { FormActions, RatingField, ServerError } from './bits'
 import { useCreateBook, useUpdateBook } from './hooks'
 import { parseCount, STATUS_LABELS } from './library'
@@ -91,69 +91,63 @@ export function BookForm({
     <Dialog title={book ? 'Editar livro' : 'Adicionar livro'} onClose={onClose}>
       <form onSubmit={onSubmit} noValidate className="flex flex-col gap-4">
         <Field id={`${id}-title`} label="Título" error={errors.title}>
-          <input
+          <Input
             {...a11y('title')}
             data-autofocus
             value={title}
             onChange={(e) => setTitle(e.target.value)}
             maxLength={300}
-            className={field}
           />
         </Field>
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
           <Field id={`${id}-author`} label="Autoria" optional>
-            <input
+            <Input
               id={`${id}-author`}
               value={author}
               onChange={(e) => setAuthor(e.target.value)}
               maxLength={200}
-              className={field}
             />
           </Field>
           <Field id={`${id}-pages`} label="Páginas" optional error={errors.pages}>
-            <input
+            <Input
               {...a11y('pages')}
               inputMode="numeric"
               value={pages}
               onChange={(e) => setPages(e.target.value)}
               maxLength={6}
-              className={field}
             />
           </Field>
         </div>
         <Field id={`${id}-status`} label="Estante">
-          <select
+          <Select
             id={`${id}-status`}
             value={status}
             onChange={(e) => changeStatus(e.target.value as BookStatus)}
-            className={field}
           >
             {(Object.keys(STATUS_LABELS) as BookStatus[]).map((s) => (
               <option key={s} value={s}>
                 {STATUS_LABELS[s]}
               </option>
             ))}
-          </select>
+          </Select>
         </Field>
         {status !== 'quero_ler' && (
           <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
             <Field id={`${id}-started`} label="Comecei em" optional>
-              <input
+              <Input
                 id={`${id}-started`}
                 type="date"
                 value={started}
                 onChange={(e) => setStarted(e.target.value)}
-                className={field}
               />
             </Field>
             {status === 'lido' && (
               <Field id={`${id}-finished`} label="Terminei em" optional error={errors.finished}>
-                <input
+                <Input
                   {...a11y('finished')}
                   type="date"
                   value={finished}
                   onChange={(e) => setFinished(e.target.value)}
-                  className={field}
                 />
               </Field>
             )}

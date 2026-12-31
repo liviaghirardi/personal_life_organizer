@@ -2,6 +2,9 @@ import { Check, Pencil, Plus, ShoppingBasket } from 'lucide-react'
 import { useState } from 'react'
 import type { ISODate } from '../../lib/dates'
 import type { SkincareProduct, SkincareStep } from '../../lib/db'
+import { type BadgeTone, Badge } from '../../ui/Badge'
+import { Button } from '../../ui/Button'
+import { Card } from '../../ui/Card'
 import { useToast } from '../../ui/useToast'
 import { useAddToShopping, usePendingShopping, useRemoveFromShopping } from '../shopping/hooks'
 import { fullDate } from './doctors'
@@ -24,12 +27,10 @@ import {
 } from './skincare'
 import { StepForm } from './StepForm'
 
-const card = 'rounded-card border border-line bg-surface'
-
-const ALERT_PILL: Record<ProductAlert, { label: string; style: string }> = {
-  vencido: { label: 'Vencido', style: 'bg-rose-dust text-deep-aubergine' },
-  vencendo: { label: 'Vencendo', style: 'bg-butter text-deep-aubergine' },
-  acabando: { label: 'Acabando', style: 'bg-lilac-wash text-plum' },
+const ALERT_PILL: Record<ProductAlert, { label: string; tone: BadgeTone }> = {
+  vencido: { label: 'Vencido', tone: 'rose' },
+  vencendo: { label: 'Vencendo', tone: 'butter' },
+  acabando: { label: 'Acabando', tone: 'lilac' },
 }
 
 type Dialog =
@@ -52,7 +53,7 @@ export function SkincareSection({ today }: { today: ISODate }) {
   const attention = inUse.filter((p) => p.alerts.length > 0).length
 
   return (
-    <section aria-labelledby="skincare-titulo" className={`${card} p-5`}>
+    <Card aria-labelledby="skincare-titulo" as="section">
       <div className="flex items-baseline justify-between gap-3">
         <h2 id="skincare-titulo" className="font-display text-base font-semibold">
           Skincare
@@ -67,15 +68,15 @@ export function SkincareSection({ today }: { today: ISODate }) {
       {failed ? (
         <div className="mt-3 text-sm">
           <p>Não deu para carregar seu skincare agora.</p>
-          <button
-            type="button"
+          <Button
             onClick={() => {
               for (const q of queries) if (q.isError) void q.refetch()
             }}
-            className="mt-3 min-h-11 rounded-xl border border-line px-4 hover:border-soft-lilac"
+            variant="secondary"
+            className="mt-3"
           >
             Tentar de novo
-          </button>
+          </Button>
         </div>
       ) : loading ? (
         <p className="mt-3 text-muted">Carregando…</p>
@@ -114,7 +115,7 @@ export function SkincareSection({ today }: { today: ISODate }) {
       {dialog?.kind === 'product' && (
         <ProductForm product={dialog.product} today={today} onClose={close} />
       )}
-    </section>
+    </Card>
   )
 }
 
@@ -277,18 +278,15 @@ function ProductsList({
                 aria-label={s.product.name}
                 className="flex flex-wrap items-center gap-3 border-b border-line-soft py-3 last:border-b-0"
               >
-                <div className="min-w-0 flex-1">
+                <div className="min-w-48 flex-1">
                   <p>{s.product.name}</p>
                   {meta.length > 0 && <p className="text-sm text-muted">{meta.join(' · ')}</p>}
                 </div>
                 <div className="flex flex-wrap gap-1">
                   {s.alerts.map((a) => (
-                    <span
-                      key={a}
-                      className={`inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-medium whitespace-nowrap ${ALERT_PILL[a].style}`}
-                    >
+                    <Badge key={a} tone={ALERT_PILL[a].tone}>
                       {ALERT_PILL[a].label}
-                    </span>
+                    </Badge>
                   ))}
                 </div>
                 <div className="flex gap-1">
@@ -304,16 +302,16 @@ function ProductsList({
                       Na lista
                     </button>
                   ) : (
-                    <button
-                      type="button"
+                    <Button
                       onClick={() => void toShopping(s)}
                       disabled={add.isPending}
                       aria-label={`Comprar ${s.product.name}: pôr na lista`}
-                      className="flex min-h-11 items-center gap-1.5 rounded-xl border border-line px-3 text-sm hover:border-soft-lilac disabled:opacity-60"
+                      variant="secondary"
+                      size="sm"
                     >
                       <ShoppingBasket size={16} strokeWidth={1.6} aria-hidden="true" />
                       Comprar
-                    </button>
+                    </Button>
                   )}
                   <button
                     type="button"

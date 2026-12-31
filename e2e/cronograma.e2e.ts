@@ -9,6 +9,8 @@ test('baixa o cronograma do concurso em planilha', async ({ page, signIn, db }, 
   const section = page.getByRole('region', { name: 'Cronograma' })
   const waiting = page.waitForEvent('download')
   await section.getByRole('button', { name: 'Exportar cronograma' }).click()
+  // Antes de ler o arquivo: o aviso some em 3 segundos.
+  await expect(page.getByText(/Cronograma exportado/)).toBeVisible()
   const download = await waiting
   expect(download.suggestedFilename()).toMatch(
     /^cronograma-tribunal-regional-do-trabalho-da-2a?-regiao-\d{4}-\d\d-\d\d\.csv$/,
@@ -17,7 +19,6 @@ test('baixa o cronograma do concurso em planilha', async ({ page, signIn, db }, 
   expect(lines[0]).toContain('Data;Dia da semana;Matéria;Tópico;Tipo')
   expect(lines[1]).toMatch(/^\d\d\/\d\d\/\d{4};[^;]+;Português;Crase;Estudo;\d+;Feito$/)
   expect(lines.at(-1)).toMatch(/^;;Português;Concordância verbal e nominal;.*;Sem dia marcado$/)
-  await expect(page.getByText(/Cronograma exportado/)).toBeVisible()
   await info.attach('cronograma', { body: await section.screenshot(), contentType: 'image/png' })
 })
 

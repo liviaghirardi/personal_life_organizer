@@ -1,9 +1,10 @@
 import { type FormEvent, useId, useState } from 'react'
 import type { ProjectStatus } from '../../lib/db'
-import { Dialog } from '../../ui/Dialog'
-import { useToast } from '../../ui/useToast'
 import { todayISO } from '../../lib/dates'
-import { Field, field } from '../studies/Field'
+import { Button } from '../../ui/Button'
+import { Dialog } from '../../ui/Dialog'
+import { Field, Input, Select } from '../../ui/Field'
+import { useToast } from '../../ui/useToast'
 import { useCreateProject, useUpdateProject } from './hooks'
 import { columnOf, parseTags, type ProjectWithTasks, STATUSES, tagsError } from './projects'
 
@@ -76,7 +77,7 @@ export function ProjectForm({
     <Dialog title={project ? 'Editar projeto' : 'Novo projeto'} onClose={onClose}>
       <form onSubmit={onSubmit} noValidate className="flex flex-col gap-4">
         <Field id={`${id}-name`} label="Nome" error={errors.name}>
-          <input
+          <Input
             id={`${id}-name`}
             data-autofocus
             value={name}
@@ -85,7 +86,6 @@ export function ProjectForm({
             aria-invalid={errors.name ? true : undefined}
             aria-describedby={errors.name ? `${id}-name-error` : undefined}
             placeholder="Ex.: Caderno de receitas"
-            className={field}
           />
         </Field>
         <Field id={`${id}-description`} label="Descrição" optional>
@@ -99,40 +99,37 @@ export function ProjectForm({
           />
         </Field>
         <Field id={`${id}-tags`} label="Marcadores" optional error={errors.tags}>
-          <input
+          <Input
             id={`${id}-tags`}
             value={tags}
             onChange={(e) => setTags(e.target.value)}
             aria-invalid={errors.tags ? true : undefined}
             aria-describedby={errors.tags ? `${id}-tags-error` : undefined}
             placeholder="Separados por vírgula: design, carreira"
-            className={field}
           />
         </Field>
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
           {!project && (
             <Field id={`${id}-status`} label="Situação">
-              <select
+              <Select
                 id={`${id}-status`}
                 value={status}
                 onChange={(e) => setStatus(e.target.value as ProjectStatus)}
-                className={field}
               >
                 {STATUSES.map((s) => (
                   <option key={s.id} value={s.id}>
                     {s.label}
                   </option>
                 ))}
-              </select>
+              </Select>
             </Field>
           )}
           <Field id={`${id}-date`} label="Previsão" optional>
-            <input
+            <Input
               id={`${id}-date`}
               type="date"
               value={targetDate}
               onChange={(e) => setTargetDate(e.target.value)}
-              className={field}
             />
           </Field>
         </div>
@@ -144,16 +141,12 @@ export function ProjectForm({
         )}
 
         <div className="flex justify-end gap-2">
-          <button type="button" onClick={onClose} className="min-h-11 rounded-xl px-4 text-sm">
+          <Button onClick={onClose} variant="quiet">
             Cancelar
-          </button>
-          <button
-            type="submit"
-            disabled={saving}
-            className="min-h-11 rounded-xl bg-plum px-5 text-sm font-medium text-on-accent hover:bg-deep-aubergine disabled:opacity-60"
-          >
+          </Button>
+          <Button type="submit" disabled={saving} size="lg">
             {saving ? 'Salvando…' : 'Salvar'}
-          </button>
+          </Button>
         </div>
       </form>
     </Dialog>

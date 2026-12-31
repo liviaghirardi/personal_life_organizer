@@ -1,4 +1,4 @@
-import { ProgressBar } from '../studies/ProgressBar'
+import { ProgressBar } from '../../ui/ProgressBar'
 import { type BookWithLogs, progressText, readingProgress } from './library'
 
 /** Quanto já leu: em barra quando dá para saber a porcentagem. */

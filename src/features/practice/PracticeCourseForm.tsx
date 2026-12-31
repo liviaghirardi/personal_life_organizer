@@ -1,10 +1,11 @@
 import { Check, Trash2 } from 'lucide-react'
 import { type FormEvent, useId, useState } from 'react'
 import type { PracticeCourse, PracticeGoalUnit, PracticeKind } from '../../lib/db'
+import { Button } from '../../ui/Button'
 import { Dialog } from '../../ui/Dialog'
+import { Field, Input, Select } from '../../ui/Field'
 import { useToast } from '../../ui/useToast'
 import { COURSE_COLORS } from '../studies/courses'
-import { Field, field } from '../studies/Field'
 import { useCreatePracticeCourse, useDeletePracticeCourse, useUpdatePracticeCourse } from './hooks'
 import {
   goalText,
@@ -116,40 +117,37 @@ export function PracticeCourseForm({
     <Dialog title={course ? 'Editar curso' : 'Novo curso'} onClose={onClose}>
       <form onSubmit={onSubmit} noValidate className="flex flex-col gap-4">
         <Field id={`${id}-name`} label="Nome" error={errors.name}>
-          <input
+          <Input
             {...a11y('name')}
             data-autofocus
             value={draft.name}
             onChange={(e) => set('name')(e.target.value)}
             maxLength={200}
             placeholder="Ex.: Inglês, Curso de UX"
-            className={field}
           />
         </Field>
 
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
           <Field id={`${id}-kind`} label="Tipo">
-            <select
+            <Select
               id={`${id}-kind`}
               value={draft.kind}
               onChange={(e) => set('kind')(e.target.value as PracticeKind)}
-              className={field}
             >
               {Object.entries(KIND_LABELS).map(([value, label]) => (
                 <option key={value} value={value}>
                   {label}
                 </option>
               ))}
-            </select>
+            </Select>
           </Field>
           <Field id={`${id}-platform`} label="Onde estuda" optional>
-            <input
+            <Input
               id={`${id}-platform`}
               value={draft.platform}
               onChange={(e) => set('platform')(e.target.value)}
               maxLength={200}
               placeholder="Ex.: Duolingo, Alura"
-              className={field}
             />
           </Field>
         </div>
@@ -180,14 +178,13 @@ export function PracticeCourseForm({
           label={minutes ? 'Tempo por semana' : 'Lições por semana'}
           error={errors.weekly_goal}
         >
-          <input
+          <Input
             {...a11y('weekly_goal')}
             inputMode={minutes ? 'text' : 'numeric'}
             value={draft.weekly_goal}
             onChange={(e) => set('weekly_goal')(e.target.value)}
             maxLength={10}
             placeholder={minutes ? 'Ex.: 2h30 ou 150' : 'Ex.: 5'}
-            className={field}
           />
         </Field>
 
@@ -237,48 +234,31 @@ export function PracticeCourseForm({
           >
             <p className="text-sm">Excluir o curso com todos os registros de prática?</p>
             <div className="flex justify-end gap-2">
-              <button
-                type="button"
-                onClick={() => setConfirmingDelete(false)}
-                className="min-h-11 rounded-xl px-4 text-sm"
-              >
+              <Button onClick={() => setConfirmingDelete(false)} variant="quiet">
                 Manter
-              </button>
-              <button
-                type="button"
-                onClick={onDelete}
-                disabled={remove.isPending}
-                className="min-h-11 rounded-xl bg-plum px-4 text-sm font-medium text-on-accent hover:bg-deep-aubergine disabled:opacity-60"
-              >
+              </Button>
+              <Button onClick={onDelete} disabled={remove.isPending}>
                 {remove.isPending ? 'Excluindo…' : 'Excluir'}
-              </button>
+              </Button>
             </div>
           </div>
         ) : (
           <div className="flex flex-wrap items-center justify-between gap-2">
             {course ? (
-              <button
-                type="button"
-                onClick={() => setConfirmingDelete(true)}
-                className="flex min-h-11 items-center gap-2 rounded-xl px-3 text-sm text-plum hover:bg-rose-dust/15"
-              >
+              <Button onClick={() => setConfirmingDelete(true)} variant="danger" size="sm">
                 <Trash2 size={16} strokeWidth={1.6} aria-hidden="true" />
                 Excluir
-              </button>
+              </Button>
             ) : (
               <span />
             )}
             <div className="flex gap-2">
-              <button type="button" onClick={onClose} className="min-h-11 rounded-xl px-4 text-sm">
+              <Button onClick={onClose} variant="quiet">
                 Cancelar
-              </button>
-              <button
-                type="submit"
-                disabled={saving}
-                className="min-h-11 rounded-xl bg-plum px-5 text-sm font-medium text-on-accent hover:bg-deep-aubergine disabled:opacity-60"
-              >
+              </Button>
+              <Button type="submit" disabled={saving} size="lg">
                 {saving ? 'Salvando…' : 'Salvar'}
-              </button>
+              </Button>
             </div>
           </div>
         )}

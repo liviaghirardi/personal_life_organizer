@@ -1,5 +1,6 @@
 import { ArrowDownUp, Pencil, Plus } from 'lucide-react'
 import type { SavingsPot } from '../../lib/db'
+import { Button } from '../../ui/Button'
 import { formatBRL, NO_POT_NAME, type PotBalance, sumMoney } from './finance'
 
 /** Cofrinhos: quanto há separado em cada um, sem valor-alvo nem data. */
@@ -41,13 +42,9 @@ export function PotsSection({
             Separe dinheiro sem precisar de meta nem de prazo. O que você guarda aqui conta como
             reserva, não como gasto.
           </p>
-          <button
-            type="button"
-            onClick={onNew}
-            className="mt-3 min-h-11 rounded-xl border border-line px-4 text-plum hover:border-soft-lilac"
-          >
+          <Button onClick={onNew} variant="secondary" className="mt-3 text-plum">
             Criar cofrinho
-          </button>
+          </Button>
         </div>
       ) : (
         <>
@@ -69,15 +66,15 @@ export function PotsSection({
                   <p className="min-w-40 flex-1 break-words">{name}</p>
                   <p className="font-medium">{formatBRL(saved)}</p>
                   <div className="flex gap-1">
-                    <button
-                      type="button"
+                    <Button
                       onClick={() => onMove(pot)}
                       aria-label={`Movimentar ${name}`}
-                      className="flex min-h-11 items-center gap-1.5 rounded-xl border border-line px-3 text-sm hover:border-soft-lilac"
+                      variant="secondary"
+                      size="sm"
                     >
                       <ArrowDownUp size={16} strokeWidth={1.6} aria-hidden="true" />
                       Movimentar
-                    </button>
+                    </Button>
                     {pot && (
                       <button
                         type="button"

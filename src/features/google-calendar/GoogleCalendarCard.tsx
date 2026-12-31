@@ -1,4 +1,5 @@
 import { useId, useState } from 'react'
+import { Button } from '../../ui/Button'
 import { Dialog } from '../../ui/Dialog'
 import { useToast } from '../../ui/useToast'
 import type { GoogleStatus } from './api'
@@ -84,13 +85,12 @@ export function GoogleCalendarCard() {
           {data && (
             <div className="mt-3 flex flex-wrap gap-2">
               {(!data.connected || data.needs_reconnect || !data.can_read) && (
-                <button
-                  type="button"
+                <Button
                   onClick={() =>
                     start.mutate(undefined, { onError: (e) => toast.show(errorText(e)) })
                   }
                   disabled={opening}
-                  className="min-h-11 rounded-xl bg-plum px-5 text-sm font-medium text-on-accent hover:bg-deep-aubergine disabled:opacity-60"
+                  size="lg"
                 >
                   {opening
                     ? 'Abrindo o Google…'
@@ -99,16 +99,12 @@ export function GoogleCalendarCard() {
                       : data.connected
                         ? 'Permitir a leitura'
                         : 'Conectar o Google Agenda'}
-                </button>
+                </Button>
               )}
               {data.connected && (
-                <button
-                  type="button"
-                  onClick={() => setConfirming(true)}
-                  className="min-h-11 rounded-xl border border-line px-4 text-sm hover:border-soft-lilac"
-                >
+                <Button onClick={() => setConfirming(true)} variant="secondary">
                   Desligar
-                </button>
+                </Button>
               )}
             </div>
           )}
@@ -121,22 +117,12 @@ export function GoogleCalendarCard() {
             que é seu continua igual; as agendas do Google deixam de aparecer.
           </p>
           <div className="mt-5 flex justify-end gap-2">
-            <button
-              type="button"
-              data-autofocus
-              onClick={() => setConfirming(false)}
-              className="min-h-11 rounded-xl px-4 text-sm"
-            >
+            <Button data-autofocus onClick={() => setConfirming(false)} variant="quiet">
               Manter
-            </button>
-            <button
-              type="button"
-              onClick={onDisconnect}
-              disabled={disconnect.isPending}
-              className="min-h-11 rounded-xl bg-plum px-5 text-sm font-medium text-on-accent hover:bg-deep-aubergine disabled:opacity-60"
-            >
+            </Button>
+            <Button onClick={onDisconnect} disabled={disconnect.isPending} size="lg">
               {disconnect.isPending ? 'Desligando…' : 'Desligar'}
-            </button>
+            </Button>
           </div>
         </Dialog>
       )}

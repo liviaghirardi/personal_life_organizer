@@ -2,9 +2,11 @@ import { Copy, Download } from 'lucide-react'
 import { useId, useState } from 'react'
 import { downloadFile } from '../../lib/download'
 import type { CareerCourse } from '../../lib/db'
+import { Button } from '../../ui/Button'
+import { Checkbox } from '../../ui/Checkbox'
 import { Dialog } from '../../ui/Dialog'
+import { field } from '../../ui/styles'
 import { useToast } from '../../ui/useToast'
-import { field } from '../studies/Field'
 import { exportCourses, type ExportFormat, isDone } from './courses'
 
 const FORMATS: { id: ExportFormat; label: string }[] = [
@@ -61,12 +63,7 @@ export function ExportCoursesDialog({
           ))}
         </fieldset>
         <label className="flex min-h-11 w-fit cursor-pointer items-center gap-2 text-sm">
-          <input
-            type="checkbox"
-            checked={ongoing}
-            onChange={(e) => setOngoing(e.target.checked)}
-            className="size-5 accent-plum"
-          />
+          <Checkbox checked={ongoing} onChange={(e) => setOngoing(e.target.checked)} size="md" />
           Incluir cursos em andamento
         </label>
         <textarea
@@ -78,24 +75,14 @@ export function ExportCoursesDialog({
           className={`${field} py-2 text-sm`}
         />
         <div className="flex flex-wrap justify-end gap-2">
-          <button
-            type="button"
-            onClick={download}
-            disabled={!text}
-            className="flex min-h-11 items-center gap-2 rounded-xl border border-line px-4 text-sm hover:border-soft-lilac disabled:opacity-60"
-          >
+          <Button onClick={download} disabled={!text} variant="secondary">
             <Download size={16} strokeWidth={1.6} aria-hidden="true" />
             Baixar
-          </button>
-          <button
-            type="button"
-            onClick={() => void copy()}
-            disabled={!text}
-            className="flex min-h-11 items-center gap-2 rounded-xl bg-plum px-5 text-sm font-medium text-on-accent hover:bg-deep-aubergine disabled:opacity-60"
-          >
+          </Button>
+          <Button onClick={() => void copy()} disabled={!text} size="lg">
             <Copy size={16} strokeWidth={1.6} aria-hidden="true" />
             Copiar
-          </button>
+          </Button>
         </div>
       </div>
     </Dialog>

@@ -2,6 +2,9 @@ import { Check, Droplet, Minus, Pencil, Plus, ShoppingBasket } from 'lucide-reac
 import { useState } from 'react'
 import { todayISO } from '../../lib/dates'
 import type { Meal } from '../../lib/db'
+import { Button } from '../../ui/Button'
+import { Card } from '../../ui/Card'
+import { NeedsConnection } from '../../ui/NeedsConnection'
 import { useToast } from '../../ui/useToast'
 import {
   type DayMeal,
@@ -22,7 +25,6 @@ import {
   useToggleMeal,
   useWaterDays,
 } from './hooks'
-import { NeedsConnection } from '../../ui/NeedsConnection'
 import { PinGate } from '../pin/PinGate'
 import { DoctorsSection } from './DoctorsSection'
 import { IngredientsForm } from '../shopping/IngredientsForm'
@@ -30,8 +32,6 @@ import { MealForm } from './MealForm'
 import { SkincareSection } from './SkincareSection'
 import { WaterGoalForm } from './WaterGoalForm'
 import { WorkoutSection } from './WorkoutSection'
-
-const card = 'rounded-card border border-line bg-surface'
 
 type Dialog = { kind: 'meal'; meal?: Meal } | { kind: 'water' } | { kind: 'shopping'; meal: Meal }
 
@@ -67,18 +67,18 @@ export function HealthPage() {
       </header>
 
       {failed ? (
-        <div className={`${card} p-5`}>
+        <Card>
           <p>Não deu para carregar sua dieta agora.</p>
-          <button
-            type="button"
+          <Button
             onClick={() => {
               for (const q of queries) if (q.isError) void q.refetch()
             }}
-            className="mt-3 min-h-11 rounded-xl border border-line px-4 text-sm hover:border-soft-lilac"
+            variant="secondary"
+            className="mt-3"
           >
             Tentar de novo
-          </button>
-        </div>
+          </Button>
+        </Card>
       ) : loading ? (
         <p className="text-muted">Carregando…</p>
       ) : (
@@ -145,7 +145,7 @@ function MealsSection({
   }
 
   return (
-    <section aria-labelledby="refeicoes-titulo" className={`${card} p-5`}>
+    <Card aria-labelledby="refeicoes-titulo" as="section">
       <div className="flex items-center justify-between gap-3">
         <div>
           <h2 id="refeicoes-titulo" className="font-display text-base font-semibold">
@@ -175,13 +175,9 @@ function MealsSection({
             Monte seu plano com os horários das refeições, como café da manhã, almoço e lanche. Todo
             dia você marca o que já fez.
           </p>
-          <button
-            type="button"
-            onClick={onNew}
-            className="mt-3 min-h-11 rounded-xl border border-line px-4 text-plum hover:border-soft-lilac"
-          >
+          <Button onClick={onNew} variant="secondary" className="mt-3 text-plum">
             Montar o plano
-          </button>
+          </Button>
         </div>
       ) : (
         <ul className="mt-2">
@@ -238,7 +234,7 @@ function MealsSection({
           ))}
         </ul>
       )}
-    </section>
+    </Card>
   )
 }
 
@@ -268,7 +264,7 @@ function WaterSection({
   }
 
   return (
-    <section aria-labelledby="agua-titulo" className={`${card} flex flex-col gap-3 p-5`}>
+    <Card aria-labelledby="agua-titulo" as="section" className="flex flex-col gap-3">
       <div className="flex items-center justify-between gap-3">
         <h2 id="agua-titulo" className="font-display text-base font-semibold">
           Água
@@ -304,13 +300,9 @@ function WaterSection({
           : `Faltam ${formatWater(goalMl - ml)}, uns ${Math.ceil((goalMl - ml) / glassMl)} ${Math.ceil((goalMl - ml) / glassMl) === 1 ? 'copo' : 'copos'}.`}
       </p>
       <div className="flex gap-2">
-        <button
-          type="button"
-          onClick={() => change(glassMl)}
-          className="flex min-h-11 flex-1 items-center justify-center gap-2 rounded-xl bg-plum px-4 text-sm font-medium text-on-accent hover:bg-deep-aubergine"
-        >
+        <Button onClick={() => change(glassMl)} className="flex-1">
           <Droplet size={16} strokeWidth={1.8} aria-hidden="true" />+ 1 copo ({glassMl} ml)
-        </button>
+        </Button>
         <button
           type="button"
           onClick={() => change(-glassMl)}
@@ -321,14 +313,14 @@ function WaterSection({
           <Minus size={16} strokeWidth={1.8} aria-hidden="true" />
         </button>
       </div>
-    </section>
+    </Card>
   )
 }
 
 function WeekSection({ history }: { history: HistoryDay[] }) {
   const summary = weekSummary(history)
   return (
-    <section aria-labelledby="semana-titulo" className={`${card} p-5`}>
+    <Card aria-labelledby="semana-titulo" as="section">
       <h2 id="semana-titulo" className="font-display text-base font-semibold">
         Esta semana
       </h2>
@@ -371,6 +363,6 @@ function WeekSection({ history }: { history: HistoryDay[] }) {
           )
         })}
       </ol>
-    </section>
+    </Card>
   )
 }

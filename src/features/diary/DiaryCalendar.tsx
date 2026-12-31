@@ -1,6 +1,7 @@
 import { ChevronLeft, ChevronRight, Star } from 'lucide-react'
 import { useState } from 'react'
 import type { ISODate } from '../../lib/dates'
+import { Button } from '../../ui/Button'
 import { addMonths, monthLabel, monthOf } from '../finance/finance'
 import { calendarDayLabel, calendarWeeks, dayHeading } from './diary'
 import { EntryCard } from './EntryCard'
@@ -137,14 +138,14 @@ export function DiaryCalendar({
             />
           ))}
           {day <= today && (
-            <button
-              type="button"
+            <Button
               onClick={() => onWrite(day)}
               disabled={writing}
-              className="min-h-11 rounded-xl border border-line bg-surface px-4 text-sm font-medium text-plum hover:border-soft-lilac disabled:opacity-60"
+              variant="secondary"
+              className="text-plum"
             >
               Escrever neste dia
-            </button>
+            </Button>
           )}
         </section>
       )}

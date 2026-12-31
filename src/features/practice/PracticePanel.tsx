@@ -2,8 +2,11 @@ import { Languages, Pencil, Plus, Trash2 } from 'lucide-react'
 import { useState } from 'react'
 import { type ISODate, startOfWeek, todayISO } from '../../lib/dates'
 import type { PracticeCourse, PracticeLog } from '../../lib/db'
+import { Button } from '../../ui/Button'
+import { Card } from '../../ui/Card'
+import { EmptyState } from '../../ui/EmptyState'
+import { ProgressBar } from '../../ui/ProgressBar'
 import { useToast } from '../../ui/useToast'
-import { ProgressBar } from '../studies/ProgressBar'
 import { useDeletePracticeLog, usePracticeCourses, usePracticeLogs } from './hooks'
 import { PracticeCourseForm } from './PracticeCourseForm'
 import { PracticeLogForm } from './PracticeLogForm'
@@ -19,7 +22,6 @@ import {
   weekProgress,
 } from './practice'
 
-const card = 'rounded-card border border-line bg-surface'
 const WEEK_LETTERS = ['S', 'T', 'Q', 'Q', 'S', 'S', 'D']
 const WEEK_NAMES = ['segunda', 'terça', 'quarta', 'quinta', 'sexta', 'sábado', 'domingo']
 const RECENT_LIMIT = 8
@@ -38,20 +40,16 @@ export function PracticePanel() {
   const close = () => setDialog(null)
 
   const newButton = (
-    <button
-      type="button"
-      onClick={() => setDialog({ kind: 'new-course' })}
-      className="flex min-h-11 items-center gap-2 rounded-xl border border-line bg-surface px-4 text-sm font-medium hover:border-soft-lilac"
-    >
+    <Button onClick={() => setDialog({ kind: 'new-course' })} variant="secondary">
       <Plus size={16} strokeWidth={2} aria-hidden="true" />
       Novo curso
-    </button>
+    </Button>
   )
 
   let body
   if (courses.isError || logs.isError) {
     body = (
-      <div className={`${card} p-5`}>
+      <Card>
         <p>Não deu para carregar seus cursos agora.</p>
         <button
           type="button"
@@ -63,7 +61,7 @@ export function PracticePanel() {
         >
           Tentar de novo
         </button>
-      </div>
+      </Card>
     )
   } else if (!courses.data || !logs.data) {
     body = (
@@ -73,15 +71,14 @@ export function PracticePanel() {
     )
   } else if (courses.data.length === 0) {
     body = (
-      <div className={`${card} flex flex-col items-center p-8 text-center`}>
-        <Languages size={32} strokeWidth={1.4} aria-hidden="true" className="text-orchid" />
-        <p className="mt-3 font-medium">Nenhum curso ou idioma por aqui ainda.</p>
-        <p className="mt-1 mb-4 max-w-sm text-sm text-muted">
-          Cadastre o curso, escolha uma meta por semana (em tempo ou lições) e registre cada prática
-          em segundos.
-        </p>
-        {newButton}
-      </div>
+      <EmptyState
+        icon={Languages}
+        title="Nenhum curso ou idioma por aqui ainda."
+        action={newButton}
+      >
+        Cadastre o curso, escolha uma meta por semana (em tempo ou lições) e registre cada prática
+        em segundos.
+      </EmptyState>
     )
   } else {
     const list = courses.data
@@ -90,14 +87,10 @@ export function PracticePanel() {
       <div className="flex flex-col gap-4">
         <div className="flex flex-wrap justify-end gap-2">
           {newButton}
-          <button
-            type="button"
-            onClick={() => setDialog({ kind: 'log' })}
-            className="flex min-h-11 items-center gap-2 rounded-xl bg-plum px-4 text-sm font-semibold text-on-accent hover:bg-deep-aubergine"
-          >
+          <Button onClick={() => setDialog({ kind: 'log' })}>
             <Plus size={16} strokeWidth={2} aria-hidden="true" />
             Registrar prática
-          </button>
+          </Button>
         </div>
         <div className="grid grid-cols-1 gap-4 lg:grid-cols-[1fr_20rem]">
           <ul className="grid content-start gap-4 md:grid-cols-2" aria-label="Cursos e idiomas">
@@ -161,8 +154,9 @@ function CourseCard({
   const done = p.done >= p.total
 
   return (
-    <article
-      className={`${card} flex h-full flex-col gap-4 p-5`}
+    <Card
+      as="article"
+      className="flex h-full flex-col gap-4"
       aria-labelledby={`pratica-${course.id}`}
     >
       <div className="flex items-start gap-3">
@@ -223,7 +217,7 @@ function CourseCard({
         <Plus size={16} strokeWidth={2} aria-hidden="true" />
         Registrar prática
       </button>
-    </article>
+    </Card>
   )
 }
 
@@ -251,7 +245,7 @@ function RecentLogs({
   }
 
   return (
-    <section className={`${card} self-start p-5`} aria-labelledby="ultimas-praticas">
+    <Card as="section" className="self-start" aria-labelledby="ultimas-praticas">
       <h2 id="ultimas-praticas" className="font-display text-[16px] font-semibold">
         Últimas práticas
       </h2>
@@ -290,6 +284,6 @@ function RecentLogs({
           })}
         </ul>
       )}
-    </section>
+    </Card>
   )
 }

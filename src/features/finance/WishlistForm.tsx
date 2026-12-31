@@ -1,9 +1,10 @@
 import { Trash2 } from 'lucide-react'
 import { type FormEvent, useId, useState } from 'react'
 import type { FinancialGoal, WishlistItem, WishlistPriority } from '../../lib/db'
+import { Button } from '../../ui/Button'
 import { Dialog } from '../../ui/Dialog'
+import { Field, Input, Select } from '../../ui/Field'
 import { useToast } from '../../ui/useToast'
-import { Field, field } from '../studies/Field'
 import { fromCents, moneyInput, parseMoney } from './finance'
 import { useCreateWishlistItem, useDeleteWishlistItem, useUpdateWishlistItem } from './hooks'
 import { normalizeUrl, PRIORITY_LABELS } from './wishlist'
@@ -127,45 +128,42 @@ export function WishlistForm({
     <Dialog title={item ? 'Editar item' : 'Novo item na wishlist'} onClose={onClose}>
       <form onSubmit={onSubmit} noValidate className="flex flex-col gap-4">
         <Field id={`${id}-name`} label="O que é" error={errors.name}>
-          <input
+          <Input
             {...a11y('name')}
             data-autofocus
             value={draft.name}
             onChange={(e) => set('name')(e.target.value)}
             maxLength={200}
             placeholder="Ex.: Tênis de corrida, fone sem fio"
-            className={field}
           />
         </Field>
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
           <Field id={`${id}-price`} label="Preço (R$)" error={errors.price}>
-            <input
+            <Input
               {...a11y('price')}
               inputMode="decimal"
               value={draft.price}
               onChange={(e) => set('price')(e.target.value)}
               maxLength={16}
               placeholder="0,00"
-              className={field}
             />
           </Field>
           <Field id={`${id}-priority`} label="Prioridade">
-            <select
+            <Select
               id={`${id}-priority`}
               value={draft.priority}
               onChange={(e) => set('priority')(e.target.value as WishlistPriority)}
-              className={field}
             >
               {(Object.keys(PRIORITY_LABELS) as WishlistPriority[]).map((p) => (
                 <option key={p} value={p}>
                   {PRIORITY_LABELS[p]}
                 </option>
               ))}
-            </select>
+            </Select>
           </Field>
         </div>
         <Field id={`${id}-url`} label="Link da loja" optional error={errors.url}>
-          <input
+          <Input
             {...a11y('url')}
             type="url"
             inputMode="url"
@@ -173,16 +171,14 @@ export function WishlistForm({
             onChange={(e) => set('url')(e.target.value)}
             maxLength={2000}
             placeholder="https://"
-            className={field}
           />
         </Field>
         <Field id={`${id}-goal`} label="Guardando numa meta">
-          <select
+          <Select
             id={`${id}-goal`}
             value={draft.goalId}
             onChange={(e) => set('goalId')(e.target.value)}
             aria-describedby={`${id}-goal-hint`}
-            className={field}
           >
             <option value="">Não, anoto à mão</option>
             {goals.map((g) => (
@@ -190,21 +186,20 @@ export function WishlistForm({
                 {g.name}
               </option>
             ))}
-          </select>
+          </Select>
           <p id={`${id}-goal-hint`} className="text-sm text-muted">
             Com uma meta, o valor guardado vem dos aportes dela.
           </p>
         </Field>
         {!draft.goalId && (
           <Field id={`${id}-saved`} label="Quanto já guardou (R$)" optional error={errors.saved}>
-            <input
+            <Input
               {...a11y('saved')}
               inputMode="decimal"
               value={draft.saved}
               onChange={(e) => set('saved')(e.target.value)}
               maxLength={16}
               placeholder="0,00"
-              className={field}
             />
           </Field>
         )}
@@ -223,48 +218,31 @@ export function WishlistForm({
           >
             <p className="text-sm">Excluir {item?.name} da wishlist?</p>
             <div className="flex justify-end gap-2">
-              <button
-                type="button"
-                onClick={() => setConfirmingDelete(false)}
-                className="min-h-11 rounded-xl px-4 text-sm"
-              >
+              <Button onClick={() => setConfirmingDelete(false)} variant="quiet">
                 Manter
-              </button>
-              <button
-                type="button"
-                onClick={onDelete}
-                disabled={remove.isPending}
-                className="min-h-11 rounded-xl bg-plum px-4 text-sm font-medium text-on-accent hover:bg-deep-aubergine disabled:opacity-60"
-              >
+              </Button>
+              <Button onClick={onDelete} disabled={remove.isPending}>
                 {remove.isPending ? 'Excluindo…' : 'Excluir'}
-              </button>
+              </Button>
             </div>
           </div>
         ) : (
           <div className="flex flex-wrap items-center justify-between gap-2">
             {item ? (
-              <button
-                type="button"
-                onClick={() => setConfirmingDelete(true)}
-                className="flex min-h-11 items-center gap-2 rounded-xl px-3 text-sm text-plum hover:bg-rose-dust/15"
-              >
+              <Button onClick={() => setConfirmingDelete(true)} variant="danger" size="sm">
                 <Trash2 size={16} strokeWidth={1.6} aria-hidden="true" />
                 Excluir
-              </button>
+              </Button>
             ) : (
               <span />
             )}
             <div className="flex gap-2">
-              <button type="button" onClick={onClose} className="min-h-11 rounded-xl px-4 text-sm">
+              <Button onClick={onClose} variant="quiet">
                 Cancelar
-              </button>
-              <button
-                type="submit"
-                disabled={saving}
-                className="min-h-11 rounded-xl bg-plum px-5 text-sm font-medium text-on-accent hover:bg-deep-aubergine disabled:opacity-60"
-              >
+              </Button>
+              <Button type="submit" disabled={saving} size="lg">
                 {saving ? 'Salvando…' : 'Salvar'}
-              </button>
+              </Button>
             </div>
           </div>
         )}

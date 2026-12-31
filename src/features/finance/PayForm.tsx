@@ -1,8 +1,9 @@
 import { type FormEvent, useId, useState } from 'react'
 import type { ISODate } from '../../lib/dates'
+import { Button } from '../../ui/Button'
 import { Dialog } from '../../ui/Dialog'
+import { Field, Input } from '../../ui/Field'
 import { useToast } from '../../ui/useToast'
-import { Field, field } from '../studies/Field'
 import { AccountField } from './AccountField'
 import { type DueBill, fromCents, moneyInput, parseMoney, shortDate } from './finance'
 import { useAccountChoice, useCreateTransaction } from './hooks'
@@ -71,23 +72,21 @@ export function PayForm({
         </p>
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
           <Field id={`${id}-amount`} label="Valor pago (R$)" error={errors.amount}>
-            <input
+            <Input
               {...a11y('amount')}
               data-autofocus
               inputMode="decimal"
               value={amount}
               onChange={(e) => setAmount(e.target.value)}
               maxLength={16}
-              className={field}
             />
           </Field>
           <Field id={`${id}-date`} label="Pago em" error={errors.date}>
-            <input
+            <Input
               {...a11y('date')}
               type="date"
               value={date}
               onChange={(e) => setDate(e.target.value)}
-              className={field}
             />
           </Field>
         </div>
@@ -98,16 +97,12 @@ export function PayForm({
           </p>
         )}
         <div className="flex justify-end gap-2">
-          <button type="button" onClick={onClose} className="min-h-11 rounded-xl px-4 text-sm">
+          <Button onClick={onClose} variant="quiet">
             Cancelar
-          </button>
-          <button
-            type="submit"
-            disabled={pay.isPending}
-            className="min-h-11 rounded-xl bg-plum px-5 text-sm font-medium text-on-accent hover:bg-deep-aubergine disabled:opacity-60"
-          >
+          </Button>
+          <Button type="submit" disabled={pay.isPending} size="lg">
             {pay.isPending ? 'Salvando…' : 'Marcar como paga'}
-          </button>
+          </Button>
         </div>
       </form>
     </Dialog>

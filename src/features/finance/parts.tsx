@@ -1,5 +1,6 @@
 import { ChevronLeft, ChevronRight } from 'lucide-react'
 import type { Transaction } from '../../lib/db'
+import { Badge } from '../../ui/Badge'
 import {
   addMonths,
   entryType,
@@ -135,11 +136,7 @@ function TransactionRow({
           {detail} · {shortDate(t.occurred_on)}
         </span>
       </span>
-      {type === 'reserva' && (
-        <span className="rounded-full bg-butter px-2.5 py-0.5 text-xs font-medium text-deep-aubergine">
-          {stored ? 'Guardado' : 'Retirado'}
-        </span>
-      )}
+      {type === 'reserva' && <Badge tone="butter">{stored ? 'Guardado' : 'Retirado'}</Badge>}
       <span
         className={`font-medium whitespace-nowrap ${type === 'entrada' ? 'text-orchid-ink' : type === 'saida' ? 'text-plum' : ''}`}
       >

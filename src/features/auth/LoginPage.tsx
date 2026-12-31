@@ -1,8 +1,8 @@
 import { useEffect, useState } from 'react'
 import { Navigate, useSearchParams } from 'react-router'
-import { SplashScreen } from '../../ui/SplashScreen'
 import { useAuth } from '../../lib/auth'
 import { Logo } from '../../ui/Logo'
+import { SplashScreen } from '../../ui/SplashScreen'
 import { safeReturnPath } from './returnPath'
 
 export function LoginPage() {

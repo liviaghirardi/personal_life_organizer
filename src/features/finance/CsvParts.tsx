@@ -1,5 +1,5 @@
 import { FileUp } from 'lucide-react'
-import { field } from '../studies/Field'
+import { Select } from '../../ui/Field'
 import type { ColumnMap } from './csvImport'
 
 /** Botão que abre a escolha do arquivo. */
@@ -75,11 +75,10 @@ export function ColumnFields({
           <label htmlFor={`${id}-${key}`} className="text-sm text-muted">
             {label} {optional && <span className="text-muted">(opcional)</span>}
           </label>
-          <select
+          <Select
             id={`${id}-${key}`}
             value={map[key] ?? ''}
             onChange={(e) => onChange(key, e.target.value === '' ? null : Number(e.target.value))}
-            className={field}
           >
             <option value="">{optional ? 'Nenhuma' : 'Escolha a coluna'}</option>
             {Array.from({ length: width }, (_, col) => (
@@ -87,7 +86,7 @@ export function ColumnFields({
                 {columnLabel(col)}
               </option>
             ))}
-          </select>
+          </Select>
         </div>
       ))}
     </div>

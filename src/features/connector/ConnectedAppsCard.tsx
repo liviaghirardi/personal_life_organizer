@@ -1,4 +1,5 @@
 import { useId } from 'react'
+import { Button } from '../../ui/Button'
 import { useToast } from '../../ui/useToast'
 import { useGrants, useRevoke } from './api'
 
@@ -32,8 +33,7 @@ export function ConnectedAppsCard() {
                 Desde {day.format(new Date(granted_at))}
               </span>
             </span>
-            <button
-              type="button"
+            <Button
               aria-label={`Desconectar ${client.name}`}
               disabled={revoke.isPending}
               onClick={() =>
@@ -42,10 +42,10 @@ export function ConnectedAppsCard() {
                   onError: () => toast.show('Não deu para desconectar agora. Tente de novo.'),
                 })
               }
-              className="min-h-11 rounded-xl border border-line px-4 text-sm hover:border-soft-lilac disabled:opacity-60"
+              variant="secondary"
             >
               Desconectar
-            </button>
+            </Button>
           </li>
         ))}
       </ul>

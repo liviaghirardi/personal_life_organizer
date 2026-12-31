@@ -1,9 +1,11 @@
 import { Trash2 } from 'lucide-react'
 import { type FormEvent, useId, useState } from 'react'
 import type { Doctor } from '../../lib/db'
+import { Button } from '../../ui/Button'
 import { Dialog } from '../../ui/Dialog'
+import { Field, Input, Select } from '../../ui/Field'
+import { field } from '../../ui/styles'
 import { useToast } from '../../ui/useToast'
-import { Field, field } from '../studies/Field'
 import { useCreateDoctor, useDeleteDoctor, useUpdateDoctor } from './hooks'
 
 type Draft = {
@@ -113,39 +115,36 @@ export function DoctorForm({ doctor, onClose }: { doctor?: Doctor; onClose: () =
       <form onSubmit={onSubmit} noValidate className="flex flex-col gap-4">
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
           <Field id={`${id}-specialty`} label="Especialidade" error={errors.specialty}>
-            <input
+            <Input
               {...a11y('specialty')}
               data-autofocus
               value={draft.specialty}
               onChange={(e) => set('specialty')(e.target.value)}
               maxLength={80}
               placeholder="Ex.: Dermatologia, dentista"
-              className={field}
             />
           </Field>
           <Field id={`${id}-doctor`} label="Médico ou clínica" optional>
-            <input
+            <Input
               id={`${id}-doctor`}
               value={draft.doctorName}
               onChange={(e) => set('doctorName')(e.target.value)}
               maxLength={120}
-              className={field}
             />
           </Field>
         </div>
         <Field id={`${id}-contact`} label="Contato" optional>
-          <input
+          <Input
             id={`${id}-contact`}
             value={draft.contact}
             onChange={(e) => set('contact')(e.target.value)}
             maxLength={200}
             placeholder="Telefone, endereço ou site"
-            className={field}
           />
         </Field>
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
           <Field id={`${id}-interval-choice`} label="Retorno">
-            <select
+            <Select
               id={`${id}-interval-choice`}
               value={custom ? 'outro' : draft.interval}
               onChange={(e) => {
@@ -153,24 +152,22 @@ export function DoctorForm({ doctor, onClose }: { doctor?: Doctor; onClose: () =
                 setCustom(value === 'outro')
                 set('interval')(value === 'outro' ? draft.interval : value)
               }}
-              className={field}
             >
               {INTERVALS.map((i) => (
                 <option key={i.value} value={i.value}>
                   {i.label}
                 </option>
               ))}
-            </select>
+            </Select>
           </Field>
           {custom && (
             <Field id={`${id}-interval`} label="A cada quantos meses" error={errors.interval}>
-              <input
+              <Input
                 {...a11y('interval')}
                 inputMode="numeric"
                 value={draft.interval}
                 onChange={(e) => set('interval')(e.target.value)}
                 maxLength={2}
-                className={field}
               />
             </Field>
           )}
@@ -207,48 +204,31 @@ export function DoctorForm({ doctor, onClose }: { doctor?: Doctor; onClose: () =
               saem.
             </p>
             <div className="flex justify-end gap-2">
-              <button
-                type="button"
-                onClick={() => setConfirmingDelete(false)}
-                className="min-h-11 rounded-xl px-4 text-sm"
-              >
+              <Button onClick={() => setConfirmingDelete(false)} variant="quiet">
                 Manter
-              </button>
-              <button
-                type="button"
-                onClick={onDelete}
-                disabled={remove.isPending}
-                className="min-h-11 rounded-xl bg-plum px-4 text-sm font-medium text-on-accent hover:bg-deep-aubergine disabled:opacity-60"
-              >
+              </Button>
+              <Button onClick={onDelete} disabled={remove.isPending}>
                 {remove.isPending ? 'Excluindo…' : 'Excluir'}
-              </button>
+              </Button>
             </div>
           </div>
         ) : (
           <div className="flex flex-wrap items-center justify-between gap-2">
             {doctor ? (
-              <button
-                type="button"
-                onClick={() => setConfirmingDelete(true)}
-                className="flex min-h-11 items-center gap-2 rounded-xl px-3 text-sm text-plum hover:bg-rose-dust/15"
-              >
+              <Button onClick={() => setConfirmingDelete(true)} variant="danger" size="sm">
                 <Trash2 size={16} strokeWidth={1.6} aria-hidden="true" />
                 Excluir
-              </button>
+              </Button>
             ) : (
               <span />
             )}
             <div className="flex gap-2">
-              <button type="button" onClick={onClose} className="min-h-11 rounded-xl px-4 text-sm">
+              <Button onClick={onClose} variant="quiet">
                 Cancelar
-              </button>
-              <button
-                type="submit"
-                disabled={saving}
-                className="min-h-11 rounded-xl bg-plum px-5 text-sm font-medium text-on-accent hover:bg-deep-aubergine disabled:opacity-60"
-              >
+              </Button>
+              <Button type="submit" disabled={saving} size="lg">
                 {saving ? 'Salvando…' : 'Salvar'}
-              </button>
+              </Button>
             </div>
           </div>
         )}

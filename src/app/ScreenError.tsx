@@ -1,4 +1,4 @@
-/** Quando uma tela não abre: o arquivo dela não chegou ou algo quebrou ao mostrar. */
+import { Button } from '../ui/Button' /** Quando uma tela não abre: o arquivo dela não chegou ou algo quebrou ao mostrar. */
 export function ScreenError() {
   return (
     <main className="flex h-full flex-col items-center justify-center px-6 text-center">
@@ -6,13 +6,9 @@ export function ScreenError() {
       <p className="mt-2 max-w-sm text-muted">
         Confira sua conexão e tente de novo. O que você já salvou continua guardado.
       </p>
-      <button
-        type="button"
-        onClick={() => window.location.reload()}
-        className="mt-6 min-h-11 rounded-xl bg-plum px-5 font-medium text-on-accent hover:bg-deep-aubergine"
-      >
+      <Button onClick={() => window.location.reload()} size="lg" className="mt-6">
         Tentar de novo
-      </button>
+      </Button>
     </main>
   )
 }

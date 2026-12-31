@@ -3,6 +3,8 @@ import { type ReactNode, useState } from 'react'
 import { Link } from 'react-router'
 import { todayISO } from '../../lib/dates'
 import type { RecurringBill, RecurringBillWithItem } from '../../lib/db'
+import { Button } from '../../ui/Button'
+import { Card } from '../../ui/Card'
 import { BillForm } from './BillForm'
 import { BillList } from './BillList'
 import {
@@ -31,8 +33,6 @@ import {
   useMonthTransactions,
 } from './hooks'
 import { MonthNav } from './parts'
-
-const card = 'rounded-card border border-line bg-surface p-5'
 
 /** Contas a pagar: vencimentos do mês, atrasadas e a lista de contas fixas. */
 export function BillsPage() {
@@ -87,40 +87,32 @@ export function BillsPage() {
           </h1>
         </div>
         <div className="flex flex-wrap gap-2">
-          <button
-            type="button"
-            onClick={() => setDialog({ oneOff: false })}
-            className="flex min-h-11 items-center gap-2 rounded-xl border border-line bg-surface px-4 text-sm font-medium hover:border-soft-lilac"
-          >
+          <Button onClick={() => setDialog({ oneOff: false })} variant="secondary">
             <Plus size={16} strokeWidth={2} aria-hidden="true" />
             Conta fixa
-          </button>
-          <button
-            type="button"
-            onClick={() => setDialog({ oneOff: true })}
-            className="flex min-h-11 items-center gap-2 rounded-xl bg-plum px-4 text-sm font-medium text-on-accent hover:bg-deep-aubergine"
-          >
+          </Button>
+          <Button onClick={() => setDialog({ oneOff: true })}>
             <Plus size={16} strokeWidth={2} aria-hidden="true" />
             Gasto variável
-          </button>
+          </Button>
         </div>
       </header>
 
       <MonthNav month={month} current={monthOf(today)} onChange={setMonth} />
 
       {failed ? (
-        <div className={card}>
+        <Card>
           <p>Não deu para carregar suas contas agora.</p>
-          <button
-            type="button"
+          <Button
             onClick={() => {
               for (const q of queries) if (q.isError) void q.refetch()
             }}
-            className="mt-3 min-h-11 rounded-xl border border-line px-4 text-sm hover:border-soft-lilac"
+            variant="secondary"
+            className="mt-3"
           >
             Tentar de novo
-          </button>
-        </div>
+          </Button>
+        </Card>
       ) : loading ? (
         <p className="text-muted">Carregando…</p>
       ) : (
@@ -141,15 +133,15 @@ export function BillsPage() {
           </dl>
 
           {overdue.length > 0 && (
-            <section aria-labelledby="atrasadas-titulo" className={card}>
+            <Card aria-labelledby="atrasadas-titulo" as="section">
               <h2 id="atrasadas-titulo" className="font-display text-base font-semibold">
                 Em aberto de meses anteriores
               </h2>
               <BillList bills={overdue} today={today} onEdit={edit} />
-            </section>
+            </Card>
           )}
 
-          <section aria-labelledby="vencimentos-titulo" className={card}>
+          <Card aria-labelledby="vencimentos-titulo" as="section">
             <h2 id="vencimentos-titulo" className="font-display text-base font-semibold">
               Vencem neste mês
             </h2>
@@ -158,7 +150,7 @@ export function BillsPage() {
             ) : (
               <BillList bills={due} today={today} onEdit={edit} />
             )}
-          </section>
+          </Card>
 
           {undated.length > 0 && (
             <Register
@@ -275,7 +267,7 @@ function Register({
   children?: ReactNode
 }) {
   return (
-    <section aria-labelledby={`${id}-titulo`} className={card}>
+    <Card aria-labelledby={`${id}-titulo`} as="section">
       <div className="flex flex-wrap items-baseline justify-between gap-2">
         <h2 id={`${id}-titulo`} className="font-display text-base font-semibold">
           {title}
@@ -319,7 +311,7 @@ function Register({
         </ul>
       )}
       {children}
-    </section>
+    </Card>
   )
 }
 

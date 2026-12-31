@@ -2,9 +2,10 @@ import { Trash2 } from 'lucide-react'
 import { type FormEvent, useId, useState } from 'react'
 import type { ISODate } from '../../lib/dates'
 import type { FinancialGoal } from '../../lib/db'
+import { Button } from '../../ui/Button'
 import { Dialog } from '../../ui/Dialog'
+import { Field, Input } from '../../ui/Field'
 import { useToast } from '../../ui/useToast'
-import { Field, field } from '../studies/Field'
 import { fromCents, moneyInput, parseMoney } from './finance'
 import { useCreateGoal, useDeleteGoal, useUpdateGoal } from './hooks'
 
@@ -130,36 +131,33 @@ export function GoalForm({
           enchendo a barra.
         </p>
         <Field id={`${id}-name`} label="Nome" error={errors.name}>
-          <input
+          <Input
             {...a11y('name')}
             data-autofocus
             value={draft.name}
             onChange={(e) => set('name')(e.target.value)}
             maxLength={200}
             placeholder="Ex.: Reserva de emergência, intercâmbio"
-            className={field}
           />
         </Field>
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
           <Field id={`${id}-target`} label="Valor da meta (R$)" error={errors.target}>
-            <input
+            <Input
               {...a11y('target')}
               inputMode="decimal"
               value={draft.target}
               onChange={(e) => set('target')(e.target.value)}
               maxLength={16}
               placeholder="0,00"
-              className={field}
             />
           </Field>
           <Field id={`${id}-date`} label="Até quando" optional error={errors.date}>
-            <input
+            <Input
               {...a11y('date')}
               type="date"
               min={today}
               value={draft.date}
               onChange={(e) => set('date')(e.target.value)}
-              className={field}
             />
           </Field>
         </div>
@@ -169,14 +167,13 @@ export function GoalForm({
           optional
           error={errors.starting}
         >
-          <input
+          <Input
             {...a11y('starting')}
             inputMode="decimal"
             value={draft.starting}
             onChange={(e) => set('starting')(e.target.value)}
             maxLength={16}
             placeholder="0,00"
-            className={field}
           />
         </Field>
 
@@ -196,48 +193,31 @@ export function GoalForm({
               Excluir a meta {goal?.name}? Os aportes continuam nos lançamentos.
             </p>
             <div className="flex justify-end gap-2">
-              <button
-                type="button"
-                onClick={() => setConfirmingDelete(false)}
-                className="min-h-11 rounded-xl px-4 text-sm"
-              >
+              <Button onClick={() => setConfirmingDelete(false)} variant="quiet">
                 Manter
-              </button>
-              <button
-                type="button"
-                onClick={onDelete}
-                disabled={remove.isPending}
-                className="min-h-11 rounded-xl bg-plum px-4 text-sm font-medium text-on-accent hover:bg-deep-aubergine disabled:opacity-60"
-              >
+              </Button>
+              <Button onClick={onDelete} disabled={remove.isPending}>
                 {remove.isPending ? 'Excluindo…' : 'Excluir'}
-              </button>
+              </Button>
             </div>
           </div>
         ) : (
           <div className="flex flex-wrap items-center justify-between gap-2">
             {goal ? (
-              <button
-                type="button"
-                onClick={() => setConfirmingDelete(true)}
-                className="flex min-h-11 items-center gap-2 rounded-xl px-3 text-sm text-plum hover:bg-rose-dust/15"
-              >
+              <Button onClick={() => setConfirmingDelete(true)} variant="danger" size="sm">
                 <Trash2 size={16} strokeWidth={1.6} aria-hidden="true" />
                 Excluir
-              </button>
+              </Button>
             ) : (
               <span />
             )}
             <div className="flex gap-2">
-              <button type="button" onClick={onClose} className="min-h-11 rounded-xl px-4 text-sm">
+              <Button onClick={onClose} variant="quiet">
                 Cancelar
-              </button>
-              <button
-                type="submit"
-                disabled={saving}
-                className="min-h-11 rounded-xl bg-plum px-5 text-sm font-medium text-on-accent hover:bg-deep-aubergine disabled:opacity-60"
-              >
+              </Button>
+              <Button type="submit" disabled={saving} size="lg">
                 {saving ? 'Salvando…' : 'Salvar'}
-              </button>
+              </Button>
             </div>
           </div>
         )}

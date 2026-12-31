@@ -1,12 +1,12 @@
 import { type FormEvent, useId, useState } from 'react'
 import type { GoalPeriod, GoalSource, ItemArea } from '../../lib/db'
 import { Dialog } from '../../ui/Dialog'
+import { Field, Input, Select } from '../../ui/Field'
 import { useToast } from '../../ui/useToast'
 import type { MonthKey } from '../finance/finance'
 import { AREA_LABELS, AREAS } from '../items/areas'
 import { useItems } from '../items/hooks'
 import { FormActions, ServerError } from '../library/bits'
-import { Field, field } from '../studies/Field'
 import {
   formatNumber,
   type GoalWithCheckins,
@@ -132,39 +132,32 @@ export function GoalForm({
     <Dialog title={heading} onClose={onClose}>
       <form onSubmit={onSubmit} noValidate className="flex flex-col gap-4">
         <Field id={`${id}-title`} label="Meta" error={errors.title}>
-          <input
+          <Input
             {...a11y('title')}
             data-autofocus
             value={title}
             onChange={(e) => setTitle(e.target.value)}
             maxLength={200}
             placeholder={period === 'ano' ? 'Ex.: Conseguir um estágio' : 'Ex.: Estudar 40 horas'}
-            className={field}
           />
         </Field>
 
         {period === 'mes' && (
           <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
             <Field id={`${id}-month`} label="Mês">
-              <select
-                id={`${id}-month`}
-                value={month}
-                onChange={(e) => setMonth(e.target.value)}
-                className={field}
-              >
+              <Select id={`${id}-month`} value={month} onChange={(e) => setMonth(e.target.value)}>
                 {monthsOf(month).map((m) => (
                   <option key={m} value={m}>
                     {monthName(m)}
                   </option>
                 ))}
-              </select>
+              </Select>
             </Field>
             <Field id={`${id}-parent`} label="Faz parte de" optional>
-              <select
+              <Select
                 id={`${id}-parent`}
                 value={parentId}
                 onChange={(e) => setParentId(e.target.value)}
-                className={field}
               >
                 <option value="">Nenhuma meta do ano</option>
                 {yearGoals(goals).map((g) => (
@@ -172,34 +165,28 @@ export function GoalForm({
                     {g.title}
                   </option>
                 ))}
-              </select>
+              </Select>
             </Field>
           </div>
         )}
 
         <Field id={`${id}-source`} label="Quem acompanha o progresso">
-          <select
+          <Select
             id={`${id}-source`}
             value={source}
             onChange={(e) => setSource(e.target.value as GoalSource)}
-            className={field}
           >
             {sourcesFor(period).map((s) => (
               <option key={s} value={s}>
                 {SOURCE_LABELS[s]}
               </option>
             ))}
-          </select>
+          </Select>
         </Field>
 
         {source === 'habito' && (
           <Field id={`${id}-habit`} label="Hábito" error={errors.habit}>
-            <select
-              {...a11y('habit')}
-              value={habitId}
-              onChange={(e) => setHabitId(e.target.value)}
-              className={field}
-            >
+            <Select {...a11y('habit')} value={habitId} onChange={(e) => setHabitId(e.target.value)}>
               <option value="">Escolha um hábito</option>
               {habitId && !habits.some((h) => h.id === habitId) && (
                 <option value={habitId}>Hábito arquivado</option>
@@ -209,7 +196,7 @@ export function GoalForm({
                   {h.title}
                 </option>
               ))}
-            </select>
+            </Select>
           </Field>
         )}
 
@@ -221,11 +208,10 @@ export function GoalForm({
             </p>
           ) : (
             <Field id={`${id}-financial`} label="Meta do Financeiro" error={errors.financial}>
-              <select
+              <Select
                 {...a11y('financial')}
                 value={financialId}
                 onChange={(e) => setFinancialId(e.target.value)}
-                className={field}
               >
                 <option value="">Escolha uma meta</option>
                 {financialId && !finances.data?.some((p) => p.goal.id === financialId) && (
@@ -236,7 +222,7 @@ export function GoalForm({
                     {p.goal.name}
                   </option>
                 ))}
-              </select>
+              </Select>
             </Field>
           ))}
 
@@ -254,24 +240,22 @@ export function GoalForm({
               optional={source === 'manual'}
               error={errors.target}
             >
-              <input
+              <Input
                 {...a11y('target')}
                 inputMode="decimal"
                 value={target}
                 onChange={(e) => setTarget(e.target.value)}
                 maxLength={12}
-                className={field}
               />
             </Field>
             {source === 'manual' && (
               <Field id={`${id}-unit`} label="Unidade" optional>
-                <input
+                <Input
                   id={`${id}-unit`}
                   value={unit}
                   onChange={(e) => setUnit(e.target.value)}
                   maxLength={30}
                   placeholder="Ex.: horas, km"
-                  className={field}
                 />
               </Field>
             )}
@@ -284,18 +268,17 @@ export function GoalForm({
         )}
 
         <Field id={`${id}-area`} label="Área">
-          <select
+          <Select
             id={`${id}-area`}
             value={area}
             onChange={(e) => setArea(e.target.value as ItemArea)}
-            className={field}
           >
             {AREAS.map((a) => (
               <option key={a} value={a}>
                 {AREA_LABELS[a]}
               </option>
             ))}
-          </select>
+          </Select>
         </Field>
         <Field id={`${id}-description`} label="Por que ela importa" optional>
           <textarea

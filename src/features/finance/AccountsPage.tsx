@@ -3,13 +3,13 @@ import { useState } from 'react'
 import { Link } from 'react-router'
 import { todayISO } from '../../lib/dates'
 import type { AccountTransfer, BankAccount } from '../../lib/db'
+import { Button } from '../../ui/Button'
+import { Card } from '../../ui/Card'
 import { AccountForm } from './AccountForm'
 import { formatBRL, monthOf, shortDate, sumMoney } from './finance'
 import { useAccountBalances, useAccounts, useMonthParam, useTransfers } from './hooks'
 import { MonthNav } from './parts'
 import { TransferForm } from './TransferForm'
-
-const card = 'rounded-card border border-line bg-surface p-5'
 
 type Dialog =
   { kind: 'account'; account?: BankAccount } | { kind: 'transfer'; transfer?: AccountTransfer }
@@ -50,52 +50,44 @@ export function AccountsPage() {
           </h1>
         </div>
         <div className="flex flex-wrap gap-2">
-          <button
-            type="button"
-            onClick={() => setDialog({ kind: 'account' })}
-            className="flex min-h-11 items-center gap-2 rounded-xl border border-line bg-surface px-4 text-sm font-medium hover:border-soft-lilac"
-          >
+          <Button onClick={() => setDialog({ kind: 'account' })} variant="secondary">
             <Plus size={16} strokeWidth={2} aria-hidden="true" />
             Conta
-          </button>
+          </Button>
           {list.length > 1 && (
-            <button
-              type="button"
-              onClick={() => setDialog({ kind: 'transfer' })}
-              className="flex min-h-11 items-center gap-2 rounded-xl bg-plum px-4 text-sm font-medium text-on-accent hover:bg-deep-aubergine"
-            >
+            <Button onClick={() => setDialog({ kind: 'transfer' })}>
               <ArrowLeftRight size={16} strokeWidth={2} aria-hidden="true" />
               Transferir
-            </button>
+            </Button>
           )}
         </div>
       </header>
 
       {failed ? (
-        <div className={card}>
+        <Card>
           <p>Não deu para carregar suas contas agora.</p>
-          <button
-            type="button"
+          <Button
             onClick={() => {
               for (const q of queries) if (q.isError) void q.refetch()
             }}
-            className="mt-3 min-h-11 rounded-xl border border-line px-4 text-sm hover:border-soft-lilac"
+            variant="secondary"
+            className="mt-3"
           >
             Tentar de novo
-          </button>
-        </div>
+          </Button>
+        </Card>
       ) : loading ? (
         <p className="text-muted">Carregando…</p>
       ) : list.length === 0 ? (
-        <div className={`${card} text-sm text-muted`}>
+        <Card className="text-sm text-muted">
           <p>
             Cadastre cada lugar onde fica seu dinheiro, como banco e carteira, com o saldo de hoje.
             A partir daí, entradas, saídas, pagamentos e cofrinhos atualizam o saldo.
           </p>
-        </div>
+        </Card>
       ) : (
         <>
-          <section aria-labelledby="saldos-titulo" className={card}>
+          <Card aria-labelledby="saldos-titulo" as="section">
             <div className="flex flex-wrap items-baseline justify-between gap-2">
               <h2 id="saldos-titulo" className="font-display text-base font-semibold">
                 Saldo hoje
@@ -137,9 +129,9 @@ export function AccountsPage() {
                 </li>
               ))}
             </ul>
-          </section>
+          </Card>
 
-          <section aria-labelledby="transferencias-titulo" className={card}>
+          <Card aria-labelledby="transferencias-titulo" as="section">
             <h2 id="transferencias-titulo" className="font-display text-base font-semibold">
               Transferências
             </h2>
@@ -175,7 +167,7 @@ export function AccountsPage() {
                 })}
               </ul>
             )}
-          </section>
+          </Card>
         </>
       )}
 

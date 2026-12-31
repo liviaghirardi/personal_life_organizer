@@ -1,5 +1,6 @@
 import { Download } from 'lucide-react'
 import { type InstallState, promptInstall, useInstallState } from '../../lib/install'
+import { Button } from '../../ui/Button'
 
 const TEXT: Record<InstallState, string> = {
   installed: 'O LUNÉ já está instalado neste aparelho.',
@@ -20,14 +21,10 @@ export function InstallCard() {
       </h2>
       <p className="mt-1 text-sm text-muted">{TEXT[state]}</p>
       {state === 'ready' && (
-        <button
-          type="button"
-          onClick={() => void promptInstall()}
-          className="mt-4 flex min-h-11 items-center gap-2 rounded-xl bg-plum px-5 text-sm font-medium text-on-accent hover:bg-deep-aubergine"
-        >
+        <Button onClick={() => void promptInstall()} size="lg" className="mt-4">
           <Download size={16} strokeWidth={1.8} aria-hidden="true" />
           Instalar o LUNÉ
-        </button>
+        </Button>
       )}
     </section>
   )
