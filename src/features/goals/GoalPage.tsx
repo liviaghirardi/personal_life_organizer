@@ -4,6 +4,7 @@ import { Link, useNavigate, useParams } from 'react-router'
 import { todayISO } from '../../lib/dates'
 import type { GoalCheckin } from '../../lib/db'
 import { Dialog } from '../../ui/Dialog'
+import { celebrate } from '../../ui/celebrate'
 import { useToast } from '../../ui/useToast'
 import { shortDate } from '../career/feedbacks'
 import { AREA_LABELS } from '../items/areas'
@@ -17,6 +18,7 @@ import {
   monthName,
   newestCheckins,
   parseNumber,
+  reachesTarget,
 } from './goals'
 import {
   useCreateCheckin,
@@ -219,9 +221,10 @@ function Checkins({ goal }: { goal: GoalWithCheckins }) {
   const toast = useToast()
   const list = newestCheckins(goal.goal_checkins)
 
-  async function onSubmit(e: FormEvent) {
+  async function onSubmit(e: FormEvent<HTMLFormElement>) {
     e.preventDefault()
     if (create.isPending) return
+    const button = e.currentTarget.querySelector('[type="submit"]')
     const parsed = withValue && value.trim() ? parseNumber(value) : null
     const problem =
       withValue && value.trim() && parsed === null
@@ -236,14 +239,14 @@ function Checkins({ goal }: { goal: GoalWithCheckins }) {
       document.getElementById(`${id}-${withValue ? 'value' : 'note'}`)?.focus()
       return
     }
+    const checkin = { checked_on: date || todayISO(), value: parsed }
+    const reached = reachesTarget(goal, checkin)
     try {
-      await create.mutateAsync({
-        goal_id: goal.id,
-        checked_on: date || todayISO(),
-        value: parsed,
-        note: note.trim() || null,
-      })
-      toast.show('Check-in registrado.')
+      await create.mutateAsync({ goal_id: goal.id, ...checkin, note: note.trim() || null })
+      if (reached && button) celebrate(button)
+      toast.show(
+        reached ? 'Meta alcançada. Mais uma estrela no seu mural!' : 'Check-in registrado.',
+      )
       setValue('')
       setNote('')
     } catch {

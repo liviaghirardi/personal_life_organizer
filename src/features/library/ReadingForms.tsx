@@ -1,6 +1,7 @@
 import { type FormEvent, useId, useState } from 'react'
 import { todayISO } from '../../lib/dates'
 import { Dialog } from '../../ui/Dialog'
+import { celebrate } from '../../ui/celebrate'
 import { useToast } from '../../ui/useToast'
 import { Field, field } from '../studies/Field'
 import { FormActions, RatingField, ServerError } from './bits'
@@ -145,8 +146,9 @@ export function FinishForm({ book, onClose }: { book: BookWithLogs; onClose: () 
   const update = useUpdateBook()
   const toast = useToast()
 
-  async function onSubmit(e: FormEvent) {
+  async function onSubmit(e: FormEvent<HTMLFormElement>) {
     e.preventDefault()
+    const button = e.currentTarget.querySelector('[type="submit"]')
     const problem = !finished
       ? 'Em que dia você terminou?'
       : book.started_on && finished < book.started_on
@@ -163,6 +165,7 @@ export function FinishForm({ book, onClose }: { book: BookWithLogs; onClose: () 
         id: book.id,
         changes: { status: 'lido', finished_on: finished, rating },
       })
+      if (button) celebrate(button)
       toast.show('Livro lido. Mais uma estrela no seu mural!')
       onClose()
     } catch {

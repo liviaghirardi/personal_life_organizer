@@ -88,7 +88,7 @@ export function MonthHistory({
               >
                 <span
                   aria-hidden="true"
-                  className={`w-3/5 max-w-6 rounded-t transition-[height] ${
+                  className={`w-3/5 max-w-6 rounded-t transition-[height] duration-200 ${
                     current
                       ? 'bg-plum'
                       : p.future

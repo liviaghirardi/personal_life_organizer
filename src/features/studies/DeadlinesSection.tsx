@@ -3,6 +3,7 @@ import { useState } from 'react'
 import { Link } from 'react-router'
 import { todayISO } from '../../lib/dates'
 import type { Course } from '../../lib/db'
+import { celebrate } from '../../ui/celebrate'
 import { useToast } from '../../ui/useToast'
 import type { DeadlineWithItem } from './api'
 import { CourseCover } from './CourseBits'
@@ -56,12 +57,13 @@ function DoneBox({ deadline, label }: { deadline: DeadlineWithItem; label: strin
       checked={done}
       aria-label={`Feito: ${label}`}
       disabled={toggle.isPending}
-      onChange={() =>
+      onChange={(e) => {
+        if (!done) celebrate(e.target)
         toggle.mutate(
           { itemId: item.id, date: item.date as string, done: !done },
           { onError: () => toast.show('Não deu para salvar agora. Tente de novo.') },
         )
-      }
+      }}
       className="size-5 shrink-0 accent-plum"
     />
   )

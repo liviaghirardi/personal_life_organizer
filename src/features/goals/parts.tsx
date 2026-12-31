@@ -1,5 +1,6 @@
 import { Link } from 'react-router'
 import { todayISO } from '../../lib/dates'
+import { celebrate } from '../../ui/celebrate'
 import { useToast } from '../../ui/useToast'
 import { AREA_LABELS } from '../items/areas'
 import { type GoalState, type GoalWithCheckins, isYesNo } from './goals'
@@ -58,7 +59,8 @@ export function GoalCheckbox({ goal }: { goal: GoalWithCheckins }) {
         aria-label={`Alcancei: ${goal.title}`}
         checked={goal.achieved_on !== null}
         disabled={update.isPending}
-        onChange={(e) =>
+        onChange={(e) => {
+          if (e.target.checked) celebrate(e.target)
           update.mutate(
             { id: goal.id, changes: { achieved_on: e.target.checked ? todayISO() : null } },
             {
@@ -67,7 +69,7 @@ export function GoalCheckbox({ goal }: { goal: GoalWithCheckins }) {
               onError: () => toast.show('Não deu para salvar agora. Tente de novo.'),
             },
           )
-        }
+        }}
         className="size-4 accent-plum"
       />
     </label>

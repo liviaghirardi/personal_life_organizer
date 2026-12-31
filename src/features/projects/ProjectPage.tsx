@@ -3,6 +3,7 @@ import { type FormEvent, useId, useState } from 'react'
 import { Link, useNavigate, useParams } from 'react-router'
 import { todayISO } from '../../lib/dates'
 import { Dialog } from '../../ui/Dialog'
+import { celebrate } from '../../ui/celebrate'
 import { useToast } from '../../ui/useToast'
 import { shortDate } from '../career/feedbacks'
 import { Field, field } from '../studies/Field'
@@ -153,12 +154,13 @@ function TaskRow({ task: t }: { task: TaskWithItem }) {
         <input
           type="checkbox"
           checked={t.done_on !== null}
-          onChange={(e) =>
+          onChange={(e) => {
+            if (e.target.checked) celebrate(e.target)
             toggle.mutate(
               { id: t.id, doneOn: e.target.checked ? todayISO() : null },
               { onError: () => toast.show(SAVE_ERROR) },
             )
-          }
+          }}
           className="size-4 shrink-0 accent-plum"
         />
         <span className={`min-w-0 break-words ${t.done_on ? 'text-muted line-through' : ''}`}>
