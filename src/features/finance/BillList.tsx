@@ -18,7 +18,7 @@ import { PlanForm } from './PlanForm'
 
 const STATUS_STYLE: Record<BillStatus, string> = {
   paga: 'bg-sage text-deep-aubergine',
-  atrasada: 'bg-rose-dust text-deep-aubergine',
+  atrasada: 'bg-butter text-deep-aubergine',
   hoje: 'bg-butter text-deep-aubergine',
   'a-vencer': 'bg-lilac-wash text-plum',
 }

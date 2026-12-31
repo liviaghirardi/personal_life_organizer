@@ -1,7 +1,6 @@
-import AxeBuilder from '@axe-core/playwright'
 import { readFile } from 'node:fs/promises'
 import { day, fillEverything } from './dados.ts'
-import { expect, test } from './fixtures.ts'
+import { AxeBuilder, expect, test } from './fixtures.ts'
 
 test('baixa o cronograma do concurso em planilha', async ({ page, signIn, db }, info) => {
   const screens = await fillEverything(db)

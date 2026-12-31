@@ -51,6 +51,10 @@ As imagens de `docs/imagens/` são do app de verdade, com dados fictícios (`e2e
 npm run prints
 ```
 
+### Tom de voz
+
+Todo texto que aparece no app segue o guia em [design/tom-de-voz.md](design/tom-de-voz.md).
+
 ### Marca
 
 Os arquivos do logotipo ficam em `public/brand/`, prontos para usar fora do app:

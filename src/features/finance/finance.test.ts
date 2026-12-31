@@ -689,8 +689,8 @@ describe('parcelas', () => {
     const open = (b: RecurringBillWithItem) =>
       overdueBills([b], [], '2026-12-23').map((d) => billMeta(d))
     expect(open(carne({ installments: 2, last_installment: '2026-08-01', item }))).toEqual([
-      'vence 20/07 · parcela 1 de 2',
-      'vence 20/08 · parcela 2 de 2',
+      'venceu 20/07 · parcela 1 de 2',
+      'venceu 20/08 · parcela 2 de 2',
     ])
     expect(open(bill({ item }))).toEqual([])
   })

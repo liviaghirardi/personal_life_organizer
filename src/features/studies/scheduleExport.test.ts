@@ -48,7 +48,7 @@ describe('exportar o cronograma', () => {
     expect(rows.map((r) => [r.date, r.topic, r.kind, r.minutes, r.status])).toEqual([
       ['2026-12-20', 'Crase', 'Estudo', 90, 'Feito'],
       ['2026-12-21', 'Crase', 'Revisão de 1 dia', null, 'Feito'],
-      ['2026-12-22', 'Atos', 'Estudo', 90, 'Atrasado'],
+      ['2026-12-22', 'Atos', 'Estudo', 90, 'Ficou para trás'],
       ['2026-12-23', 'Licitações', 'Estudo', 90, 'A fazer'],
       ['2026-12-27', 'Crase', 'Revisão de 7 dias', null, 'A fazer'],
       [null, 'Regência', 'Estudo', 90, 'Sem dia marcado'],

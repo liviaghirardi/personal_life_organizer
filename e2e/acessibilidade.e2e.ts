@@ -1,8 +1,7 @@
 /// <reference lib="dom" />
-import AxeBuilder from '@axe-core/playwright'
 import type { Page } from '@playwright/test'
 import { fillEverything } from './dados.ts'
-import { expect, test } from './fixtures.ts'
+import { AxeBuilder, expect, test } from './fixtures.ts'
 
 /** Problemas da tela aberta, um por linha: regra e elemento. */
 async function problems(page: Page, theme: 'claro' | 'escuro' = 'claro'): Promise<string[]> {

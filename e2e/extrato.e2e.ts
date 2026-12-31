@@ -1,6 +1,5 @@
-import AxeBuilder from '@axe-core/playwright'
 import type { Page } from '@playwright/test'
-import { expect, showTheme, test } from './fixtures.ts'
+import { AxeBuilder, expect, showTheme, test } from './fixtures.ts'
 
 /** PDF mínimo, só com textos em posições, no formato do extrato do Mercado Pago. */
 function makePdf(texts: [x: number, y: number, text: string][]): Buffer {

@@ -402,7 +402,7 @@ describe('prazos', () => {
     const section = await screen.findByRole('region', { name: 'Próximos prazos' })
     const rows = within(section).getAllByRole('link')
     expect(rows.map((r) => r.textContent)).toEqual([
-      expect.stringContaining('ResumoFrameworks Front-end · 06/03Atrasado há 2 dias'),
+      expect.stringContaining('ResumoFrameworks Front-end · 06/03Era 06/03'),
       expect.stringContaining('Trabalho finalMachine Learning · 09/03 · 23:59Amanhã'),
       expect.stringContaining('P2Frameworks Front-end · 20/04Faltam 43 dias'),
     ])
