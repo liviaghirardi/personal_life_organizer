@@ -2,6 +2,7 @@ import { ArrowLeft, CalendarClock, ChevronLeft, ChevronRight } from 'lucide-reac
 import { useId, useState } from 'react'
 import { Link, useSearchParams } from 'react-router'
 import { addDays, type ISODate, startOfWeek, todayISO, weekdayIndex } from '../../lib/dates'
+import { celebrate } from '../../ui/celebrate'
 import { useToast } from '../../ui/useToast'
 import { dayLabel, weekFromParam, weekTitle } from '../agenda/week'
 import { ChangeDayDialog } from './ChangeDayDialog'
@@ -319,9 +320,11 @@ function Row({
   const [chosen, setChosen] = useState<boolean | null>(null)
   const done = chosen ?? r.status === 'Feito'
 
-  function onToggle(checked: boolean) {
+  function onToggle(box: HTMLInputElement) {
+    const { checked } = box
     // Toque duplo na revisão: espera a primeira resposta.
     if (r.reviewItemId && chosen !== null) return
+    if (checked) celebrate(box)
     setChosen(checked)
     const onSettled = () => setChosen(null)
     const onError = () => toast.show('Não deu para salvar agora. Tente de novo.')
@@ -353,7 +356,7 @@ function Row({
         id={id}
         type="checkbox"
         checked={done}
-        onChange={(e) => onToggle(e.target.checked)}
+        onChange={(e) => onToggle(e.target)}
         className="size-5 shrink-0 accent-orchid"
       />
       <label htmlFor={id} className="min-w-0 flex-1 cursor-pointer py-2 text-sm break-words">

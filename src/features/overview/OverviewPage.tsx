@@ -13,6 +13,7 @@ import { Link } from 'react-router'
 import { todayISO, weekdayIndex } from '../../lib/dates'
 import type { Item } from '../../lib/db'
 import { RenderLater } from '../../ui/RenderLater'
+import { celebrate } from '../../ui/celebrate'
 import { useToast } from '../../ui/useToast'
 import { addMonths, monthLabel } from '../finance/finance'
 import { entryKey, type GoogleEntry } from '../google-calendar/events'
@@ -525,7 +526,10 @@ function DoneButton({ occurrence: o }: { occurrence: Occurrence<Item> }) {
       role="checkbox"
       aria-checked={o.done}
       aria-label={`${o.item.title}: feito`}
-      onClick={() => toggle.mutate({ itemId: o.item.id, occurrenceDate: o.date, done: !o.done })}
+      onClick={(e) => {
+        if (!o.done) celebrate(e.currentTarget)
+        toggle.mutate({ itemId: o.item.id, occurrenceDate: o.date, done: !o.done })
+      }}
       className={`flex size-6 shrink-0 items-center justify-center rounded-full border-[1.5px] transition-colors ${
         o.done ? 'border-orchid bg-orchid text-on-accent' : 'border-orchid hover:bg-lavender-mist'
       }`}

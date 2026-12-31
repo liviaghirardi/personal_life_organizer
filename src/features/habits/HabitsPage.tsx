@@ -3,6 +3,7 @@ import { useMemo, useState } from 'react'
 import { useSearchParams } from 'react-router'
 import { addDays, type ISODate, startOfWeek, todayISO } from '../../lib/dates'
 import type { Item } from '../../lib/db'
+import { celebrate } from '../../ui/celebrate'
 import { useToast } from '../../ui/useToast'
 import { dayLabel, weekFromParam, weekTitle } from '../agenda/week'
 import { useCompletions, useItems, useToggleCompletion, useUpdateItem } from '../items/hooks'
@@ -255,12 +256,13 @@ function DayCell({
       role="checkbox"
       aria-checked={day.done}
       aria-label={label}
-      onClick={() =>
+      onClick={(e) => {
+        if (!day.done) celebrate(e.currentTarget)
         toggle.mutate(
           { itemId: habit.id, occurrenceDate: day.date, done: !day.done },
           { onError: () => toast.show('Não deu para salvar agora. Tente de novo.') },
         )
-      }
+      }}
       className={`flex h-9 items-center justify-center rounded-lg border transition-colors md:h-8 ${ring} ${
         day.done
           ? 'border-sage-strong bg-sage text-sage-ink-soft'

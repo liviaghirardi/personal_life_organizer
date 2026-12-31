@@ -2,6 +2,7 @@ import { Check } from 'lucide-react'
 import { useMemo, useState } from 'react'
 import type { ISODate } from '../../lib/dates'
 import type { Item } from '../../lib/db'
+import { celebrate } from '../../ui/celebrate'
 import { useToast } from '../../ui/useToast'
 import { useCompletions, useToggleCompletion, useUpdateItem } from '../items/hooks'
 import { useItemEditor } from '../items/itemEditorContext'
@@ -121,7 +122,8 @@ function LeftoverRow({ item, today }: { item: Item; today: ISODate }) {
           aria-checked={false}
           aria-label={`${item.title}: já fiz`}
           title="Já fiz"
-          onClick={() =>
+          onClick={(e) => {
+            celebrate(e.currentTarget)
             toggle.mutate(
               { itemId: item.id, occurrenceDate: item.date!, done: true },
               {
@@ -129,7 +131,7 @@ function LeftoverRow({ item, today }: { item: Item; today: ISODate }) {
                 onError: () => toast.show(ERROR),
               },
             )
-          }
+          }}
           className="group flex size-6 shrink-0 items-center justify-center rounded-full border-[1.5px] border-orchid bg-surface hover:bg-lavender-mist"
         >
           <Check

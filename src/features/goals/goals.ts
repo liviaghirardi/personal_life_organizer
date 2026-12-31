@@ -156,6 +156,18 @@ export function goalStates(goals: GoalWithCheckins[], sources: Sources): Map<str
   return states
 }
 
+/** O check-in que faz a meta com número chegar lá; false se ela já tinha chegado. */
+export function reachesTarget(
+  goal: GoalWithCheckins,
+  checkin: Pick<GoalCheckin, 'checked_on' | 'value'>,
+): boolean {
+  if (goal.source !== 'manual' || !goal.target_value) return false
+  const added = { ...checkin, created_at: new Date().toISOString() } as GoalCheckin
+  const after = { ...goal, goal_checkins: [...goal.goal_checkins, added] }
+  const reached = (g: GoalWithCheckins) => goalState(g, { financeLocked: false }).reached
+  return !reached(goal) && reached(after)
+}
+
 /** Metas à mão, sem número: marcadas como feitas numa caixinha. */
 export const isYesNo = (goal: Goal) => goal.source === 'manual' && !goal.target_value
 

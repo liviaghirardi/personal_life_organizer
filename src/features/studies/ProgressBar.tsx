@@ -25,7 +25,7 @@ export function ProgressBar({
         className={`mt-1.5 overflow-hidden rounded-full bg-line-soft ${size === 'sm' ? 'h-1.5' : 'h-2'}`}
       >
         <div
-          className="h-full rounded-full bg-orchid transition-[width]"
+          className="h-full rounded-full bg-orchid transition-[width] duration-200"
           style={{ width: `${progress.percent}%` }}
         />
       </div>

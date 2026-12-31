@@ -17,6 +17,7 @@ import {
   parseMonth,
   parseNumber,
   periodBounds,
+  reachesTarget,
 } from './goals'
 
 vi.mock('./api')
@@ -127,6 +128,19 @@ describe('regras', () => {
       reached: true,
       percent: 100,
     })
+  })
+
+  it('só o check-in que chega no alvo conta como meta alcançada', () => {
+    const g = goal({ target_value: 10, goal_checkins: [checkin({ value: 6 })] })
+    const on = (value: number | null, checked_on = TODAY) => ({ checked_on, value })
+    expect(reachesTarget(g, on(10))).toBe(true)
+    expect(reachesTarget(g, on(9))).toBe(false)
+    expect(reachesTarget(g, on(null))).toBe(false)
+    // Anotado num dia anterior ao último: não muda o total.
+    expect(reachesTarget(g, on(10, '2027-03-01'))).toBe(false)
+    const done = goal({ target_value: 10, goal_checkins: [checkin({ value: 10 })] })
+    expect(reachesTarget(done, on(12))).toBe(false)
+    expect(reachesTarget(goal(), on(null))).toBe(false)
   })
 
   it('leitura: só os livros terminados no período', () => {

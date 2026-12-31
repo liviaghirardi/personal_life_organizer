@@ -3,6 +3,7 @@ import { type FormEvent, useId, useMemo, useState } from 'react'
 import { Link, useSearchParams } from 'react-router'
 import { addDays, type ISODate, startOfWeek, todayISO, weekdayIndex } from '../../lib/dates'
 import type { Item, WeeklyReview } from '../../lib/db'
+import { celebrate } from '../../ui/celebrate'
 import { useToast } from '../../ui/useToast'
 import { DAY_LONG, DAY_SHORT, dayLabel, weekFromParam, weekTitle } from '../agenda/week'
 import { AREA_LABELS } from '../items/areas'
@@ -287,7 +288,8 @@ function PendingCard({
                 </button>
                 <button
                   type="button"
-                  onClick={() =>
+                  onClick={(e) => {
+                    celebrate(e.currentTarget)
                     toggle.mutate(
                       { itemId: item.id, occurrenceDate: item.date ?? today, done: true },
                       {
@@ -295,7 +297,7 @@ function PendingCard({
                         onError: () => toast.show(ERROR),
                       },
                     )
-                  }
+                  }}
                   disabled={moving}
                   className={action}
                 >

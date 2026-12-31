@@ -2,6 +2,7 @@ import { Check, ChevronDown, ChevronLeft, ExternalLink, Pencil, Trash2 } from 'l
 import { type FormEvent, type KeyboardEvent, type ReactNode, useId, useState } from 'react'
 import { Link, useParams } from 'react-router'
 import { todayISO } from '../../lib/dates'
+import { celebrate } from '../../ui/celebrate'
 import { useToast } from '../../ui/useToast'
 import type { ContestDetail, SubjectWithTopics } from './api'
 import {
@@ -480,6 +481,7 @@ function TopicRow({
         checked={Boolean(topic.studied_on)}
         onChange={(e) => {
           const checked = e.target.checked
+          if (checked) celebrate(e.target)
           studied.mutate(
             { contestId, id: topic.id, studiedOn: checked ? today : null },
             {
@@ -700,12 +702,13 @@ function ReviewCell({
       aria-checked={review.done}
       aria-label={label}
       disabled={toggle.isPending}
-      onClick={() =>
+      onClick={(e) => {
+        if (!review.done) celebrate(e.currentTarget)
         toggle.mutate(
           { itemId: review.itemId, date: review.date, done: !review.done },
           { onError: () => toast.show(SAVE_ERROR) },
         )
-      }
+      }}
       className={`inline-flex min-h-9 min-w-[58px] items-center justify-center gap-1 rounded-lg border px-2 text-xs tabular-nums sm:min-w-[72px] ${
         review.done
           ? 'border-sage-strong bg-sage text-sage-ink-soft'
