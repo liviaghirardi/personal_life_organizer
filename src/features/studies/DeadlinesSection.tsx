@@ -27,7 +27,7 @@ const UPCOMING_SHOWN = 5
 /** Cor da etiqueta, sempre com o texto junto (a cor sozinha não basta). */
 const TONE_STYLE: Record<Tone, string> = {
   feito: 'bg-line-soft text-muted',
-  atrasado: 'bg-rose-dust/60 text-rose-ink',
+  passou: 'bg-butter text-butter-ink',
   urgente: 'bg-rose-dust/60 text-rose-ink',
   perto: 'bg-butter text-butter-ink',
   longe: 'bg-lavender-mist text-plum',

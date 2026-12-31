@@ -30,25 +30,20 @@ export const DEFAULT_REMIND_DAYS = [3, 1]
 
 export const isDone = (d: DeadlineLike) => Boolean(d.items?.item_completions.length)
 
-export type Tone = 'feito' | 'atrasado' | 'urgente' | 'perto' | 'longe'
+export type Tone = 'feito' | 'passou' | 'urgente' | 'perto' | 'longe'
 
 export type TimeLeft = { label: string; tone: Tone }
 
 /**
  * Etiqueta de quanto falta: "Hoje", "Amanhã", "Faltam 5 dias",
- * "Atrasado há 2 dias" ou "Feito". A cor acompanha a urgência.
+ * "Era 06/03" (sem contar os dias) ou "Feito". A cor acompanha a urgência.
  */
 export function timeLeft(d: DeadlineLike, today: ISODate): TimeLeft {
   if (isDone(d)) return { label: 'Feito', tone: 'feito' }
   const date = d.items?.date
   if (!date) return { label: 'Sem data', tone: 'longe' }
   const days = daysBetween(today, date)
-  if (days < 0) {
-    return {
-      label: days === -1 ? 'Atrasado há 1 dia' : `Atrasado há ${-days} dias`,
-      tone: 'atrasado',
-    }
-  }
+  if (days < 0) return { label: `Era ${deadlineWhen(date, null, today)}`, tone: 'passou' }
   if (days === 0) return { label: 'Hoje', tone: 'urgente' }
   if (days === 1) return { label: 'Amanhã', tone: 'urgente' }
   return { label: `Faltam ${days} dias`, tone: days <= 3 ? 'perto' : 'longe' }

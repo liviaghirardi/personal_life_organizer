@@ -147,7 +147,7 @@ describe('Saúde: médicos', () => {
 
     const dentist = within(s).getByRole('listitem', { name: 'Dentista' })
     expect(dentist).toHaveTextContent('O retorno era em 01/11/2026. Que tal marcar?')
-    expect(within(dentist).getByText('Retorno atrasado')).toBeInTheDocument()
+    expect(within(dentist).getByText('Hora de marcar')).toBeInTheDocument()
 
     const gyn = within(s).getByRole('listitem', { name: 'Ginecologia' })
     expect(gyn).toHaveTextContent('Consulta marcada para 12/01/2027 às 09:30')

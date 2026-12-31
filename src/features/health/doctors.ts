@@ -87,7 +87,7 @@ export function summarizeDoctors(
 }
 
 export const STATUS_LABELS: Partial<Record<DoctorStatus, string>> = {
-  atrasado: 'Retorno atrasado',
+  atrasado: 'Hora de marcar',
   'em-breve': 'Retorno em breve',
   marcada: 'Consulta marcada',
 }

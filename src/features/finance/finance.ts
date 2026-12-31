@@ -450,16 +450,16 @@ export function billTotals(bills: DueBill[]) {
 
 export const BILL_STATUS_LABELS: Record<BillStatus, string> = {
   paga: 'Paga',
-  atrasada: 'Atrasada',
+  atrasada: 'Em aberto',
   hoje: 'Vence hoje',
   'a-vencer': 'A vencer',
 }
 
 /** Texto curto embaixo do nome da conta. */
-export function billMeta({ bill, dueOn, plannedOn, payment }: DueBill): string {
+export function billMeta({ bill, dueOn, plannedOn, payment, status }: DueBill): string {
   const when = payment
     ? `paga em ${shortDate(payment.occurred_on)}`
-    : `vence ${shortDate(dueOn)}${plannedOn ? ` · pagar em ${shortDate(plannedOn)}` : ''}`
+    : `${status === 'atrasada' ? 'venceu' : 'vence'} ${shortDate(dueOn)}${plannedOn ? ` · pagar em ${shortDate(plannedOn)}` : ''}`
   if (bill.due_day === null) return `${when} · gasto variável`
   const step = billInstallment(bill, monthOf(dueOn))
   return step ? `${when} · parcela ${step.number} de ${step.total}` : when

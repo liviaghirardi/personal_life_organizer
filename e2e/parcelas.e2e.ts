@@ -1,6 +1,5 @@
-import AxeBuilder from '@axe-core/playwright'
 import { day } from './dados.ts'
-import { expect, test } from './fixtures.ts'
+import { AxeBuilder, expect, test } from './fixtures.ts'
 
 /** Dia 1 do mês, tantos meses depois deste. */
 function month(offset: number) {

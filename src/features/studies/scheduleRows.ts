@@ -15,13 +15,13 @@ export type ScheduleRow = {
   topic: string
   kind: string
   minutes: number | null
-  status: 'Feito' | 'Atrasado' | 'A fazer' | 'Sem dia marcado'
+  status: 'Feito' | 'Ficou para trás' | 'A fazer' | 'Sem dia marcado'
 }
 
 /** Estudos e revisões em ordem de data; os tópicos sem dia ficam no fim, na ordem do edital. */
 export function scheduleRows(contest: ContestDetail, today: ISODate): ScheduleRow[] {
   const statusOf = (date: ISODate | null, done: boolean): ScheduleRow['status'] =>
-    done ? 'Feito' : !date ? 'Sem dia marcado' : date < today ? 'Atrasado' : 'A fazer'
+    done ? 'Feito' : !date ? 'Sem dia marcado' : date < today ? 'Ficou para trás' : 'A fazer'
   const rows = contest.contest_subjects.flatMap((s) =>
     s.contest_topics.flatMap((t): ScheduleRow[] => {
       const row = {
@@ -66,7 +66,7 @@ export function scheduleRows(contest: ContestDetail, today: ISODate): ScheduleRo
 
 export type ScheduleWeek = {
   days: { date: ISODate; rows: ScheduleRow[]; minutes: number }[]
-  /** Atrasados de antes desta semana. */
+  /** O que ficou de antes desta semana. */
   late: ScheduleRow[]
   undated: ScheduleRow[]
   done: number
@@ -86,7 +86,7 @@ export function scheduleWeek(rows: ScheduleRow[], monday: ISODate): ScheduleWeek
   const week = days.flatMap((d) => d.rows)
   return {
     days,
-    late: rows.filter((r) => r.status === 'Atrasado' && r.date !== null && r.date < monday),
+    late: rows.filter((r) => r.status === 'Ficou para trás' && r.date !== null && r.date < monday),
     undated: rows.filter((r) => r.date === null),
     done: week.filter((r) => r.status === 'Feito').length,
     total: week.length,

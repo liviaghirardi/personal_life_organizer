@@ -29,8 +29,8 @@ describe('timeLeft', () => {
     ['2027-03-09', 'Amanhã', 'urgente'],
     ['2027-03-11', 'Faltam 3 dias', 'perto'],
     ['2027-03-20', 'Faltam 12 dias', 'longe'],
-    ['2027-03-07', 'Atrasado há 1 dia', 'atrasado'],
-    ['2027-03-01', 'Atrasado há 7 dias', 'atrasado'],
+    ['2027-03-07', 'Era 07/03', 'passou'],
+    ['2027-03-01', 'Era 01/03', 'passou'],
   ])('%s → %s', (date, label, tone) => {
     expect(timeLeft(d('P1', date), TODAY)).toEqual({ label, tone })
   })

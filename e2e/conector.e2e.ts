@@ -1,10 +1,9 @@
 import { createHash, randomBytes } from 'node:crypto'
-import AxeBuilder from '@axe-core/playwright'
 import type { Page } from '@playwright/test'
 import { createClient } from '@supabase/supabase-js'
 import { handleMcp } from '../src/connector/server.ts'
 import { fillEverything } from './dados.ts'
-import { expect, test } from './fixtures.ts'
+import { AxeBuilder, expect, test } from './fixtures.ts'
 import { localSupabase } from './supabase.ts'
 
 const { url, publishableKey, secretKey } = localSupabase()

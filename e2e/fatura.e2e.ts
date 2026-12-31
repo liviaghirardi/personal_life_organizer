@@ -1,5 +1,4 @@
-import AxeBuilder from '@axe-core/playwright'
-import { expect, test } from './fixtures.ts'
+import { AxeBuilder, expect, test } from './fixtures.ts'
 
 const FILE = `date,title,amount
 2026-12-04,Padaria Lua,"12,50"

@@ -92,7 +92,7 @@ export const MODE_LABELS: Record<AdjustMode, string> = {
 }
 
 export const MODE_HINTS: Record<AdjustMode, string> = {
-  empurrar: 'Atrasou? Adia estudos e revisões pendentes, mantendo a ordem.',
+  empurrar: 'Precisa de mais tempo? Adia estudos e revisões pendentes, mantendo a ordem.',
   redistribuir:
     'Espalha os tópicos que faltam até a véspera da prova, alternando as matérias e respeitando suas horas.',
   pular: 'Um imprevisto? O que caía nesses dias vai para o próximo dia livre.',

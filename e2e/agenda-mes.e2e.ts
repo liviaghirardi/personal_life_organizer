@@ -1,6 +1,5 @@
-import AxeBuilder from '@axe-core/playwright'
 import { day, fillGoogle } from './dados.ts'
-import { expect, showTheme, test } from './fixtures.ts'
+import { AxeBuilder, expect, showTheme, test } from './fixtures.ts'
 
 test('mostra o mês inteiro e abre um dia pelo teclado', async ({ page, signIn, db }, info) => {
   await fillGoogle(db)

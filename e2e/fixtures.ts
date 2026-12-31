@@ -1,3 +1,4 @@
+import BaseAxeBuilder from '@axe-core/playwright'
 import { randomUUID } from 'node:crypto'
 import { test as base, expect, type Page } from '@playwright/test'
 import { createClient, type Session, type SupabaseClient } from '@supabase/supabase-js'
@@ -91,12 +92,43 @@ export function saved(page: Page, table: string, method = 'POST') {
   )
 }
 
+/**
+ * Espera as animações de entrada terminarem: no meio delas as cores ainda estão
+ * misturadas com o fundo. As contínuas, como a do carregamento, não têm fim.
+ */
+const settle = (page: Page) =>
+  // Olha o estado em vez de esperar "finished", que pode nunca responder se a
+  // tela trocar o elemento no meio da animação.
+  page.waitForFunction(
+    () =>
+      !document
+        .getAnimations()
+        .some(
+          (a) =>
+            a.playState === 'running' &&
+            Number.isFinite(Number(a.effect?.getComputedTiming().endTime)),
+        ),
+  )
+
+/** O axe, medindo a tela parada. */
+export class AxeBuilder extends BaseAxeBuilder {
+  readonly #page: Page
+  constructor(options: { page: Page }) {
+    super(options)
+    this.#page = options.page
+  }
+  override async analyze() {
+    await settle(this.#page)
+    return super.analyze()
+  }
+}
+
 /** Troca o tema da tela aberta, sem recarregar, e espera as cores assentarem. */
 export async function showTheme(page: Page, theme: 'claro' | 'escuro') {
   await page.evaluate(async (name) => {
     if (name === 'escuro') document.documentElement.dataset.theme = name
     else delete document.documentElement.dataset.theme
     await new Promise(requestAnimationFrame)
-    await Promise.all(document.getAnimations().map((a) => a.finished))
   }, theme)
+  await settle(page)
 }

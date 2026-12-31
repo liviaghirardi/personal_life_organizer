@@ -371,12 +371,12 @@ function Row({
             .filter(Boolean)
             .join(' · ')}
         </span>
+        {!done && r.status === 'Ficou para trás' && !showDate && (
+          <span className="mt-1 inline-block rounded-full bg-butter px-2.5 py-0.5 text-xs font-medium text-deep-aubergine">
+            Ficou para trás
+          </span>
+        )}
       </label>
-      {!done && r.status === 'Atrasado' && !showDate && (
-        <span className="rounded-full bg-rose-dust px-2.5 py-0.5 text-xs font-medium text-deep-aubergine">
-          Atrasado
-        </span>
-      )}
       {!done && (
         <button
           type="button"
